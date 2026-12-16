@@ -1,0 +1,24 @@
+name: Publish packages
+
+# Builds changed recipes and uploads them to the prefix.dev channel.
+# Registered as trusted publisher on prefix.dev (no API key needed).
+# Placeholder for now: manual trigger only, the build and upload steps
+# are added once the emforge tooling exists.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: upload
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+
+      - name: Placeholder
+        run: echo "build and upload not implemented yet"
