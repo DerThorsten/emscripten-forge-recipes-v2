@@ -1,0 +1,21 @@
+# Configuration of this recipes repo for the emforge tooling.
+
+# In priority order: our channel first, so our packages win over conda-forge.
+channels = ["https://prefix.dev/emscripten-forge/7x-experimental", "conda-forge"]
+upload_channel = "7x-experimental"
+variant_config = "variant.yaml"
+
+# Built for the machine that runs the build (compilers, cross tools, testers).
+[[recipe_dirs]]
+path = "recipes/recipes_native"
+
+[[recipe_dirs]]
+path = "recipes/recipes_wasm"
+platforms = ["emscripten-wasm32", "emscripten-wasm64"]
+
+# Where `emforge port` takes recipes and fixes from: a local checkout of the
+# old emscripten-forge/recipes repo next to this one.
+[port]
+source = "../recipes"
+ref = "upstream/emscripten-6x"
+paths = ["recipes/recipes_native", "recipes/recipes_wasm"]

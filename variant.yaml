@@ -1,0 +1,57 @@
+# Pins and build variants. Starts minimal: add a pin when the recipe that
+# needs it is ported, not before.
+
+# The emscripten ABI. Only compiler packages run-export `emscripten-abi` with
+# this value. It is the emscripten version that introduced the ABI and only
+# changes when a new emscripten breaks compatibility.
+emscripten_abi:
+  - 7.0.5
+
+c_compiler:
+  - if: emscripten
+    then:
+      - emscripten
+  - if: linux
+    then:
+      - gcc
+  - if: osx
+    then:
+      - clang
+
+cxx_compiler:
+  - if: emscripten
+    then:
+      - emscripten
+  - if: linux
+    then:
+      - gxx
+  - if: osx
+    then:
+      - clangxx
+
+c_compiler_version:
+  - if: emscripten
+    then:
+      - 7.0.5
+  - if: linux
+    then:
+      - 14
+  - if: osx
+    then:
+      - 20
+
+cxx_compiler_version:
+  - if: emscripten
+    then:
+      - 7.0.5
+  - if: linux
+    then:
+      - 14
+  - if: osx
+    then:
+      - 20
+
+zip_keys:
+  -
+    - cxx_compiler_version
+    - c_compiler_version

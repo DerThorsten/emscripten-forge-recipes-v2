@@ -1,0 +1,20 @@
+[workspace]
+name = "emscripten-forge-recipes"
+description = "Recipes for emscripten-wasm32 and emscripten-wasm64 conda packages"
+channels = ["conda-forge"]
+platforms = ["osx-arm64", "osx-64", "linux-64"]
+
+[dependencies]
+python = "3.14.*"
+rattler-build = ">=0.80.1"
+cyclopts = ">=5"
+networkx = ">=3"
+git = "*"
+
+# The tooling, from a checkout next to this repo. To be replaced by a git
+# reference once the tooling repo is published, so CI can install it.
+[pypi-dependencies]
+emforge = { path = "../emscripten-forge-tooling-v2", editable = true }
+
+[tasks]
+emforge = "emforge"

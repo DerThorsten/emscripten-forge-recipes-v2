@@ -1,0 +1,78 @@
+if [ -z ${CONDA_FORGE_EMSCRIPTEN_ACTIVATED+x} ]; then
+
+    export EM_OLD_LDFLAGS=$LDFLAGS
+    export EM_OLD_CFLAGS=$CFLAGS
+
+
+    export CONDA_FORGE_EMSCRIPTEN_ACTIVATED=1
+
+    if [ -z ${BUILD_PREFIX+x} ]; then
+        export EMSDK_PYTHON=${CONDA_PREFIX}/bin/python3
+        export PYTHON=${CONDA_PREFIX}/bin/python3
+    else
+        export EMSDK_PYTHON=${BUILD_PREFIX}/bin/python3
+        export PYTHON=${BUILD_PREFIX}/bin/python3
+    fi
+
+    CONDA_EMSDK_DIR=$CONDA_PREFIX/opt/emsdk
+ 
+    export EMSCRIPTEN_VERSION=$PKG_VERSION
+    export EMSCRIPTEN_FORGE_EMSDK_DIR=$CONDA_EMSDK_DIR
+
+    # clear all prexisting cmake args / CC / CXX / AR / RANLIB
+    export CC="emcc"
+    export CXX="em++"
+    export AR="emar"
+    export RANLIB="emranlib"
+    
+    export CMAKE_ARGS=""
+
+    # set the emscripten toolchain
+    export CMAKE_ARGS="$CMAKE_ARGS -DCMAKE_TOOLCHAIN_FILE=$CONDA_EMSDK_DIR/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake"
+
+    # conda prefix path
+    export CMAKE_ARGS="$CMAKE_ARGS -DCMAKE_PREFIX_PATH=$PREFIX"
+    export CMAKE_ARGS="$CMAKE_ARGS -DCMAKE_FIND_ROOT_PATH=$PREFIX"
+
+    # install prefix
+    export CMAKE_ARGS="$CMAKE_ARGS -DCMAKE_INSTALL_PREFIX=$PREFIX"
+
+    # find root path mode package
+    export CMAKE_ARGS="$CMAKE_ARGS -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=ONLY"
+
+    # do not uses versioned shared libs
+    export CMAKE_ARGS="$CMAKE_ARGS -DCMAKE_PLATFORM_NO_VERSIONED_SONAME=ON" 
+
+    # fpic
+    export CMAKE_ARGS="$CMAKE_ARGS -DCMAKE_POSITION_INDEPENDENT_CODE:BOOL=true"
+
+    cmake () {
+        emcmake cmake "$@"
+    }
+
+
+    # basics
+    export EM_FORGE_OPTFLAGS="-O2"
+    export EM_FORGE_DBGFLAGS="-g0"
+
+    export EXCEPTION_HANDLING_FLAGS="-sSUPPORT_LONGJMP=wasm -fwasm-exceptions"
+
+    export SIMD_FLAGS="-msimd128"
+
+    # basics ld
+    export LDFLAGS="-L$PREFIX/lib -Wl,-rpath,/lib"
+    export EM_FORGE_LDFLAGS_BASE="${EM_FORGE_OPTFLAGS} ${EM_FORGE_DBGFLAGS}"
+
+    # basics cflags
+    export EM_FORGE_CFLAGS_BASE="-fPIC"
+    export EM_FORGE_CFLAGS_BASE="${EM_FORGE_OPTFLAGS} ${EM_FORGE_DBGFLAGS} ${EM_FORGE_CFLAGS_BASE} ${SIMD_FLAGS}"
+
+    # side module
+    export EM_FORGE_SIDE_MODULE_LDFLAGS="${EM_FORGE_LDFLAGS_BASE} -s SIDE_MODULE=1"
+    export EM_FORGE_SIDE_MODULE_CFLAGS="${EM_FORGE_CFLAGS_BASE} -I${PREFIX}/include"
+
+
+    # these flags are passed to emcc, so every package built with emcc gets them
+    export EMCC_CFLAGS="${EM_FORGE_CFLAGS_BASE} ${EXCEPTION_HANDLING_FLAGS}"
+
+fi
