@@ -64,6 +64,31 @@ Run from the repo root; `pixi run emforge --help` is the reference.
   (`<platform folder>/<file name>`, space separated); it calls `emforge delete`.
   This ends when the channel is used for real: the delete job and the delete
   right of the trusted publisher are removed then.
+- Shared libraries are always unversioned: `lib/libfoo.so`, a real file. No
+  `libfoo.so.1.2.3`, no symlinks between them. The compiler package tells cmake
+  so; `generic-testing` fails a package that ships a versioned or symlinked
+  `.so`.
+- No threads is the default flavor for consumers: the `pthreads` build of
+  `emscripten-abi` is down-prioritized (`track_features`), so the solver only
+  picks threaded packages when asked, e.g. `emscripten-abi=*=pthreads_*`.
+  When a newer `pthreads` build is uploaded, delete the older ones: a build
+  without the feature would win.
+- Flags that are wrong for an ABI flavor are removed by the compiler, not by
+  each recipe: `emcc` drops the command line flags listed in
+  `EM_FORGE_REMOVE_FLAGS` and prints what it dropped (`emscripten-core` patch
+  `0008`). The list is set by the compiler packages' activation scripts
+  (`-pthread` in the no-threads flavor). To remove another flag everywhere,
+  add it there; do not `sed` it out of one recipe's Makefile.
+  Flags that must never be used with a compiler package stop the build:
+  `EM_FORGE_FORBIDDEN_FLAGS` (`-m64` with the wasm32 compiler). `emcc` knows
+  the compiler package from `EM_FORGE_COMPILER`.
+- Prefer the "system" library (our own package) over a copy bundled in the
+  source of another package: add a recipe for the library and build against
+  it. Keep a bundled copy only when the library is not usable on its own
+  (e.g. HACL* in CPython) and say so in a comment.
+- When a ported recipe is wrong or problematic, fix it; do not carry the
+  problem over. Record every such change in `PORTING_CHANGES.md` in the same
+  commit.
 - A ported recipe keeps its changes from the old repo flowing in through
   `emforge port update`; do not re-copy files by hand.
 - Every recipe in `recipes/recipes_native/` must build for both linux-64 and

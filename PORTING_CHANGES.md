@@ -1,0 +1,99 @@
+# Changes made while porting
+
+Recipes are copied from the old repo (`emscripten-forge/recipes`, branch
+`emscripten-6x`) with `emforge port add`. This file lists every place where
+the ported recipe deliberately differs from the old one, and why. Add an entry
+in the same commit as the change. Version bumps and build-number resets are
+not listed.
+
+## Decided together
+
+- **ABI pin** (all compiled packages): only the compiler packages export
+  `emscripten-abi`. The old repo exported it from the compiler (`==6.0.8`),
+  from cross-python and from emscripten-core (`>=6,<7`), so packages carried
+  two different pins.
+- **ABI flavor**: the build string of `emscripten-abi` is the flavor
+  (`nothreads`, `pthreads`); compilers export `nothreads_*`. New packages
+  `emscripten-mt_emscripten-wasm32/64` are the threaded flavor. See AGENTS.md.
+- **python**: based on old-repo pull request 8716 (stdlib extension modules as
+  side modules). Different from that pull request: `python` is the stdlib
+  itself, there is no `python-core` and no meta package; `python-ssl`,
+  `python-sqlite3`, `python-lzma`, `python-cjkcodecs`, `python-test-modules`
+  are opt-in and a recipe that needs one lists it.
+
+- **Flag removal in emcc**: new `emscripten-core` patch `0008`; `emcc` drops
+  the flags in `EM_FORGE_REMOVE_FLAGS`, which the compiler packages set per
+  flavor. See AGENTS.md.
+
+- **Default flavor**: the `pthreads` build of `emscripten-abi` is
+  down-prioritized, so environments get no threads unless they ask
+  (`emscripten-abi=*=pthreads_*`). Its build string now carries the build
+  number (`pthreads_2`, was a fixed `_0`).
+
+## Fixed because it was wrong or would break
+
+- **emscripten-core**: patch `0005` (LLVM profile runtime) dropped, emscripten
+  7.0.5 already ships `libclang_rt.profile` separately; patch `0001` rebased.
+- **cross-python**: no `emscripten-abi` export (it compiles nothing). No
+  `python =3.14` pin: the build python follows the `python` entry of
+  `variant.yaml`, so one cross-python serves every Python version.
+- **python-dev**: exports `python_abi` like `python` does. Run exports are not
+  transitive, so a recipe with only `python-dev` in host got no pin.
+- **python**: one recipe builds every Python version listed under `python` in
+  `variant.yaml` (3.14 and 3.15); version, checksum and patches are chosen
+  per entry. Nothing in the scripts names a version anymore (`build.sh`
+  defaulted to 3.14, the test scripts had `python3.14` paths).
+- **python**: libmpdec and expat come from the packages `mpdecimal-static`
+  and `libexpat-static` instead of CPython's bundled copies (rule: prefer the
+  system library; the bundled libmpdec is removed in 3.16).
+  `libpython-static` depends on both; `lib/pythonX.Y/static/libmpdec.a` and
+  `libexpat.a` are gone, embedders link `lib/libmpdec.a` and
+  `lib/libexpat.a`. HACL* stays bundled (no standalone library).
+- **python**: patches `0008`, `0009`, `0010` deleted. `0008` and `0010` were
+  commented out; `0009` patched a script the build never runs.
+- **python** (wasm64): configured with upstream's emscripten `config.site`
+  (the wasm32 one). Before, wasm64 got an empty file, so none of upstream's
+  "this does not work on emscripten" settings applied.
+- **python** (3.15): new patch `3.15/0018` exports
+  `_Py_emscripten_signal_clock` from libpython (`EMSCRIPTEN_KEEPALIVE`);
+  `_testinternalcapi` reads it and failed to load as a side module.
+- **python**: `libpython-static` and `python-dev` pin their sibling packages
+  by version and build (`same_build` in `recipe.yaml`), not with
+  `pin_subpackage`: with two Python versions in one recipe, rattler-build
+  0.81 resolved `pin_subpackage('python')` there to the other version's build.
+- **mpdecimal**: built with `-fPIC`, and with `emmake`. `libmpdec++` was
+  always compiled with `-pthread` (hardcoded upstream); in the no-threads
+  flavor the compiler now removes it.
+- **python**: removed the `pyjs >=6` run constraint of pull request 8716; it
+  protected pyjs builds that do not exist on this channel. Removed a stale
+  comment about `-sUSE_PTHREADS=0`.
+- **zlib**: removed the block that renamed `libz.so.1.3.2` to `libz.so` and
+  patched the cmake files with sed. With emscripten 7 cmake installs the
+  unversioned library by itself (`CMAKE_PLATFORM_NO_VERSIONED_SONAME` from the
+  compiler package), and the block failed because there was nothing to rename.
+  The backup file of the remaining sed is no longer packaged.
+- **sqlite**: built from the amalgamation (pull request 8716). Dropped the
+  unused `zlib-static` dependency. Thread safe in the threaded flavor
+  (`SQLITE_THREADSAFE` was hardcoded to 0).
+- **openssl3**: `no-threads` was hardcoded; it now follows the flavor.
+- **liblzma**: removed the deprecated `-sUSE_PTHREADS=0` (it contradicts the
+  `-pthread` of the threaded flavor); `--disable-threads` follows the flavor.
+- **zstd**: multi-threading was hardcoded off; it follows the flavor, and the
+  test compresses with worker threads in the threaded flavor.
+- **generic-testing**: version 0.4.0 from pull request 8716, plus three checks:
+  a package with compiled files depends on exactly one `emscripten-abi`; a
+  package pinned to `pthreads` is really compiled with `-pthread` (and the
+  reverse, without the `--allow-pthread` flag); a package that depends on
+  `python` also depends on `python_abi`.
+
+## Known, not fixed yet
+
+- `libpython-static`, `python`: threaded flavor not ported (old-repo branch
+  `threads`).
+- `cross-python` has version 3.14.3 but serves every Python version.
+- Python >= 3.15 warns on every start ("Could not find the platform standard
+  library directory") when `lib/python3.X/lib-dynload` does not exist. In an
+  env without extension packages it does not (conda ships no empty folders).
+  The recipe's test creates it; embedders (pyjs, xeus-python) must do the
+  same, or the `python` package must ship a file there.
+- Nothing is built for `emscripten-wasm64` yet.

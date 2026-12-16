@@ -20,10 +20,6 @@ build:
 requirements:
   build:
   - ${{ compiler('c') }}
-  host:
-  -  zlib-static
-  run:
-  - ${{pin_compatible('zlib-static', lower_bound='x.x', upper_bound='x.x')}}
 tests:
   - script:
     - test -f ${PREFIX}/lib/libsqlite3.a

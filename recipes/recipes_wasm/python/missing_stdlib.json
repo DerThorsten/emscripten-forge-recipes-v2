@@ -1,0 +1,16 @@
+{
+  "_ssl": "The ssl module is in the package 'python-ssl' (emscripten-forge); install it next to python",
+  "_sqlite3": "The sqlite3 module is in the package 'python-sqlite3' (emscripten-forge); install it next to python",
+  "_lzma": "The lzma module is in the package 'python-lzma' (emscripten-forge); install it next to python",
+  "_multibytecodec": "The CJK codecs are in the package 'python-cjkcodecs' (emscripten-forge); install it next to python",
+  "_codecs_cn": "The CJK codecs are in the package 'python-cjkcodecs' (emscripten-forge); install it next to python",
+  "_codecs_hk": "The CJK codecs are in the package 'python-cjkcodecs' (emscripten-forge); install it next to python",
+  "_codecs_iso2022": "The CJK codecs are in the package 'python-cjkcodecs' (emscripten-forge); install it next to python",
+  "_codecs_jp": "The CJK codecs are in the package 'python-cjkcodecs' (emscripten-forge); install it next to python",
+  "_codecs_kr": "The CJK codecs are in the package 'python-cjkcodecs' (emscripten-forge); install it next to python",
+  "_codecs_tw": "The CJK codecs are in the package 'python-cjkcodecs' (emscripten-forge); install it next to python",
+  "_testcapi": "CPython's test modules are in the package 'python-test-modules' (emscripten-forge); install it next to python",
+  "_testinternalcapi": "CPython's test modules are in the package 'python-test-modules' (emscripten-forge); install it next to python",
+  "_testlimitedcapi": "CPython's test modules are in the package 'python-test-modules' (emscripten-forge); install it next to python",
+  "_testbuffer": "CPython's test modules are in the package 'python-test-modules' (emscripten-forge); install it next to python"
+}

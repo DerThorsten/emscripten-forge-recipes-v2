@@ -1,0 +1,21 @@
+Export _Py_emscripten_signal_clock from the main module
+
+Since 3.15 the generated interpreter cases that _testinternalcapi compiles in
+(Modules/_testinternalcapi/test_cases.c.h) read _Py_emscripten_signal_clock.
+_testinternalcapi is an emscripten side module here, so the main module that
+embeds libpython must export the variable; without EMSCRIPTEN_KEEPALIVE it
+does not (LTO), and loading the side module fails with
+"undefined symbol '_Py_emscripten_signal_clock'".
+Py_EMSCRIPTEN_SIGNAL_HANDLING next to it is already exported this way.
+
+--- a/Python/emscripten_signal.c
++++ b/Python/emscripten_signal.c
+@@ -39,7 +39,7 @@
+ }
+
+ #define PY_EMSCRIPTEN_SIGNAL_INTERVAL 50
+-int _Py_emscripten_signal_clock = PY_EMSCRIPTEN_SIGNAL_INTERVAL;
++EMSCRIPTEN_KEEPALIVE int _Py_emscripten_signal_clock = PY_EMSCRIPTEN_SIGNAL_INTERVAL;
+
+ void
+ _Py_CheckEmscriptenSignalsPeriodically(void)

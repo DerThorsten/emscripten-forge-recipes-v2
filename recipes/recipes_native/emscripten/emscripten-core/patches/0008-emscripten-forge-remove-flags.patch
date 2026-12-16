@@ -1,0 +1,47 @@
+emscripten-forge: let the compiler package remove or refuse command line flags
+
+emscripten can add flags (EMCC_CFLAGS) but not remove them. The compiler
+packages (emscripten_emscripten-wasm*, emscripten-mt_*) say in their
+activation script what is wrong for them:
+
+  EM_FORGE_REMOVE_FLAGS     flags that are dropped, and reported: e.g. a
+                            -pthread that a build system hardcodes, in the
+                            no-threads flavor
+  EM_FORGE_FORBIDDEN_FLAGS  flags that stop the build with an error: e.g.
+                            -m64 with the wasm32 compiler
+  EM_FORGE_COMPILER         the name of the compiler package, for the messages
+
+A flag on the command line matches when it is exactly a list entry; the
+two-word form of a setting (-s NAME=VALUE) matches its one-word form
+(-sNAME=VALUE). Not looked at: flags from EMCC_CFLAGS, flags in response files.
+
+--- a/emcc.py
++++ b/emcc.py
+@@ -312,6 +312,27 @@
+     print(cmdline.version_string(), file=sys.stderr)
+     return shared.check_call([get_clang(), *compile.get_target_flags(), '-v'], check=False).returncode
+
++  # emscripten-forge: flags the compiler package of this environment removes
++  # or refuses (set by its activation script), see the patch description.
++  forge_remove = shlex.split(os.environ.get('EM_FORGE_REMOVE_FLAGS', ''))
++  forge_forbid = shlex.split(os.environ.get('EM_FORGE_FORBIDDEN_FLAGS', ''))
++  if forge_remove or forge_forbid:
++    forge_compiler = os.environ.get('EM_FORGE_COMPILER', 'this compiler package')
++    kept, removed, i = [args[0]], [], 1
++    while i < len(args):
++      # `-s NAME=VALUE` is the same as `-sNAME=VALUE`
++      pair = args[i] == '-s' and i + 1 < len(args)
++      flag = '-s' + args[i + 1] if pair else args[i]
++      if flag in forge_forbid:
++        exit_with_error(f'emscripten-forge: {flag} is not allowed with {forge_compiler} (EM_FORGE_FORBIDDEN_FLAGS)')
++      n = 2 if pair and flag in forge_remove else 1
++      (removed if flag in forge_remove else kept).extend(args[i:i + n])
++      i += n
++    if removed:
++      args = kept
++      print(f'emcc: emscripten-forge removed {shlex.join(removed)} '
++            f'(EM_FORGE_REMOVE_FLAGS, set by {forge_compiler})', file=sys.stderr)
++
+   # Additional compiler flags that we treat as if they were passed to us on the
+   # commandline
+   if EMCC_CFLAGS := os.environ.get('EMCC_CFLAGS'):

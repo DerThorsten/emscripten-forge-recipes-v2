@@ -1,10 +1,16 @@
 #!/bin/bash
 
+# multi-threaded compression only in the threaded flavor (compiler
+# emscripten-mt); -pthread itself comes from the compiler package
+THREADS=--disable-threads
+if [ "${EM_FORGE_THREADS:-0}" = "1" ]; then
+    THREADS=--enable-threads=posix
+fi
+
 emconfigure ./configure \
-        CFLAGS="-fPIC -sUSE_PTHREADS=0" \
-        CXXFLAGS="-fPIC -sUSE_PTHREADS=0" \
-        LDFLAGS="-sUSE_PTHREADS=0" \
-        --disable-threads \
+        CFLAGS="-fPIC" \
+        CXXFLAGS="-fPIC" \
+        $THREADS \
         --disable-xz \
         --disable-xzdec \
         --disable-lzmadec \

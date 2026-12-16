@@ -4,18 +4,13 @@ import { fileURLToPath } from "node:url";
 import createModule from "./test_main.js";
 import { pythonTests, testCode } from "./python_tests.mjs";
 // written by build_tests.sh: is this a core-only env (no extension outputs)?
-import { coreOnly } from "./test_config.mjs";
+// and the python version (X.Y)
+import { coreOnly, pyVer } from "./test_config.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-
-
-
-const PYTHON_ROOT = path.join(
-  process.env.PREFIX,
-  "lib",
-  "python3.14",
-);
+const PYTHON_ROOT = path.join(process.env.PREFIX, "lib", `python${pyVer}`);
+const PYTHON_FS_ROOT = `/lib/python${pyVer}`;
 
 
 function ensureVirtualFSPathForFile(Module, fsPath) {
@@ -47,7 +42,7 @@ function copyPyFiles(Module, hostDir, fsDir) {
 const Module = await createModule({
   ENV: {
     "PYTHONHOME": "/",
-    "PYTHONPATH": "/lib/python3.14",
+    "PYTHONPATH": PYTHON_FS_ROOT,
   },
 });
 
@@ -56,8 +51,11 @@ console.log("Copying Python files to Emscripten FS...");
 copyPyFiles(
   Module,
   PYTHON_ROOT,
-  "/lib/python3.14",
+  PYTHON_FS_ROOT,
 );
+// lib-dynload exists in every install (in a core-only env without files):
+// Python >= 3.15 warns on every start when it is missing
+Module.FS.mkdirTree(`${PYTHON_FS_ROOT}/lib-dynload`);
 console.log("Python files copied to Emscripten FS.");
 // Everything is mounted now.
 

@@ -8,7 +8,7 @@ context:
   version: 7.0.5
 
 build:
-  number: 1
+  number: 3
 
 outputs:
   - package:
@@ -26,7 +26,11 @@ outputs:
         strong:
           - emscripten-abi ==${{ emscripten_abi }} pthreads_*
     tests:
-      - script: echo "$EMCC_CFLAGS" | grep -e -pthread
+      - script:
+        - echo "$EMCC_CFLAGS" | grep -e -pthread
+        # -pthread is not on the removal list of this flavor
+        - test "$EM_FORGE_REMOVE_FLAGS" = "-sUSE_PTHREADS=0"
+        - test "$EM_FORGE_COMPILER" = "emscripten-mt_emscripten-wasm32"
 
   - package:
       name: emscripten-mt_emscripten-wasm64
@@ -43,7 +47,10 @@ outputs:
         strong:
           - emscripten-abi ==${{ emscripten_abi }} pthreads_*
     tests:
-      - script: echo "$EMCC_CFLAGS" | grep -e -pthread
+      - script:
+        - echo "$EMCC_CFLAGS" | grep -e -pthread
+        - test "$EM_FORGE_REMOVE_FLAGS" = "-sUSE_PTHREADS=0"
+        - test "$EM_FORGE_COMPILER" = "emscripten-mt_emscripten-wasm64"
 
 about:
   summary: Threaded flavor of the emscripten compiler packages (adds -pthread)

@@ -57,34 +57,12 @@ cat "$PATH_TO_CONFIG"
 
 
 
-# rename  lib/libz.so.1.3.2 to lib/libz.so and remove the IMPORTED_SONAME_RELEASE line from the cmake config file
-if [ "$ZLIB_BUILD_SHARED" = "ON" ]; then
-    ZLIB_SHARED_CMAKE_FILE="$PREFIX/lib/cmake/zlib/ZLIB-shared-release.cmake"
-    VERSION_TO_REPLACE=$PKG_VERSION
-    MAJOR_VERSION=$(echo $VERSION_TO_REPLACE | cut -d. -f1)
-    sed -i.bak "s|/lib/libz\.so\.$VERSION_TO_REPLACE\"|/lib/libz.so\"|g" "$ZLIB_SHARED_CMAKE_FILE"
-    sed -i.bak "s|IMPORTED_SONAME_RELEASE \"libz.so.$MAJOR_VERSION\"||g" "$ZLIB_SHARED_CMAKE_FILE"
+# the sed above leaves a backup file that must not be packaged
+rm -f "$PATH_TO_CONFIG.bak"
 
-    # show content of the cmake file for debugging
-    echo "Content of $ZLIB_SHARED_CMAKE_FILE after modification:"
-    cat "$ZLIB_SHARED_CMAKE_FILE"
-fi
-
-
-# rename versioned shared library to unversioned one
-# (with emscripten 7 cmake installs an unversioned libz.so, then nothing is to do)
-ZLIB_LIB_DIR="$PREFIX/lib"
-if [ -f "$ZLIB_LIB_DIR/libz.so.$PKG_VERSION" ]; then
-
-    # rm symlink
-    rm -f "$ZLIB_LIB_DIR/libz.so"
-
-    # create backup of the actual shared lib
-    cp "$ZLIB_LIB_DIR/libz.so.$PKG_VERSION" "$ZLIB_LIB_DIR/libz.so"
-
-    # rename all leftofter shared libraries to unversioned ones
-    rm -f $ZLIB_LIB_DIR/libz.so.*
-fi
+# The shared library is installed unversioned (lib/libz.so, no symlinks): the
+# compiler package passes -DCMAKE_PLATFORM_NO_VERSIONED_SONAME=ON in CMAKE_ARGS,
+# and generic-testing fails the package if a versioned library shows up.
 
 
 # fix broken pkg-config file

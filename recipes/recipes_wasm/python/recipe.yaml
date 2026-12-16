@@ -1,10 +1,18 @@
+# One recipe for every Python version: `python` in variant.yaml lists them
+# (e.g. "3.14.* *_cp314"), and each entry is one build of this recipe.
+# To add a version: an entry there, its version and sha256 here, its patches.
 context:
-  version: 3.14.3
   name: python
-  ver2: '3.14'
+  ver2: ${{ (python | split('.'))[:2] | join('.') }}
+  version: ${{ "3.15.3" if ver2 == "3.15" else "3.14.3" }}
+  sha256: ${{ "56662f9aa410e0477977b21dcda5f81884e5e0083c915e7259d2f4ccde4fb1a8" if ver2 == "3.15" else "a97d5549e9ad81fe17159ed02c68774ad5d266c72f8d9a0b5a9c371fe85d902b" }}
   ver2nd: ${{ version | version_to_buildstring }}
   build_number: 9
   abi_tag: cp${{ ver2nd }}
+  # "this build" of an output, for requirements of outputs whose variant only
+  # knows `python 3.14.*`: there pin_subpackage('python') picks the build of
+  # another Python version (rattler-build 0.81, several python variants)
+  same_build: ==${{ version }} *_${{ build_number }}_${{ abi_tag }}
   # where the extension modules built as emscripten side modules are installed
   dynload: lib/python${{ ver2 }}/lib-dynload
 
@@ -14,13 +22,14 @@ build:
 source:
 
 - url: https://www.python.org/ftp/python/${{ version }}/Python-${{ version }}.tar.xz
-  sha256: a97d5549e9ad81fe17159ed02c68774ad5d266c72f8d9a0b5a9c371fe85d902b
+  sha256: ${{ sha256 }}
   patches:
-  - patches/0009-wasm_assets-allow-sysconfig-data-path-for-cross.patch
-  #  - patches/0008-Disable-HACL-SIMD-for-Emscripten.patch
-  # - patches/0010-blake2-undef-HACL-SIMD-macros-for-wasm.patch
   - patches/0011-disable-uuid-generate-time-safe-on-emscripten.patch
-  - patches/0012-hacl_no_simd_for_wasm.patch
+  - if: ver2 == "3.14"
+    then:
+    - patches/0012-hacl_no_simd_for_wasm.patch
+    else:
+    - patches/3.15/0012-hacl_no_simd_for_wasm.patch
   # Call trampoline (Python/emscripten_trampoline.c): CPython calls C functions
   # (PyCFunction, descriptor getters / setters, ...) through a trampoline. The
   # JS fallback trampoline puts a JS frame on the stack, which breaks JSPI stack
@@ -38,7 +47,10 @@ source:
   #     Once LLVM handles table64 there, the builtin can replace the inline asm.
   # Tested by the python-dev test (node + browser): the wasm-gc trampoline must
   # be used wherever the runtime supports wasm-gc.
-  - patches/0016-backport-gh-145037-emscripten-trampoline-emcc-4.0.19.patch
+  # (a backport: Python >= 3.15 has it)
+  - if: ver2 == "3.14"
+    then:
+    - patches/0016-backport-gh-145037-emscripten-trampoline-emcc-4.0.19.patch
   - patches/0017-emscripten-trampoline-robust-setup.patch
   # only when target_platform is emscripten-wasm32
   - if: target_platform == "emscripten-wasm32"
@@ -48,7 +60,13 @@ source:
     then:
       - patches/0014-trampoline_wasm64_bigint_return.patch
   - patches/0013-remove_not_needed_emscripten_syscalls.patch
-  - patches/0015-emit-abi-extension-suffix-for-static-builds.patch
+  # (Python >= 3.15 writes the suffix itself)
+  - if: ver2 == "3.14"
+    then:
+    - patches/0015-emit-abi-extension-suffix-for-static-builds.patch
+    # (3.15: side modules read this libpython variable, it must be exported)
+    else:
+    - patches/3.15/0018-export-emscripten-signal-clock.patch
 
 # Outputs
 # -------
@@ -81,7 +99,10 @@ outputs:
       name: python-build
 
     build:
-      script: build.sh
+      script:
+        file: build.sh
+        env:
+          PYVERSION: ${{ version }}
 
     requirements:
       build:
@@ -104,7 +125,7 @@ outputs:
       - patch   # only needed on MacOS
       - sed   # only needed on MacOS
       - wget
-      - python=3.14
+      - python ${{ ver2 }}.*
       host:
       - libopenssl-static <4.0.0a0
       - libffi-static
@@ -114,6 +135,8 @@ outputs:
       - libsqlite-static
       - libbzip2-static
       - libzlib-static
+      - mpdecimal-static
+      - libexpat-static
   - package:
       name: libpython-static
       version: ${{ version }}
@@ -151,7 +174,7 @@ outputs:
       - patch   # only needed on MacOS
       - sed   # only needed on MacOS
       - wget
-      - python=3.14
+      - python ${{ ver2 }}.*
       host:
       - libopenssl-static <4.0.0a0
       - libffi-static
@@ -161,6 +184,8 @@ outputs:
       - libsqlite-static
       - libbzip2-static
       - libzlib-static
+      - mpdecimal-static
+      - libexpat-static
       run:
       - python_abi ${{ ver2 }}.* *_${{ abi_tag }}
       # The static libraries libpythonX.Y.a needs at link time: whoever links
@@ -174,6 +199,8 @@ outputs:
       - ${{ pin_compatible("zstd-static",       lower_bound='x.x', upper_bound='x.x') }}
       - ${{ pin_compatible("libbzip2-static",   lower_bound='x.x', upper_bound='x.x') }}
       - ${{ pin_compatible("libzlib-static",    lower_bound='x.x', upper_bound='x.x') }}
+      - ${{ pin_compatible("mpdecimal-static",  lower_bound='x.x', upper_bound='x.x') }}
+      - ${{ pin_compatible("libexpat-static",   lower_bound='x.x', upper_bound='x.x') }}
       run_exports:
         weak:
         - python_abi  ${{ ver2 }}.* *_${{ abi_tag }}
@@ -188,18 +215,16 @@ outputs:
           - lib/python${{ver2}}/static/libHacl_Hash_SHA1.a
           - lib/python${{ver2}}/static/libHacl_Hash_SHA2.a
           - lib/python${{ver2}}/static/libHacl_Hash_SHA3.a
-          - lib/python${{ver2}}/static/libexpat.a
-          - lib/python${{ver2}}/static/libmpdec.a
       - script:
-        - test ! -f $PREFIX/lib/libexpat.a
-        - test ! -f $PREFIX/lib/libmpdec.a
+        # libmpdec and expat come from mpdecimal-static and libexpat-static,
+        # not from CPython's bundled copies
+        - test -f $PREFIX/lib/libmpdec.a
+        - test -f $PREFIX/lib/libexpat.a
+        - test ! -f $PREFIX/lib/python${{ver2}}/static/libmpdec.a
+        - test ! -f $PREFIX/lib/python${{ver2}}/static/libexpat.a
         - test ! -f $PREFIX/lib/python${{ver2}}/enum.py
         - test ! -f $PREFIX/lib/python${{ver2}}/ast.py
         - test ! -f $PREFIX/bin/python${{ver2}}
-        # it seems that the thread like symbols are always in even with -sUSE_PTHREADS=0
-        # -- begin potential AI nonsense
-        # Keeping -sUSE_PTHREADS=0 guarantees Emscripten binds the C Python pthread calls to single-threaded stubs.
-        # -- end potential AI nonsense
         - generic-testing
         requirements:
           build:
@@ -218,7 +243,7 @@ outputs:
           - ${{ compiler("c") }}
           - nodejs
           run:
-          - ${{ pin_subpackage('python', exact=True) }}
+          - python ${{ same_build }}
         files:
           recipe:
           - build_tests.sh
@@ -420,8 +445,8 @@ outputs:
           - lib/pkgconfig/**
     requirements:
       run:
-      - ${{pin_subpackage('python', lower_bound='x.x.x', upper_bound='x.x.x')}}
-      - ${{pin_subpackage('libpython-static', lower_bound='x.x.x', upper_bound='x.x.x')}}
+      - python ${{ same_build }}
+      - libpython-static ${{ same_build }}
       - ca-certificates
       # run exports are not transitive: a recipe with only python-dev in host
       # must get the python_abi pin too
@@ -450,11 +475,11 @@ outputs:
         - PY_VER=${{ ver2 }} bash build_tests.sh full
         requirements:
           run:
-          - ${{ pin_subpackage('python-ssl', exact=True) }}
-          - ${{ pin_subpackage('python-sqlite3', exact=True) }}
-          - ${{ pin_subpackage('python-lzma', exact=True) }}
-          - ${{ pin_subpackage('python-cjkcodecs', exact=True) }}
-          - ${{ pin_subpackage('python-test-modules', exact=True) }}
+          - python-ssl ${{ same_build }}
+          - python-sqlite3 ${{ same_build }}
+          - python-lzma ${{ same_build }}
+          - python-cjkcodecs ${{ same_build }}
+          - python-test-modules ${{ same_build }}
           build:
           - ${{ compiler("c") }}
           - make
@@ -478,12 +503,11 @@ outputs:
 about:
   license: Python-2.0
   # LICENSE: CPython itself; Doc/license.rst also has the licenses of the
-  # libraries CPython bundles and compiles in (expat, mpdecimal, HACL*, ...).
+  # code CPython bundles and compiles in (HACL*, ...).
   # (build.sh moves the source tree to build/<version>/Python-<version>/)
   license_file:
   - LICENSE
   - build/${{ version }}/Python-${{ version }}/Doc/license.rst
-  - build/${{ version }}/Python-${{ version }}/Modules/expat/COPYING
   # (HACL* has its license only in its source files' headers: copied here)
   - HACL_LICENSE.txt
   summary: General purpose programming language

@@ -1,0 +1,70 @@
+HACL*: no SIMD128 / SIMD256 implementations for wasm.
+
+Rebased for Python 3.15. The 3.14 version also forced the static HACL*
+library type ("if true" instead of the WASI test); 3.15 does that itself for
+wasm32 / wasm64 (MODULE_BUILDTYPE=static), so that hunk is gone.
+
+diff --git a/configure b/configure
+--- a/configure
++++ b/configure
+@@ -34077,8 +34077,7 @@ LIBHACL_CFLAGS="${LIBHACL_FLAG_I} ${LIBHACL_FLAG_D} \$(PY_STDMODULE_CFLAGS) \$(C
+ LIBHACL_LDFLAGS=  # for now, no specific linker flags are needed
+
+
+-if test "$UNIVERSAL_ARCHS" = "universal2" -o \
+-   \( "$build_cpu" = "aarch64" -a "$build_vendor" = "apple" \)
++if false;
+ then
+   use_hacl_universal2_impl=yes
+ else
+@@ -34124,7 +34123,7 @@ esac
+ fi
+ { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $ax_cv_check_cflags__Werror__msse__msse2__msse3__msse4_1__msse4_2" >&5
+ printf "%s\n" "$ax_cv_check_cflags__Werror__msse__msse2__msse3__msse4_1__msse4_2" >&6; }
+-if test "x$ax_cv_check_cflags__Werror__msse__msse2__msse3__msse4_1__msse4_2" = xyes
++if false;
+ then :
+
+     LIBHACL_SIMD128_FLAGS="-msse -msse2 -msse3 -msse4.1 -msse4.2"
+@@ -34165,8 +34164,7 @@ fi
+ # Although AVX support is not guaranteed on Android
+ # (https://developer.android.com/ndk/guides/abis#86-64), this is safe because we do a
+ # runtime CPUID check.
+-if test "$ac_sys_system" != "Linux-android" -a "$ac_sys_system" != "WASI" || \
+-   { test -n "$ANDROID_API_LEVEL" && test "$ANDROID_API_LEVEL" -ge 28; }
++if false;
+ then
+   { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether C compiler accepts -mavx2" >&5
+ printf %s "checking whether C compiler accepts -mavx2... " >&6; }
+@@ -34201,7 +34199,7 @@ esac
+ fi
+ { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $ax_cv_check_cflags__Werror__mavx2" >&5
+ printf "%s\n" "$ax_cv_check_cflags__Werror__mavx2" >&6; }
+-if test "x$ax_cv_check_cflags__Werror__mavx2" = xyes
++if false;
+ then :
+
+     LIBHACL_SIMD256_FLAGS="-mavx2"
+diff --git a/configure.ac b/configure.ac
+--- a/configure.ac
++++ b/configure.ac
+@@ -8489,8 +8489,7 @@ fi
+ # The SIMD files use aligned_alloc, which is not available on older versions of
+ # Android.
+ # The *mmintrin.h headers are x86-family-specific, so can't be used on WASI.
+-if test "$ac_sys_system" != "Linux-android" -a "$ac_sys_system" != "WASI" || \
+-   { test -n "$ANDROID_API_LEVEL" && test "$ANDROID_API_LEVEL" -ge 28; }
++if false;
+ then
+   dnl This can be extended here to detect e.g. Power8, which HACL* should also support.
+   AX_CHECK_COMPILE_FLAG([-msse -msse2 -msse3 -msse4.1 -msse4.2],[
+@@ -8523,8 +8522,7 @@ AC_SUBST([LIBHACL_BLAKE2_SIMD128_OBJS])
+ # Although AVX support is not guaranteed on Android
+ # (https://developer.android.com/ndk/guides/abis#86-64), this is safe because we do a
+ # runtime CPUID check.
+-if test "$ac_sys_system" != "Linux-android" -a "$ac_sys_system" != "WASI" || \
+-   { test -n "$ANDROID_API_LEVEL" && test "$ANDROID_API_LEVEL" -ge 28; }
++if false;
+ then
+   AX_CHECK_COMPILE_FLAG([-mavx2],[
+     [LIBHACL_SIMD256_FLAGS="-mavx2"]

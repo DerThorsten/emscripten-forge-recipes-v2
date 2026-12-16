@@ -23,9 +23,10 @@ fi
 # ---------------------------------------------------------------------------
 # Version / platform
 # ---------------------------------------------------------------------------
-export PKG_VERSION="${PKG_VERSION:-3.14.3}"
-export PY_VERSION="${PY_VERSION:-3.14}"
-export PYVERSION="${PYVERSION:-${PKG_VERSION}}"
+# PYVERSION comes from the recipe (a staging build has no PKG_VERSION); the
+# recipe builds several Python versions (see `python` in variant.yaml),
+# nothing here names one.
+export PKG_VERSION="${PYVERSION:?the recipe sets PYVERSION}"
 
 # Parse major.minor.micro (handles a/b/rc suffixes the same way Makefile.envs did)
 version_tmp="${PYVERSION#v}"
@@ -38,6 +39,7 @@ export PYMAJOR="${1}"
 export PYMINOR="${2}"
 export PYMICRO="${3:-0}"
 export PYSTABLEVERSION="${PYMAJOR}.${PYMINOR}.${PYMICRO}"
+export PY_VERSION="${PYMAJOR}.${PYMINOR}"
 
 export PLATFORM_TRIPLET=wasm${WASM_BITNESS}-emscripten
 export CPYTHON_ABI_FLAGS="${CPYTHON_ABI_FLAGS:-}"
@@ -117,6 +119,16 @@ mv Makefile.pre.in README.rst aclocal.m4 config.guess config.sub \
    Doc Grammar Include LICENSE Lib Mac Misc Modules Objects \
    PC PCbuild Parser Programs Python Tools configure \
    "${BUILD}/"
+# Python >= 3.15: the emscripten files (config.site, the tool that embeds the
+# trampoline module) moved from Tools/wasm to Platforms/emscripten
+EMSCRIPTEN_DIR=Tools/wasm
+if [ -d Platforms ]; then
+  mv Platforms "${BUILD}/"
+  EMSCRIPTEN_DIR=Platforms/emscripten
+fi
+# upstream only has the wasm32 file; what it turns off is not there on wasm64
+# either (before, wasm64 was configured with an empty file)
+CONFIG_SITE_FILE="./${EMSCRIPTEN_DIR}/config.site-wasm32-emscripten"
 
 # Keep a copy of LICENSE for the recipe / package metadata
 cp "${BUILD}/LICENSE" .
@@ -229,11 +241,8 @@ append_side_module_rules "${BUILD}/Modules/Setup.local"
   cd "${BUILD}"
 
   # Site overrides for the wasm${WASM_BITNESS}-emscripten config
-  echo 'ac_cv_lib_uuid_uuid_generate_time_safe=no' >> ./Tools/wasm/config.site-wasm${WASM_BITNESS}-emscripten
-  echo 'have_uuid=no' >> ./Tools/wasm/config.site-wasm${WASM_BITNESS}-emscripten
-
-
-
+  echo 'ac_cv_lib_uuid_uuid_generate_time_safe=no' >> "${CONFIG_SITE_FILE}"
+  echo 'have_uuid=no' >> "${CONFIG_SITE_FILE}"
 
   ac_cv_header_fcntl_h=yes \
   ac_cv_func_fcntl=yes \
@@ -248,7 +257,11 @@ append_side_module_rules "${BUILD}/Modules/Setup.local"
   ZLIB_LIBS="-L${PREFIX}/lib -lz" \
   BZIP2_CFLAGS="-I${PREFIX}/include" \
   BZIP2_LIBS="-L${PREFIX}/lib -lbz2" \
-  CONFIG_SITE=./Tools/wasm/config.site-wasm${WASM_BITNESS}-emscripten \
+  LIBMPDEC_CFLAGS="-I${PREFIX}/include" \
+  LIBMPDEC_LIBS="-L${PREFIX}/lib -lmpdec" \
+  LIBEXPAT_CFLAGS="-I${PREFIX}/include" \
+  LIBEXPAT_LDFLAGS="-L${PREFIX}/lib -lexpat" \
+  CONFIG_SITE="${CONFIG_SITE_FILE}" \
   READELF=true \
   LLVM_AR="$(command -v emar)" \
   emconfigure ./configure \
@@ -260,6 +273,8 @@ append_side_module_rules "${BUILD}/Modules/Setup.local"
     --disable-shared \
     --disable-ipv6 \
     --enable-big-digits=30 \
+    --with-system-libmpdec \
+    --with-system-expat \
     ${LTO_ARGS} \
     --host=wasm${WASM_BITNESS}-unknown-emscripten \
     --build="$(./config.guess)" \
@@ -283,7 +298,7 @@ append_side_module_rules "${BUILD}/Modules/Setup.local"
   # comment in recipe.yaml), same clang invocation with the wasm64 target.
   if [[ "${WASM_BITNESS}" == "64" ]]; then
     cp "${RECIPE_DIR}/emscripten_trampoline_inner_wasm64.c" Python/
-    sed -i -e 's|^\(\t.*/bin/clang -o \$@ \)\$<\( -mgc .*\)-target wasm32-unknown-unknown|\1$(srcdir)/Python/emscripten_trampoline_inner_wasm64.c\2-target wasm64-unknown-unknown|' Makefile
+    sed -i -e 's|^\(\t.*/clang -o \$@ \)\$<\( -mgc .*\)-target wasm32-unknown-unknown|\1$(srcdir)/Python/emscripten_trampoline_inner_wasm64.c\2-target wasm64-unknown-unknown|' Makefile
     grep -q -- "emscripten_trampoline_inner_wasm64.c .*-target wasm64-unknown-unknown" Makefile
   fi
 )
@@ -343,6 +358,19 @@ cp "${PYBUILDDIR}/${SYSCONFIG_NAME}.py" "${SYSCONFIGDATA_DIR}/"
 
   sysconfigpath="$(pwd)/$(cat pybuilddir.txt)/${SYSCONFIG_NAME}.py"
   touch "${LIB}"
+
+  # Python >= 3.15: libinstall installs _missing_stdlib_info.py, the messages
+  # the traceback module prints when a stdlib module cannot be imported.
+  # Upstream writes it in `make checksharedmods`, which needs a python that
+  # runs on the build machine. missing_stdlib.json adds our messages: which
+  # package has the module (python-ssl, ...).
+  if grep -q -- --generate-missing-stdlib-info Makefile; then
+    _PYTHON_SYSCONFIGDATA_NAME="${SYSCONFIG_NAME}" \
+    PYTHONPATH="$(dirname "${sysconfigpath}")" \
+    "${HOSTPYTHON}" Tools/build/check_extension_modules.py --cross-compiling \
+      --generate-missing-stdlib-info \
+      --with-missing-stdlib-config="${RECIPE_DIR}/missing_stdlib.json"
+  fi
 
   # Python 3.14+ libinstall expects build-details.json (PEP 739). The wasm
   # cross-build path does not produce it automatically; generate it first
@@ -404,8 +432,8 @@ rm -f "${BUILD}/pybuilddir.txt" 2>/dev/null || true
 
 # ---------------------------------------------------------------------------
 # Collect extra static libraries from extension modules.
-# Installing under $PREFIX/lib risks clobbering with system libraries such as
-# $PREFIX/lib/libexpat.a and $PREFIX/lib/libmpdec.a
+# These are the HACL* hash libraries, the only bundled code left: libmpdec and
+# expat are the packages mpdecimal-static and libexpat-static.
 # ---------------------------------------------------------------------------
 PY_STATIC_LIBDIR="${PREFIX}/lib/python${PYMAJOR}.${PYMINOR}/static"
 mkdir -p "${PY_STATIC_LIBDIR}"
@@ -414,8 +442,6 @@ for module in "${BUILD}/Modules"/*; do
   [ -d "${module}" ] || continue
   cp "${module}"/*.a "${PY_STATIC_LIBDIR}/" 2>/dev/null || true
 done
-
-cp "${BUILD}/Modules/_decimal/libmpdec/libmpdec.a" "${PY_STATIC_LIBDIR}/"
 
 
 

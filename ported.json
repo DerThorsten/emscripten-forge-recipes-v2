@@ -23,6 +23,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/bzip2"
   },
+  "recipes/recipes_wasm/expat": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/expat"
+  },
   "recipes/recipes_wasm/libffi": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/libffi"
@@ -34,6 +38,10 @@
   "recipes/recipes_wasm/libuuid": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/libuuid"
+  },
+  "recipes/recipes_wasm/mpdecimal": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/mpdecimal"
   },
   "recipes/recipes_wasm/openssl3": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",

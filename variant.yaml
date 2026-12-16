@@ -64,8 +64,11 @@ cxx_compiler_version:
     then:
       - 20
 
+# Every recipe with `python` in its requirements is built once per entry.
+# The python recipe itself reads this list too (one build per entry).
 python:
   - 3.14.* *_cp314
+  - 3.15.* *_cp315
 
 python_min:
   - 3.14

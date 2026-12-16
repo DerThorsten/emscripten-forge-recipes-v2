@@ -18,9 +18,9 @@ case "$FLAVOR" in
     *) echo "unknown flavor: $FLAVOR"; exit 1 ;;
 esac
 echo "==> flavor: $FLAVOR"
-echo "export const coreOnly = ${CORE_ONLY};" > test_config.mjs
-
 echo "PY_VER: $PY_VER"
+echo "export const coreOnly = ${CORE_ONLY};" > test_config.mjs
+echo "export const pyVer = \"${PY_VER}\";" >> test_config.mjs
 
 PYTHON_LIB="$PREFIX/lib/libpython${PY_VER}.a"
 
@@ -32,8 +32,8 @@ fi
 
 # everything the slim core needs
 LIBS=(
-    "$PREFIX/lib/python${PY_VER}/static/libexpat.a"
-    "$PREFIX/lib/python${PY_VER}/static/libmpdec.a"
+    "$PREFIX/lib/libexpat.a"
+    "$PREFIX/lib/libmpdec.a"
     "$PREFIX/lib/python${PY_VER}/static/libHacl_Hash_BLAKE2.a"
     "$PREFIX/lib/python${PY_VER}/static/libHacl_Hash_MD5.a"
     "$PREFIX/lib/python${PY_VER}/static/libHacl_Hash_SHA1.a"

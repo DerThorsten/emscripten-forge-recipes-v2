@@ -30,9 +30,10 @@ export const pythonTests = [
   {
     name: "platform",
     code: `
-import sys, platform, sysconfig
+import os, sys, platform, sysconfig
 assert sys.platform == "emscripten", sys.platform
-assert sys.version_info[:2] == (3, 14), sys.version_info
+# the interpreter and the stdlib copied for it are the same Python version
+assert os.path.isdir(f"/lib/python{sys.version_info[0]}.{sys.version_info[1]}"), sys.version_info
 assert sys.maxsize in (2**31 - 1, 2**63 - 1)
 assert sysconfig.get_config_var("EXT_SUFFIX"), sysconfig.get_config_var("EXT_SUFFIX")
 print(platform.platform())

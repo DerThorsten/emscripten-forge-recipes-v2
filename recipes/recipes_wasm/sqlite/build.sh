@@ -13,10 +13,16 @@ set -e
 # loaded copy of sqlite (e.g. one in the main module), whose state the module
 # never initialized ("null function" trap in sqlite3_close).
 #
-# The options are the ones the configure build had: no threads, column
-# metadata, math functions, JSON (default).
+# The options are the ones the configure build had: column metadata, math
+# functions, JSON (default). Thread safe only in the threaded flavor
+# (compiler emscripten-mt), where several threads may use the library.
+THREADSAFE=0
+if [ "${EM_FORGE_THREADS:-0}" = "1" ]; then
+    THREADSAFE=1
+fi
+
 SQLITE_FLAGS=(
-    -DSQLITE_THREADSAFE=0
+    -DSQLITE_THREADSAFE=$THREADSAFE
     -DSQLITE_ENABLE_COLUMN_METADATA=1
     -DSQLITE_ENABLE_MATH_FUNCTIONS
     -DSQLITE_OMIT_POPEN

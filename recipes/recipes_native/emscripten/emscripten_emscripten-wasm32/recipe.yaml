@@ -3,7 +3,7 @@ context:
   version: 7.0.5
 
 build:
-  number: 1
+  number: 3
 
 outputs:
   - package:
@@ -22,7 +22,13 @@ outputs:
           - emscripten-abi ==${{ emscripten_abi }} nothreads_*
 
     tests:
-    - script: emcc -v
+    - script:
+      - emcc -v
+      # the no-threads flavor: a -pthread on the command line is removed
+      - echo "int main(void) { return 0; }" > t.c
+      - emcc -pthread -c t.c -o t.o 2>&1 | grep "removed -pthread"
+      # and this compiler refuses to build wasm64
+      - emcc -m64 -c t.c -o t.o 2>&1 | grep "m64 is not allowed with emscripten_emscripten-wasm32"
 
 about:
   homepage: https://emscripten.org

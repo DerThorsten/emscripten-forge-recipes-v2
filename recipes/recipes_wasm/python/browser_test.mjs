@@ -3,7 +3,8 @@
 // emscripten FS (--preload-file, see build_tests.sh).
 import { pythonTests, testCode } from "./python_tests.mjs";
 // written by build_tests.sh: is this a core-only env (no extension outputs)?
-import { coreOnly } from "./test_config.mjs";
+// and the python version (X.Y)
+import { coreOnly, pyVer } from "./test_config.mjs";
 
 function wasmGcSupported() {
   // a module with a wasm-gc struct type
@@ -16,7 +17,7 @@ function wasmGcSupported() {
 
 globalThis.runPythonTests = async function () {
   const Module = await createModule({
-    ENV: { PYTHONHOME: "/", PYTHONPATH: "/lib/python3.14" },
+    ENV: { PYTHONHOME: "/", PYTHONPATH: `/lib/python${pyVer}` },
   });
   const run = (code) => Number(Module.ccall("run_python", "number", ["string"], [code]));
   const results = [];

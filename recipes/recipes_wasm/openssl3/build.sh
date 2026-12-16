@@ -21,6 +21,12 @@ else
 fi
 
 
+# thread support only in the threaded flavor (compiler emscripten-mt)
+THREADS=no-threads
+if [ "${EM_FORGE_THREADS:-0}" = "1" ]; then
+    THREADS=threads
+fi
+
 # is emconfigure in the path!?!?
 # there should be a symlink in 
 # $BUILD_PREFIX/bin/emconfigure -> $BUILD_PREFIX/opt/emsdk/upstream/emscripten/emconfigure
@@ -34,7 +40,7 @@ CFLAGS="-fPIC -fvisibility=hidden $MEM_FLAGS" emconfigure ./Configure $OPENSSL_T
       no-tests \
       no-apps \
       no-module \
-      no-threads \
+      $THREADS \
       no-afalgeng \
       --with-rand-seed=getrandom \
       --openssldir=/etc/ssl \

@@ -1,9 +1,10 @@
 context:
   name: emscripten-core
   version: 7.0.5
+  build_number: 2
 
 build:
-  number: 0
+  number: ${{ build_number }}
 
 outputs:
   - package:
@@ -34,7 +35,17 @@ outputs:
       # compiler packages export it, so every package gets exactly one pin.
 
     tests:
-    - script: emcc -v
+    - script:
+      - emcc -v
+      # patch 0008: flags in EM_FORGE_REMOVE_FLAGS are removed, and reported
+      - echo "int main(void) { return 0; }" > t.c
+      - EM_FORGE_REMOVE_FLAGS="-pthread" emcc -pthread -c t.c -o t.o 2>&1 | grep "removed -pthread"
+      # the two-word form of a setting matches the one-word form in the list
+      - EM_FORGE_REMOVE_FLAGS="-sUSE_PTHREADS=1" emcc -s USE_PTHREADS=1 -c t.c -o t.o 2>&1 | grep "removed -s USE_PTHREADS=1"
+      # flags in EM_FORGE_FORBIDDEN_FLAGS stop the build
+      - EM_FORGE_FORBIDDEN_FLAGS="-m64" emcc -m64 -c t.c -o t.o 2>&1 | grep "m64 is not allowed"
+      # (nothing is removed without the variable: 0 such lines)
+      - emcc -pthread -c t.c -o t.o 2>&1 | grep -c "removed" | grep -x 0
 
   - package:
       name: emscripten-abi
@@ -48,7 +59,13 @@ outputs:
       # One build per value of `emscripten_abi_flavor` in variant.yaml:
       # `nothreads` is exported by the compiler packages, `pthreads` by the
       # emscripten-mt flags packages.
-      string: ${{ emscripten_abi_flavor }}_0
+      string: ${{ emscripten_abi_flavor }}_${{ build_number }}
+      # No threads is the default: the solver avoids the pthreads build unless
+      # asked for it (`emscripten-abi=*=pthreads_*`). Implemented through
+      # track_features: only this package carries it, every compiled package
+      # gets the flavor from its pin on emscripten-abi.
+      variant:
+        down_prioritize_variant: ${{ 1 if emscripten_abi_flavor == "pthreads" else 0 }}
       script:
         - echo "emscripten abi is built."
 
