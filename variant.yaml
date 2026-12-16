@@ -51,6 +51,28 @@ cxx_compiler_version:
     then:
       - 20
 
+python:
+  - 3.14.* *_cp314
+
+python_min:
+  - 3.14
+
+# Static libraries Python is linked against.
+libffi-static:
+  - 3.8
+liblzma-static:
+  - 5
+libopenssl-static:
+  - 3.5
+libuuid-static:
+  - 2
+libzlib-static:
+  - 1.3
+zlib-static:
+  - 1.3
+zstd-static:
+  - 1.6
+
 zip_keys:
   -
     - cxx_compiler_version

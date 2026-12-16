@@ -1,0 +1,43 @@
+context:
+  version: '0.3.3'
+  name: generic-testing
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+source:
+  - path: generic_testing
+    target_directory: generic_testing
+
+
+build:
+  number: 3
+  noarch: python
+  script:  build.sh
+  python:
+      entry_points:
+        - generic-testing = generic_testing.__main__:main
+
+requirements:
+  host:
+    - python =${{ python_min }}
+  run:
+    - python >=${{ python_min }}
+    - llvm-tools >=23.0
+
+tests:
+  - package_contents:
+      files:
+      - site-packages/generic_testing/__init__.py
+      - site-packages/generic_testing/__main__.py
+  - script: python test_check_lib.py
+    files:
+      recipe:
+      - test_check_lib.py
+
+about:
+  license: MIT
+  license_file: LICENSE.txt
+  summary: generic testing of packages
+

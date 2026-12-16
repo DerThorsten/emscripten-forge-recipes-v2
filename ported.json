@@ -1,4 +1,8 @@
 {
+  "recipes/recipes_native/cross-python": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_native/cross-python"
+  },
   "recipes/recipes_native/emscripten/emscripten-core": {
     "commit": "55c12b474670e648894e4a3b6f4b1b14ca7f5139",
     "source": "recipes/recipes_native/emscripten-core"
@@ -10,5 +14,45 @@
   "recipes/recipes_native/emscripten/emscripten_emscripten-wasm64": {
     "commit": "55c12b474670e648894e4a3b6f4b1b14ca7f5139",
     "source": "recipes/recipes_native/emscripten_emscripten-wasm64"
+  },
+  "recipes/recipes_native/generic-testing": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_native/generic-testing"
+  },
+  "recipes/recipes_wasm/bzip2": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/bzip2"
+  },
+  "recipes/recipes_wasm/libffi": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/libffi"
+  },
+  "recipes/recipes_wasm/liblzma": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/liblzma"
+  },
+  "recipes/recipes_wasm/libuuid": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/libuuid"
+  },
+  "recipes/recipes_wasm/openssl3": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/openssl3"
+  },
+  "recipes/recipes_wasm/python": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/python"
+  },
+  "recipes/recipes_wasm/sqlite": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/sqlite"
+  },
+  "recipes/recipes_wasm/zlib": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/zlib"
+  },
+  "recipes/recipes_wasm/zstd": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/zstd"
   }
 }
