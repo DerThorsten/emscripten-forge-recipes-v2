@@ -51,6 +51,8 @@ Run from the repo root; `pixi run emforge --help` is the reference.
   python or `emscripten-core`, and never pin it by hand in a recipe.
 - A ported recipe keeps its changes from the old repo flowing in through
   `emforge port update`; do not re-copy files by hand.
+- Every recipe in `recipes/recipes_native/` must build for both linux-64 and
+  osx-arm64 (or be `noarch`). No platform skips: wasm recipes must be buildable on either machine.
 - A package that only works on wasm is not `noarch`, even if it is pure Python.
   Build it per wasm platform. `noarch` is only for packages usable on any platform.
 - Do all work through `pixi run emforge ...` (planned). Do not call

@@ -3,6 +3,10 @@ name: Publish packages
 # Builds the recipes that changed and uploads the packages to the prefix.dev
 # channel. Registered as trusted publisher on prefix.dev (no API key needed).
 # All logic is in emforge; this file only calls it.
+#
+# Who uploads what, so nothing is uploaded twice:
+#   linux: emscripten-wasm32, emscripten-wasm64, noarch and linux-64
+#   macos: osx-arm64 only; the job only starts if a native package changed
 
 on:
   push:
@@ -17,32 +21,57 @@ on:
 
 permissions:
   contents: read
-  id-token: write
+
+env:
+  SINCE: ${{ inputs.since || github.event.before }}
 
 jobs:
-  publish:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # Linux builds everything and uploads wasm, noarch and linux-64 packages.
-          - os: ubuntu-latest
-            build_args: ""
-            upload_subdirs: ""
-          # macOS only builds and uploads the native packages.
-          - os: macos-latest
-            build_args: --platform native
-            upload_subdirs: osx-arm64
-    runs-on: ${{ matrix.os }}
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      macos: ${{ steps.plan.outputs.macos }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: prefix-dev/setup-pixi@v0.11.3
+      - name: Is a macOS build needed?
+        id: plan
+        # true if a changed native recipe produces a package that is not noarch
+        run: |
+          pixi run emforge build --since "$SINCE" --platform native --dry-run --json > plan.json
+          echo "macos=$(jq '.platforms - ["noarch"] != []' plan.json)" >> "$GITHUB_OUTPUT"
+
+  linux:
+    runs-on: ubuntu-latest
     environment: upload
-    env:
-      SINCE: ${{ inputs.since || github.event.before }}
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: prefix-dev/setup-pixi@v0.11.3
       - name: Build changed recipes
-        run: pixi run emforge build --since "$SINCE" --extra=--skip-existing=all ${{ matrix.build_args }}
+        run: pixi run emforge build --since "$SINCE" --extra=--skip-existing=all
       - name: Upload packages
-        run: pixi run emforge upload --attestation ${{ matrix.upload_subdirs }}
+        run: pixi run emforge upload --attestation
+
+  macos:
+    needs: plan
+    if: needs.plan.outputs.macos == 'true'
+    runs-on: macos-latest
+    environment: upload
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: prefix-dev/setup-pixi@v0.11.3
+      - name: Build changed native recipes
+        run: pixi run emforge build --since "$SINCE" --platform native --extra=--skip-existing=all
+      - name: Upload packages
+        run: pixi run emforge upload --attestation osx-arm64

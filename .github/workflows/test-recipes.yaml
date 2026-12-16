@@ -2,6 +2,7 @@ name: Test recipes
 
 # Lints the repo and builds (and tests) the recipes a pull request changes.
 # Never uploads. All logic is in emforge; this file only calls it.
+# The macOS job only starts if a native package changed.
 
 on:
   pull_request:
@@ -9,17 +10,14 @@ on:
 permissions:
   contents: read
 
+env:
+  SINCE: origin/${{ github.base_ref }}
+
 jobs:
-  test:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-latest
-            build_args: ""
-          - os: macos-latest
-            build_args: --platform native
-    runs-on: ${{ matrix.os }}
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      macos: ${{ steps.plan.outputs.macos }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -27,5 +25,31 @@ jobs:
       - uses: prefix-dev/setup-pixi@v0.11.3
       - name: Lint
         run: pixi run emforge lint
+      - name: Is a macOS build needed?
+        id: plan
+        # true if a changed native recipe produces a package that is not noarch
+        run: |
+          pixi run emforge build --since "$SINCE" --platform native --dry-run --json > plan.json
+          echo "macos=$(jq '.platforms - ["noarch"] != []' plan.json)" >> "$GITHUB_OUTPUT"
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: prefix-dev/setup-pixi@v0.11.3
       - name: Build changed recipes
-        run: pixi run emforge build --since "origin/${{ github.base_ref }}" ${{ matrix.build_args }}
+        run: pixi run emforge build --since "$SINCE"
+
+  macos:
+    needs: plan
+    if: needs.plan.outputs.macos == 'true'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: prefix-dev/setup-pixi@v0.11.3
+      - name: Build changed native recipes
+        run: pixi run emforge build --since "$SINCE" --platform native
