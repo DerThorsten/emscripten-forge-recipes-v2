@@ -27,10 +27,10 @@ symbol.
  1 file changed, 6 insertions(+)
 
 diff --git a/src/lib/libdylink.js b/src/lib/libdylink.js
-index 5cb86ee25..348a78af9 100644
+index df12d9b..3f84b14 100644
 --- a/src/lib/libdylink.js
 +++ b/src/lib/libdylink.js
-@@ -340,6 +340,9 @@ var LibraryDylink = {
+@@ -423,6 +423,9 @@ var LibraryDylink = {
            entry.value = {{{ to64(0) }}};
            continue;
          }
@@ -40,16 +40,16 @@ index 5cb86ee25..348a78af9 100644
  #if ASSERTIONS
          assert(value, `undefined symbol '${symName}'. perhaps a side module was not linked in? if this global was expected to arrive from a system library, try to build the MAIN_MODULE with EMCC_FORCE_STDLIBS=1 in the environment`);
  #endif
-@@ -784,6 +787,9 @@ var LibraryDylink = {
-             var resolved;
-             stubs[prop] = (...args) => {
-               resolved ||= resolveSymbol(prop);
-+              if (!resolved) {
-+                throw new Error(`Dynamic linking error: cannot resolve symbol ${prop}`);
-+              }
-               return resolved(...args);
-             };
-           }
--- 
+@@ -921,6 +924,9 @@ var LibraryDylink = {
+           var resolved;
+           stubs[prop] = (...args) => {
+             resolved ||= resolveSymbol(prop);
++            if (!resolved) {
++              throw new Error(`Dynamic linking error: cannot resolve symbol ${prop}`);
++            }
+             return resolved(...args);
+           };
+         }
+--
 2.43.0
 

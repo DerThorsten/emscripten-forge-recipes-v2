@@ -1,10 +1,9 @@
 context:
   name: emscripten-core
-  version: 6.0.8
-  abi_version: 6.0.8
+  version: 7.0.5
 
 build:
-  number: 4
+  number: 0
 
 outputs:
   - package:
@@ -31,16 +30,16 @@ outputs:
       run:
         - python >=3.13
         - nodejs >=22
-      run_exports:
-        strong:
-          - ${{ pin_subpackage('emscripten-abi', lower_bound='x', upper_bound='x') }}
+      # No emscripten-abi run export here: only the emscripten_emscripten-wasm*
+      # compiler packages export it, so every package gets exactly one pin.
 
     tests:
     - script: emcc -v
 
   - package:
       name: emscripten-abi
-      version: ${{ abi_version }}
+      # From variant.yaml: the emscripten version that introduced this ABI.
+      version: ${{ emscripten_abi }}
 
     build:
       noarch: generic

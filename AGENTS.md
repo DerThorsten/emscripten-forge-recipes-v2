@@ -14,10 +14,28 @@ Status: early rewrite. If something below says "planned", it does not exist yet.
 - Uploads happen only from `.github/workflows/publish-packages.yaml`, via
   prefix.dev trusted publishing (no API key).
 
-## Layout (planned)
+## Commands
 
+Run from the repo root; `pixi run emforge --help` is the reference.
+
+- `pixi run emforge list`: every package the recipes produce.
+- `pixi run emforge build <name> --dry-run`: show the build commands; without
+  `--dry-run` it builds into `output/`.
+- `pixi run emforge lint`: check the repo rules; run it before every commit.
+- `pixi run emforge dependents <name>`: what to rebuild after `<name>` changed.
+- `pixi run emforge port status`: ported recipes that changed in the old repo,
+  and old recipes not ported yet. Needs a checkout of the old
+  `emscripten-forge/recipes` repo at `../recipes` with the `upstream` remote fetched.
+- `pixi run emforge port add <old folder> --to <new folder>` and
+  `pixi run emforge port update --all`: copy a recipe, merge later old-repo fixes.
+
+## Layout
+
+- `emforge.toml`: channels, upload channel, recipe folders and their platforms,
+  and where the old repo is.
+- `ported.json`: written by `emforge port`; never edit by hand.
 - `recipes/recipes_native/`: packages that run on the build machine (compilers, cross tools, testers).
-- `recipes/recipes_wasm/`: packages for the wasm platforms.
+- `recipes/recipes_wasm/`: packages for the wasm platforms (planned, empty so far).
 - Recipes can be nested at any depth, e.g. `recipes_wasm/python/python3.14/recipe.yaml`.
   A recipe is a folder with a `recipe.yaml`; its identity is the package name in
   the rendered recipe, not the folder name.
@@ -25,9 +43,14 @@ Status: early rewrite. If something below says "planned", it does not exist yet.
 
 ## Rules
 
-- Emscripten ABI: wasm packages are pinned through the `emscripten-abi` package
-  (planned). Its version is the emscripten release that introduced that ABI and
-  only changes on a real break. Never pin the emscripten compiler version directly.
+- Emscripten ABI: packages with compiled code are pinned through the
+  `emscripten-abi` package. Its version is `emscripten_abi` in `variant.yaml`:
+  the emscripten release that introduced that ABI; it only changes on a real
+  break. Only compiler packages (`emscripten_emscripten-wasm32/64`) run-export
+  it. Run exports are not transitive, so do not add the export to cross-python,
+  python or `emscripten-core`, and never pin it by hand in a recipe.
+- A ported recipe keeps its changes from the old repo flowing in through
+  `emforge port update`; do not re-copy files by hand.
 - A package that only works on wasm is not `noarch`, even if it is pure Python.
   Build it per wasm platform. `noarch` is only for packages usable on any platform.
 - Do all work through `pixi run emforge ...` (planned). Do not call
