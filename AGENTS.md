@@ -58,6 +58,12 @@ Run from the repo root; `pixi run emforge --help` is the reference.
   changes. A recipe opts out with `build: skip: c_compiler == "emscripten-mt"`;
   a header-only recipe that uses the compiler also ignores the `emscripten-abi`
   run export, so its one build fits both flavors.
+- While the channel is in development (`7x-experimental`): when a build on the
+  channel is replaced by a newer one, delete the old file. Run the workflow
+  `publish-packages.yaml` by hand with the `delete` input
+  (`<platform folder>/<file name>`, space separated); it calls `emforge delete`.
+  This ends when the channel is used for real: the delete job and the delete
+  right of the trusted publisher are removed then.
 - A ported recipe keeps its changes from the old repo flowing in through
   `emforge port update`; do not re-copy files by hand.
 - Every recipe in `recipes/recipes_native/` must build for both linux-64 and

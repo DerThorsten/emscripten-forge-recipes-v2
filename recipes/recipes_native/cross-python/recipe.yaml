@@ -20,7 +20,9 @@ outputs:
         - emscripten-core
         - rsync
         - sed
-        - python =3.14
+        # no version: the build python must be the one of the host python,
+        # recipes get that from the `python` pin in variant.yaml
+        - python
         - setuptools
         - pip
     tests:
@@ -43,7 +45,9 @@ outputs:
         - emscripten-core
         - rsync
         - sed
-        - python =3.14
+        # no version: the build python must be the one of the host python,
+        # recipes get that from the `python` pin in variant.yaml
+        - python
         - setuptools
         - pip
 

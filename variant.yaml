@@ -7,10 +7,22 @@
 emscripten_abi:
   - 7.0.5
 
+# The flavors of that ABI; packages of different flavors cannot be mixed.
+# Only the emscripten-abi package itself is built once per flavor.
+emscripten_abi_flavor:
+  - nothreads
+  - pthreads
+
+# `emscripten-mt` is the threaded flavor: the same compiler plus -pthread (see
+# recipes/recipes_native/emscripten/emscripten-mt). Every recipe that uses
+# ${{ compiler('c') }} is built once per entry here.
+# The threaded flavor is switched off until the threaded Python is ported:
+# uncomment `emscripten-mt` here and in cxx_compiler to switch it on.
 c_compiler:
   - if: emscripten
     then:
       - emscripten
+      # - emscripten-mt
   - if: linux
     then:
       - gcc
@@ -22,6 +34,7 @@ cxx_compiler:
   - if: emscripten
     then:
       - emscripten
+      # - emscripten-mt
   - if: linux
     then:
       - gxx
@@ -77,3 +90,6 @@ zip_keys:
   -
     - cxx_compiler_version
     - c_compiler_version
+  -
+    - cxx_compiler
+    - c_compiler

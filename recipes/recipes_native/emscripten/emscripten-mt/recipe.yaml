@@ -1,0 +1,54 @@
+# The threaded ABI flavor. Not a second compiler: a package that depends on the
+# normal compiler, adds -pthread through an activation script, and exports the
+# `pthreads` flavor of emscripten-abi instead of `nothreads`.
+#
+# It carries a compiler name, so `c_compiler: emscripten-mt` in variant.yaml
+# makes `${{ compiler('c') }}` pick it; recipes do not change.
+context:
+  version: 7.0.5
+
+build:
+  number: 1
+
+outputs:
+  - package:
+      name: emscripten-mt_emscripten-wasm32
+      version: ${{ version }}
+    build:
+      noarch: generic
+      script:
+        - mkdir -p $PREFIX/etc/conda/activate.d
+        - cp $RECIPE_DIR/activate.sh $PREFIX/etc/conda/activate.d/activate_z-emscripten-mt.sh
+    requirements:
+      run:
+        - emscripten_emscripten-wasm32 ==${{ version }}
+      run_exports:
+        strong:
+          - emscripten-abi ==${{ emscripten_abi }} pthreads_*
+    tests:
+      - script: echo "$EMCC_CFLAGS" | grep -e -pthread
+
+  - package:
+      name: emscripten-mt_emscripten-wasm64
+      version: ${{ version }}
+    build:
+      noarch: generic
+      script:
+        - mkdir -p $PREFIX/etc/conda/activate.d
+        - cp $RECIPE_DIR/activate.sh $PREFIX/etc/conda/activate.d/activate_z-emscripten-mt.sh
+    requirements:
+      run:
+        - emscripten_emscripten-wasm64 ==${{ version }}
+      run_exports:
+        strong:
+          - emscripten-abi ==${{ emscripten_abi }} pthreads_*
+    tests:
+      - script: echo "$EMCC_CFLAGS" | grep -e -pthread
+
+about:
+  summary: Threaded flavor of the emscripten compiler packages (adds -pthread)
+  license: MIT
+
+extra:
+  recipe-maintainers:
+    - DerThorsten

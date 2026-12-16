@@ -16,7 +16,7 @@
     "source": "recipes/recipes_native/emscripten_emscripten-wasm64"
   },
   "recipes/recipes_native/generic-testing": {
-    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "commit": "8112006dfa44506c445ee4a76459c7deedb4c1cc",
     "source": "recipes/recipes_native/generic-testing"
   },
   "recipes/recipes_wasm/bzip2": {
@@ -40,11 +40,11 @@
     "source": "recipes/recipes_wasm/openssl3"
   },
   "recipes/recipes_wasm/python": {
-    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "commit": "8112006dfa44506c445ee4a76459c7deedb4c1cc",
     "source": "recipes/recipes_wasm/python"
   },
   "recipes/recipes_wasm/sqlite": {
-    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "commit": "8112006dfa44506c445ee4a76459c7deedb4c1cc",
     "source": "recipes/recipes_wasm/sqlite"
   },
   "recipes/recipes_wasm/zlib": {

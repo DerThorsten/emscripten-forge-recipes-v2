@@ -5,7 +5,7 @@ import json
 import subprocess
 import re
 
-from .check_lib import check_lib,run_llvm_readobj
+from .check_lib import check_lib, run_llvm_readobj, threaded_parts
 
 
 
@@ -13,10 +13,6 @@ def is_wasmish(file_path):
     # use llvm-readobj to check if the file is a shared library
     output = run_llvm_readobj(file_path, "-h")
     return "Format: WASM" in output
-
-def is_archive(file_path):
-    with open(file_path, "rb") as f:
-        return f.read(8) == b"!<arch>\n"
 
 def per_file_test(file_path, arch, allow_pthread):
 
@@ -29,8 +25,7 @@ def per_file_test(file_path, arch, allow_pthread):
 
     # do somewhat elaborate checks for libraries and 
     # shared libraries
-    if str(file_path).endswith(".so") or (
-            str(file_path).endswith(".a") and is_archive(file_path)):
+    if str(file_path).endswith((".a", ".so")):
         check_lib(file_path, arch, allow_pthread)
 
     # we disallow versioned shared libraries, e.g. libfoo.so.1.2.3, 
@@ -69,6 +64,9 @@ def generic_testing(pkg_name, pkg_version, pkg_bld_str, arch, allow_pthread):
 
     files = pkg_meta.get("files", [])
 
+    # the threaded flavor may use pthreads; the flavor is the build string of the pin
+    if any(d.split()[0] == "emscripten-abi" and "pthreads" in d for d in pkg_meta.get("depends", [])):
+        allow_pthread = True
 
     # run per-file tests
     for f in files:
@@ -76,11 +74,25 @@ def generic_testing(pkg_name, pkg_version, pkg_bld_str, arch, allow_pthread):
         per_file_test(path, arch, allow_pthread)
 
     check_abi_pin(pkg_meta, [prefix / f for f in files])
+    check_python_abi_pin(pkg_meta)
+
+
+def check_python_abi_pin(pkg_meta):
+    """A wasm package that depends on python must also depend on python_abi.
+
+    The pin comes from the run export of `python` (and python-dev); it is
+    missing when the recipe has python only in `run`, not in `host`.
+    """
+    names = {d.split()[0] for d in pkg_meta.get("depends", [])}
+    own = pkg_meta.get("name", "")
+    if "python" in names and "python_abi" not in names and not own.startswith("python"):
+        print("Error: package depends on python but not on python_abi; "
+              "add `python` to the host requirements so its run export applies")
+        sys.exit(1)
 
 
 def is_compiled(file_path):
-    name = str(file_path)
-    return name.endswith((".so", ".wasm", ".o")) or (name.endswith(".a") and is_archive(file_path))
+    return str(file_path).endswith((".so", ".a", ".wasm", ".o"))
 
 
 def check_abi_pin(pkg_meta, paths):
@@ -99,3 +111,14 @@ def check_abi_pin(pkg_meta, paths):
     if pins and not compiled:
         print(f"Warning: package has no compiled files but depends on {pins[0]}; "
               "if it is header-only, ignore the emscripten-abi run export")
+    if not compiled:
+        return
+
+    # The flavor in the pin must match how the files were compiled. The
+    # `nothreads` direction is check_no_threads (per file, above); here: a
+    # package pinned to `pthreads` must really be compiled with -pthread.
+    libs = [p for p in compiled if str(p).endswith((".a", ".so"))]
+    if "pthreads" in pins[0] and libs and not any(threaded_parts(p) for p in libs):
+        print(f"Error: package is pinned to {pins[0]} but no library was compiled with -pthread; "
+              "the build did not use the flags of the emscripten-mt compiler package")
+        sys.exit(1)

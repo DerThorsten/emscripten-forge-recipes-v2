@@ -84,6 +84,29 @@ int main() {
     std::cout << "Decompression context created successfully" << std::endl;
     ZSTD_freeDCtx(dctx);
     
+#ifdef TEST_THREADS
+    // Test 5: compression with worker threads (threaded flavor only)
+    {
+        std::vector<char> input(4 << 20);
+        for (size_t i = 0; i < input.size(); ++i) input[i] = static_cast<char>((i * 31) % 97);
+        std::vector<char> out(ZSTD_compressBound(input.size()));
+        ZSTD_CCtx* mt = ZSTD_createCCtx();
+        size_t r = ZSTD_CCtx_setParameter(mt, ZSTD_c_nbWorkers, 2);
+        if (ZSTD_isError(r)) {
+            std::cerr << "Library has no multi-threading: " << ZSTD_getErrorName(r) << std::endl;
+            return 1;
+        }
+        size_t n = ZSTD_compress2(mt, out.data(), out.size(), input.data(), input.size());
+        ZSTD_freeCCtx(mt);
+        std::vector<char> back(input.size());
+        if (ZSTD_isError(n) || ZSTD_decompress(back.data(), back.size(), out.data(), n) != input.size() || back != input) {
+            std::cerr << "Multi-threaded round trip failed" << std::endl;
+            return 1;
+        }
+        std::cout << "Compressed " << input.size() << " bytes with 2 worker threads to " << n << std::endl;
+    }
+#endif
+
     std::cout << "\nAll tests passed!" << std::endl;
     return 0;
 }

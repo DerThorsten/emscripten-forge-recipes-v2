@@ -4,10 +4,16 @@ set -ex
 
 cd build/meson
 
+# multi-threaded compression only in the threaded flavor (compiler emscripten-mt)
+MULTI_THREAD=disabled
+if [ "${EM_FORGE_THREADS:-0}" = "1" ]; then
+  MULTI_THREAD=enabled
+fi
+
 meson setup \
   -Dbin_programs=true \
   -Dbin_contrib=true \
-  -Dmulti_thread=disabled \
+  -Dmulti_thread=$MULTI_THREAD \
   -Dzlib=disabled \
   -Dlzma=disabled \
   -Dlz4=disabled \
