@@ -74,3 +74,28 @@ def generic_testing(pkg_name, pkg_version, pkg_bld_str, arch, allow_pthread):
     for f in files:
         path = prefix / f
         per_file_test(path, arch, allow_pthread)
+
+    check_abi_pin(pkg_meta, [prefix / f for f in files])
+
+
+def is_compiled(file_path):
+    name = str(file_path)
+    return name.endswith((".so", ".wasm", ".o")) or (name.endswith(".a") and is_archive(file_path))
+
+
+def check_abi_pin(pkg_meta, paths):
+    """A package with compiled files must depend on exactly one emscripten-abi.
+
+    The pin comes from the run export of the compiler package; it carries the
+    ABI version and the flavor (nothreads / pthreads), see the emscripten-abi package.
+    """
+    pins = [d for d in pkg_meta.get("depends", []) if d.split()[0] == "emscripten-abi"]
+    compiled = [p for p in paths if is_compiled(p)]
+    if compiled and len(pins) != 1:
+        print(f"Error: package has compiled files (e.g. {compiled[0]}) and needs exactly one "
+              f"emscripten-abi dependency, but has: {pins or 'none'}. "
+              "Use ${{ compiler('c') }} in the build requirements; do not pin it by hand.")
+        sys.exit(1)
+    if pins and not compiled:
+        print(f"Warning: package has no compiled files but depends on {pins[0]}; "
+              "if it is header-only, ignore the emscripten-abi run export")

@@ -43,6 +43,11 @@ outputs:
 
     build:
       noarch: generic
+      # The build string is the ABI flavor. Packages of different flavors must
+      # not be mixed, and only one build of this package fits in an environment.
+      # `nothreads`: compiled without -pthread. A later `pthreads` flavor is
+      # exported by a separate flags package (see AGENTS.md).
+      string: nothreads_0
       script:
         - echo "emscripten abi is built."
 

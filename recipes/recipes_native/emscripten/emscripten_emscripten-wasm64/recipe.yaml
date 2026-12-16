@@ -3,7 +3,7 @@ context:
   version: 7.0.5
 
 build:
-  number: 0
+  number: 1
 
 outputs:
   - package:
@@ -19,7 +19,8 @@ outputs:
         - emscripten-core == ${{ version }}
       run_exports:
         strong:
-          - emscripten-abi == ${{ emscripten_abi }}
+          # version = ABI, build string = flavor (see the emscripten-abi package)
+          - emscripten-abi ==${{ emscripten_abi }} nothreads_*
 
     tests:
     - script: emcc -v

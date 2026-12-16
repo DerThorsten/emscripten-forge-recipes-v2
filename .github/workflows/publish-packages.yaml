@@ -18,6 +18,11 @@ on:
       since:
         description: Build the recipes that changed between this git ref and HEAD
         default: HEAD~1
+      delete:
+        description: >-
+          Instead of building: permanently delete these files from the channel,
+          e.g. "noarch/foo-1.0-h123_0.conda linux-64/bar-2.0-h456_1.conda"
+        default: ""
 
 permissions:
   contents: read
@@ -26,7 +31,25 @@ env:
   SINCE: ${{ inputs.since || github.event.before }}
 
 jobs:
+  # Development only: remove this job and the `delete` input (and the delete
+  # right of the trusted publisher on prefix.dev) before the channel is used.
+  delete:
+    if: inputs.delete != ''
+    runs-on: ubuntu-latest
+    environment: upload
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PACKAGES: ${{ inputs.delete }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: prefix-dev/setup-pixi@v0.11.3
+      - name: Delete packages
+        run: pixi run emforge delete $PACKAGES
+
   plan:
+    if: inputs.delete == ''
     runs-on: ubuntu-latest
     outputs:
       macos: ${{ steps.plan.outputs.macos }}
@@ -43,6 +66,7 @@ jobs:
           echo "macos=$(jq '.platforms - ["noarch"] != []' plan.json)" >> "$GITHUB_OUTPUT"
 
   linux:
+    if: inputs.delete == ''
     runs-on: ubuntu-latest
     environment: upload
     permissions:

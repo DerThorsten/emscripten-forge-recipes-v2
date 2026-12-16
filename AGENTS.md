@@ -49,6 +49,15 @@ Run from the repo root; `pixi run emforge --help` is the reference.
   break. Only compiler packages (`emscripten_emscripten-wasm32/64`) run-export
   it. Run exports are not transitive, so do not add the export to cross-python,
   python or `emscripten-core`, and never pin it by hand in a recipe.
+- ABI flavor: the build string of `emscripten-abi` names the flavor; today only
+  `nothreads`. The compilers export `emscripten-abi ==<abi> nothreads_*`, so
+  flavors can never be mixed in one environment. Planned for threads: a flags
+  package `emscripten-mt_emscripten-wasm32/64` (depends on the compiler, adds
+  `-pthread`, exports `pthreads_*`), switched on with
+  `c_compiler: [emscripten, emscripten-mt]` in `variant.yaml`; no recipe
+  changes. A recipe opts out with `build: skip: c_compiler == "emscripten-mt"`;
+  a header-only recipe that uses the compiler also ignores the `emscripten-abi`
+  run export, so its one build fits both flavors.
 - A ported recipe keeps its changes from the old repo flowing in through
   `emforge port update`; do not re-copy files by hand.
 - Every recipe in `recipes/recipes_native/` must build for both linux-64 and
