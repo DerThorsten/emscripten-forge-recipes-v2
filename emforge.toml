@@ -2,7 +2,7 @@
 
 # In priority order: our channel first, so our packages win over conda-forge.
 channels = ["https://prefix.dev/emscripten-forge/7x-experimental", "conda-forge"]
-upload_channel = "7x-experimental"
+upload_channel = "emscripten-forge/7x-experimental"
 variant_config = "variant.yaml"
 
 # Built for the machine that runs the build (compilers, cross tools, testers).
