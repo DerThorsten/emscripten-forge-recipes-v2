@@ -11,10 +11,11 @@ cyclopts = ">=5"
 networkx = ">=3"
 git = "*"
 
-# The tooling, from a checkout next to this repo. To be replaced by a git
-# reference once the tooling repo is published, so CI can install it.
+# The tooling, pinned to a commit. To try a tooling branch, point `rev` at it
+# in a pull request. For local work on both repos use instead:
+#   emforge = { path = "../emscripten-forge-tooling-v2", editable = true }
 [pypi-dependencies]
-emforge = { path = "../emscripten-forge-tooling-v2", editable = true }
+emforge = { git = "https://github.com/DerThorsten/emscripten-forge-tooling-v2.git", rev = "8283778763e3143f234047a02e0f30fedb93bdff" }
 
 [tasks]
 emforge = "emforge"

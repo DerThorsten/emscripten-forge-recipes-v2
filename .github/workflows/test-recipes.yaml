@@ -1,0 +1,31 @@
+name: Test recipes
+
+# Lints the repo and builds (and tests) the recipes a pull request changes.
+# Never uploads. All logic is in emforge; this file only calls it.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            build_args: ""
+          - os: macos-latest
+            build_args: --platform native
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: prefix-dev/setup-pixi@v0.11.3
+      - name: Lint
+        run: pixi run emforge lint
+      - name: Build changed recipes
+        run: pixi run emforge build --since "origin/${{ github.base_ref }}" ${{ matrix.build_args }}
