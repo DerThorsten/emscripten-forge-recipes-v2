@@ -1,0 +1,218 @@
+context:
+  version: 7.0.0
+  name: pyjs
+  build_number: 2
+
+source:
+  url: https://github.com/emscripten-forge/pyjs/archive/refs/tags/${{ version }}.tar.gz
+  sha256: 1f1fd204cc3829056a037d3d9738734c066e0faa1481b0dc1ca22906ae691244
+  patches:
+  - patches/0001-system-expat-and-mpdec.patch
+  # (threaded flavor; pyjs branch threads2)
+  - patches/0002-decode-strings-from-shared-memory.patch
+build:
+  number: ${{ build_number }}
+
+outputs:
+- staging:
+    name: pyjs-build
+
+  build:
+    script: ./build_all.sh
+  requirements:
+    build:
+    - ${{ compiler("c") }}
+    - ${{ compiler("cxx") }}
+    - cmake
+    - make
+    # bundles src/js (TypeScript) into libpyjs
+    - esbuild
+    host:
+    # `python`: one build per Python version of variant.yaml; python-dev pins
+    # libpython-static (and with it libexpat / libmpdec) to the same build
+    - python
+    - python-dev
+    # headers + sources, compiled into libpyjs
+    - nanobind
+    # archive extraction in the runtime (src/extract.cpp)
+    - libarchive-static
+    # the static libraries the runtime links from $PREFIX/lib
+    # (not sqlite / openssl / lzma: here they are in the side modules of
+    # python-sqlite3 / python-ssl / python-lzma, not in libpython)
+    - libbzip2-static
+    - libzlib-static
+    - libffi-static
+    - zstd-static
+
+
+# the runtime (pyjs_runtime_browser.{js,mjs,wasm}) of THIS architecture,
+# alone: a page needs only this, the JavaScript (pyjs-npm) and its packages,
+# not the static library. .mjs: the ES module the JavaScript of pyjs-npm
+# imports (as in the npm package), .js: the classic script
+- package:
+    name: pyjs-runtime
+    version: ${{ version }}
+  inherit: pyjs-build
+
+  build:
+    script: echo "nothing to do here, we take all content from the pyjs-build package"
+    files:
+      include:
+      - lib_js/pyjs/pyjs_runtime_browser.*
+  requirements:
+    host:
+    # (`python` in host: the run export pins the package to its Python)
+    - python
+    - libpython-static
+    # (the python linked into the runtime; a constraint only, so the runtime
+    # does not pull in the static library)
+    run_constraints:
+    - ${{ pin_compatible("libpython-static", lower_bound="x.x.x", upper_bound="x.x.x") }}
+  tests:
+    - package_contents:
+        strict: false
+        files:
+          - lib_js/pyjs/pyjs_runtime_browser.js
+          - lib_js/pyjs/pyjs_runtime_browser.mjs
+          - lib_js/pyjs/pyjs_runtime_browser.wasm
+    - script: generic-testing
+      requirements:
+        build:
+        - generic-testing
+
+
+# libpyjs + header + cmake config (who links it builds a runtime of their own;
+# pyjs' runtime is pyjs-runtime)
+- package:
+    name: libpyjs-static
+    version: ${{ version }}
+  inherit: pyjs-build
+
+  build:
+    script: echo "nothing to do here, we take all content from the pyjs-build package"
+    files:
+      exclude:
+      - "**/*.py"
+      - lib_js/pyjs/pyjs_runtime_browser.*
+  requirements:
+    host:
+    - python
+    - libpython-static
+    run:
+    - ${{ pin_compatible("libpython-static", lower_bound="x.x.x", upper_bound="x.x.x") }}
+    run_exports:
+      - ${{ pin_subpackage('pyjs', exact=True) }}
+  tests:
+    - package_contents:
+        strict: false
+        files:
+          - lib/libpyjs.a
+          - include/pyjs/pyjs.h
+          - lib/cmake/pyjs/pyjsConfig.cmake
+          - lib/cmake/pyjs/pyjsTargets.cmake
+    - script: generic-testing
+      requirements:
+        build:
+        - generic-testing
+
+
+# the python module
+- package:
+    name: pyjs # the run-time package
+    version: ${{ version }}
+  inherit: pyjs-build
+
+  build:
+    script: echo "nothing to do here, we take all content from the pyjs-build package"
+    files:
+      include:
+      - "**/*.py"
+
+  requirements:
+    host:
+    - python
+    run:
+    - python
+
+  tests:
+    - package_contents:
+        strict: false
+        files:
+          - lib/python*/site-packages/pyjs/__init__.py
+          - lib/python*/site-packages/pyjs/core.py
+
+
+# The JavaScript of the pyjs npm package (lib_js/pyjs/npm: dist/ + package.json
+# + LICENSE), no runtime and no wasm: whoever has a conda env with pyjs-dev
+# (pyjs-code-runner) serves the runtime of pyjs-runtime + the packed env as
+# `assetsUrl` and drives them with this JavaScript.
+# Plain JavaScript (esbuild of npm/src), the same in the wasm32 and the wasm64
+# build; still built per architecture (no noarch), like the other outputs.
+# No compiler in its requirements: it must not get emscripten's run_exports.
+# No generic-testing either: it checks binaries, of which there are none here.
+- package:
+    name: pyjs-npm
+    version: ${{ version }}
+
+  build:
+    script:
+    - cd npm
+    # (the build tooling of npm/package-lock.json: esbuild, mambajs, ...)
+    - npm ci --no-audit --no-fund
+    - node build.mjs --js-only --out $PREFIX/lib_js/pyjs/npm
+  requirements:
+    build:
+    - nodejs
+  tests:
+    - package_contents:
+        strict: false
+        files:
+          - lib_js/pyjs/npm/dist/index.js
+          - lib_js/pyjs/npm/dist/wasm64.js
+          - lib_js/pyjs/npm/package.json
+
+
+- package:
+    name: pyjs-dev
+    version: ${{ version }}
+
+  requirements:
+    host:
+    - python
+    run:
+    - ${{ pin_subpackage("pyjs", exact=True) }}
+    - ${{ pin_subpackage("libpyjs-static", exact=True) }}
+    - ${{ pin_subpackage("pyjs-runtime", exact=True) }}
+    - ${{ pin_subpackage("pyjs-npm", exact=True) }}
+    run_exports:
+    - ${{ pin_subpackage('pyjs', exact=True) }}
+  tests:
+  # the whole chain in a browser: this env (python + pyjs), its runtime
+  # (pyjs-runtime) and the npm JavaScript (pyjs-npm), put together by
+  # pyjs-code-runner (conda env mode), main thread and worker
+  - script:
+    - playwright install chromium
+    - pyjs_code_runner run script browser-main --conda-env $PREFIX --mount $(pwd):/pyjs_smoke --script smoke_test.py --work-dir /pyjs_smoke --headless --no-async-main
+    - pyjs_code_runner run script browser-worker --conda-env $PREFIX --mount $(pwd):/pyjs_smoke --script smoke_test.py --work-dir /pyjs_smoke --headless --no-async-main
+    requirements:
+      build:
+      - pyjs_code_runner >=4
+      # the node driver and the python API with the same version
+      - playwright 1.62.*
+      - playwright-python 1.62.*
+      run:
+      - python
+    files:
+      recipe:
+      - smoke_test.py
+
+about:
+  license: BSD-3-Clause
+  license_family: BSD
+  license_file: LICENSE
+  summary: pyjs
+
+  homepage: https://github.com/emscripten-forge/pyjs
+extra:
+  recipe-maintainers:
+  - DerThorsten

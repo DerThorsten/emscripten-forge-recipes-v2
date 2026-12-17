@@ -97,8 +97,24 @@ not listed.
 - **publish workflow**: the upload step also runs after a failed build (one
   late failure threw away everything built before it); `emforge upload`
   skips `output/broken`.
+- **pyjs** (7.0.0, from the old repo's `emscripten-6x` branch): `python` and
+  `python-dev` in host instead of `libpython-static` alone. Without `python`
+  the recipe was built for one Python only and nothing pinned the packages to
+  it (`emforge verify` found that). The sqlite, openssl and lzma static
+  libraries are no longer host requirements: here they are in the side
+  modules of `python-sqlite3` / `python-ssl` / `python-lzma`.
+- **pyjs**: patch `0001` links the system `libexpat.a` / `libmpdec.a`
+  (Python no longer ships its own copies); patch `0002` copies bytes out of
+  shared memory before decoding them (a `TextDecoder` refuses a view of
+  shared memory, so the threaded runtime failed on the first string).
 
 ## Known, not fixed yet
+
+- Threaded pyjs builds and passes its smoke test, but starting a Python
+  thread in it is not tested and probably does not work yet: the runtime has
+  no worker pool, is loaded as an ES module (so emscripten does not know the
+  script to start workers from), and the test server of `pyjs_code_runner`
+  does not send the COOP / COEP headers.
 
 - Threaded Python uses the JS call trampoline, not the wasm-gc one (as in
   the old `threads` branch): JSPI stack switching does not work there.

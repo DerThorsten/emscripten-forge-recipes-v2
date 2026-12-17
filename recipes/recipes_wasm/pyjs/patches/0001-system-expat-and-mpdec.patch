@@ -1,0 +1,19 @@
+libexpat.a and libmpdec.a are system libraries here
+
+In this channel python is built against the packages libexpat-static and
+mpdecimal-static: the two libraries are in lib/, not bundled in
+lib/pythonX.Y/static/.
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -162,8 +162,8 @@
+     ${HOST_PREFIX}/lib/libzstd.a
+     ${PYTHON_OPTIONAL_LIBRARIES}
+     ${HOST_PREFIX}/lib/libpython${PY_VERSION}.a
+-    ${HOST_PREFIX}/lib/python${PY_VERSION}/static/libexpat.a
+-    ${HOST_PREFIX}/lib/python${PY_VERSION}/static/libmpdec.a
++    ${HOST_PREFIX}/lib/libexpat.a
++    ${HOST_PREFIX}/lib/libmpdec.a
+     ${HOST_PREFIX}/lib/python${PY_VERSION}/static/libHacl_Hash_BLAKE2.a
+     ${HOST_PREFIX}/lib/python${PY_VERSION}/static/libHacl_Hash_MD5.a
+     ${HOST_PREFIX}/lib/python${PY_VERSION}/static/libHacl_Hash_SHA1.a
