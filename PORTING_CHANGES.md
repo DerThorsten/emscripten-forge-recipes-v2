@@ -138,8 +138,9 @@ not listed.
 - Threaded pyjs: a page that loads it must be cross-origin isolated (COOP /
   COEP headers), and at most 4 Python threads can be started without
   returning to the browser's event loop in between (the worker pool).
-- The numpy and pytest tests ran with pyjs build 2 and `pyjs_code_runner`
-  build 0, not with the later builds.
+- numpy's full test suite (`numpy-tests`) ran with pyjs build 2 and
+  `pyjs_code_runner` build 0; the short numpy and pytest tests also with the
+  later builds.
 
 - Threaded Python uses the JS call trampoline, not the wasm-gc one (as in
   the old `threads` branch): JSPI stack switching does not work there.
