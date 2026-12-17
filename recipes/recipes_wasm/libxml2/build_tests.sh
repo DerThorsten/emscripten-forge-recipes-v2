@@ -5,8 +5,11 @@ set -e
 export CFLAGS="${CFLAGS} ${EM_FORGE_CFLAGS_BASE} -I${PREFIX}/include"
 export LDFLAGS="${LDFLAGS} ${EM_FORGE_LDFLAGS_BASE}"
 
+# (CMAKE_C_FLAGS on the command line: emscripten's toolchain file takes the
+# pointer size from it, wasm64 has -m64 there; it does not see $CFLAGS)
 emcmake cmake -S tests -B build_tests \
     -GNinja \
+    -DCMAKE_C_FLAGS="${CFLAGS}" \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_PREFIX_PATH="${PREFIX}" \
     -Dlibxml2_DIR="${PREFIX}/lib/cmake/libxml2" \
