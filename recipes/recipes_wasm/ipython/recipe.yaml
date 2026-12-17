@@ -1,0 +1,77 @@
+context:
+
+  version: 9.19.1
+
+
+package:
+  name: ipython
+  version: ${{ version }}
+
+source:
+- url: https://pypi.io/packages/source/i/ipython/ipython-${{ version }}.tar.gz
+  sha256: 8d717edbe293adcb1b9fdeaad7ccfb1573f62d91bc10f0ae62604dbf31e6acac
+  patches:
+  - patches/0001-Patch-asyncio-tornado.patch
+
+build:
+  number: 0
+  script: ${PYTHON} -m pip install . --no-deps
+
+  files:
+    exclude:
+    - '**/__pycache__/**'
+    - '**/*.pyc'
+  python:
+    skip_pyc_compilation:
+    - '**/*.py'
+
+requirements:
+  build:
+  - cross-python_${{ target_platform }}
+  - python
+  - pip
+  - setuptools
+  host:
+  - python
+  - python-dev
+  run:
+  # as in ipython's pyproject.toml (pexpect is left out there on emscripten)
+  - python
+  - decorator >=4.3.2
+  - ipython_pygments_lexers >=1.0.0
+  - jedi >=0.18.1
+  - matplotlib-inline >=0.1.5
+  - prompt-toolkit >=3.0.41,<3.1.0
+  - pygments >=2.11.0
+  - stack_data >=0.6.0
+  - traitlets >=5.13.0
+
+tests:
+- script: pytester
+  files:
+    recipe:
+    - test_ipython.py
+  requirements:
+    build:
+    - pytester
+    run:
+    - pytester-run
+
+- script: generic-testing
+  requirements:
+    build:
+    - generic-testing
+about:
+  license: BSD-3-Clause
+  license_family: BSD
+  license_file: LICENSE
+  summary: 'IPython: Productive Interactive Computing'
+  description: |
+    IPython provides a rich architecture for interactive computing with
+    a powerful interactive shell, a kernel for Jupyter, high performance
+    tools for parallel computing, and more.
+  homepage: https://ipython.org
+
+extra:
+  recipe-maintainers:
+  - DerThorsten

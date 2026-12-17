@@ -129,6 +129,68 @@ not listed.
   shebang hack for `cython` is removed, it was not needed.
 - **numpy, pytest**: `python` in host next to `python-dev`, so the package is
   built per Python version.
+- **emscripten-core** (build 4), patch `0009`: when a thread loads a library
+  or looks up a function, the main thread catches up at once. Upstream does
+  that part only in the main thread's event loop; a main thread that runs
+  Python and waits for the thread never gets there (numpy's thread tests hung
+  in the first test).
+- **emscripten-core** (build 5), patch `0010`: a thread that is never joined
+  gave its worker back only through a message read in the main thread's
+  event loop, so the pool ran dry after as many such threads as the pool is
+  large. The main thread now takes those workers back when the pool is empty.
+- **pyjs** (build 5): built from the branch `threads2` of `DerThorsten/pyjs`
+  at a fixed commit instead of the 7.0.0 tarball plus patches (the thread
+  support is not released). The GIL is released while Python is idle, threads
+  have their own asyncio loop (`asyncio.run` in a thread works), `time.sleep`
+  in a thread is the real sleep. The pool is `PTHREAD_POOL_SIZE_STRICT=2`:
+  more threads at the same time than the pool has workers is an error
+  ("can't start new thread"), not a hang.
+- **numpy**: patch `0005` runs numpy's own thread tests in the threaded
+  flavor (they were all skipped on wasm) and skips the three that need a
+  subprocess.
+- **nlohmann_json, xtl, pybind11_json**: header-only, so one build for both
+  ABI flavors (no threaded variant, no `emscripten-abi` pin). `nlohmann_json`
+  no longer asks for `clang`. `pybind11_json` no longer builds per Python
+  version; its `patches/0001-no-bitsize-check.patch` is deleted (it was not
+  applied, and the file was a saved web page, not a patch).
+- **xtl**: the test in the xeus-cpp kernel is off until xeus-cpp is ported.
+- **pyjs** (build 6): no JSPI in the threaded runtime (`pyjs.can_run_sync()`
+  is False). Python calls go through emscripten's JS trampoline there, so a
+  Python stack cannot be suspended; trying it aborted the page.
+- **xeus-python** (0.19.2, build 4): built from the commit of pull request
+  jupyter-xeus/xeus-python#721 (pyjs >= 7), not from a release. `python` in
+  host and build, so there is one build per Python version. The static
+  libraries it links are the ones of this channel's Python (system expat and
+  mpdec, no sqlite / openssl / lzma). Its tests are the `test/wasm` files of
+  the source, plus `xeus_test_threads.py` (Python threads in the kernel).
+- **xeus-python** (threaded flavor): a pool of 4 thread workers, or as many
+  as the page that loads the kernel asks for with the module option
+  `pthreadPoolSize`. `build.sh` rewrites one line of `xpython.js` so the
+  thread workers start from the kernel's own source: a kernel is loaded by a
+  loader and does not know its URL, and this way no loader has to know about
+  threads.
+- **xeus-tester** (build 3): the test server sends COOP / COEP headers; a
+  kernel built with threads is only run in a worker in the browser (not in
+  node, which has no web workers, and not on the page's main thread); a test
+  file that does not finish in `XEUS_TESTER_TIMEOUT` seconds (300) fails
+  with the page's console output instead of waiting forever.
+- **ipython** (9.19.1): pure Python, so no compiler and no ABI flavor. Run
+  dependencies as in its `pyproject.toml` (`jedi` and
+  `ipython_pygments_lexers` were missing, `backcall`, `pickleshare`,
+  `pexpect` and `typing_extensions` are not needed). The patch for asyncio
+  used `traceback` without importing it.
+- **emscripten-core** (build 6): the C libraries that emsdk ships prebuilt
+  (`libc*.a`) are deleted from the package. They are built before our
+  patches are applied, so they never had the changes of `0002`, `0009` and
+  `0010` to the C sources (a threaded program that is not `-fPIC` failed to
+  link: `undefined symbol: _emscripten_thread_is_gone`). emcc builds the
+  ones a build needs from the patched sources, as it always did for the
+  `-fPIC` ones.
+- **pyjs** (build 6): a pool of 4 thread workers instead of "cores + 4", or
+  as many as whoever creates the runtime asks for:
+  `initialize({moduleOptions: {pthreadPoolSize: 16}})`.
+- **pyjs_code_runner** (build 3), patch `0003`: asks for 16 thread workers
+  (numpy's thread tests start 16 threads at the same time).
 
 ## Known, not fixed yet
 
@@ -136,11 +198,26 @@ not listed.
   the old channel.
 
 - Threaded pyjs: a page that loads it must be cross-origin isolated (COOP /
-  COEP headers), and at most 4 Python threads can be started without
-  returning to the browser's event loop in between (the worker pool).
-- numpy's full test suite (`numpy-tests`) ran with pyjs build 2 and
-  `pyjs_code_runner` build 0; the short numpy and pytest tests also with the
-  later builds.
+  COEP headers). At most 4 Python threads (or `pthreadPoolSize`) can be alive
+  at the same time while the main thread does not return to the browser's
+  event loop.
+- Threaded pyjs: when an extension module is imported for the first time
+  inside a thread while other threads run, and the libraries were not
+  preloaded, the program hangs (seen with `numpy.random._bounded_integers` in
+  numpy's `test_parallel_randomstate`). Not understood yet. Import in the
+  main thread first, or preload the libraries.
+- Threaded pyjs: a thread cannot call JavaScript (no `pyjs.js` in threads).
+  `await asyncio.to_thread(...)` from the main loop aborted with build 5;
+  not tested again with build 6.
+- Threaded xeus-python: only tested with the kernel in a worker.
+- A thread that starts a thread needs the main thread's event loop for it
+  (emscripten posts a message); not patched.
+- numpy's full test suite (`numpy-tests`, with pyjs build 6 and
+  `pyjs_code_runner` build 3, in a browser worker with and without preloaded
+  libraries and on the main thread): no failures in either flavor. No
+  threads: 47807 passed, 2122 skipped (Python 3.15: 2136). Threads: 47877
+  passed, 2085 skipped (3.15: 2099). 36 xfailed and 6 xpassed everywhere.
+  What the skipped tests are has not been looked at.
 
 - Threaded Python uses the JS call trampoline, not the wasm-gc one (as in
   the old `threads` branch): JSPI stack switching does not work there.

@@ -1,0 +1,52 @@
+context:
+  version: 0.3.0
+  name: pybind11_json
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+source:
+  url: https://github.com/pybind/${{ name }}/archive/refs/tags/${{ version }}.tar.gz
+  sha256: b439c7a87d41529daca7d1b87111d434e614d31e07691ba0b3a9173b755830a7
+
+build:
+  number: 0
+  # header-only: one build fits both ABI flavors and every python
+  skip: cxx_compiler == "emscripten-mt"
+
+requirements:
+  build:
+  - ${{ compiler("cxx") }}
+  - cmake
+  - ninja
+  # Only for cmake's find_package(pybind11) while the headers are installed:
+  # a fixed python (no build per python version), and pybind11 from the build
+  # environment (the conda-forge package cannot be installed for emscripten).
+  - python 3.14.*
+  - pybind11 >=3
+  host:
+  - nlohmann_json
+  ignore_run_exports:
+    by_name:
+    - emscripten-abi
+
+tests:
+- package_contents:
+    files:
+    - include/pybind11_json/pybind11_json.hpp
+
+about:
+  homepage: https://github.com/pybind/pybind11_json
+  license: BSD-3-Clause
+  license_family: BSD
+  license_file: LICENSE
+  summary: Seamless operability between nlohmann_json and pybind11
+  description: |
+    pybind11_json is an nlohmann::json to pybind11 bridge, it allows you to
+    automatically convert nlohmann::json to py::object and the other way around.
+    Simply include the header, and the automatic conversion will be enabled.
+
+extra:
+  recipe-maintainers:
+  - DerThorsten

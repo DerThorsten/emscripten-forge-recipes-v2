@@ -1,0 +1,47 @@
+context:
+  version: 6.0.1
+
+package:
+  name: xeus-lite-static
+  version: ${{ version }}
+
+source:
+  url: https://github.com/jupyter-xeus/xeus-lite/archive/refs/tags/${{ version }}.tar.gz
+  sha256: 45f948fd651c280bb72f2972839aaeaf777f2b6bff39f23588dd5fa6147e1357
+
+build:
+  number: 0
+
+requirements:
+  build:
+  - ${{ compiler("cxx") }}
+  - cmake
+  - ninja
+  host:
+  - nlohmann_json
+  - xeus >=7,<8
+
+tests:
+- package_contents:
+    files:
+    - lib/libxeus-lite.a
+- script:
+  - generic-testing
+  requirements:
+    build:
+    - generic-testing
+
+about:
+  license: BSD-3-Clause
+  license_family: BSD-3
+  license_file: LICENSE
+  summary: |
+    xeus-lite implements the emscripten/js based communication layer between the
+    kernel and the frontend.
+  homepage: https://github.com/jupyter-xeus/xeus-lite
+
+extra:
+  recipe-maintainers:
+  - DerThorsten
+  - JohanMabille
+

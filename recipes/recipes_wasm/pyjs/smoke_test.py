@@ -30,6 +30,15 @@ if sys._emscripten_info.pthreads:
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         assert list(pool.map(lambda x: x * x, range(10))) == [x * x for x in range(10)]
+
+    # time.sleep in a thread (pyjs replaces time.sleep on the main thread)
+    import time
+
+    start = time.monotonic()
+    thread = threading.Thread(target=time.sleep, args=(0.2,))
+    thread.start()
+    thread.join()
+    assert time.monotonic() - start >= 0.2
     print("pyjs thread test passed")
 
 print("pyjs smoke test passed")

@@ -27,6 +27,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_native/pytester"
   },
+  "recipes/recipes_native/xeus-tester": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_native/xeus-tester"
+  },
   "recipes/recipes_wasm/bzip2": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/bzip2"
@@ -34,6 +38,10 @@
   "recipes/recipes_wasm/expat": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/expat"
+  },
+  "recipes/recipes_wasm/ipython": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/ipython"
   },
   "recipes/recipes_wasm/libarchive": {
     "commit": "1c63b9c1f7fc639eacae5886fbd23dabace5ac18",
@@ -59,6 +67,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/mpdecimal"
   },
+  "recipes/recipes_wasm/nlohmann_json": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/nlohmann_json"
+  },
   "recipes/recipes_wasm/numpy": {
     "commit": "1c63b9c1f7fc639eacae5886fbd23dabace5ac18",
     "source": "recipes/recipes_wasm/numpy"
@@ -66,6 +78,10 @@
   "recipes/recipes_wasm/openssl3": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/openssl3"
+  },
+  "recipes/recipes_wasm/pybind11_json": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/pybind11_json"
   },
   "recipes/recipes_wasm/pyjs": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
@@ -82,6 +98,22 @@
   "recipes/recipes_wasm/sqlite": {
     "commit": "8112006dfa44506c445ee4a76459c7deedb4c1cc",
     "source": "recipes/recipes_wasm/sqlite"
+  },
+  "recipes/recipes_wasm/xeus": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/xeus"
+  },
+  "recipes/recipes_wasm/xeus-lite": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/xeus-lite"
+  },
+  "recipes/recipes_wasm/xeus-python": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/xeus-python"
+  },
+  "recipes/recipes_wasm/xtl": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/xtl"
   },
   "recipes/recipes_wasm/zlib": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",

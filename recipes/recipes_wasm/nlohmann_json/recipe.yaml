@@ -1,0 +1,41 @@
+context:
+  version: 3.12.0
+
+package:
+  name: nlohmann_json
+  version: ${{ version }}
+
+source:
+  url: https://github.com/nlohmann/json/archive/refs/tags/v${{ version }}.tar.gz
+  sha256: 4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187
+
+build:
+  number: 0
+  # header-only: one build fits both ABI flavors
+  skip: cxx_compiler == "emscripten-mt"
+
+requirements:
+  build:
+  - ${{ compiler("cxx") }}
+  - cmake
+  - ninja
+  ignore_run_exports:
+    by_name:
+    - emscripten-abi
+
+tests:
+- package_contents:
+    files:
+    - include/nlohmann/json.hpp
+    - include/nlohmann/json_fwd.hpp
+    - share/cmake/nlohmann_json/nlohmann_jsonConfig.cmake
+
+about:
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE.MIT
+  summary: json for C++
+  homepage: https://github.com/nlohmann/json
+extra:
+  recipe-maintainers:
+  - DerThorsten

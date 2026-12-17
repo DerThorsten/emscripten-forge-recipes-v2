@@ -1,7 +1,7 @@
 context:
   name: emscripten-core
   version: 7.0.5
-  build_number: 3
+  build_number: 6
 
 build:
   number: ${{ build_number }}

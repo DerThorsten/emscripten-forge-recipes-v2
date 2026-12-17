@@ -1,0 +1,47 @@
+context:
+  version: 7.0.0
+
+package:
+  name: xeus
+  version: ${{ version }}
+
+source:
+  url: https://github.com/jupyter-xeus/xeus/archive/refs/tags/${{ version }}.tar.gz
+  sha256: 07fb32fee566bb3dce0a27dd96eebb5a07e1215801427faf14f63967963c064a
+
+build:
+  number: 0
+
+requirements:
+  run_exports:
+  - ${{ pin_subpackage('xeus', upper_bound='x.x') }}
+  build:
+  - cmake
+  - ${{ compiler("cxx") }}
+  - make
+  host:
+  - nlohmann_json
+  - nlohmann_json-abi
+
+tests:
+- package_contents:
+    files:
+    - lib/libxeus.so
+    - include/xeus/xeus.hpp
+- script:
+  - generic-testing
+  requirements:
+    build:
+    - generic-testing
+
+about:
+  license: BSD-3-Clause
+  license_family: BSD-3
+  license_file: LICENSE
+  summary: xeus
+  homepage: https://github.com/jupyter-xeus/xeus
+
+extra:
+  recipe-maintainers:
+  - DerThorsten
+  - JohanMabille

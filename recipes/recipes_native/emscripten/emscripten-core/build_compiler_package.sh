@@ -32,6 +32,13 @@ done
 popd
 echo "...done"
 
+# The C libraries that emsdk ships prebuilt do not have our patches to
+# system/lib/libc and system/lib/pthread: without them emcc builds the ones
+# it needs from the patched sources (as it does for the -fPIC ones).
+rm -f upstream/emscripten/cache/sysroot/lib/wasm*-emscripten/libc.a \
+      upstream/emscripten/cache/sysroot/lib/wasm*-emscripten/libc-*.a \
+      upstream/emscripten/cache/sysroot/lib/wasm*-emscripten/libc_optz*.a
+
 mkdir -p $PREFIX/opt/emsdk/
 cp -r $EMSDK/upstream $PREFIX/opt/emsdk/upstream
 rm -rf $PREFIX/opt/emsdk/upstream/emscripten/test/

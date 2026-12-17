@@ -1,0 +1,94 @@
+context:
+  version: 0.19.2
+
+package:
+  name: xeus-python
+  version: ${{ version }}
+
+source:
+  # The state of https://github.com/jupyter-xeus/xeus-python/pull/721
+  # (pyjs >= 7), not released yet: a fixed commit of its branch.
+  git: https://github.com/DerThorsten/xeus-python.git
+  rev: 6028179aaa5a3351c51c3a359726d46bbc33b375
+
+build:
+  number: 4
+
+requirements:
+  build:
+  - ${{ compiler("cxx") }}
+  - cross-python_${{ target_platform }}
+  - python
+  - cmake
+  - ninja
+  # header-only, taken from the build environment (as upstream does): the
+  # conda-forge package cannot be installed for emscripten
+  - pybind11 >=3
+  host:
+  - python
+  - python-dev
+  - nlohmann_json
+  - nlohmann_json-abi
+  - xeus
+  - xeus-lite-static
+  - pybind11_json
+  - xtl
+  - pyjs-dev >=7
+  # what a python main module links (see build.sh)
+  - libbzip2-static
+  - libzlib-static
+  - libffi-static
+  - zstd-static
+  - libexpat-static
+  - mpdecimal-static
+  run:
+  - python
+  - xeus-python-shell-lite >=0.8,<0.9
+
+
+tests:
+- package_contents:
+    files:
+    - bin/xpython.wasm
+    - bin/xpython.js
+
+- script:
+  - generic-testing
+  requirements:
+    build:
+    - generic-testing
+# In node and in a browser: Python threads in the kernel (xeus_test_threads.py,
+# skipped in the flavor without threads), then the kernel's own tests
+# (test/wasm of the source).
+- script:
+  # (seconds per test file in the browser; they take about 2)
+  - export XEUS_TESTER_TIMEOUT=60
+  - xeus-tester --shim pytest
+  - cd test/wasm/pytest
+  - xeus-tester --shim pytest
+  - cd ../cell
+  - xeus-tester
+  files:
+    recipe:
+    - xeus_test_threads.py
+    source:
+    - test/wasm/
+  requirements:
+    build:
+    - xeus-tester
+    - playwright 1.62.*  # also run xeus-tester tests in a browser
+    run:
+    - pytest
+
+about:
+  license: BSD-3-Clause
+  license_family: BSD-3
+  license_file: LICENSE
+  summary: xeus-python
+  homepage: https://github.com/jupyter-xeus/xeus-python
+
+extra:
+  recipe-maintainers:
+  - DerThorsten
+  - martinRenou
+  - JohanMabille

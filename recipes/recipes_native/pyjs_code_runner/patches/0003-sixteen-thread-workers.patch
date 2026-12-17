@@ -1,0 +1,12 @@
+--- a/pyjs_code_runner/web/run.js
++++ b/pyjs_code_runner/web/run.js
+@@ -59,6 +59,9 @@
+     preloadSharedLibs: config.preload_shared_libs,
+     // (every run is new: no package / bytecode cache in the browser profile)
+     cache: false,
++    // (a threaded runtime has 4 thread workers unless asked for more: test
++    // suites start more threads at the same time, numpy's 16)
++    moduleOptions: { pthreadPoolSize: 16 },
+     print,
+     printErr,
+   });

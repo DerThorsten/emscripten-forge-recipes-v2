@@ -1,0 +1,75 @@
+From: emscripten-forge
+Subject: [PATCH] dylink: a thread syncs the others without the main event loop
+
+When a thread other than the main one calls dlopen, or dlsym for a function
+that has no table slot yet, all other threads have to catch up
+(_emscripten_dlsync_threads, proxied to the main thread). The main thread did
+its own part asynchronously (dlsyncThreadsAsync): it only completes once the
+main thread is back in its JavaScript event loop.
+
+A main thread that runs a program (python) and waits for the calling thread
+never gets there: the calling thread waits for the main thread, the main
+thread waits for the calling thread, and with python every other thread waits
+for the GIL the calling thread holds. Seen with numpy's thread tests, which
+hang at "dlsyncThreadsAsync: waiting on 2 promises".
+
+Do it synchronously: the main thread catches up like any other thread
+(_emscripten_dlsync_self), then the remaining threads are synced as in the
+case where the main thread itself called dlopen.
+
+Known limitation: on the browser's main thread a library that another thread
+loaded first is compiled synchronously there, which browsers only allow for
+small modules. (Looking up a symbol needs no compilation.)
+
+---
+ src/lib/libpthread.js      | 14 +++++++++++---
+ system/lib/libc/dynlink.c  |  4 ++--
+ 2 files changed, 13 insertions(+), 5 deletions(-)
+
+diff --git a/src/lib/libpthread.js b/src/lib/libpthread.js
+--- a/src/lib/libpthread.js
++++ b/src/lib/libpthread.js
+@@ -1263,17 +1263,25 @@ var LibraryPThread = {
+   // synchronously block the main thread until all other threads are in sync.
+   // When `dlopen` is called from a worker, the worker itself is blocked but
+   // the operation its waiting on (on the main thread) can be async.
+-  _emscripten_dlsync_threads__deps: ['_emscripten_proxy_dlsync'],
++  _emscripten_dlsync_threads__deps: ['_emscripten_proxy_dlsync', '_emscripten_dlsync_self'],
+   _emscripten_dlsync_threads__async: 'auto',
+   _emscripten_dlsync_threads__proxy: 'sync',
+   _emscripten_dlsync_threads: () => {
+     const callingThread = PThread.currentProxiedOperationCallerThread;
+     if (callingThread) {
+-      return dlsyncThreadsAsync();
++      // emscripten-forge: synchronously too. The asynchronous version
++      // (dlsyncThreadsAsync) only completes once the main thread is back in
++      // its event loop. A main thread that runs a program (python) and waits
++      // for the calling thread never gets there: both would wait forever.
++      // So the main thread catches up here and now, like any other thread.
++#if PTHREADS_DEBUG
++      dbg('_emscripten_dlsync_threads: synchronously for caller=' + ptrToString(callingThread));
++#endif
++      __emscripten_dlsync_self();
+     }
+     for (const ptr of Object.keys(PThread.pthreads)) {
+       const pthread_ptr = Number(ptr);
+-      if (!PThread.finishedThreads.has(pthread_ptr)) {
++      if (pthread_ptr !== callingThread && !PThread.finishedThreads.has(pthread_ptr)) {
+         __emscripten_proxy_dlsync(pthread_ptr);
+       }
+     }
+diff --git a/system/lib/libc/dynlink.c b/system/lib/libc/dynlink.c
+--- a/system/lib/libc/dynlink.c
++++ b/system/lib/libc/dynlink.c
+@@ -266,9 +266,9 @@ void _emscripten_dlsync_self_async(em_promise_t promise) {
+
+ // Called on background threads to synchronously "catch up" with all the DSOs
+ // that are currently loaded.
++// (emscripten-forge: also on the main thread, when another thread loaded a
++// library or looked up a symbol, see _emscripten_dlsync_threads)
+ bool _emscripten_dlsync_self() {
+-  // Should only ever be called from a background thread.
+-  assert(!emscripten_is_main_runtime_thread());
+   if (thread_local_tail == tail) {
+     dbg("_emscripten_dlsync_self: already in sync");
+     return true;

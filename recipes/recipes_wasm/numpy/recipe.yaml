@@ -13,6 +13,9 @@ source:
   # - patches/0002-Match-flang-OpenBLAS-Fortran-ABI-on-Emscripten-wasm32.patch
   - patches/0003-Silence-clang-warnings-on-Emscripten-wasm32.patch
   - patches/0004-Fix-npy_intp-format-specifiers-in-concatenate-error.patch
+  # numpy skips its thread tests on every wasm build; with this they run in
+  # the threaded flavor (at most 8 threads at once: the worker pool of pyjs)
+  - patches/0005-Run-the-thread-tests-on-wasm-with-pthreads.patch
 
 build:
   number: 0

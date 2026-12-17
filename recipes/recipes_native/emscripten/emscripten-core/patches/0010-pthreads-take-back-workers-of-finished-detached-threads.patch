@@ -1,0 +1,106 @@
+From: emscripten-forge
+Subject: [PATCH] pthreads: take back the workers of finished detached threads
+
+A detached thread gives its worker back to the pool with a message
+(CMD_CLEANUP_THREAD), which the main thread only reads in its JavaScript event
+loop. A main thread that runs a program (python) does not get there: every
+detached thread that ever ran keeps its worker, the pool runs dry, and the next
+pthread_create waits forever for a new worker (which also needs the event
+loop). Python threads that are never joined are detached threads; seen with
+numpy's thread tests, which hang after 14 such threads with a pool of 14.
+
+A detached thread now also says in shared memory that it is gone (detach
+state DT_DETACHED + 1, as its last step). When the pool is empty, the main
+thread takes back the workers of those threads right away and skips their
+message when it arrives.
+
+Known limitation: as before, the thread is still on its way out of its entry
+function when its stack is freed.
+
+---
+ src/lib/libpthread.js              | 21 +++++++++++++++++++++
+ system/lib/pthread/pthread_create.c | 10 ++++++++++
+ tools/native_sigs.py               |  1 +
+ 3 files changed, 32 insertions(+)
+
+diff --git a/src/lib/libpthread.js b/src/lib/libpthread.js
+--- a/src/lib/libpthread.js
++++ b/src/lib/libpthread.js
+@@ -82,6 +82,8 @@ var LibraryPThread = {
+   $PThread__deps: [
+     '_emscripten_thread_init',
+     '_emscripten_thread_free_data',
++    '_emscripten_thread_is_gone',
++    '$cleanupThread',
+     'exit',
+     'pthread_self',
+     '__set_thread_state',
+@@ -303,6 +305,11 @@ var LibraryPThread = {
+             spawnThread(d);
+             break;
+           case CMD_CLEANUP_THREAD:
++            // emscripten-forge: already done in getNewWorker
++            if (worker.cleanedUp) {
++              worker.cleanedUp = false;
++              break;
++            }
+             // cleanupThread needs to be run via callUserCallback since it calls
+             // back into user code to free thread data. Without this it's possible
+             // the unwind or ExitStatus exception could escape here.
+@@ -550,6 +557,20 @@ var LibraryPThread = {
+
+     getNewWorker() {
+       if (PThread.unusedWorkers.length == 0) {
++        // emscripten-forge: a detached thread gives its worker back with a
++        // message, which is only read in the event loop. A main thread that
++        // runs a program (python) does not get there, and the pool runs dry
++        // although the threads are long gone. Take back the workers of the
++        // threads that say so in shared memory; their message is skipped
++        // when it arrives.
++        for (var worker of Object.values(PThread.pthreads)) {
++          if (__emscripten_thread_is_gone(worker.pthread_ptr)) {
++            worker.cleanedUp = true;
++            cleanupThread(worker.pthread_ptr);
++          }
++        }
++      }
++      if (PThread.unusedWorkers.length == 0) {
+ // PTHREAD_POOL_SIZE_STRICT should show a warning and, if set to level `2`, return from the function.
+ #if (PTHREAD_POOL_SIZE_STRICT && ASSERTIONS) || PTHREAD_POOL_SIZE_STRICT == 2
+ // However, if we're in Node.js, then we can create new workers on the fly and PTHREAD_POOL_SIZE_STRICT
+diff --git a/system/lib/pthread/pthread_create.c b/system/lib/pthread/pthread_create.c
+--- a/system/lib/pthread/pthread_create.c
++++ b/system/lib/pthread/pthread_create.c
+@@ -311,6 +311,11 @@ void _emscripten_thread_free_data(pthread_t t) {
+   emscripten_builtin_free(block);
+ }
+
++// emscripten-forge: a detached thread that has finished (see below).
++int _emscripten_thread_is_gone(pthread_t t) {
++  return t->detach_state == DT_DETACHED + 1;
++}
++
+ void _emscripten_thread_exit(void* result) {
+   pthread_t self = __pthread_self();
+   assert(self);
+@@ -390,6 +395,11 @@ void _emscripten_thread_exit(void* result) {
+   int state = a_cas(&self->detach_state, DT_JOINABLE, DT_EXITING);
+
+   if (state == DT_DETACHED) {
++    // emscripten-forge: say in shared memory that this thread is gone. The
++    // message that _emscripten_thread_cleanup posts is only read in the event
++    // loop of the main thread; a main thread that does not get there finds
++    // the worker of this thread with _emscripten_thread_is_gone.
++    a_store(&self->detach_state, DT_DETACHED + 1);
+     _emscripten_thread_cleanup(self);
+   } else {
+     // Mark the thread as no longer running, so it can be joined.
+diff --git a/tools/native_sigs.py b/tools/native_sigs.py
+--- a/tools/native_sigs.py
++++ b/tools/native_sigs.py
+@@ -495,4 +495,5 @@
+   '_emscripten_thread_exit': '_p',
+   '_emscripten_thread_free_data': '_p',
+   '_emscripten_thread_init': '_p_____',
++  '_emscripten_thread_is_gone': '_p',
+   '_emscripten_thread_is_valid': '_p',

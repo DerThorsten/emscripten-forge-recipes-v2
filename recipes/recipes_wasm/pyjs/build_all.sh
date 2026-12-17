@@ -18,9 +18,13 @@ fi
 
 # threaded flavor: workers that exist before python starts. A thread started
 # from python is waited for at once, and a new worker only comes to life when
-# its creator returns to the browser's event loop.
+# its creator returns to the browser's event loop. 4 of them, or as many as
+# whoever creates the runtime asks for with the module option
+# `pthreadPoolSize` (pyjs: `initialize({moduleOptions: {pthreadPoolSize: 16}})`).
+# More threads than that at the same time: starting one fails ("can't start
+# new thread") instead of waiting forever (PTHREAD_POOL_SIZE_STRICT=2).
 if [[ "${EM_FORGE_THREADS:-0}" == "1" ]]; then
-    export LDFLAGS="${LDFLAGS} -sPTHREAD_POOL_SIZE=4 -sPTHREAD_POOL_SIZE_STRICT=0"
+    export LDFLAGS="${LDFLAGS} -sPTHREAD_POOL_SIZE=Module.pthreadPoolSize??4 -sPTHREAD_POOL_SIZE_STRICT=2"
 fi
 
 # detect python version (e.g. 3.14)
@@ -61,7 +65,7 @@ if [[ "${EM_FORGE_THREADS:-0}" == "1" ]]; then
     node -e '
 const fs = require("fs");
 const file = process.argv[1];
-const before = "var pthreadMainJs=_scriptName;worker=new Worker(pthreadMainJs,{name:\"em-pthread\"})";
+const before = "worker=new Worker(pthreadMainJs,{name:\"em-pthread\"})";
 const after = "worker=new Worker(import.meta.url,{type:\"module\",name:\"em-pthread\"})";
 const text = fs.readFileSync(file, "utf8");
 if (text.split(before).length !== 2) throw new Error("pthreadMainJs not found in the runtime");

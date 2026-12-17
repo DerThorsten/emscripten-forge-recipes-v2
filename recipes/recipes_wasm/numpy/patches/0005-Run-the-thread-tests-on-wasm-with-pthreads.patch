@@ -1,0 +1,218 @@
+diff --git a/numpy/_core/tests/test_argparse.py b/numpy/_core/tests/test_argparse.py
+index ededced..9a7da28 100644
+--- a/numpy/_core/tests/test_argparse.py
++++ b/numpy/_core/tests/test_argparse.py
+@@ -23,7 +23,7 @@ from numpy._core._multiarray_tests import (
+ from numpy.testing import IS_WASM
+ 
+ 
+-@pytest.mark.skipif(IS_WASM, reason="wasm doesn't have support for threads")
++@pytest.mark.skipif(np.testing.WASM_NO_THREADS, reason="wasm doesn't have support for threads")
+ def test_thread_safe_argparse_cache():
+     b = threading.Barrier(8)
+ 
+diff --git a/numpy/_core/tests/test_arrayprint.py b/numpy/_core/tests/test_arrayprint.py
+index dacc4c3..9d8b10d 100644
+--- a/numpy/_core/tests/test_arrayprint.py
++++ b/numpy/_core/tests/test_arrayprint.py
+@@ -1317,7 +1317,7 @@ def test_printoptions_asyncio_safe():
+     asyncio.run(main())
+     loop.close()
+ 
+-@pytest.mark.skipif(IS_WASM, reason="wasm doesn't support threads")
++@pytest.mark.skipif(np.testing.WASM_NO_THREADS, reason="wasm doesn't support threads")
+ @pytest.mark.thread_unsafe(reason="test is already explicitly multi-threaded")
+ def test_multithreaded_array_printing():
+     # the dragon4 implementation uses a static scratch space for performance
+diff --git a/numpy/_core/tests/test_dtype.py b/numpy/_core/tests/test_dtype.py
+index c682779..935add9 100644
+--- a/numpy/_core/tests/test_dtype.py
++++ b/numpy/_core/tests/test_dtype.py
+@@ -899,7 +899,7 @@ class TestMonsterType:
+             np.dtype(d)
+ 
+     @pytest.mark.thread_unsafe(reason="Sets global threading stack size")
+-    @pytest.mark.skipif(IS_WASM, reason="wasm doesn't have support for threads")
++    @pytest.mark.skipif(np.testing.WASM_NO_THREADS, reason="wasm doesn't have support for threads")
+     def test_deep_subarray_dtype_dealloc(self):
+         import threading
+ 
+diff --git a/numpy/_core/tests/test_hashtable.py b/numpy/_core/tests/test_hashtable.py
+index 6c9631b..74ab2a5 100644
+--- a/numpy/_core/tests/test_hashtable.py
++++ b/numpy/_core/tests/test_hashtable.py
+@@ -4,6 +4,8 @@ from concurrent.futures import ThreadPoolExecutor
+ 
+ import pytest
+ 
++import numpy as np
++
+ from numpy._core._multiarray_tests import (
+     create_identity_hash,
+     identity_hash_get_item,
+@@ -31,7 +33,7 @@ def test_identity_hashtable_get_set(key_length, length):
+         got = identity_hash_get_item(ht, key)
+         assert got is value
+ 
+-@pytest.mark.skipif(IS_WASM, reason="wasm doesn't have support for threads")
++@pytest.mark.skipif(np.testing.WASM_NO_THREADS, reason="wasm doesn't have support for threads")
+ @pytest.mark.parametrize("key_length", [1, 3, 6])
+ def test_identity_hashtable_default_thread_safety(key_length):
+     ht = create_identity_hash(key_length)
+@@ -53,7 +55,7 @@ def test_identity_hashtable_default_thread_safety(key_length):
+     assert all(r is val1 for r in results)
+ 
+ 
+-@pytest.mark.skipif(IS_WASM, reason="wasm doesn't have support for threads")
++@pytest.mark.skipif(np.testing.WASM_NO_THREADS, reason="wasm doesn't have support for threads")
+ @pytest.mark.parametrize("key_length", [1, 3, 6])
+ def test_identity_hashtable_set_thread_safety(key_length):
+     ht = create_identity_hash(key_length)
+@@ -70,7 +72,7 @@ def test_identity_hashtable_set_thread_safety(key_length):
+ 
+     assert all(r is val1 for r in results)
+ 
+-@pytest.mark.skipif(IS_WASM, reason="wasm doesn't have support for threads")
++@pytest.mark.skipif(np.testing.WASM_NO_THREADS, reason="wasm doesn't have support for threads")
+ @pytest.mark.parametrize("key_length", [1, 3, 6])
+ def test_identity_hashtable_get_thread_safety(key_length):
+     ht = create_identity_hash(key_length)
+@@ -87,7 +89,7 @@ def test_identity_hashtable_get_thread_safety(key_length):
+ 
+     assert all(r is value for r in results)
+ 
+-@pytest.mark.skipif(IS_WASM, reason="wasm doesn't have support for threads")
++@pytest.mark.skipif(np.testing.WASM_NO_THREADS, reason="wasm doesn't have support for threads")
+ @pytest.mark.parametrize("key_length", [1, 3, 6])
+ @pytest.mark.parametrize("length", [1 << 4, 1 << 8, 1 << 12])
+ def test_identity_hashtable_get_set_concurrent(key_length, length):
+@@ -115,7 +117,7 @@ def test_identity_hashtable_get_set_concurrent(key_length, length):
+         for future in futures:
+             future.result()
+ 
+-@pytest.mark.skipif(IS_WASM, reason="wasm doesn't have support for threads")
++@pytest.mark.skipif(np.testing.WASM_NO_THREADS, reason="wasm doesn't have support for threads")
+ @pytest.mark.parametrize("key_length", [3, 6, 10])
+ @pytest.mark.parametrize("length", [1 << 4, 1 << 8, 1 << 12])
+ def test_identity_hashtable_get_set_concurrent_collisions(key_length, length):
+diff --git a/numpy/_core/tests/test_multithreading.py b/numpy/_core/tests/test_multithreading.py
+index 5c699c8..9710541 100644
+--- a/numpy/_core/tests/test_multithreading.py
++++ b/numpy/_core/tests/test_multithreading.py
+@@ -14,7 +14,7 @@ from numpy._core.tests.test_stringdtype import random_unicode_string_list
+ from numpy.testing import IS_64BIT, IS_WASM
+ from numpy.testing._private.utils import run_subprocess, run_threaded
+ 
+-if IS_WASM:
++if np.testing.WASM_NO_THREADS:
+     pytest.skip(allow_module_level=True, reason="no threading support in wasm")
+ 
+ pytestmark = pytest.mark.thread_unsafe(
+@@ -538,6 +538,8 @@ def assert_no_deadlock(workload, *, args=(), helpers=(), timeout=30,
+     ``reason`` if the child is killed.
+ 
+     """
++    if np.testing.IS_WASM:
++        pytest.skip("no subprocess on wasm")
+     source = "\n".join(
+         textwrap.dedent(inspect.getsource(helper)) for helper in helpers
+     )
+diff --git a/numpy/fft/tests/test_pocketfft.py b/numpy/fft/tests/test_pocketfft.py
+index f294a26..6d4c14e 100644
+--- a/numpy/fft/tests/test_pocketfft.py
++++ b/numpy/fft/tests/test_pocketfft.py
+@@ -535,7 +535,7 @@ def test_fft_output_order(order, n):
+     assert res.flags.c_contiguous == x.flags.c_contiguous
+     assert res.flags.f_contiguous == x.flags.f_contiguous
+ 
+-@pytest.mark.skipif(IS_WASM, reason="Cannot start thread")
++@pytest.mark.skipif(np.testing.WASM_NO_THREADS, reason="Cannot start thread")
+ class TestFFTThreadSafe:
+     threads = 16
+     input_shape = (800, 200)
+diff --git a/numpy/lib/tests/test_io.py b/numpy/lib/tests/test_io.py
+index b546eac..d74ca65 100644
+--- a/numpy/lib/tests/test_io.py
++++ b/numpy/lib/tests/test_io.py
+@@ -279,7 +279,7 @@ class TestSavezLoad(RoundtripTest):
+         assert_equal(a, l.f.file_a)
+         assert_equal(b, l.f.file_b)
+ 
+-    @pytest.mark.skipif(IS_WASM, reason="Cannot start thread")
++    @pytest.mark.skipif(np.testing.WASM_NO_THREADS, reason="Cannot start thread")
+     def test_savez_filename_clashes(self):
+         # Test that issue #852 is fixed
+         # and savez functions in multithreaded environment
+diff --git a/numpy/random/tests/test_generator_mt19937.py b/numpy/random/tests/test_generator_mt19937.py
+index bff3fd4..bfcb3a7 100644
+--- a/numpy/random/tests/test_generator_mt19937.py
++++ b/numpy/random/tests/test_generator_mt19937.py
+@@ -2519,7 +2519,7 @@ class TestBroadcast:
+         assert actual.shape == (3, 0, 7, 4)
+ 
+ 
+-@pytest.mark.skipif(IS_WASM, reason="can't start thread")
++@pytest.mark.skipif(np.testing.WASM_NO_THREADS, reason="can't start thread")
+ class TestThread:
+     # make sure each state produces the same sequence even in threads
+     seeds = range(4)
+diff --git a/numpy/random/tests/test_random.py b/numpy/random/tests/test_random.py
+index f9ea843..09a99df 100644
+--- a/numpy/random/tests/test_random.py
++++ b/numpy/random/tests/test_random.py
+@@ -1593,7 +1593,7 @@ class TestBroadcast:
+         assert_raises(ValueError, rng.logseries, bad_p_two * 3)
+ 
+ 
+-@pytest.mark.skipif(IS_WASM, reason="can't start thread")
++@pytest.mark.skipif(np.testing.WASM_NO_THREADS, reason="can't start thread")
+ class TestThread:
+     # make sure each state produces the same sequence even in threads
+     seeds = range(4)
+diff --git a/numpy/random/tests/test_randomstate.py b/numpy/random/tests/test_randomstate.py
+index 94452ff..4ea63ea 100644
+--- a/numpy/random/tests/test_randomstate.py
++++ b/numpy/random/tests/test_randomstate.py
+@@ -1870,7 +1870,7 @@ class TestBroadcast:
+         assert_raises(ValueError, rng.logseries, bad_p_two * 3)
+ 
+ 
+-@pytest.mark.skipif(IS_WASM, reason="can't start thread")
++@pytest.mark.skipif(np.testing.WASM_NO_THREADS, reason="can't start thread")
+ class TestThread:
+     # make sure each state produces the same sequence even in threads
+     seeds = range(4)
+diff --git a/numpy/testing/_private/utils.py b/numpy/testing/_private/utils.py
+index d07399d..bee9bc3 100644
+--- a/numpy/testing/_private/utils.py
++++ b/numpy/testing/_private/utils.py
+@@ -39,7 +39,7 @@ __all__ = [
+         'assert_array_max_ulp', 'assert_warns', 'assert_no_warnings',
+         'assert_allclose', 'IgnoreException', 'clear_and_catch_warnings',
+         'SkipTest', 'KnownFailureException', 'temppath', 'tempdir', 'IS_PYPY',
+-        'HAS_REFCOUNT', "IS_WASM", 'suppress_warnings', 'assert_array_compare',
++        'HAS_REFCOUNT', "IS_WASM", "WASM_NO_THREADS", 'suppress_warnings', 'assert_array_compare',
+         'assert_no_gc_cycles', 'break_cycles', 'HAS_LAPACK64', 'IS_PYSTON',
+         'IS_MUSL', 'check_support_sve', 'NOGIL_BUILD',
+         'IS_EDITABLE', 'IS_INSTALLED', 'NUMPY_ROOT', 'run_threaded', 'IS_64BIT',
+@@ -88,6 +88,9 @@ else:
+         IS_INSTALLED = False
+ 
+ IS_WASM = platform.machine() in ["wasm32", "wasm64"]
++# (emscripten: python built with or without pthreads)
++WASM_NO_THREADS = IS_WASM and not getattr(
++    getattr(sys, "_emscripten_info", None), "pthreads", False)
+ IS_PYPY = sys.implementation.name == 'pypy'
+ IS_PYSTON = hasattr(sys, "pyston_version_info")
+ HAS_REFCOUNT = getattr(sys, 'getrefcount', None) is not None and not IS_PYSTON
+@@ -2811,6 +2814,10 @@ def run_threaded(func, max_workers=8, pass_count=False,
+                  pass_barrier=False, outer_iterations=1,
+                  prepare_args=None):
+     """Runs a function many times in parallel"""
++    if IS_WASM:
++        # every thread is a web worker, and only those of the runtime's
++        # worker pool start without returning to the browser's event loop
++        max_workers = min(max_workers, 8)
+     for _ in range(outer_iterations):
+         with (concurrent.futures.ThreadPoolExecutor(max_workers=max_workers)
+               as tpe):
