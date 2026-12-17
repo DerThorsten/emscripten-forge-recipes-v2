@@ -16,6 +16,13 @@ else
     exit 1
 fi
 
+# threaded flavor: workers that exist before python starts. A thread started
+# from python is waited for at once, and a new worker only comes to life when
+# its creator returns to the browser's event loop.
+if [[ "${EM_FORGE_THREADS:-0}" == "1" ]]; then
+    export LDFLAGS="${LDFLAGS} -sPTHREAD_POOL_SIZE=4 -sPTHREAD_POOL_SIZE_STRICT=0"
+fi
+
 # detect python version (e.g. 3.14)
 PY_VER=$(basename "$PREFIX"/include/python3.* | sed 's/^python//')
 echo "Detected Python version:" $PY_VER
@@ -46,3 +53,18 @@ emmake make install
 RUNTIME=$PREFIX/lib_js/pyjs/pyjs_runtime_browser
 cp $RUNTIME.js $RUNTIME.mjs
 printf '\nexport default createModule;\n' >> $RUNTIME.mjs
+
+# threaded flavor: emscripten starts each thread's worker from "its own
+# script", which it cannot know inside an ES module. Start the workers from
+# this module, as modules. (Fails if emscripten changes that line.)
+if [[ "${EM_FORGE_THREADS:-0}" == "1" ]]; then
+    node -e '
+const fs = require("fs");
+const file = process.argv[1];
+const before = "var pthreadMainJs=_scriptName;worker=new Worker(pthreadMainJs,{name:\"em-pthread\"})";
+const after = "worker=new Worker(import.meta.url,{type:\"module\",name:\"em-pthread\"})";
+const text = fs.readFileSync(file, "utf8");
+if (text.split(before).length !== 2) throw new Error("pthreadMainJs not found in the runtime");
+fs.writeFileSync(file, text.replace(before, after));
+' $RUNTIME.mjs
+fi

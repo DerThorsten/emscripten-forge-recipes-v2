@@ -12,9 +12,14 @@ package:
 source:
   url: https://github.com/emscripten-forge/pyjs-code-runner/archive/${{ version }}.tar.gz
   sha256: fffa918982ace78bc65492ef620d0e9188bbf8c74cdc8c2a6c783223d486bbc5
+  patches:
+    # (the threaded pyjs runtime needs a cross-origin isolated page)
+    - patches/0001-serve-cross-origin-isolated.patch
+    # (serve the pyjs_runtime_browser.mjs of the pyjs package, if it has one)
+    - patches/0002-use-the-runtime-module-of-the-package.patch
 
 build:
-  number: 0
+  number: 2
   noarch: python
   script: python -m pip install . --no-deps -vv
   python:

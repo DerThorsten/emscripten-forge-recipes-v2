@@ -1,7 +1,7 @@
 context:
   version: 7.0.0
   name: pyjs
-  build_number: 2
+  build_number: 3
 
 source:
   url: https://github.com/emscripten-forge/pyjs/archive/refs/tags/${{ version }}.tar.gz

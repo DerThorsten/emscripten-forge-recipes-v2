@@ -1,0 +1,15 @@
+--- a/pyjs_code_runner/backend/browser.py
++++ b/pyjs_code_runner/backend/browser.py
+@@ -45,6 +45,12 @@
+         def log_message(self, fmt, *args):
+             pass
+
++        def end_headers(self):
++            # cross-origin isolation: a threaded runtime needs SharedArrayBuffer
++            self.send_header("Cross-Origin-Opener-Policy", "same-origin")
++            self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
++            super().end_headers()
++
+     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+     thread = threading.Thread(target=server.serve_forever, daemon=True)
+     thread.start()

@@ -15,4 +15,21 @@ assert add(lambda a, b: a + b) == 5
 # deep conversion
 assert pyjs.to_py(js.JSON.parse('{"a": [1, 2, {"b": "c"}]}')) == {"a": [1, 2, {"b": "c"}]}
 
+# threaded flavor: python threads really run (and in parallel to this one)
+import sys
+
+if sys._emscripten_info.pthreads:
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+
+    seen = []
+    thread = threading.Thread(target=lambda: seen.append(threading.get_ident()))
+    thread.start()
+    thread.join()
+    assert seen and seen[0] != threading.get_ident()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        assert list(pool.map(lambda x: x * x, range(10))) == [x * x for x in range(10)]
+    print("pyjs thread test passed")
+
 print("pyjs smoke test passed")

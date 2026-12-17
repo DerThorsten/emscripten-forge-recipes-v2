@@ -1,0 +1,14 @@
+--- a/pyjs_code_runner/run.py
++++ b/pyjs_code_runner/run.py
+@@ -59,6 +59,11 @@
+     classic script: the module is the same text + an export)"""
+     target_dir.mkdir(parents=True, exist_ok=True)
+     shutil.copyfile(source_dir / "pyjs_runtime_browser.wasm", target_dir / "pyjs_runtime_browser.wasm")
++    # (a package that ships the module itself: take it, the threaded runtime's
++    # module is more than the classic script + an export)
++    if (source_dir / "pyjs_runtime_browser.mjs").is_file():
++        shutil.copyfile(source_dir / "pyjs_runtime_browser.mjs", target_dir / "pyjs_runtime_browser.mjs")
++        return
+     glue = (source_dir / "pyjs_runtime_browser.js").read_text()
+     (target_dir / "pyjs_runtime_browser.mjs").write_text(glue + "\nexport default createModule;\n")
+

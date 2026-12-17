@@ -107,6 +107,16 @@ not listed.
   (Python no longer ships its own copies); patch `0002` copies bytes out of
   shared memory before decoding them (a `TextDecoder` refuses a view of
   shared memory, so the threaded runtime failed on the first string).
+- **pyjs** (build 3, threaded flavor): Python threads run in the browser,
+  without a change to the pyjs repo. `build_all.sh` links a pool of 4 workers
+  (`-sPTHREAD_POOL_SIZE=4`) and rewrites one line of the threaded
+  `pyjs_runtime_browser.mjs` so the thread workers are started from that
+  module (emscripten does not know its own script inside an ES module). The
+  smoke test starts a thread and a thread pool.
+- **pyjs_code_runner** (build 2): patch `0001`, the test server sends COOP /
+  COEP headers; patch `0002`, it serves the `pyjs_runtime_browser.mjs` of the
+  pyjs package when there is one, instead of making its own from the `.js`.
+  Both should go upstream to `emscripten-forge/pyjs-code-runner`.
 - **numpy** (2.5.5): built with its bundled BLAS / LAPACK in both flavors;
   openblas needs the flang compiler, which is not ported. Patch `0002`
   (flang calling convention for the LAPACK wrappers) is switched off until
@@ -125,11 +135,11 @@ not listed.
 - numpy has no openblas (see above): `np.linalg` and `@` are slower than in
   the old channel.
 
-- Threaded pyjs builds and passes its smoke test, but starting a Python
-  thread in it is not tested and probably does not work yet: the runtime has
-  no worker pool, is loaded as an ES module (so emscripten does not know the
-  script to start workers from), and the test server of `pyjs_code_runner`
-  does not send the COOP / COEP headers.
+- Threaded pyjs: a page that loads it must be cross-origin isolated (COOP /
+  COEP headers), and at most 4 Python threads can be started without
+  returning to the browser's event loop in between (the worker pool).
+- The numpy and pytest tests ran with pyjs build 2 and `pyjs_code_runner`
+  build 0, not with the later builds.
 
 - Threaded Python uses the JS call trampoline, not the wasm-gc one (as in
   the old `threads` branch): JSPI stack switching does not work there.

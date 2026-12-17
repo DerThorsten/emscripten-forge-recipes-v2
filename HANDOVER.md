@@ -197,14 +197,12 @@ string; while it is there, a solve may pick it.
 
 ### Step 6: what is open after step 5
 
-1. Threads inside pyjs. Python itself runs threads (tested in node and
-   chromium in the python recipe), but the pyjs runtime cannot start one
-   yet. Missing: a worker pool (`-sPTHREAD_POOL_SIZE`), the script URL for
-   the workers (the runtime is loaded as an ES module), COOP / COEP headers
-   in the test server of `pyjs_code_runner`. The pyjs checkout is
-   `/Users/thorstenbeier/src/pyjs`, branch `threads2`. Keep changes small
-   and carry them as patches in `recipes/recipes_wasm/pyjs/patches`: they
-   cannot go to pyjs `main`. Then add a thread test to `smoke_test.py`.
+1. Threads inside pyjs work (done 2026-12-17, see `PORTING_CHANGES.md`).
+   Open: send the two `pyjs_code_runner` patches upstream; put pyjs patch
+   `0002` on the pyjs branch `threads2` (checkout
+   `/Users/thorstenbeier/src/pyjs`, the change is there, uncommitted). Keep
+   pyjs changes small and as patches in `recipes/recipes_wasm/pyjs/patches`:
+   they cannot go to pyjs `main`.
 2. openblas for numpy: needs the flang compiler and `libflang-rt-static`
    from the old repo. Then add `openblas-dev` to numpy's host requirements
    (no-threads flavor only) and switch numpy patch `0002` back on for it.
