@@ -13,7 +13,8 @@ else
 fi
 
 # Build the tests
-emcmake cmake -S tests -B build_tests \
+# (CMAKE_ARGS: the wasm64 compiler tells cmake the pointer size there)
+emcmake cmake ${CMAKE_ARGS} -S tests -B build_tests \
     -GNinja \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_PREFIX_PATH=$PREFIX \

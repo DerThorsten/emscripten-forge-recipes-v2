@@ -21,8 +21,16 @@ from playwright.async_api import async_playwright
 TIMEOUT_S = 300
 
 
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def end_headers(self):
+        # cross-origin isolation: needed for SharedArrayBuffer (threaded builds)
+        self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+        self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
+        super().end_headers()
+
+
 def serve(directory):
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=directory)
+    handler = functools.partial(Handler, directory=directory)
     handler.log_message = lambda *args: None
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -56,6 +64,8 @@ async def main(browsers):
                     continue
                 print(
                     f"  {res['userAgent']}\n  pointer size {res['pointerSize']}, "
+                    f"threads {res['hasThreads']}, "
+                    f"cross-origin isolated {res['crossOriginIsolated']}, "
                     f"wasm-gc supported {res['wasmGcSupported']}, "
                     f"wasm-gc trampoline used {res['wasmGcTrampoline']}, "
                     f"JSPI supported {res['jspiSupported']}",
@@ -64,7 +74,8 @@ async def main(browsers):
                 failed = [r["name"] for r in res["results"] if not r["ok"]]
                 if failed:
                     errors.append(f"{browser_name}: python tests failed: {', '.join(failed)}")
-                if res["wasmGcSupported"] and not res["wasmGcTrampoline"]:
+                # threaded builds use the JS trampoline for now (known limitation)
+                if res["wasmGcSupported"] and not res["wasmGcTrampoline"] and not res["hasThreads"]:
                     errors.append(
                         f"{browser_name}: wasm{res['pointerSize'] * 8}: "
                         "the wasm-gc call trampoline is not used"

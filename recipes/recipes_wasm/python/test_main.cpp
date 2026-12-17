@@ -37,6 +37,16 @@ extern "C" int uses_wasm_gc_trampoline()
     return trampoline != nullptr ? 1 : 0;
 }
 
+// 1 <=> built with -pthread (the threaded flavor: compiler emscripten-mt)
+extern "C" int has_threads()
+{
+#ifdef __EMSCRIPTEN_PTHREADS__
+    return 1;
+#else
+    return 0;
+#endif
+}
+
 extern "C" int pointer_size()
 {
     return static_cast<int>(sizeof(void*));

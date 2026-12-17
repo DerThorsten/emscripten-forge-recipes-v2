@@ -11,6 +11,7 @@ from generic_testing.check_lib import (
     is_memoryless_function_module,
     run_llvm_readobj,
 )
+from generic_testing.generic_testing import check_python_abi_pin
 
 
 # Emscripten 6.0.8 shared wrapper: void *entry(void) { return wrapped(); }
@@ -203,6 +204,29 @@ class ThreadTests(unittest.TestCase):
                     self.rejected("libexample.a", archive(("a.o", member)))
                 else:
                     self.check("libexample.a", archive(("a.o", member)))
+
+
+class PythonAbiPinTests(unittest.TestCase):
+    """A package that installs into site-packages is pinned to its Python"""
+
+    FILES = ["lib/python3.14/site-packages/foo/__init__.py"]
+
+    def rejected(self, **meta):
+        with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit):
+            check_python_abi_pin({"name": "foo", **meta})
+
+    def test_pinned_package(self):
+        check_python_abi_pin({"name": "foo", "build": "py314h1_0", "files": self.FILES,
+                              "depends": ["python", "python_abi 3.14.* *_cp314"]})
+        check_python_abi_pin({"name": "foo", "build": "h1_0", "files": ["lib/libfoo.a"], "depends": []})
+
+    def test_missing_or_wrong_pin(self):
+        self.rejected(build="py314h1_0", files=self.FILES, depends=["python"])
+        self.rejected(build="py314h1_0", files=self.FILES, depends=[])
+        self.rejected(build="py314h1_0", files=self.FILES, depends=["python_abi 3.15.* *_cp315"])
+
+    def test_build_string_does_not_name_the_python(self):
+        self.rejected(build="h1_0", files=self.FILES, depends=["python_abi 3.14.* *_cp314"])
 
 
 if __name__ == "__main__":

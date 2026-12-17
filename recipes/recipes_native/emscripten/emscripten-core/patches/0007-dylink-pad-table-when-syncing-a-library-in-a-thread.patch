@@ -1,0 +1,36 @@
+From: emscripten-forge
+Subject: [PATCH] dylink: pad the table when a thread syncs a library
+
+With pthreads every thread has its own table. A thread that loads a DLL that
+was first loaded by another thread re-uses the table region recorded by that
+thread, and assumes its own table has the same length. addFunction is per
+thread though (e.g. libffi closures: "import ctypes" creates one), so the first
+thread may have had a longer table: the element segments of the DLL then fail
+with "table index is out of bounds" (numpy imports ctypes while it loads its
+extension modules).
+
+Pad the table of the syncing thread up to the table region of the DLL.
+
+Known limitation: a thread whose own table is longer than the region (it called
+addFunction itself) is not handled.
+
+---
+ src/lib/libdylink.js | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/src/lib/libdylink.js b/src/lib/libdylink.js
+--- a/src/lib/libdylink.js
++++ b/src/lib/libdylink.js
+@@ -846,6 +846,12 @@
+       // thread that first loaded the DLL already set these values.
+       memoryBase = {{{ makeGetValue('handle', C_STRUCTS.dso.mem_addr, '*') }}};
+       tableBase = {{{ makeGetValue('handle', C_STRUCTS.dso.table_addr, '*') }}};
++      // emscripten-forge: the thread that loaded the DLL first may have had a
++      // longer table (addFunction is per thread, e.g. libffi closures): pad
++      // this thread's table up to the table region of the DLL.
++      if (metadata.tableSize && {{{ from64Expr('wasmTable.length') }}} < tableBase) {
++        wasmTable.grow({{{ toIndexType("tableBase - " + from64Expr('wasmTable.length')) }}});
++      }
+     }
+ #endif
+

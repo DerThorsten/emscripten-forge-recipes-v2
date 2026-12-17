@@ -100,6 +100,12 @@ fi
 export CFLAGS_BASE="${OPTFLAGS} ${DBGFLAGS} -fPIC -fwasm-exceptions -sSUPPORT_LONGJMP ${EXTRA_CFLAGS}"
 export PYTHON_CFLAGS="${CFLAGS_BASE} -DPY_CALL_TRAMPOLINE"
 
+# Threaded flavor (compiler emscripten-mt: -pthread in EMCC_CFLAGS)
+THREAD_ARGS=""
+if [[ "${EM_FORGE_THREADS:-0}" == "1" ]]; then
+  THREAD_ARGS="--enable-wasm-pthreads"
+fi
+
 # ---------------------------------------------------------------------------
 # Layout prefix dirs
 # ---------------------------------------------------------------------------
@@ -276,6 +282,7 @@ append_side_module_rules "${BUILD}/Modules/Setup.local"
     --with-system-libmpdec \
     --with-system-expat \
     ${LTO_ARGS} \
+    ${THREAD_ARGS} \
     --host=wasm${WASM_BITNESS}-unknown-emscripten \
     --build="$(./config.guess)" \
     --prefix="${PREFIX}" \

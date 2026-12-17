@@ -85,11 +85,23 @@ not listed.
   package pinned to `pthreads` is really compiled with `-pthread` (and the
   reverse, without the `--allow-pthread` flag); a package that depends on
   `python` also depends on `python_abi`.
+- **zlib, zstd, openssl3** (tests): the cmake call of the test passes
+  `${CMAKE_ARGS}`. Without it cmake assumed 32 bit pointers on wasm64 and
+  refused zlib's own cmake config.
+- **Threaded flavor switched on** (`emscripten-mt` in `variant.yaml`): every
+  compiled package is built twice. From the old-repo branch `threads`:
+  `emscripten-core` patch `0007` (dlopen in a thread, rebased to 7.0.5),
+  Python configured with `--enable-wasm-pthreads`, three thread tests. The
+  old branch's own compiler variant (`wasm_threads`) is not used: here the
+  flavor is the compiler package `emscripten-mt`.
+- **publish workflow**: the upload step also runs after a failed build (one
+  late failure threw away everything built before it); `emforge upload`
+  skips `output/broken`.
 
 ## Known, not fixed yet
 
-- `libpython-static`, `python`: threaded flavor not ported (old-repo branch
-  `threads`).
+- Threaded Python uses the JS call trampoline, not the wasm-gc one (as in
+  the old `threads` branch): JSPI stack switching does not work there.
 - `cross-python` has version 3.14.3 but serves every Python version.
 - Python >= 3.15 warns on every start ("Could not find the platform standard
   library directory") when `lib/python3.X/lib-dynload` does not exist. In an

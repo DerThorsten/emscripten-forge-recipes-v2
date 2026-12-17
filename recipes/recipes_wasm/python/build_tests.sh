@@ -69,7 +69,7 @@ FLAGS=(
     -sMODULARIZE=1
     -sEXPORT_NAME="createModule"
     -sEXPORTED_RUNTIME_METHODS='["FS","cwrap", "ccall", "stringToUTF8", "allocateUTF8"]'
-    -sEXPORTED_FUNCTIONS='["_run_python","_uses_wasm_gc_trampoline","_pointer_size"]'
+    -sEXPORTED_FUNCTIONS='["_run_python","_uses_wasm_gc_trampoline","_pointer_size","_has_threads"]'
     -sINVOKE_RUN=0
     -sNO_EXIT_RUNTIME=1
     -fwasm-exceptions
@@ -79,6 +79,14 @@ FLAGS=(
     -s INITIAL_MEMORY=64MB
     -sMAXIMUM_MEMORY=$MAXIMUM_MEMORY
 )
+
+# Threaded flavor (compiler emscripten-mt, -pthread comes from EMCC_CFLAGS):
+# python runs on the main thread here, which cannot wait for new workers to
+# start, so the threads the tests start must come from the pool.
+if [ "${EM_FORGE_THREADS:-0}" = "1" ]; then
+    echo "==> threaded build"
+    FLAGS+=(-sPTHREAD_POOL_SIZE=4 -sPTHREAD_POOL_SIZE_STRICT=0)
+fi
 
 
 emcc \

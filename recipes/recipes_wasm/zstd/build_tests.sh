@@ -7,7 +7,8 @@ export CXXFLAGS="${CXXFLAGS}"
 export LDFLAGS="${LDFLAGS}"
 
 # Build the tests
-emcmake cmake -S tests -B build_tests \
+# (CMAKE_ARGS: the wasm64 compiler tells cmake the pointer size there)
+emcmake cmake ${CMAKE_ARGS} -S tests -B build_tests \
   "-DCMAKE_PREFIX_PATH=${PREFIX}" \
   "-Dzstd_DIR=${PREFIX}/lib/cmake/zstd" \
   -DCMAKE_BUILD_TYPE=Release

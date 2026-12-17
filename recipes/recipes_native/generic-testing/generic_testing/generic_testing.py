@@ -83,12 +83,30 @@ def check_python_abi_pin(pkg_meta):
     The pin comes from the run export of `python` (and python-dev); it is
     missing when the recipe has python only in `run`, not in `host`.
     """
-    names = {d.split()[0] for d in pkg_meta.get("depends", [])}
+    depends = {d.split()[0]: d for d in pkg_meta.get("depends", [])}
     own = pkg_meta.get("name", "")
-    if "python" in names and "python_abi" not in names and not own.startswith("python"):
+    if "python" in depends and "python_abi" not in depends and not own.startswith("python"):
         print("Error: package depends on python but not on python_abi; "
               "add `python` to the host requirements so its run export applies")
         sys.exit(1)
+
+    # A package that installs into lib/pythonX.Y/site-packages is a package
+    # for that Python, whatever its requirements say: it must be pinned to it
+    # and name it in its build string (same rules as `emforge verify`).
+    build = pkg_meta.get("build", "")
+    versions = {m[1] for f in pkg_meta.get("files", [])
+                if (m := re.match(r"lib/python(\d\.\d+)/site-packages/", f))}
+    for version in sorted(versions):
+        tag = version.replace(".", "")
+        if "cp" + tag not in depends.get("python_abi", ""):
+            print(f"Error: package installs into lib/python{version}/site-packages but does not "
+                  f"depend on `python_abi {version}.* *_cp{tag}`; add `python` (or python-dev) "
+                  "to the host requirements so its run export applies")
+            sys.exit(1)
+        if "py" + tag not in build and "cp" + tag not in build:
+            print(f"Error: package installs into lib/python{version}/site-packages but its build "
+                  f"string {build} does not name that Python")
+            sys.exit(1)
 
 
 def is_compiled(file_path):

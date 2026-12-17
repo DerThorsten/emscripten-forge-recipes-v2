@@ -96,8 +96,11 @@ const wasm_gc_supported = (() => {
     return false;
   }
 })();
-console.log(`pointer size ${pointer_size}, wasm-gc supported ${wasm_gc_supported}, wasm-gc trampoline used ${uses_wasm_gc === 1}`);
-if (wasm_gc_supported && uses_wasm_gc !== 1) {
+const has_threads = Number(Module.ccall('has_threads', 'number', [], [])) === 1;
+console.log(`pointer size ${pointer_size}, threads ${has_threads}, wasm-gc supported ${wasm_gc_supported}, wasm-gc trampoline used ${uses_wasm_gc === 1}`);
+// threaded builds: known limitation, the wasm-gc trampoline module is not
+// usable with shared memory / per-thread tables yet (JS trampoline is used)
+if (wasm_gc_supported && uses_wasm_gc !== 1 && !has_threads) {
   throw new Error(`wasm${pointer_size * 8}: the wasm-gc call trampoline is not used (JS trampoline breaks JSPI stack switching)`);
 }
 
@@ -147,6 +150,10 @@ for (const test of pythonTests) {
     console.log(`=== ${test.name} (skipped, pointer size ${pointer_size})`);
     continue;
   }
+  if (test.threads && !has_threads) {
+    console.log(`=== ${test.name} (skipped, no threads)`);
+    continue;
+  }
   console.log(`=== ${test.name}`);
   const ret = Number(Module.ccall('run_python', 'number', ['string'], [testCode(test, coreOnly)]));
   if (ret !== 0) {
@@ -157,3 +164,5 @@ if (failed.length > 0) {
   throw new Error(`python tests failed: ${failed.join(", ")}`);
 }
 console.log(`all ${pythonTests.length} python tests passed (${coreOnly ? "core-only env" : "full env"})`);
+// threaded builds: the pool workers keep node alive
+process.exit(0);

@@ -2,7 +2,8 @@
 // browser test (browser_test.html / browser_test.py).
 // Each snippet runs in a fresh interpreter (run_python: Py_Initialize ..
 // Py_FinalizeEx) and must not raise. `pointerSize` (optional): only run on
-// wasm32 (4) / wasm64 (8).
+// wasm32 (4) / wasm64 (8). `threads: true`: only run in a threaded build
+// (compiler emscripten-mt); at most 4 threads at a time (PTHREAD_POOL_SIZE).
 // `requires` (optional): extension modules that are not builtin modules of
 // the python core but side modules (lib-dynload/*.so) of their own package
 // (python-ssl, python-sqlite3, ...). With all packages installed the test
@@ -335,6 +336,80 @@ assert threading.current_thread() is threading.main_thread()
 lock = threading.Lock()
 with lock:
     pass
+`,
+  },
+  {
+    name: "threads: start / join, lock, thread-local",
+    threads: true,
+    code: `
+import threading
+counter = 0
+lock = threading.Lock()
+local = threading.local()
+idents = set()
+def work(i):
+    global counter
+    local.value = i
+    for _ in range(20000):
+        with lock:
+            counter += 1
+    assert local.value == i
+    assert threading.current_thread() is not threading.main_thread()
+    idents.add(threading.get_ident())
+threads = [threading.Thread(target=work, args=(i,)) for i in range(4)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+assert counter == 4 * 20000, counter
+assert len(idents) == 4 and threading.get_ident() not in idents, idents
+assert threading.active_count() == 1
+`,
+  },
+  {
+    name: "threads: ThreadPoolExecutor, queue, event",
+    threads: true,
+    code: `
+import concurrent.futures, queue, threading, hashlib, zlib
+def work(n):
+    # C code that releases the GIL
+    data = bytes(range(256)) * 4000
+    return n, hashlib.sha256(data).hexdigest(), zlib.crc32(data)
+with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:
+    results = list(ex.map(work, range(12)))
+assert [r[0] for r in results] == list(range(12))
+assert len({r[1:] for r in results}) == 1
+q, done = queue.Queue(), threading.Event()
+def consumer():
+    total = 0
+    while (item := q.get()) is not None:
+        total += item
+    q.put(total)
+    done.set()
+t = threading.Thread(target=consumer)
+t.start()
+for i in range(100):
+    q.put(i)
+q.put(None)
+assert done.wait(timeout=30)
+t.join()
+assert q.get() == sum(range(100))
+`,
+  },
+  {
+    name: "threads: exception in a thread, daemon thread at finalize",
+    threads: true,
+    code: `
+import threading, time
+seen = []
+threading.excepthook = lambda args: seen.append(args.exc_type)
+t = threading.Thread(target=lambda: 1 / 0)
+t.start(); t.join()
+assert seen == [ZeroDivisionError], seen
+stop = threading.Event()
+threading.Thread(target=stop.wait, daemon=True).start()
+time.sleep(0.01)
+stop.set()
 `,
   },
   {

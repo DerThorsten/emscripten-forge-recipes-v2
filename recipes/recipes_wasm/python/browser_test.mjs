@@ -26,8 +26,13 @@ globalThis.runPythonTests = async function () {
   const trampolineOk = run("import math; assert math.hypot(3, 4) == 5.0; assert 'a'.upper() == 'A'") === 0;
   const pointerSize = Number(Module.ccall("pointer_size", "number", [], []));
   const wasmGcTrampoline = Number(Module.ccall("uses_wasm_gc_trampoline", "number", [], [])) === 1;
+  const hasThreads = Number(Module.ccall("has_threads", "number", [], [])) === 1;
   results.push({ name: "trampoline calls", ok: trampolineOk });
   for (const test of pythonTests) {
+    if (test.threads && !hasThreads) {
+      console.log(`=== ${test.name} (skipped, no threads)`);
+      continue;
+    }
     if (test.pointerSize !== undefined && test.pointerSize !== pointerSize) {
       console.log(`=== ${test.name} (skipped, pointer size ${pointerSize})`);
       continue;
@@ -38,6 +43,8 @@ globalThis.runPythonTests = async function () {
   return {
     results,
     pointerSize,
+    hasThreads,
+    crossOriginIsolated: globalThis.crossOriginIsolated,
     wasmGcSupported: wasmGcSupported(),
     wasmGcTrampoline,
     jspiSupported: "Suspending" in WebAssembly,

@@ -79,7 +79,14 @@ jobs:
       - uses: prefix-dev/setup-pixi@v0.11.3
       - name: Build changed recipes
         run: pixi run emforge build --since "$SINCE" --extra=--skip-existing=all
+      # (the two steps below also run after a failed build: what was built
+      # before the failure is good. A problem found by verify stops the upload.)
+      - name: Verify the built packages
+        id: verify
+        if: ${{ !cancelled() }}
+        run: pixi run emforge verify
       - name: Upload packages
+        if: ${{ !cancelled() && steps.verify.outcome == 'success' }}
         run: pixi run emforge upload --attestation
 
   macos:
@@ -97,5 +104,10 @@ jobs:
       - uses: prefix-dev/setup-pixi@v0.11.3
       - name: Build changed native recipes
         run: pixi run emforge build --since "$SINCE" --platform native --extra=--skip-existing=all
+      - name: Verify the built packages
+        id: verify
+        if: ${{ !cancelled() }}
+        run: pixi run emforge verify
       - name: Upload packages
+        if: ${{ !cancelled() && steps.verify.outcome == 'success' }}
         run: pixi run emforge upload --attestation osx-arm64

@@ -39,7 +39,7 @@ Run from the repo root; `pixi run emforge --help` is the reference.
 - Recipes can be nested at any depth, e.g. `recipes_wasm/python/python3.14/recipe.yaml`.
   A recipe is a folder with a `recipe.yaml`; its identity is the package name in
   the rendered recipe, not the folder name.
-- `variant.yaml`: pins and build variants (python versions, later threads etc.).
+- `variant.yaml`: pins and build variants (python versions, the threaded flavor etc.).
 
 ## Rules
 
@@ -49,13 +49,15 @@ Run from the repo root; `pixi run emforge --help` is the reference.
   break. Only compiler packages (`emscripten_emscripten-wasm32/64`) run-export
   it. Run exports are not transitive, so do not add the export to cross-python,
   python or `emscripten-core`, and never pin it by hand in a recipe.
-- ABI flavor: the build string of `emscripten-abi` names the flavor; today only
-  `nothreads`. The compilers export `emscripten-abi ==<abi> nothreads_*`, so
-  flavors can never be mixed in one environment. Planned for threads: a flags
-  package `emscripten-mt_emscripten-wasm32/64` (depends on the compiler, adds
-  `-pthread`, exports `pthreads_*`), switched on with
-  `c_compiler: [emscripten, emscripten-mt]` in `variant.yaml`; no recipe
-  changes. A recipe opts out with `build: skip: c_compiler == "emscripten-mt"`;
+- ABI flavor: the build string of `emscripten-abi` names the flavor,
+  `nothreads` or `pthreads`. The compilers export
+  `emscripten-abi ==<abi> nothreads_*`, so flavors can never be mixed in one
+  environment. The threaded flavor is the flags package
+  `emscripten-mt_emscripten-wasm32/64` (depends on the compiler, adds
+  `-pthread`, sets `EM_FORGE_THREADS=1`, exports `pthreads_*`). It is listed
+  under `c_compiler` in `variant.yaml`, so every recipe that uses the compiler
+  is built once per flavor. A build script that must differ reads
+  `EM_FORGE_THREADS`. A recipe opts out with `build: skip: c_compiler == "emscripten-mt"`;
   a header-only recipe that uses the compiler also ignores the `emscripten-abi`
   run export, so its one build fits both flavors.
 - While the channel is in development (`7x-experimental`): when a build on the

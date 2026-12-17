@@ -160,7 +160,13 @@ Do this only while no build is running.
 "Python 3.15, system mpdecimal and expat, flag filter in emcc, cleanups".
 Do **not** push yet.
 
-### Step 4: ask the user, then push and clean the channel
+### Step 4 (done 2026-12-16): push and clean the channel
+
+Pushed `c702a73`; publish run `49916553068` started by the push (check its
+result with `gh run view 49916553068 --repo DerThorsten/emscripten-forge-recipes-v2`).
+The four files below were deleted by run `49916800449` ("deleted 4
+package(s)"); `pixi search` no longer finds them. What follows is kept for
+reference.
 
 Ask the user before pushing the recipes repo. After the push, the workflow
 `publish-packages.yaml` uploads to `emscripten-forge/7x-experimental`.

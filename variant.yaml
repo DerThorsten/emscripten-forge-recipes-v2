@@ -16,13 +16,11 @@ emscripten_abi_flavor:
 # `emscripten-mt` is the threaded flavor: the same compiler plus -pthread (see
 # recipes/recipes_native/emscripten/emscripten-mt). Every recipe that uses
 # ${{ compiler('c') }} is built once per entry here.
-# The threaded flavor is switched off until the threaded Python is ported:
-# uncomment `emscripten-mt` here and in cxx_compiler to switch it on.
 c_compiler:
   - if: emscripten
     then:
       - emscripten
-      # - emscripten-mt
+      - emscripten-mt
   - if: linux
     then:
       - gcc
@@ -34,7 +32,7 @@ cxx_compiler:
   - if: emscripten
     then:
       - emscripten
-      # - emscripten-mt
+      - emscripten-mt
   - if: linux
     then:
       - gxx
