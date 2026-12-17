@@ -23,6 +23,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_native/pyjs_code_runner"
   },
+  "recipes/recipes_native/pytester": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_native/pytester"
+  },
   "recipes/recipes_wasm/bzip2": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/bzip2"
@@ -55,6 +59,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/mpdecimal"
   },
+  "recipes/recipes_wasm/numpy": {
+    "commit": "1c63b9c1f7fc639eacae5886fbd23dabace5ac18",
+    "source": "recipes/recipes_wasm/numpy"
+  },
   "recipes/recipes_wasm/openssl3": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/openssl3"
@@ -62,6 +70,10 @@
   "recipes/recipes_wasm/pyjs": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/pyjs"
+  },
+  "recipes/recipes_wasm/pytest": {
+    "commit": "1c63b9c1f7fc639eacae5886fbd23dabace5ac18",
+    "source": "recipes/recipes_wasm/pytest"
   },
   "recipes/recipes_wasm/python": {
     "commit": "8112006dfa44506c445ee4a76459c7deedb4c1cc",

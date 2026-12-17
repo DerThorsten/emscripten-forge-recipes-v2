@@ -107,8 +107,23 @@ not listed.
   (Python no longer ships its own copies); patch `0002` copies bytes out of
   shared memory before decoding them (a `TextDecoder` refuses a view of
   shared memory, so the threaded runtime failed on the first string).
+- **numpy** (2.5.5): built with its bundled BLAS / LAPACK in both flavors;
+  openblas needs the flang compiler, which is not ported. Patch `0002`
+  (flang calling convention for the LAPACK wrappers) is switched off until
+  then: with the bundled LAPACK it made `np.linalg` trap ("unreachable").
+  The old `threads` branch applied it to its threaded numpy all the same.
+  The selector `"threads" not in c_compiler_version` is gone (the flavor is
+  the compiler package here); `build.sh` uses openblas when the host env
+  has it.
+- **numpy** (build.sh): no `sed -i` (it differs between linux and macOS); the
+  shebang hack for `cython` is removed, it was not needed.
+- **numpy, pytest**: `python` in host next to `python-dev`, so the package is
+  built per Python version.
 
 ## Known, not fixed yet
+
+- numpy has no openblas (see above): `np.linalg` and `@` are slower than in
+  the old channel.
 
 - Threaded pyjs builds and passes its smoke test, but starting a Python
   thread in it is not tested and probably does not work yet: the runtime has
