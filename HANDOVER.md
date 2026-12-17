@@ -84,9 +84,20 @@ keeps the old checksum in its local index and the next test fails with
 `hash mismatch when extracting ...`. This is **not** a recipe bug.
 Fix: delete the old `.conda` files of that package from
 `output/emscripten-wasm32` (or `output/osx-arm64`, `output/noarch`) **before**
-you rebuild, then build again. It cannot happen in CI.
+you rebuild, then build again. If it still happens, delete the four
+`output/*/repodata.json` files (rattler-build writes them again). It cannot
+happen in CI.
 
 ## State right now
+
+**Update 2026-12-17** (newer than the rest of this section): steps 1 to 5
+are done. The threaded flavor is on (`emscripten-mt` in `variant.yaml`).
+Built and tested on macOS arm64 for wasm32, in both flavors and for Python
+3.14 and 3.15: all libraries, Python, pyjs 7.0.0, pytest, numpy 2.5.5
+(numpy's own test suite passes in the browser). The tooling has
+`emforge verify` (checks built packages; the publish workflow runs it before
+the upload). `PORTING_CHANGES.md` lists what is known and not fixed.
+Continue with step 6.
 
 ### Tooling repo
 
@@ -184,7 +195,24 @@ Delete them only after the new builds (core 2, compilers 3, abi `_2`) are
 on the channel. The old `emscripten-abi` build has no flavor in its build
 string; while it is there, a solve may pick it.
 
-### Step 5: threaded Python (bigger task)
+### Step 6: what is open after step 5
+
+1. Threads inside pyjs. Python itself runs threads (tested in node and
+   chromium in the python recipe), but the pyjs runtime cannot start one
+   yet. Missing: a worker pool (`-sPTHREAD_POOL_SIZE`), the script URL for
+   the workers (the runtime is loaded as an ES module), COOP / COEP headers
+   in the test server of `pyjs_code_runner`. The pyjs checkout is
+   `/Users/thorstenbeier/src/pyjs`, branch `threads2`. Keep changes small
+   and carry them as patches in `recipes/recipes_wasm/pyjs/patches`: they
+   cannot go to pyjs `main`. Then add a thread test to `smoke_test.py`.
+2. openblas for numpy: needs the flang compiler and `libflang-rt-static`
+   from the old repo. Then add `openblas-dev` to numpy's host requirements
+   (no-threads flavor only) and switch numpy patch `0002` back on for it.
+3. `emscripten-wasm64`: Python and everything after it is not verified.
+4. Check each publish run on GitHub; a failure there is usually Linux- or
+   wasm64-only.
+
+### Step 5 (done 2026-12-17): threaded Python
 
 1. The old repo has the work on branch `threads` (commits `1edd97e01`,
    `1c63b9c1f`). Use it with `emforge port update --ref origin/threads`.
