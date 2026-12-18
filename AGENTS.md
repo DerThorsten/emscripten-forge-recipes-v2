@@ -2,8 +2,9 @@
 
 Recipes for conda packages targeting `emscripten-wasm32` and `emscripten-wasm64`,
 built with rattler-build. The tooling (`emforge`) lives in
-`emscripten-forge-tooling-v2`; migration state lives in
-`emscripten-forge-migrations-v2`.
+`emscripten-forge-tooling-v2`. There is no migration state anywhere: a
+migration is a change to `variant.yaml`, and what is left to build is the
+difference between the rendered recipes and the channel.
 
 Status: early rewrite. If something below says "planned", it does not exist yet.
 
