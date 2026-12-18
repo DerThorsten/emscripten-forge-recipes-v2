@@ -26,9 +26,6 @@ source:
 
 build:
   number: 0
-  # no threaded flavor yet: flang does not build for shared memory
-  skip:
-  - c_compiler == "emscripten-mt"
 
 outputs:
 - staging:

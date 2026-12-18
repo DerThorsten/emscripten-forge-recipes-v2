@@ -19,6 +19,13 @@ MAKE_ARGS=(
     USE_THREAD=0
 )
 
+# Threaded flavor: OpenBLAS itself stays single-threaded (USE_THREAD=0), but
+# several Python threads may call it at the same time, which needs locks
+# around its shared buffers.
+if [ -n "${EM_FORGE_THREADS:-}" ]; then
+    MAKE_ARGS+=(USE_LOCKING=1)
+fi
+
 emmake make shared "${MAKE_ARGS[@]}"
 
 # ---------------------------------------------------------------------------
