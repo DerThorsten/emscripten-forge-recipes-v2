@@ -40,6 +40,17 @@ cxx_compiler:
     then:
       - clangxx
 
+# flang for wasm (recipes/recipes_native/flang_emscripten-wasm)
+fortran_compiler:
+  - if: emscripten
+    then:
+      - flang
+
+fortran_compiler_version:
+  - if: emscripten
+    then:
+      - 23.1
+
 c_compiler_version:
   - if: emscripten
     then:
@@ -70,6 +81,16 @@ python:
 
 python_min:
   - 3.14
+
+# Fortran runtime and BLAS / LAPACK (scipy).
+libflang-rt:
+  - 23.1
+libflang-rt-static:
+  - 23.1
+libflang-rt-headers:
+  - 23.1
+openblas:
+  - 0.3.*
 
 # Static libraries Python is linked against.
 libffi-static:

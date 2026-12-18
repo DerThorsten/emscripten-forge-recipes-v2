@@ -217,6 +217,16 @@ not listed.
   at the same time falls back to the old behaviour. **pyjs** (build 8) and
   **xeus-python** (build 7) are rebuilt with it; xeus-python tests it (with
   numpy; the same test with `python-cjkcodecs` did not fail before the fix).
+- **flang_emscripten-wasm** (ported): built with 2 jobs on Linux and up to 6
+  on macOS instead of 1 (it took hours).
+- **libflang-rt**, **openblas**, **scipy** (ported): only the flavor without
+  threads (`skip: c_compiler == "emscripten-mt"`); flang does not build for
+  shared memory yet.
+- **libflang-rt**: the test changed its JS with `sed -i`, which fails on
+  macOS; it uses python now.
+- **scipy**: `pybind11` comes from the build environment (header-only; the
+  conda-forge package cannot be installed for emscripten). `scipy-tests`
+  no longer needs `gmpy2` (not ported).
 
 ## Known, not fixed yet
 

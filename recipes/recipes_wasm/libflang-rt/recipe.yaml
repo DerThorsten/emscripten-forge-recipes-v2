@@ -1,0 +1,137 @@
+context:
+  name: libflang-rt
+  version: 23.1.6
+
+source:
+  url: https://github.com/llvm/llvm-project/archive/refs/tags/llvmorg-${{ version }}.tar.gz
+  sha256: 66b37a51976c46ad86f49a2304c4dfd64be971f858846dfffaa8a32632474bb8
+  patches:
+    # Originally from https://github.com/serge-sans-paille/llvm-project/tree/feature/flang-wasm
+  - patches/0001-Add-CodeGen-target-support-for-wasm32-and-wasm64.patch
+  - patches/0002-Use-32-bit-indeces-in-FIR-to-LLVM-for-32-bit-targets.patch
+  - patches/0003-Specialize-flang-to-target-wasm32-and-wasm64.patch
+  - patches/0004-Predefine-__wasm-macros-from-the-target-triple.patch
+    # These are only needed for the runtime lib
+  - patches/0005-Specialize-iso_c_binding-for-wasm32.patch
+  - patches/0006-Fix-signature-mismatches.patch
+  - patches/0007-Disable-pthread-support.patch
+
+build:
+  number: 0
+  # no threaded flavor yet: flang does not build for shared memory
+  skip:
+  - c_compiler == "emscripten-mt"
+
+outputs:
+- staging:
+    name: libflang-build
+  requirements:
+    build:
+    - ${{ compiler('c') }}
+    - ${{ compiler('cxx') }}
+    - ${{ compiler('fortran') }}
+    - ninja
+    - cmake
+  build:
+    script:
+      env:
+        PKG_VERSION: ${{ version }}
+      file: build.sh
+
+#==============================================================================#
+
+- package:
+    name: libflang-rt-headers
+    version: ${{ version }}
+  inherit: libflang-build
+  build:
+    files:
+      exclude:
+      - lib/*.a
+      - lib/*.so
+  tests:
+  - package_contents:
+      files:
+      - include/flang-rt/runtime/*.h
+      - lib/clang/*/finclude/flang/*/__fortran_builtins.mod
+      - lib/clang/*/finclude/flang/*/__fortran_type_info.mod
+      - lib/clang/*/finclude/flang/*/iso_c_binding.mod
+
+#==============================================================================#
+
+- package:
+    name: libflang-rt-static
+    version: ${{ version }}
+  inherit: libflang-build
+  requirements:
+    run:
+    - ${{ pin_subpackage('libflang-rt-headers', exact=True) }}
+  build:
+    files:
+      include:
+      - lib/libflang_rt.runtime.a
+  tests:
+  - package_contents:
+      files:
+      - lib/libflang_rt.runtime.a
+  - script: test_libflang.sh
+    files:
+      recipe:
+      - test_fortran.f90
+    requirements:
+      build:
+      - ${{ compiler('fortran') }}
+      - ${{ compiler('cxx') }}
+      - nodejs
+  - script: generic-testing
+    requirements:
+      build:
+      - generic-testing
+
+#==============================================================================#
+
+- package:
+    name: libflang-rt
+    version: ${{ version }}
+  inherit: libflang-build
+  requirements:
+    run_constraints:
+    - ${{ pin_subpackage('libflang-rt-headers', exact=True) }}
+    run_exports:
+    - ${{ pin_subpackage('libflang-rt', upper_bound='x.x') }}
+  build:
+    files:
+      include:
+      - lib/libflang_rt.runtime.so
+  tests:
+  - package_contents:
+      files:
+      - lib/libflang_rt.runtime.so
+  - script: test_libflang.sh
+    files:
+      recipe:
+      - test_fortran.f90
+    requirements:
+      build:
+      - ${{ (compiler('fortran') | split(' '))[0] }} ==${{ version }}
+      - ${{ compiler('cxx') }}
+      - nodejs
+      run:
+      - libflang-rt-headers
+  - script: generic-testing
+    requirements:
+      build:
+      - generic-testing
+
+#==============================================================================#
+
+about:
+  homepage: https://flang.llvm.org
+  license: Apache-2.0
+  license_file: flang/LICENSE.TXT
+  summary: Flang is a Fortran compiler targeting LLVM.
+  repository: https://github.com/llvm/llvm-project
+
+extra:
+  recipe-maintainers:
+  - IsabelParedes

@@ -15,6 +15,10 @@
     "commit": "55c12b474670e648894e4a3b6f4b1b14ca7f5139",
     "source": "recipes/recipes_native/emscripten_emscripten-wasm64"
   },
+  "recipes/recipes_native/flang_emscripten-wasm": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_native/flang_emscripten-wasm"
+  },
   "recipes/recipes_native/generic-testing": {
     "commit": "8112006dfa44506c445ee4a76459c7deedb4c1cc",
     "source": "recipes/recipes_native/generic-testing"
@@ -51,6 +55,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/libffi"
   },
+  "recipes/recipes_wasm/libflang-rt": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/libflang-rt"
+  },
   "recipes/recipes_wasm/liblzma": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/liblzma"
@@ -75,6 +83,10 @@
     "commit": "1c63b9c1f7fc639eacae5886fbd23dabace5ac18",
     "source": "recipes/recipes_wasm/numpy"
   },
+  "recipes/recipes_wasm/openblas": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/openblas"
+  },
   "recipes/recipes_wasm/openssl3": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/openssl3"
@@ -94,6 +106,10 @@
   "recipes/recipes_wasm/python": {
     "commit": "8112006dfa44506c445ee4a76459c7deedb4c1cc",
     "source": "recipes/recipes_wasm/python"
+  },
+  "recipes/recipes_wasm/scipy": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/scipy"
   },
   "recipes/recipes_wasm/sqlite": {
     "commit": "8112006dfa44506c445ee4a76459c7deedb4c1cc",
