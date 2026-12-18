@@ -204,6 +204,19 @@ not listed.
   (`await asyncio.to_thread(...)` with a sleep, a file read or an import in
   it) never ran again. Tested as a cell (`threads_cell`). Should go into the
   xeus-python pull request, and `pyjs_release_gil` into `pyjs.h`.
+- **emscripten-core** (build 8), patch `0011`: a thread's own function table
+  entries (libffi closures, so every ctypes callback, and `addFunction`) are
+  kept apart from the ones the dynamic linker adds. Every thread has its own
+  table, and the linker assumes they are all equal: a library is put at the
+  table position of the thread that loads it first. A thread with ctypes
+  callbacks that imported numpy after the main thread did ended the kernel
+  with `function signature mismatch`. Now every thread reserves 64k entries
+  for its own use at the same position right after start, and the linker
+  never reuses an entry a thread freed. Libraries are still loaded on demand
+  (nothing is preloaded). Limit: a thread with more than 64k callbacks alive
+  at the same time falls back to the old behaviour. **pyjs** (build 8) and
+  **xeus-python** (build 7) are rebuilt with it; xeus-python tests it (with
+  numpy; the same test with `python-cjkcodecs` did not fail before the fix).
 
 ## Known, not fixed yet
 
@@ -214,15 +227,9 @@ not listed.
   COEP headers). At most 4 Python threads (or `pthreadPoolSize`) can be alive
   at the same time while the main thread does not return to the browser's
   event loop.
-- Threads: every thread has its own function table, and the tables do not
-  stay equal. Seen while a thread imported numpy first: the thread had one
-  entry more (a libffi closure, numpy imports ctypes), and later the main
-  thread added an entry the thread did not need. A library is put at the
-  table position of the thread that loads it first; patch `0007` pads a
-  shorter table, but a thread whose table is longer gets one of its entries
-  overwritten. Nothing failed in that run; a wrong function could be called.
-  Needs a design (for example: table positions that libraries may use are
-  never given to `addFunction`).
+- Threads: the dynamic linker still relies on every thread adding its table
+  entries in the same order (emscripten's design). Patch `0011` removes the
+  two ways we saw that break; others are not known.
 - Threaded pyjs: a thread cannot call JavaScript (no `pyjs.js` in threads).
 - Threaded xeus-python: only tested with the kernel in a worker. There, with
   pyjs build 6: `await asyncio.to_thread(...)`, a thread that calls

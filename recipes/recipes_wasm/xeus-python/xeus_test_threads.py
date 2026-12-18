@@ -71,6 +71,37 @@ def test_first_import_of_an_extension_module_in_a_thread():
     assert result[0].decode("shift_jis") == "日本"
 
 
+def test_ctypes_callbacks_and_numpy_loaded_first_by_main():
+    # The callbacks are table slots that only the thread has. numpy's
+    # libraries are loaded by the main thread first, then by the thread.
+    # (Was "function signature mismatch", which ends the kernel.)
+    import ctypes
+
+    assert "numpy" not in sys.modules
+    ready, go, results = threading.Event(), threading.Event(), []
+
+    def work():
+        callback_type = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_int)
+        callbacks = [callback_type(lambda x, i=i: x + i) for i in range(300)]
+        ready.set()
+        go.wait(60)
+        import numpy.random
+
+        results.append(float(numpy.random.default_rng(0).random()))
+        results.append([callback(1) for callback in callbacks])
+
+    t = threading.Thread(target=work)
+    t.start()
+    assert ready.wait(60)
+    import numpy.random
+
+    on_main = float(numpy.random.default_rng(0).random())
+    go.set()
+    t.join()
+    assert results[0] == on_main
+    assert results[1] == list(range(1, 301))
+
+
 def test_asyncio_run_in_a_thread():
     import asyncio
 

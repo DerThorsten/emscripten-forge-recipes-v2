@@ -15,7 +15,7 @@ source:
   - patches/0001-wasm-release-the-GIL-when-back-in-the-event-loop.patch
 
 build:
-  number: 6
+  number: 7
 
 requirements:
   build:
@@ -87,6 +87,7 @@ tests:
     run:
     - pytest
     - python-cjkcodecs  # an extension module for the thread test to load
+    - numpy  # many libraries for the thread test to load
 
 about:
   license: BSD-3-Clause

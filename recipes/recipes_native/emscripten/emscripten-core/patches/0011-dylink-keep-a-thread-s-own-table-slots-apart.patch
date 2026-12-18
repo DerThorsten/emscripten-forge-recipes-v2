@@ -1,0 +1,111 @@
+From: emscripten-forge
+Subject: [PATCH] dylink: keep a thread's own table slots apart from the linker's
+
+With pthreads every thread has its own table. The dynamic linker assumes all of them are the same: a library gets the table region of the thread that loaded it first, and the slots the linker adds (updateGOT, dlsym) are replayed in the other threads in the same order.
+
+A slot a thread takes for itself breaks that. A libffi closure (a ctypes callback) takes one at the end of the table of its thread; a library that another thread loads first is then put over it. Seen as 'function signature mismatch' when a thread with ctypes callbacks imports numpy after the main thread did. The list of free indexes is per thread as well, so the linker reusing one of them gave a slot that the other threads do not have.
+
+Every thread now reserves 64k slots for its own use right after the main module is instantiated, at the same place in each thread, and puts them in its list of free indexes. The linker never takes a slot from that list: it always grows the table. A thread that needs more than 64k slots of its own at a time grows the table as before.
+
+This replaces the known limitation of 0007.
+
+---
+
+diff --git a/src/lib/libaddfunction.js b/src/lib/libaddfunction.js
+index 722fe2e..ad43c05 100644
+--- a/src/lib/libaddfunction.js
++++ b/src/lib/libaddfunction.js
+@@ -194,9 +194,13 @@ addToLibrary({
+   // Weak map of functions in the table to their indexes, created on first use.
+   $functionsInTableMap: undefined,
+ 
+-  $getEmptyTableSlot: () => {
++  // emscripten-forge: `shared` is for the dynamic linker.  Its slots must be
++  // the same in every thread, so they never come from the list of free
++  // indexes, which every thread has for itself.
++  $getEmptyTableSlot__docs: '/** @param {boolean=} shared */',
++  $getEmptyTableSlot: (shared) => {
+     // Reuse a free index if there is one, otherwise grow.
+-    if (freeTableIndexes.length) {
++    if (!shared && freeTableIndexes.length) {
+       return freeTableIndexes.pop();
+     }
+ #if ASSERTIONS
+@@ -253,8 +257,8 @@ addToLibrary({
+ 
+   // For the dynamic linker, which adds its functions in every thread.
+   $addFunctionInternal__internal: true,
+-  $addFunctionInternal__docs: '/** @param {string=} sig */',
+-  $addFunctionInternal: (func, sig) => {
++  $addFunctionInternal__docs: '/** @param {string=} sig @param {boolean=} shared */',
++  $addFunctionInternal: (func, sig, shared) => {
+ #if ASSERTIONS
+     assert(typeof func !== 'undefined');
+ #endif // ASSERTIONS
+@@ -276,7 +280,7 @@ addToLibrary({
+     }
+ #endif
+ 
+-    var ret = getEmptyTableSlot();
++    var ret = getEmptyTableSlot(shared);
+ 
+ #if WASM2JS && WASM != 2
+     setWasmTableEntry(ret, func);
+diff --git a/src/lib/libdylink.js b/src/lib/libdylink.js
+index c822a6b..c71f192 100644
+--- a/src/lib/libdylink.js
++++ b/src/lib/libdylink.js
+@@ -178,7 +178,7 @@ var LibraryDylink = {
+   $exportToAddress__internal: true,
+   $exportToAddress: (value) => {
+     if (typeof value === 'function') {
+-      return {{{ to64('addFunctionInternal(value)') }}};
++      return {{{ to64('addFunctionInternal(value, undefined, true)') }}};
+     }
+     return value.value;
+   },
+@@ -276,7 +276,17 @@ var LibraryDylink = {
+   // is in the table but not exported gives it a new slot (ASSERTIONS=2 reports
+   // this).
+   $initFunctionsInTableMap__internal: true,
++  $initFunctionsInTableMap__deps: ['$freeTableIndexes'],
+   $initFunctionsInTableMap: (exports) => {
++    // emscripten-forge: slots for the functions a thread adds for itself
++    // (addFunction, libffi closures).  Every thread reserves them at the same
++    // place, before the dynamic linker adds anything, so they are never where
++    // a library is put that another thread loaded first.
++    var privateSlots = 64 * 1024;
++    var privateBase = {{{ from64Expr('wasmTable.grow(' + toIndexType('privateSlots') + ')') }}};
++    for (var i = privateBase + privateSlots - 1; i >= privateBase; i--) {
++      freeTableIndexes.push(i);
++    }
+     if (!ENVIRONMENT_IS_PTHREAD) {
+       mainModuleExportSlots = [];
+       for (var value of Object.values(exports)) {
+@@ -434,7 +444,7 @@ var LibraryDylink = {
+ #endif
+         if (typeof value === 'function') {
+           /** @suppress {checkTypes} */
+-          entry.value = {{{ to64('addFunctionInternal(value, value.sig)') }}};
++          entry.value = {{{ to64('addFunctionInternal(value, value.sig, true)') }}};
+ #if DYLINK_DEBUG == 2
+           dbg(`assigning table entry for : ${symName} -> ${entry.value}`);
+ #endif
+@@ -1408,7 +1418,7 @@ var LibraryDylink = {
+     var symDict = lib.exports;
+     var symName = Object.keys(symDict)[symbolIndex];
+     var sym = symDict[symName];
+-    var result = addFunctionInternal(sym, sym.sig);
++    var result = addFunctionInternal(sym, sym.sig, true);
+ #if DYLINK_DEBUG
+     dbg(`_dlsym_catchup: result=${result}`);
+ #endif
+@@ -1463,7 +1473,7 @@ var LibraryDylink = {
+         // function the second argument will not be needed.  If it's a JS
+         // function we rely on the `sig` attribute being set based on the
+         // `<func>__sig` specified in library JS file.
+-        result = addFunctionInternal(result, result.sig);
++        result = addFunctionInternal(result, result.sig, true);
+ #if DYLINK_DEBUG
+         dbg('adding symbol to table:',  symbol);
+ #endif
