@@ -39,6 +39,15 @@ if sys._emscripten_info.pthreads:
     thread.start()
     thread.join()
     assert time.monotonic() - start >= 0.2
+
+    # the first import of an extension module happens in a thread
+    # (python-cjkcodecs); this thread catches up while it waits in join
+    assert "_codecs_jp" not in sys.modules
+    encoded = []
+    thread = threading.Thread(target=lambda: encoded.append("日本".encode("shift_jis")))
+    thread.start()
+    thread.join()
+    assert encoded[0].decode("shift_jis") == "日本"
     print("pyjs thread test passed")
 
 print("pyjs smoke test passed")

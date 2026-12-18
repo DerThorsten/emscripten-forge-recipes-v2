@@ -58,6 +58,19 @@ def test_many_threads_that_are_never_joined():
         assert done.acquire(timeout=10)
 
 
+def test_first_import_of_an_extension_module_in_a_thread():
+    # The thread loads the library (python-cjkcodecs, which nothing has
+    # imported yet); the main thread catches up while it waits in join, and
+    # then uses the library itself.
+    assert "_codecs_jp" not in sys.modules
+    result = []
+    t = threading.Thread(target=lambda: result.append("日本".encode("shift_jis")))
+    t.start()
+    t.join()
+    assert len(result[0]) == 4
+    assert result[0].decode("shift_jis") == "日本"
+
+
 def test_asyncio_run_in_a_thread():
     import asyncio
 

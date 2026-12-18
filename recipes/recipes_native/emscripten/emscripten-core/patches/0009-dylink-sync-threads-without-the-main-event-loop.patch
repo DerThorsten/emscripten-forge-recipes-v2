@@ -17,25 +17,31 @@ Do it synchronously: the main thread catches up like any other thread
 (_emscripten_dlsync_self), then the remaining threads are synced as in the
 case where the main thread itself called dlopen.
 
+The function is no longer marked `__async`: a function that is, answers the
+calling thread from a promise callback, which again only runs once the main
+thread is back in its event loop. (Seen with the first import of an extension
+module inside a python thread while the main thread waits in join: the main
+thread did the work and never answered.)
+
 Known limitation: on the browser's main thread a library that another thread
 loaded first is compiled synchronously there, which browsers only allow for
 small modules. (Looking up a symbol needs no compilation.)
 
 ---
- src/lib/libpthread.js      | 14 +++++++++++---
+ src/lib/libpthread.js      | 15 +++++++++++----
  system/lib/libc/dynlink.c  |  4 ++--
- 2 files changed, 13 insertions(+), 5 deletions(-)
+ 2 files changed, 13 insertions(+), 6 deletions(-)
 
 diff --git a/src/lib/libpthread.js b/src/lib/libpthread.js
 --- a/src/lib/libpthread.js
 +++ b/src/lib/libpthread.js
-@@ -1263,17 +1263,25 @@ var LibraryPThread = {
+@@ -1263,17 +1263,24 @@ var LibraryPThread = {
    // synchronously block the main thread until all other threads are in sync.
    // When `dlopen` is called from a worker, the worker itself is blocked but
    // the operation its waiting on (on the main thread) can be async.
 -  _emscripten_dlsync_threads__deps: ['_emscripten_proxy_dlsync'],
 +  _emscripten_dlsync_threads__deps: ['_emscripten_proxy_dlsync', '_emscripten_dlsync_self'],
-   _emscripten_dlsync_threads__async: 'auto',
+-  _emscripten_dlsync_threads__async: 'auto',
    _emscripten_dlsync_threads__proxy: 'sync',
    _emscripten_dlsync_threads: () => {
      const callingThread = PThread.currentProxiedOperationCallerThread;

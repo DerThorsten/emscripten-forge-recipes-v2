@@ -12,7 +12,7 @@ source:
   rev: 6028179aaa5a3351c51c3a359726d46bbc33b375
 
 build:
-  number: 4
+  number: 5
 
 requirements:
   build:
@@ -79,6 +79,7 @@ tests:
     - playwright 1.62.*  # also run xeus-tester tests in a browser
     run:
     - pytest
+    - python-cjkcodecs  # an extension module for the thread test to load
 
 about:
   license: BSD-3-Clause

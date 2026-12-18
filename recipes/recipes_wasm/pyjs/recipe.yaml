@@ -1,7 +1,7 @@
 context:
   version: 7.0.0
   name: pyjs
-  build_number: 6
+  build_number: 7
 
 source:
   # The branch threads2 (7.0.0 plus the thread support, which is not released
@@ -202,6 +202,7 @@ outputs:
       - playwright-python 1.62.*
       run:
       - python
+      - python-cjkcodecs  # an extension module for the thread test to load
     files:
       recipe:
       - smoke_test.py

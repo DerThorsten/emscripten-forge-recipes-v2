@@ -191,6 +191,13 @@ not listed.
   `initialize({moduleOptions: {pthreadPoolSize: 16}})`.
 - **pyjs_code_runner** (build 3), patch `0003`: asks for 16 thread workers
   (numpy's thread tests start 16 threads at the same time).
+- **emscripten-core** (build 7), patch `0009` again: the main thread also
+  answers a thread's library sync right away. It did the work at once since
+  build 4 but answered from a promise callback, which a main thread that
+  waits (in `join`, for the GIL) never runs: the first import of an
+  extension module inside a thread hung. **pyjs** (build 7) and
+  **xeus-python** (build 5) are rebuilt with it, and both test it (a thread
+  is the first to use `python-cjkcodecs`).
 
 ## Known, not fixed yet
 
@@ -201,17 +208,21 @@ not listed.
   COEP headers). At most 4 Python threads (or `pthreadPoolSize`) can be alive
   at the same time while the main thread does not return to the browser's
   event loop.
-- Threaded pyjs: when an extension module is imported for the first time
-  inside a thread while other threads run, and the libraries were not
-  preloaded, the program hangs (seen with `numpy.random._bounded_integers` in
-  numpy's `test_parallel_randomstate`). Not understood yet. Import in the
-  main thread first, or preload the libraries.
+- Threads: every thread has its own function table, and the tables do not
+  stay equal. Seen while a thread imported numpy first: the thread had one
+  entry more (a libffi closure, numpy imports ctypes), and later the main
+  thread added an entry the thread did not need. A library is put at the
+  table position of the thread that loads it first; patch `0007` pads a
+  shorter table, but a thread whose table is longer gets one of its entries
+  overwritten. Nothing failed in that run; a wrong function could be called.
+  Needs a design (for example: table positions that libraries may use are
+  never given to `addFunction`).
 - Threaded pyjs: a thread cannot call JavaScript (no `pyjs.js` in threads).
-  `await asyncio.to_thread(...)` from the main loop aborted with build 5;
-  not tested again with build 6.
-- Threaded xeus-python: only tested with the kernel in a worker.
-- A thread that starts a thread needs the main thread's event loop for it
-  (emscripten posts a message); not patched.
+- Threaded xeus-python: only tested with the kernel in a worker. There, with
+  pyjs build 6: `await asyncio.to_thread(...)`, a thread that calls
+  `loop.call_soon_threadsafe` of the main loop, and a thread that starts a
+  thread while the main thread waits in `join` all work (tried by hand in
+  the lite demo, not a recipe test).
 - numpy's full test suite (`numpy-tests`, with pyjs build 6 and
   `pyjs_code_runner` build 3, in a browser worker with and without preloaded
   libraries and on the main thread): no failures in either flavor. No
