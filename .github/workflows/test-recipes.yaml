@@ -39,8 +39,15 @@ jobs:
         with:
           fetch-depth: 0
       - uses: prefix-dev/setup-pixi@v0.11.3
+      # --keep-going: one failed recipe does not hide the others; everything
+      # that does not need it is still built, the job fails at the end.
+      # No --skip-existing: a changed recipe is built even if its build
+      # number was not raised.
       - name: Build changed recipes
-        run: pixi run emforge build --since "$SINCE"
+        run: pixi run emforge build --since "$SINCE" --keep-going
+      - name: Verify the built packages
+        if: ${{ !cancelled() }}
+        run: pixi run emforge verify
 
   macos:
     needs: plan
@@ -52,4 +59,7 @@ jobs:
           fetch-depth: 0
       - uses: prefix-dev/setup-pixi@v0.11.3
       - name: Build changed native recipes
-        run: pixi run emforge build --since "$SINCE" --platform native
+        run: pixi run emforge build --since "$SINCE" --platform native --keep-going
+      - name: Verify the built packages
+        if: ${{ !cancelled() }}
+        run: pixi run emforge verify
