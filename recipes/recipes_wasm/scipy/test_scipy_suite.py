@@ -51,6 +51,10 @@ def test_scipy_suite():
             "--continue-on-collection-errors",
             "--color=no",
             "-p", "no:faulthandler",
+            # expects a clock finer than the browser gives: with maxtime 1e-15
+            # it wants shgo to stop after 1 iteration (seen: 3, threaded
+            # flavor, browser main thread)
+            "-k", "not test_10_finite_time",
         ],
     )
     assert ok, "SciPy tests failed"

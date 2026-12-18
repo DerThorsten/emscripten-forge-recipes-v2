@@ -217,14 +217,29 @@ not listed.
   at the same time falls back to the old behaviour. **pyjs** (build 8) and
   **xeus-python** (build 7) are rebuilt with it; xeus-python tests it (with
   numpy; the same test with `python-cjkcodecs` did not fail before the fix).
+- **emscripten-core** (build 9), patch `0012`: a thread can load a library
+  that another library needs. Such a library has no handle with its bytes in
+  shared memory; the main thread reads the file with the JS file system, a
+  thread has none and went on to fetch the path as a URL (`need to see wasm
+  magic number`, or `Invalid URL` in the lite kernel). Only threads that
+  existed before the main thread loaded the library were hit, so the workers
+  of the pool. Seen with scipy (`scipy/linalg/_fblas` needs `libopenblas.so`)
+  and with `ctypes.CDLL("libxml2.so")` in a thread. A thread now reads the
+  file in C, whose system calls go to the main thread. **pyjs** (build 9) and
+  **xeus-python** (build 8) are rebuilt with it. Checked with scipy's test
+  suite (`fft/tests/test_multithreading.py` ended the runtime before); the
+  small tests added to pyjs and openblas pass with and without the patch in
+  the recipe test runner, so they do not prove it.
 - **flang_emscripten-wasm** (ported): built with 2 jobs on Linux and up to 6
   on macOS instead of 1 (it took hours).
 - **libflang-rt**, **openblas** (ported): also built in the threaded flavor
   (the old comment that flang cannot build for shared memory did not hold:
   both pass their tests). Threaded openblas is built with `USE_LOCKING=1`:
   it stays single-threaded inside, but several Python threads may call it.
-- **scipy** (ported): only the flavor without threads
-  (`skip: c_compiler == "emscripten-mt"`), see "Known, not fixed yet".
+- **scipy** (ported): also built in the threaded flavor (needs
+  emscripten-core build 9, see above). The test suite leaves out
+  `test_10_finite_time` (shgo): it expects a finer clock than the browser
+  gives.
 - **libflang-rt**: the test changed its JS with `sed -i`, which fails on
   macOS; it uses python now.
 - **scipy**: `pybind11` comes from the build environment (header-only; the
@@ -243,14 +258,6 @@ not listed.
 - Threads: the dynamic linker still relies on every thread adding its table
   entries in the same order (emscripten's design). Patch `0011` removes the
   two ways we saw that break; others are not known.
-- Threaded scipy: it builds and `test_scipy.py` passes, but the full test
-  suite ends the runtime in `fft/tests/test_multithreading.py`: several
-  threads print `_dlopen_js failed: could not load dynamic lib:
-  .../scipy/linalg/_fblas...so` / `need to see wasm magic number`, then
-  `Table.get(): invalid address`. A thread did not get the bytes of a library
-  (they should be in memory, `dso.file_data`), so it tried to fetch the
-  path as a URL. Cause not found; not scipy's fault. Until then scipy has no
-  threaded flavor.
 - Threaded pyjs: a thread cannot call JavaScript (no `pyjs.js` in threads).
 - Threaded xeus-python: only tested with the kernel in a worker. There, with
   pyjs build 6: `await asyncio.to_thread(...)`, a thread that calls

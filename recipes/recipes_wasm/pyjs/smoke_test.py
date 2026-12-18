@@ -48,6 +48,17 @@ if sys._emscripten_info.pthreads:
     thread.start()
     thread.join()
     assert encoded[0].decode("shift_jis") == "日本"
+
+    # a thread loads a library that needs another one (libxml2.so: libz.so)
+    import ctypes
+
+    loaded = []
+    thread = threading.Thread(
+        target=lambda: loaded.append(ctypes.CDLL(sys.prefix + "/lib/libxml2.so"))
+    )
+    thread.start()
+    thread.join()
+    assert loaded and loaded[0].xmlCheckVersion(0) is not None
     print("pyjs thread test passed")
 
 print("pyjs smoke test passed")

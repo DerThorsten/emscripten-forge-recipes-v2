@@ -15,7 +15,7 @@ source:
   - patches/0001-wasm-release-the-GIL-when-back-in-the-event-loop.patch
 
 build:
-  number: 7
+  number: 8
 
 requirements:
   build:

@@ -1,0 +1,106 @@
+From: emscripten-forge
+Subject: [PATCH] dylink: a thread can load a library that another library needs
+
+A library that is only named as a dependency of another one (DT_NEEDED) is loaded in JS without a handle. The main thread reads its file with FS. A thread has no FS (it only exists in the main thread): it found nothing and went on to fetch the path as a URL ('need to see wasm magic number', or 'Invalid URL' in a blob worker). Workers that were created after the main thread loaded the library were not affected, they get its compiled module (sharedModules); the workers of the pool are older.
+
+Seen with scipy (scipy/linalg/_fblas needs libopenblas.so) and with ctypes.CDLL('libxml2.so') in a thread (needs libz.so).
+
+A thread now reads the file in C (_emscripten_read_dylib), whose system calls go to the main thread.
+
+---
+
+diff --git a/src/lib/libdylink.js b/src/lib/libdylink.js
+index c71f192..855d984 100644
+--- a/src/lib/libdylink.js
++++ b/src/lib/libdylink.js
+@@ -1151,6 +1151,24 @@ var LibraryDylink = {
+       return resLibNameC ? UTF8ToString(resLibNameC) : undefined;
+     });
+   },
++
++#if PTHREADS
++  // emscripten-forge: the content of a library file for a thread.  The file
++  // system of JS only exists in the main thread, so this reads the file in C,
++  // whose system calls go to the main thread.
++  $readLibraryFile__deps: ['_emscripten_read_dylib', 'free', '$withStackSave', '$stackAlloc', '$stringToUTF8OnStack'],
++  $readLibraryFile: (path) => withStackSave(() => {
++    var sizePtr = stackAlloc({{{ POINTER_SIZE }}});
++    var data = __emscripten_read_dylib(stringToUTF8OnStack(path), sizePtr);
++    if (!data) {
++      return undefined;
++    }
++    var size = {{{ makeGetValue('sizePtr', 0, '*') }}};
++    var bytes = HEAP8.slice(data, data + size);
++    _free(data);
++    return bytes;
++  }),
++#endif
+ #endif // FILESYSTEM
+ 
+   // loadDynamicLibrary loads dynamic library @ lib URL / path and returns
+@@ -1243,6 +1261,18 @@ var LibraryDylink = {
+       }
+ 
+ #if FILESYSTEM
++#if PTHREADS
++      // emscripten-forge: a library without a handle is one that another
++      // library needs.  A thread cannot read it with FS (below): it then went
++      // on to fetch the path as a URL.
++      if (ENVIRONMENT_IS_PTHREAD && runtimeInitialized) {
++        var threadPath = PATH.isAbs(libName) ? libName : findLibraryFS(libName, flags.rpath);
++        var threadData = threadPath && readLibraryFile(threadPath);
++        if (threadData) {
++          return flags.loadAsync ? Promise.resolve(threadData) : threadData;
++        }
++      }
++#endif
+       var f = findLibraryFS(libName, flags.rpath);
+ #if DYLINK_DEBUG
+       dbg(`checking filesystem: ${libName}: ${f ? 'found' : 'not found'}`);
+diff --git a/system/lib/libc/dynlink.c b/system/lib/libc/dynlink.c
+index 30b91aa..50beacf 100644
+--- a/system/lib/libc/dynlink.c
++++ b/system/lib/libc/dynlink.c
+@@ -202,6 +202,30 @@ static struct dso* load_library_start(const char* name, int flags) {
+   return p;
+ }
+ 
++// emscripten-forge: the content of a library file, for a thread that loads a
++// library another one needs (there is no `struct dso` with `file_data` for
++// it, and the file system of JS only exists in the main thread).  The caller
++// frees the result.
++void* _emscripten_read_dylib(const char* name, size_t* size) {
++  void* data = NULL;
++  int fd = open(name, O_RDONLY);
++  if (fd < 0) {
++    return NULL;
++  }
++  off_t n = lseek(fd, 0, SEEK_END);
++  if (n != (off_t)-1) {
++    lseek(fd, 0, SEEK_SET);
++    data = malloc(n);
++    if (data && read(fd, data, n) != n) {
++      free(data);
++      data = NULL;
++    }
++    *size = n;
++  }
++  close(fd);
++  return data;
++}
++
+ #ifdef _REENTRANT
+ // When we are attempting to synchronize loaded libraries between threads we
+ // currently abort, rather than rejecting the promises.  We could reject the
+diff --git a/tools/native_sigs.py b/tools/native_sigs.py
+index b4820d8..9f86b2c 100644
+--- a/tools/native_sigs.py
++++ b/tools/native_sigs.py
+@@ -483,6 +483,7 @@ native_sigs = {
+   '_embind_register_bindings': '_p',
+   '_emscripten_dlsync_self_async': '_p',
+   '_emscripten_find_dylib': 'ppppp',
++  '_emscripten_read_dylib': 'ppp',
+   '_emscripten_proxy_dlsync': '_p',
+   '_emscripten_proxy_dlsync_async': '_pp',
+   '_emscripten_run_callback_on_thread': '_pp_ppp',

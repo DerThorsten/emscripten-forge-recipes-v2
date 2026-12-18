@@ -5,12 +5,6 @@ context:
 
 build:
   number: ${{ build_number }}
-  # no threaded flavor yet: it builds and test_scipy.py passes, but the test
-  # suite ends the runtime in fft/tests/test_multithreading.py (threads cannot
-  # load scipy/linalg/_fblas: "need to see wasm magic number"); see
-  # PORTING_CHANGES.md
-  skip:
-  - c_compiler == "emscripten-mt"
 
 source:
 - url: https://pypi.org/packages/source/s/scipy/scipy-${{ version }}.tar.gz

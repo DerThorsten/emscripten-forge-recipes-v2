@@ -1,7 +1,7 @@
 context:
   version: 7.0.0
   name: pyjs
-  build_number: 8
+  build_number: 9
 
 source:
   # The branch threads2 (7.0.0 plus the thread support, which is not released
@@ -203,6 +203,7 @@ outputs:
       run:
       - python
       - python-cjkcodecs  # an extension module for the thread test to load
+      - libxml2  # a library that needs another one, for the thread test
     files:
       recipe:
       - smoke_test.py
