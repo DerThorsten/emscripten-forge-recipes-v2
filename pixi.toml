@@ -19,3 +19,19 @@ emforge = { git = "https://github.com/DerThorsten/emscripten-forge-tooling-v2.gi
 
 [tasks]
 emforge = "emforge"
+
+# The website (emscripten-forge.org): `pixi run -e docs docs`, `docs-watch`
+[feature.docs.dependencies]
+ablog = "<1"
+myst-parser = "<6"
+sphinx = "<10"
+sphinx-autobuild = "*"
+sphinx-book-theme = "*"
+sphinxext-opengraph = "*"
+
+[feature.docs.tasks]
+docs = "sphinx-build -W docs docs/_build"
+docs-watch = "sphinx-autobuild docs docs/_build"
+
+[environments]
+docs = ["docs"]

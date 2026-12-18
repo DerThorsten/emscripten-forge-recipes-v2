@@ -40,6 +40,11 @@ Run from the repo root; `pixi run emforge --help` is the reference.
   A recipe is a folder with a `recipe.yaml`; its identity is the package name in
   the rendered recipe, not the folder name.
 - `variant.yaml`: pins and build variants (python versions, the threaded flavor etc.).
+- `docs/`: the website (the content of emscripten-forge.org: how-tos, blog,
+  project pages), copied from the old repo and adapted to 7x. Sphinx with
+  Markdown pages; `pixi run -e docs docs` builds it into `docs/_build`,
+  `pixi run -e docs docs-watch` serves it and rebuilds on changes. Blog posts
+  are kept as they were written. It is only built in CI, not published yet.
 
 ## Rules
 
