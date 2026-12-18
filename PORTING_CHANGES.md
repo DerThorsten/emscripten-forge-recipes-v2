@@ -198,6 +198,12 @@ not listed.
   extension module inside a thread hung. **pyjs** (build 7) and
   **xeus-python** (build 5) are rebuilt with it, and both test it (a thread
   is the first to use `python-cjkcodecs`).
+- **xeus-python** (build 6), patch `0001`: with threads, the kernel gives up
+  the GIL when it goes back to the event loop (`pyjs_release_gil`). It kept
+  it, so a thread whose work ended after the cell's code was waiting
+  (`await asyncio.to_thread(...)` with a sleep, a file read or an import in
+  it) never ran again. Tested as a cell (`threads_cell`). Should go into the
+  xeus-python pull request, and `pyjs_release_gil` into `pyjs.h`.
 
 ## Known, not fixed yet
 

@@ -10,9 +10,12 @@ source:
   # (pyjs >= 7), not released yet: a fixed commit of its branch.
   git: https://github.com/DerThorsten/xeus-python.git
   rev: 6028179aaa5a3351c51c3a359726d46bbc33b375
+  patches:
+  # threads: the kernel does not keep the GIL while it is in the event loop
+  - patches/0001-wasm-release-the-GIL-when-back-in-the-event-loop.patch
 
 build:
-  number: 5
+  number: 6
 
 requirements:
   build:
@@ -64,13 +67,17 @@ tests:
   # (seconds per test file in the browser; they take about 2)
   - export XEUS_TESTER_TIMEOUT=60
   - xeus-tester --shim pytest
-  - cd test/wasm/pytest
+  # as a cell: threads that finish after the kernel is back in its event loop
+  - cd threads_cell
+  - xeus-tester
+  - cd ../test/wasm/pytest
   - xeus-tester --shim pytest
   - cd ../cell
   - xeus-tester
   files:
     recipe:
     - xeus_test_threads.py
+    - threads_cell/
     source:
     - test/wasm/
   requirements:

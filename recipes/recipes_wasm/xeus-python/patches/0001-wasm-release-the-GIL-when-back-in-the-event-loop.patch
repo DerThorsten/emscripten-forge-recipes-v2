@@ -1,0 +1,32 @@
+diff --git a/src/xinterpreter_wasm.cpp b/src/xinterpreter_wasm.cpp
+index e3657ed..04dc653 100644
+--- a/src/xinterpreter_wasm.cpp
++++ b/src/xinterpreter_wasm.cpp
+@@ -21,6 +21,9 @@
+ 
+ namespace py = pybind11;
+ 
++// from pyjs (not in pyjs.h yet): gives up the GIL in a runtime with threads
++extern "C" void pyjs_release_gil();
++
+ namespace xpyt
+ {
+     namespace
+@@ -55,8 +58,15 @@ namespace xpyt
+     {
+         interpreter::configure_impl();
+ 
+-        py::gil_scoped_acquire acquire;
+-        py::module::import("pyjs");
++        {
++            py::gil_scoped_acquire acquire;
++            py::module::import("pyjs");
++        }
++        // A runtime with threads: the kernel goes back to the event loop
++        // without the GIL, so that python threads can run while it waits
++        // there (every entry takes it again: gil_scoped_acquire here,
++        // pyjs on its own). Does nothing in a runtime without threads.
++        pyjs_release_gil();
+     }
+ 
+     bool wasm_interpreter::use_jedi_for_completion() const
