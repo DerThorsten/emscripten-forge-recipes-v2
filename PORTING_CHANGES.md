@@ -356,6 +356,19 @@ not listed.
   is started from the tester's file; there it now loads only R's JavaScript
   and how to find R's libraries.
 - **r-rvinecopulib**: a test that fits with one core and with four.
+- **libtiff**: cmake was called without `${CMAKE_ARGS}` (on wasm64 its config
+  files then claimed 4-byte pointers), and `LDFLAGS` was overwritten.
+- **xeus-r** (build 3), with threads. Found in the browser; the recipe test
+  runs in node, which starts workers on the fly and cannot see either:
+  - the kernel ended its emscripten runtime at the first message of a thread
+    worker, and with it all thread workers; every later thread failed with
+    "Resource temporarily unavailable". It now keeps its runtime.
+  - a pool of 8 workers instead of 4: RcppThread packages use two threads
+    per core.
+- **emscripten-core** (build 12): a thread joined by another thread gave its
+  worker back only in the event loop of the main thread (patch 0013, the
+  same problem patch 0010 solved for detached threads). Patch 0010 now
+  counts what it took back per thread, not per worker.
 
 ## Known, not fixed yet
 

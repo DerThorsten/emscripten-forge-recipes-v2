@@ -35,19 +35,21 @@ diff --git a/src/lib/libpthread.js b/src/lib/libpthread.js
      'exit',
      'pthread_self',
      '__set_thread_state',
-@@ -303,6 +305,11 @@ var LibraryPThread = {
+@@ -303,6 +305,13 @@ var LibraryPThread = {
              spawnThread(d);
              break;
            case CMD_CLEANUP_THREAD:
-+            // emscripten-forge: already done in getNewWorker
-+            if (worker.cleanedUp) {
-+              worker.cleanedUp = false;
++            // emscripten-forge: already done in getNewWorker. Counted per
++            // thread, not per worker: the message of a thread that was joined
++            // by another thread comes from the worker of that other thread.
++            if (PThread.takenBack?.[d.thread]) {
++              PThread.takenBack[d.thread]--;
 +              break;
 +            }
              // cleanupThread needs to be run via callUserCallback since it calls
              // back into user code to free thread data. Without this it's possible
              // the unwind or ExitStatus exception could escape here.
-@@ -550,6 +557,20 @@ var LibraryPThread = {
+@@ -550,6 +559,21 @@ var LibraryPThread = {
 
      getNewWorker() {
        if (PThread.unusedWorkers.length == 0) {
@@ -57,9 +59,10 @@ diff --git a/src/lib/libpthread.js b/src/lib/libpthread.js
 +        // although the threads are long gone. Take back the workers of the
 +        // threads that say so in shared memory; their message is skipped
 +        // when it arrives.
++        PThread.takenBack ??= {};
 +        for (var worker of Object.values(PThread.pthreads)) {
 +          if (__emscripten_thread_is_gone(worker.pthread_ptr)) {
-+            worker.cleanedUp = true;
++            PThread.takenBack[worker.pthread_ptr] = (PThread.takenBack[worker.pthread_ptr] || 0) + 1;
 +            cleanupThread(worker.pthread_ptr);
 +          }
 +        }

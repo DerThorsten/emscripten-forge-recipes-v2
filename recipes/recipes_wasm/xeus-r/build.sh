@@ -11,10 +11,12 @@ $R CMD INSTALL $R_ARGS hera
 
 # threaded flavor: workers that exist before the kernel starts (a new worker
 # only comes to life when its creator returns to the event loop; R waiting
-# for a thread pool never does). 4 of them, or as many as the module option
+# for a thread pool never does). 8 of them, or as many as the module option
 # `pthreadPoolSize` asks for; more threads than that fail instead of hanging.
+# 8, not 4 as in xeus-python: RcppThread packages use two threads per core
+# (rvinecopulib with cores = 4 has 8 at the same time).
 if [[ "${EM_FORGE_THREADS:-0}" == "1" ]]; then
-    export LDFLAGS="${LDFLAGS} -sPTHREAD_POOL_SIZE=Module.pthreadPoolSize??4 -sPTHREAD_POOL_SIZE_STRICT=2"
+    export LDFLAGS="${LDFLAGS} -sPTHREAD_POOL_SIZE=Module.pthreadPoolSize??8 -sPTHREAD_POOL_SIZE_STRICT=2"
 fi
 
 # Create build directory
@@ -51,9 +53,17 @@ const fs = require("fs");
 const file = process.argv[1];
 const before = "worker=new Worker(pthreadMainJs,{name:\"em-pthread\"})";
 const after = "worker=new Worker(globalThis.xeusThreadScript??=URL.createObjectURL(new Blob([\"var _scriptName;var createXeusModule=\"+createXeusModule.toString()+\";createXeusModule();\"],{type:\"text/javascript\"})),{name:\"em-pthread\"})";
-const text = fs.readFileSync(file, "utf8");
+let text = fs.readFileSync(file, "utf8");
 if (text.split(before).length !== 2) throw new Error("pthreadMainJs not found in the kernel");
-fs.writeFileSync(file, text.replace(before, after));
+text = text.replace(before, after);
+// The kernel must not end its runtime: emscripten does that after the first
+// message of a thread worker it handles (a kernel has no running main()),
+// and ends all thread workers with it. Every thread after that failed with
+// "Resource temporarily unavailable".
+const exits = "var noExitRuntime=false;";
+if (text.split(exits).length !== 2) throw new Error("noExitRuntime not found in the kernel");
+text = text.replace(exits, "var noExitRuntime=true;");
+fs.writeFileSync(file, text);
 ' $PREFIX/bin/xr.js
 fi
 

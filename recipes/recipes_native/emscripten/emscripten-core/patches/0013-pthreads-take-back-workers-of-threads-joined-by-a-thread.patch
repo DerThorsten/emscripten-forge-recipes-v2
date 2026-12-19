@@ -1,0 +1,38 @@
+From: emscripten-forge
+Subject: [PATCH] pthreads: take back the workers of threads joined by a thread
+
+A thread that is joined by the main thread gives its worker back to the pool
+at once. Joined by another thread, the worker comes back with a message
+(CMD_CLEANUP_THREAD) that the main thread only reads in its JavaScript event
+loop, as for detached threads (patch 0010). A main thread that runs a program
+does not get there, and the pool runs dry.
+
+Seen with R: rvinecopulib (RcppThread) starts pools of threads from threads
+several times during one call; with a pool of 8 workers a fit with 4 cores
+failed with 'thread constructor failed: Resource temporarily unavailable'.
+
+A joined thread is now marked as gone in shared memory, the same mark patch
+0010 uses for detached threads, so the main thread takes its worker back
+when the pool is empty.
+
+---
+
+diff --git a/system/lib/libc/musl/src/thread/pthread_join.c b/system/lib/libc/musl/src/thread/pthread_join.c
+--- a/system/lib/libc/musl/src/thread/pthread_join.c
++++ b/system/lib/libc/musl/src/thread/pthread_join.c
+@@ -44,8 +44,14 @@ static int __pthread_timedjoin_np(pthread_t t, void **res, const struct timespec
+ 	__tl_sync(t);
+ 	if (res) *res = t->result;
+ #ifdef __EMSCRIPTEN__
+ 	// Thread was exited during this call, be sure to clean it up.
+-	if (state == DT_EXITED) _emscripten_thread_cleanup(t);
++	if (state == DT_EXITED) {
++		// emscripten-forge: say in shared memory that this thread is gone
++		// (see _emscripten_thread_is_gone): joined by a thread, its worker
++		// would only come back in the event loop of the main thread.
++		a_store(&t->detach_state, DT_DETACHED + 1);
++		_emscripten_thread_cleanup(t);
++	}
+ #else // XXX Emscripten map_base unused
+ 	if (t->map_base) __munmap(t->map_base, t->map_size);
+ #endif
