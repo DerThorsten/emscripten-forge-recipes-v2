@@ -1,7 +1,8 @@
 name: Build website
 
-# Builds the website in docs/ (the content of emscripten-forge.org) to check
-# that it still builds. It is not published from here yet.
+# Builds the website in docs/ (the content of emscripten-forge.org). A push to
+# main also publishes it to the GitHub Pages of this repo, as a preview:
+# emscripten-forge.org itself is still built from the old repo.
 
 on:
   push:
@@ -13,6 +14,7 @@ on:
     paths:
       - "docs/**"
       - ".github/workflows/build-website.yaml"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -26,3 +28,20 @@ jobs:
         with:
           environments: docs
       - run: pixi run -e docs docs
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs/_build
+
+  publish:
+    if: github.event_name != 'pull_request'
+    needs: website
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
