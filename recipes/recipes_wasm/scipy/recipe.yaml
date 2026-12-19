@@ -146,7 +146,10 @@ outputs:
       - generic-testing
   - script:
     - playwright install
-    - PYTESTER_TIMEOUT_MIN=60 python long_pytester.py
+    # The full suite takes 5 to 15 minutes per run, so it runs in one mode
+    # only: in a worker without preloading, which is how a kernel runs. The
+    # short test of the scipy package runs in all three modes.
+    - PYTESTER_TIMEOUT_MIN=60 python long_pytester.py --mode worker
     files:
       recipe:
       - test_scipy_suite.py

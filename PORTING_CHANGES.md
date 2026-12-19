@@ -242,6 +242,10 @@ not listed.
   gives.
 - **libflang-rt**: the test changed its JS with `sed -i`, which fails on
   macOS; it uses python now.
+- **scipy**: the full test suite (`scipy-tests`) runs in one mode only, in a
+  worker without preloading (how a kernel runs), not in all three: three
+  runs of up to 15 minutes for each of 4 variants took CI 2 h 50 min per
+  platform. The short test of `scipy` still runs in all three modes.
 - **scipy**: `pybind11` comes from the build environment (header-only; the
   conda-forge package cannot be installed for emscripten). `scipy-tests`
   no longer needs `gmpy2` (not ported).
