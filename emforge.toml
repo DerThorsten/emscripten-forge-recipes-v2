@@ -5,6 +5,9 @@ channels = ["https://prefix.dev/emscripten-forge/7x-experimental", "conda-forge"
 upload_channel = "emscripten-forge/7x-experimental"
 variant_config = "variant.yaml"
 
+# Packages in a wasm recipe folder that may be noarch (pure R: nothing compiled).
+noarch_allowed = ["r-ellipsis"]
+
 # Built for the machine that runs the build (compilers, cross tools, testers).
 [[recipe_dirs]]
 path = "recipes/recipes_native"

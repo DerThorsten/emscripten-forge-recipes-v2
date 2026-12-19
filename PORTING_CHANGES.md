@@ -249,6 +249,113 @@ not listed.
 - **scipy**: `pybind11` comes from the build environment (header-only; the
   conda-forge package cannot be installed for emscripten). `scipy-tests`
   no longer needs `gmpy2` (not ported).
+- **emscripten-core** (build 10): ships a config file
+  (`opt/emsdk/upstream/emscripten/.emscripten`) that names its own clang and
+  binaryen. Without one emcc takes the first `clang` on PATH, and another
+  package can replace `bin/clang` (clang of conda-forge, needed by its R on
+  macOS): R packages were then compiled with clang 23 instead of 24.
+- **Every ported Python package**: `python` in build and in host (next to
+  `python-dev`). With `python-dev` alone nothing pins the Python version:
+  one package, for one Python, without `py3xx` in the build string. With
+  `python` in host only, the build stops with "Version mismatch: host=3.14,
+  build=3.15". A hard-coded `cross-python_emscripten-wasm32` is
+  `cross-python_${{ target_platform }}`. Scripts use `${PYTHON}` and
+  `${PIP_ARGS}`, not `${{ PYTHON }}` (that is a recipe variable). Not
+  repeated per recipe below.
+- **r-base** (both versions): no Python-linked R (`r-py` output, patch 0015,
+  `python-dev`). The native helper R builds on macOS (system clang and conda
+  gfortran, no Quartz, library paths fixed with `install_name_tool`). No PDF
+  manuals even if TeX is installed. `Rscript.wasm` is left out of the prefix
+  replacement: with threads the prefix string has no closing zero byte in
+  the file, and replacing it broke the file. Threaded R has a pool of 4
+  workers (`PTHREAD_POOL_SIZE`): without it R hangs as soon as a package
+  starts a thread pool.
+- **xeus-r**: no Python (patch, `r-main-module-abi`, variant prefix removed);
+  the same worker pool as R in the threaded flavor. Not built for R 4.6:
+  conda-forge has no `r-irdisplay` for it.
+- **r-base64enc**: no kernel test (it needed xeus-r, which needs
+  r-base64enc).
+- **r-rcppthread** (new, 2.4.0) and **r-rvinecopulib**: the threaded flavor
+  keeps its threads (the "disable multi-threading" patch is applied in the
+  normal flavor only).
+- **r-ellipsis**: stays noarch (`noarch_allowed` in `emforge.toml`).
+- **freetype**: no `-matomics -mbulk-memory` in the normal flavor.
+  **pcre2**: `sed -i.bak` (macOS).
+- **pandas**: C compiler added (it was C++ only); no `pytz`, no `tomli`.
+- **scikit-learn**: no shebang hack on `cython`. OpenMP is still off.
+- **statsmodels**: tests fit an OLS and an ARIMA model (was: import only).
+- **pywavelets**: 1.4.1 to 1.10.0 (meson; the old one does not build with
+  numpy 2); patch for `setup.py` dropped.
+- **shapely**: no `pip` in host.
+- **openjpeg**, **lcms2**, **libwebp**: thread support follows the flavor
+  (was hard-coded off); built through `emcmake cmake ${CMAKE_ARGS}` /
+  `--host=$HOST`; only the library is built, so the tiff, png, jpeg and
+  zlib dependencies of their command-line tools are gone.
+- **harfbuzz**: patch "disable threads" dropped; C compiler added.
+  **libraqm**: generic-testing added.
+- **pillow**: `jpeg-static` and `zlib-static` do not exist, they are
+  `libjpeg-turbo-static` and `libzlib-static`; lcms2 is on; `pybind11` in
+  build; tests check every codec and round-trip an image.
+- **kiwisolver**: build dependencies named (pip fetched them from PyPI);
+  a test that solves constraints.
+- **contourpy**, **matplotlib**, **scikit-image**: `pybind11` from the build
+  environment, as scipy. matplotlib links the system freetype, qhull,
+  harfbuzz, libraqm and sheenbidi. scikit-image: run dependencies as
+  upstream requires them (`tifffile` in; `matplotlib-base`, `pywavelets`,
+  `pooch` out); no `sed -i` and no hand-set link flags in `build.sh`.
+- **fonttools**: 4.39.4 to 4.69.1, with its Cython extensions. Ours because
+  the conda-forge one needs conda-forge's compiled `brotli`.
+- **pyyaml**: C compiler added (it had none: no `emscripten-abi` pin).
+- **tornado**: `python-ssl` at run time.
+- **propcache**, **ruamel.yaml.clib**: `python` at run time.
+- **yarl**: `pip` in build.
+- **xeus-r** (threads): the thread workers start from the kernel's own
+  source, as in xeus-python. Emscripten starts them from "its own URL",
+  which for a kernel is the URL of whatever loaded it.
+- **rust-nightly**, **maturin**, **rpds-py**: Rust packages need
+  `${{ compiler("c") }}` (emcc links them; it also gives the ABI pin). No
+  `rustup` in build scripts. The threaded flavor builds Rust's standard
+  library from source with `+atomics,+bulk-memory`: the prebuilt one has
+  none, and the link fails ("--shared-memory is disallowed").
+- **rust-nightly** (build 2): built once, not once per Python
+  (`python >=3.12` in build). Its activation now sets the thread flags
+  itself when the threaded compiler is active (std built from source,
+  `+atomics,+bulk-memory`, for the emscripten targets only); its scripts are
+  named `*_zz-rust-nightly.sh` so they run after the compiler's. A recipe
+  that sets plain `RUSTFLAGS` loses these flags (cargo ignores the
+  per-target ones then).
+- **jiter**, **pydantic-core**, **orjson**, **cramjam**, **cryptography**:
+  as rpds-py; `setuptools-rust` and `MATURIN_PYTHON_SYSCONFIGDATA_DIR`
+  removed; `PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1` because pyo3 does not
+  know Python 3.15 yet. **orjson**: no dependencies (`cffi`,
+  `typing_extensions` removed); in the threaded flavor its
+  `.cargo/config.toml` is removed, because it points cargo at the vendored
+  crates only and std's own dependencies are not among them.
+- **gmp**: no `sed -i` (differs between Linux and macOS).
+  **gmpy2**: `setuptools` in build.
+- **hdf5**: thread safety follows the flavor (`ALLOW_UNSUPPORTED`, as
+  conda-forge); the system zlib instead of emscripten's port
+  (`-sUSE_ZLIB=1` removed); SZIP off on purpose; program link flags and the
+  unused `settings/` folder removed.
+- **h5py**: no downloads from PyPI during the build; C compiler, not C++.
+- **lightgbm**: `-pthread` is no longer stripped from its CMakeLists (the
+  normal compiler removes it itself, the threaded one should keep it).
+  OpenMP is still off.
+- **lightgbm**, **iminuit** (scikit-build-core): `cmake --version` runs once
+  before pip. scikit-build-core gives cmake 5 seconds to answer and then
+  says "Could not find CMake"; the first start of a new cmake can take
+  longer. **iminuit**: `pybind11_DIR` from the build environment.
+- **lxml**: nothing but the Python pin; it needs our `libiconv`.
+- **yarl**: `python` in run; no downloads from PyPI during the build.
+- **numcodecs**: `python-lzma` in run (`numcodecs.lzma` needs the stdlib
+  `lzma`, an opt-in package).
+- **rapidfuzz**: `CMAKE_ARGS` was set but not exported, so the toolchain
+  flags never reached scikit-build-core; on macOS it then passed `-arch`.
+  **rapidfuzz**, **soxr-python**: the `cmake --version` warm-up.
+- **r-wasm-tester** (build 2): runs R built with threads. A thread's worker
+  is started from the tester's file; there it now loads only R's JavaScript
+  and how to find R's libraries.
+- **r-rvinecopulib**: a test that fits with one core and with four.
 
 ## Known, not fixed yet
 

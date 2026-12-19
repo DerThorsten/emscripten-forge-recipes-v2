@@ -1,3 +1,8 @@
 .pixi/
 output/
+# side-by-side local builds
+output-agent*/
+emforge.agent*.toml
+output-rust/
+emforge.rust.toml
 docs/_build/

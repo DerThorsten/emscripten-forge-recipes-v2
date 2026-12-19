@@ -1,0 +1,57 @@
+context:
+  name: mmh3
+  version: 5.3.2
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+source:
+- url: https://pypi.io/packages/source/${{ name[0] }}/${{ name }}/${{ name }}-${{ version }}.tar.gz
+  sha256: 4a47b083ad7d7ae99a8bf0119ca9d5b8aa8d8b0e43d10e477ab90f7a3b0ea382
+
+build:
+  number: 0
+  script: ${PYTHON} -m pip install . ${PIP_ARGS}
+
+  files:
+    exclude:
+    - '**/*.pyi'
+    - '**/test_*.py'
+requirements:
+  build:
+  - ${{ compiler('c') }}
+  - cross-python_${{ target_platform }}
+  - python
+  - pip
+  host:
+  - python
+  - python-dev
+  run:
+  - python
+
+tests:
+- script: pytester
+  files:
+    recipe:
+    - test_import_mmh3.py
+  requirements:
+    build:
+    - pytester
+    run:
+    - pytester-run
+
+- script: generic-testing
+  requirements:
+    build:
+    - generic-testing
+about:
+  homepage: https://github.com/hajimes/mmh3
+  license: MIT
+  license_file: LICENSE
+  summary: Python extension for MurmurHash (MurmurHash3), a set of fast and robust hash functions.
+  repository: https://github.com/hajimes/mmh3
+
+extra:
+  recipe-maintainers:
+  - Copilot

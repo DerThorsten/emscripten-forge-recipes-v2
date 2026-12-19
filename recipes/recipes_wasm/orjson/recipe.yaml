@@ -1,0 +1,65 @@
+context:
+  name: orjson
+  version: 3.13.0
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+source:
+- url: https://files.pythonhosted.org/packages/source/o/orjson/orjson-${{ version }}.tar.gz
+  sha256: d1de5eb04485110c5da4c657e49168995d55e076b1ce60f1a042e254f4186c4f
+
+build:
+  number: 0
+
+  files:
+    exclude:
+    - '**/*.pyi'
+    - '**/__pycache__/**'
+    - '**/*.pyc'
+    - '**/test_*.py'
+  python:
+    skip_pyc_compilation:
+    - '**/*.py'
+
+requirements:
+  build:
+  # emcc links the Rust objects; it also gives the emscripten-abi pin
+  - ${{ compiler("c") }}
+  - cross-python_${{ target_platform }}
+  - python
+  - pip
+  - rust-nightly
+  - maturin
+  host:
+  - python
+  - python-dev
+  # orjson has no dependencies (it never used cffi or typing_extensions)
+  run:
+  - python
+
+tests:
+- script: pytester
+  requirements:
+    build:
+    - pytester
+    run:
+    - pytester-run
+  files:
+    recipe:
+    - test_orjson.py
+- script: generic-testing
+  requirements:
+    build:
+    - generic-testing
+
+about:
+  license: Apache-2.0
+  license_file:
+  - LICENSE-APACHE
+  - LICENSE-MIT
+  summary: orjson is a fast, correct JSON library for Python.
+  homepage: https://github.com/ijl/orjson
+  repository: https://github.com/ijl/orjson
+  documentation: https://github.com/ijl/orjson

@@ -1,0 +1,63 @@
+context:
+  name: kiwisolver
+  version: 1.5.1
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+source:
+- url: https://pypi.io/packages/source/k/kiwisolver/kiwisolver-${{ version }}.tar.gz
+  sha256: f1303ef2eec81262a4b708c3e858afe58d7c75ad91c1c05266eda7673369859a
+
+build:
+  number: 0
+  script: ${PYTHON} -m pip install . ${PIP_ARGS} --no-build-isolation
+
+  files:
+    exclude:
+    - '**/*.pyi'
+    - '**/__pycache__/**'
+    - '**/*.pyc'
+    - '**/test_*.py'
+  python:
+    skip_pyc_compilation:
+    - '**/*.py'
+requirements:
+  build:
+  - ${{ compiler("cxx") }}
+  - cross-python_${{ target_platform }}
+  - python
+  - setuptools >=61.2
+  - setuptools-scm >=3.4.3
+  - pip
+  - cppy >=1.2.0
+  host:
+  - python
+  - python-dev
+
+tests:
+- script: generic-testing
+  requirements:
+    build:
+    - generic-testing
+- script: pytester
+  files:
+    recipe:
+    - test_kiwisolver.py
+  requirements:
+    build:
+    - pytester
+    run:
+    - pytester-run
+
+about:
+  license: BSD-3-Clause
+  license_file: LICENSE
+  license_family: BSD
+  summary: A fast implementation of the Cassowary constraint solver
+  homepage: https://github.com/nucleic/kiwi
+
+extra:
+  recipe-maintainers:
+  - DerThorsten

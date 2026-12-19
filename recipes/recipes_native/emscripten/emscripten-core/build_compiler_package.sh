@@ -43,6 +43,9 @@ mkdir -p $PREFIX/opt/emsdk/
 cp -r $EMSDK/upstream $PREFIX/opt/emsdk/upstream
 rm -rf $PREFIX/opt/emsdk/upstream/emscripten/test/
 
+# emcc uses its own clang and binaryen, whatever is on PATH
+cp $RECIPE_DIR/emscripten_config.py $PREFIX/opt/emsdk/upstream/emscripten/.emscripten
+
 for file in $PREFIX/opt/emsdk/upstream/bin/*; do
     echo "Linking $file"
     ln -sf $file $PREFIX/bin/

@@ -1,0 +1,67 @@
+context:
+  name: cramjam
+  version: 2.15.0
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+source:
+  url: https://pypi.io/packages/source/${{ name[0] }}/${{ name }}/${{ name }}-${{ version }}.tar.gz
+  sha256: 75bcb85550199b3cb8bf514aa3cf2bea846da0ffd55a1eec3db5d278d8578098
+
+build:
+  number: 0
+  files:
+    exclude:
+    - '**/__pycache__/**'
+    - '**/*.pyc'
+    - '**/test_*.py'
+  python:
+    skip_pyc_compilation:
+    - '**/*.py'
+
+requirements:
+  build:
+  - ${{ compiler('c') }}
+  - ${{ compiler('cxx') }}
+  - cross-python_${{ target_platform }}
+  - python
+  - pip
+  - maturin
+  - toml
+  - rust-nightly
+  host:
+  - python-dev
+  - python
+  run:
+  - python
+
+tests:
+- script: pytester
+  files:
+    recipe:
+    - test_cramjam.py
+  requirements:
+    build:
+    - pytester
+    run:
+    - pytester-run
+- script: generic-testing
+  requirements:
+    build:
+    - generic-testing
+
+about:
+  homepage: https://github.com/milesgranger/cramjam
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: python bindings to rust-implemented compression
+  description: |
+    Extremely thin Python bindings to de/compression algorithms in Rust.
+  documentation: https://docs.rs/cramjam
+
+extra:
+  recipe-maintainers:
+  - milesgranger

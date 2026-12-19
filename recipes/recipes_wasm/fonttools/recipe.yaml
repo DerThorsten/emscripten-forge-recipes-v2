@@ -1,0 +1,60 @@
+context:
+  version: 4.69.1
+  name: fonttools
+
+package:
+  name: fonttools
+  version: ${{ version }}
+
+source:
+  url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/fonttools-${{ version }}.tar.gz
+  sha256: d09a2ea8ed4c71ac52e789ba9313da3e26cee3f812400d7e8a8b3a38d0f98dfe
+
+build:
+  number: 0
+
+  files:
+    exclude:
+    - '**/__pycache__/**'
+    - share/man/man1/**
+    - '**/*.pyc'
+    - '**/test_*.py'
+  python:
+    skip_pyc_compilation:
+    - '**/*.py'
+requirements:
+  build:
+  - ${{ compiler('c') }}
+  - cross-python_${{ target_platform }}
+  - python
+  - cython
+  - setuptools
+  - wheel
+  - pip
+  host:
+  - python
+  - python-dev
+  # no brotli, unicodedata2, ...: optional extras of fonttools
+  run:
+  - python
+
+tests:
+- script: generic-testing
+  requirements:
+    build:
+    - generic-testing
+- script: pytester
+  files:
+    recipe:
+    - test_import_fonttools.py
+  requirements:
+    build:
+    - pytester
+    run:
+    - pytester-run
+
+about:
+  summary: Tools to manipulate font files
+  license: MIT
+  license_file: LICENSE
+  homepage: http://github.com/fonttools/fonttools

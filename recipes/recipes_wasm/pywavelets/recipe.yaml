@@ -1,0 +1,66 @@
+context:
+  name: pywavelets
+  version: 1.10.0
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+source:
+  url: https://pypi.org/packages/source/p/pywavelets/pywavelets-${{ version }}.tar.gz
+  sha256: f3cb8640225a8f3fdcbc3f6f3bd112c78927c9407cbfa65a5ff303990a6a3e32
+
+build:
+  number: 0
+  script: build.sh
+  files:
+    exclude:
+    - '**/tests/**'
+    - '**/__pycache__/**'
+    - '**/*.pyc'
+    - '**/test_*.py'
+  python:
+    skip_pyc_compilation:
+    - '**/*.py'
+
+requirements:
+  build:
+  - python
+  - cross-python_${{ target_platform }}
+  - cython
+  - numpy
+  - meson-python
+  - pkg-config
+  - ${{ compiler('c') }}
+  - pip
+  host:
+  - python
+  - python-dev
+  - numpy
+  run:
+  - python
+  - numpy
+
+tests:
+- script: pytester
+  files:
+    recipe:
+    - test_pywavelets.py
+  requirements:
+    build:
+    - pytester
+    run:
+    - pytester-run
+- script: generic-testing
+  requirements:
+    build:
+    - generic-testing
+about:
+  license: MIT
+  license_file: LICENSE
+  summary: Discrete Wavelet Transforms in Python
+
+  homepage: https://github.com/PyWavelets/pywt
+extra:
+  recipe-maintainers:
+  - wolfv

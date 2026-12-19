@@ -1,0 +1,86 @@
+context:
+  version: 0.11.2
+  name: xeus-r
+  r_build_string: ${{ r_base | version_to_buildstring }}
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+source:
+  url: https://github.com/jupyter-xeus/xeus-r/archive/refs/tags/${{ version }}.tar.gz
+  sha256: 48ac9c46800f46b8263e3f27c53eb1568a35297fb61a8abbb359ce548493025a
+
+build:
+  number: 2
+  # Not for R 4.6 yet: conda-forge has no r-irdisplay built for it (checked
+  # 2026-12-19; r-repr is there).
+  skip: ${{ r_base >= '4.6.0' }}
+  string: ${{ "r" ~ r_build_string ~ "h" ~ (hash ~ "_" ~ build_number) }}
+
+requirements:
+  build:
+  - ${{ compiler("cxx") }}
+  - cmake
+  - make
+  # Dependencies to build hera
+  - cross-r-base ==${{ r_base }}
+  - r-cli
+  - r-evaluate
+  - r-glue
+  - r-IRdisplay
+  - r-R6
+  - r-repr
+  - pkg-config
+  host:
+  - r-base ==${{ r_base }}
+  - nlohmann_json
+  - nlohmann_json-abi
+  - xeus
+  - xeus-lite-static
+  - pcre2-static
+  - libzlib-static
+  - libflang-rt-static
+  - liblzma-static
+  - libbzip2-static
+  - libiconv-static
+  run:
+  - r-cli
+  - r-evaluate
+  - r-glue
+  - r-IRdisplay
+  - r-jsonlite
+  - r-R6
+  - r-repr
+  - r-rlang
+
+tests:
+- package_contents:
+    files:
+    - bin/xr.js
+    - bin/xr.wasm
+- script: generic-testing
+  requirements:
+    build:
+    - generic-testing
+- script: xeus-tester
+  files:
+    recipe:
+    - xeus_test_xr.R
+  requirements:
+    build:
+    - xeus-tester
+    - playwright  # also run xeus-tester tests in a browser
+
+about:
+  license: GPL-3.0-only
+  license_family: GPL
+  license_file: LICENSE
+  summary: Jupyter kernel for the R programming language
+  homepage: https://github.com/jupyter-xeus/xeus-r
+  documentation: https://xeus-r.readthedocs.io
+
+extra:
+  recipe-maintainers:
+  - IsabelParedes
+  - anutosh491

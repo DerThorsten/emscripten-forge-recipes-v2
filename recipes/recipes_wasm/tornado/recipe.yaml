@@ -1,0 +1,62 @@
+context:
+  name: tornado
+  version: 6.6.2
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+source:
+  url: https://pypi.io/packages/source/t/tornado/tornado-${{ version }}.tar.gz
+  sha256: 1e33a35c0c4add27f741305ba03a8730db5d15d2198c7bb85101843822bd1595
+
+build:
+  number: 0
+  script: ${PYTHON} -m pip install . ${PIP_ARGS}
+
+  files:
+    exclude:
+    - '**/*.pyi'
+    - '**/test/**'
+    - '**/__pycache__/**'
+    - '**/*.pyc'
+    - '**/test_*.py'
+  python:
+    skip_pyc_compilation:
+    - '**/*.py'
+requirements:
+  build:
+  - ${{ compiler("c") }}
+  - cross-python_${{ target_platform }}
+  - pip
+  - python
+  host:
+  - python
+  - python-dev
+  run:
+  - python
+  # tornado imports ssl, which is an opt-in side module package
+  - python-ssl
+
+tests:
+- script: pytester
+  requirements:
+    build:
+    - pytester >= 0.9.0
+    run:
+    - pytester-run >= 0.9.0
+  files:
+    recipe:
+    - test_tornado.py
+- script: generic-testing
+  requirements:
+    build:
+    - generic-testing
+about:
+  homepage: https://www.tornadoweb.org/
+  license: Apache-2.0
+  license_file: LICENSE
+
+extra:
+  recipe-maintainers:
+  - ukukas

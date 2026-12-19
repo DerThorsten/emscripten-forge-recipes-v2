@@ -1,0 +1,77 @@
+context:
+  name: iminuit
+  version: 2.32.0
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+source:
+  url: https://pypi.io/packages/source/${{ name[0] }}/${{ name }}/${{ name }}-${{ version }}.tar.gz
+  sha256: a32b34d18665959be75ad6bdb1dd80459bb94466c62b455631c00568accdf7d2
+  patches:
+  - fix-hessian-shape.patch
+
+build:
+  number: 0
+
+  files:
+    exclude:
+    - '**/__pycache__/**'
+    - '**/*.pyc'
+    - '**/test_*.py'
+
+requirements:
+  build:
+  - ${{ compiler("cxx") }}
+  - cross-python_${{ target_platform }}
+  - python
+  # header-only, taken from the build environment: the conda-forge package
+  # cannot be installed for emscripten
+  - pybind11 >=3
+  - cmake >=3.15
+  - pip
+  - scikit-build-core
+  host:
+  - python
+  - python-dev
+  run:
+  - python
+  - typing_extensions
+  - numpy
+
+about:
+  homepage: https://github.com/scikit-hep/iminuit
+  license: LGPL-2.0-or-later
+  license_family: LGPL
+  license_file: LICENSE
+  summary: Interactive Minimization Tools based on MINUIT
+  description: |
+    iminuit is designed from ground up to be fast, interactive and cython
+    friendly. iminuit extract function signature very permissively starting
+    from checking func_code down to last resort of parsing docstring (or you
+    could tell iminuit to stop looking and take your answer). The interface is
+    inspired heavily by PyMinuit and the status printout is inspired by ROOT
+    Minuit. iminuit is mostly compatible with PyMinuit (with few exceptions).
+    Existing PyMinuit code can be ported to iminuit by just changing the
+    import statement.
+
+tests:
+- script: pytester
+  requirements:
+    build:
+    - pytester
+    run:
+    - pytester-run
+    - scipy
+  files:
+    recipe:
+    - test_import_iminuit.py
+
+- script: generic-testing
+  requirements:
+    build:
+    - generic-testing
+extra:
+  recipe-maintainers:
+  - agoose77

@@ -1,0 +1,62 @@
+context:
+  name: contourpy
+  version: 1.4.0
+
+package:
+  name: ${{ name|lower }}
+  version: ${{ version }}
+
+source:
+- url: https://pypi.org/packages/source/c/contourpy/contourpy-${{ version }}.tar.gz
+  sha256: 20156f5a1ac4f8ce02656e39a61e82164a3d359796dc8026f75b062783d500e1
+  patches:
+    - patches/0001_no_werror.patch
+build:
+  number: 3
+
+  files:
+    exclude:
+    - '**/*.pyi'
+    - '**/__pycache__/**'
+    - '**/*.pyc'
+    - '**/test_*.py'
+  python:
+    skip_pyc_compilation:
+    - '**/*.py'
+requirements:
+  build:
+  - ${{ compiler('cxx') }}
+  - cross-python_${{target_platform}}
+  - python
+  - meson-python
+  - pip >=24
+  - pkg-config
+  host:
+  - pybind11
+  - python
+  - python-dev
+  run:
+  - numpy
+
+tests:
+- script: xeus-tester --shim pytest
+  files:
+    recipe:
+    - test_contourpy.py
+  requirements:
+    build:
+    - xeus-tester
+    - playwright  # also run xeus-tester tests in a browser
+    run:
+    - xeus-python
+    - pytest
+
+about:
+  summary: Python library for calculating contours of 2D quadrilateral grids
+  license: BSD-3-Clause
+  license_file: LICENSE
+  homepage: https://github.org/contourpy/contourpy
+extra:
+
+  recipe-maintainers:
+  - ianthomas23
