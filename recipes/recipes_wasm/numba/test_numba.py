@@ -1,5 +1,6 @@
 import linecache
 import os
+import sys
 
 import numpy as np
 import pytest
@@ -234,7 +235,12 @@ def test_wasm_simd_autovectorization():
     assert '"simd128"' in assembly
 
 
-def test_parallel_guvectorize_falls_back_to_cpu():
+# a Python with threads (the pthreads flavor): numba's parallel mode is real
+THREADS = bool(getattr(sys._emscripten_info, "pthreads", False))
+
+
+def test_parallel_guvectorize():
+    # without threads this falls back to the serial cpu target
     from numba import guvectorize
 
     require_global_nrt()
@@ -252,10 +258,58 @@ def test_parallel_guvectorize_falls_back_to_cpu():
     np.testing.assert_array_equal(add_one(np.arange(4.0)), np.arange(1.0, 5.0))
 
 
+def test_njit_parallel_uses_threads():
+    import numba
+    from numba import config, njit, prange
+
+    require_global_nrt()
+    if not THREADS:
+        pytest.skip("no threads in this flavor")
+
+    assert 1 <= config.NUMBA_NUM_THREADS <= 4
+
+    @njit(parallel=True)
+    def sum_squares(values):
+        total = 0.0
+        for i in prange(values.size):
+            total += values[i] * values[i]
+        return total
+
+    @njit(parallel=True)
+    def thread_ids(n):
+        ids = np.zeros(n, dtype=np.int64)
+        for i in prange(n):
+            ids[i] = numba.get_thread_id()
+        return ids
+
+    values = np.arange(100000.0)
+    np.testing.assert_allclose(sum_squares(values), np.sum(values * values))
+    assert sum_squares.targetoptions["parallel"] is True
+    llvm_ir = sum_squares.inspect_llvm(sum_squares.signatures[0])
+    # the loop body is a function of its own, handed to the threads
+    assert "__numba_parfor_gufunc" in llvm_ir
+    assert numba.threading_layer() == "workqueue"
+    # the iterations really ran in several threads
+    if config.NUMBA_NUM_THREADS > 1:
+        assert len(set(thread_ids(100000))) > 1
+
+    # a function compiled after the threads were started runs in them too
+    @njit(parallel=True)
+    def scale(values, factor):
+        out = np.empty_like(values)
+        for i in prange(values.size):
+            out[i] = values[i] * factor
+        return out
+
+    np.testing.assert_allclose(scale(values, 3.0), values * 3.0)
+
+
 def test_njit_parallel_falls_back_to_serial_pipeline():
     from numba import config, njit, prange
 
     require_global_nrt()
+    if THREADS:
+        pytest.skip("with threads the parallel pipeline is used")
 
     assert config.NUMBA_DEFAULT_NUM_THREADS == 1
     assert config.NUMBA_NUM_THREADS == 1
@@ -274,7 +328,7 @@ def test_njit_parallel_falls_back_to_serial_pipeline():
     # dispatcher records that Emscripten compiled the serial implementation.
     assert sum_squares.targetoptions["parallel"] is False
     llvm_ir = sum_squares.inspect_llvm(sum_squares.signatures[0])
-    assert "numba_parallel_for" not in llvm_ir
+    assert "__numba_parfor_gufunc" not in llvm_ir
 
 
 def test_forceobj_object_mode():

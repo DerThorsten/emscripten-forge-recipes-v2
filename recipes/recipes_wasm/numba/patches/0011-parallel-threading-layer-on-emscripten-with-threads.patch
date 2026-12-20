@@ -1,0 +1,232 @@
+diff --git a/numba/np/ufunc/parallel.py b/numba/np/ufunc/parallel.py
+index dad8cc8..376d767 100644
+--- a/numba/np/ufunc/parallel.py
++++ b/numba/np/ufunc/parallel.py
+@@ -153,10 +153,10 @@ def build_gufunc_kernel(library, ctx, info, sig, inner_ndim):
+ 
+     get_num_threads = cgutils.get_or_insert_function(
+         builder.module,
+-        ir.FunctionType(ir.IntType(types.intp.bitwidth), []),
++        ir.FunctionType(ir.IntType(32), []),  # `int`, as in C
+         "get_num_threads")
+ 
+-    num_threads = builder.call(get_num_threads, [])
++    num_threads = _int_to_intp(builder, builder.call(get_num_threads, []))
+ 
+     # Prepare call
+     fnptr = builder.bitcast(tmp_voidptr, byte_ptr_t)
+@@ -278,6 +278,15 @@ def build_gufunc_wrapper(py_func, cres, sin, sout, cache, is_parfors):
+ # ---------------------------------------------------------------------------
+ 
+ 
++def _int_to_intp(builder, value):
++    """A C `int` result as intp. The C functions of the threading layer are
++    declared with their real types: wasm refuses to link a function whose
++    declaration differs from its definition."""
++    if types.intp.bitwidth == 32:
++        return value
++    return builder.sext(value, ir.IntType(types.intp.bitwidth))
++
++
+ _backend_init_thread_lock = threadRLock()
+ 
+ _windows = sys.platform.startswith('win32')
+@@ -299,6 +308,10 @@ _backend_init_process_lock = None
+ 
+ def _set_init_process_lock():
+     global _backend_init_process_lock
++    if sys.platform == 'emscripten':
++        # there are no other processes (and no multiprocessing locks)
++        _backend_init_process_lock = _nop()
++        return
+     try:
+         # Force the use of an RLock in the case a fork was used to start the
+         # process and thereby the init sequence, some of the threading backend
+@@ -679,9 +692,9 @@ def _iget_num_threads(typingctx):
+ 
+     def codegen(context, builder, signature, args):
+         mod = builder.module
+-        fnty = ir.FunctionType(cgutils.intp_t, [])
++        fnty = ir.FunctionType(ir.IntType(32), [])  # `int`, as in C
+         fn = cgutils.get_or_insert_function(mod, fnty, "get_num_threads")
+-        return builder.call(fn, [])
++        return _int_to_intp(builder, builder.call(fn, []))
+     return signature(types.intp), codegen
+ 
+ 
+@@ -711,9 +724,9 @@ def ol_get_thread_id():
+ def _iget_thread_id(typingctx):
+     def codegen(context, builder, signature, args):
+         mod = builder.module
+-        fnty = ir.FunctionType(cgutils.intp_t, [])
++        fnty = ir.FunctionType(ir.IntType(32), [])  # `int`, as in C
+         fn = cgutils.get_or_insert_function(mod, fnty, "get_thread_id")
+-        return builder.call(fn, [])
++        return _int_to_intp(builder, builder.call(fn, []))
+     return signature(types.intp), codegen
+ 
+ 
+diff --git a/numba/np/ufunc/workqueue.c b/numba/np/ufunc/workqueue.c
+index d9902cd..1fb864a 100644
+--- a/numba/np/ufunc/workqueue.c
++++ b/numba/np/ufunc/workqueue.c
+@@ -115,6 +115,17 @@ queue_condition_wait(queue_condition_t *qc)
+     pthread_cond_wait(&qc->cond, &qc->mutex);
+ }
+ 
++#ifdef __EMSCRIPTEN__
++static void thread_worker(void *arg);
++
++static void *
++thread_worker_entry(void *arg)
++{
++    thread_worker(arg);
++    return NULL;
++}
++#endif
++
+ static thread_pointer
+ numba_new_thread(void *worker, void *arg)
+ {
+@@ -128,7 +139,13 @@ numba_new_thread(void *worker, void *arg)
+     pthread_attr_init(&attr);
+     pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
+ 
++#ifdef __EMSCRIPTEN__
++    /* wasm checks the type of a function called through a pointer: the start
++       function of a thread must return void*, thread_worker returns void */
++    status = pthread_create(&th, &attr, thread_worker_entry, arg);
++#else
+     status = pthread_create(&th, &attr, worker, arg);
++#endif
+ 
+     if (status != 0)
+     {
+@@ -139,7 +156,7 @@ numba_new_thread(void *worker, void *arg)
+     return (thread_pointer)th;
+ }
+ 
+-static int
++NUMBA_WQ_API int
+ get_thread_id(void)
+ {
+     return (int)(intptr_t)pthread_getspecific(tidkey);
+@@ -318,7 +335,7 @@ static int _INIT_NUM_THREADS = -1;
+ // This is the per-thread thread mask, each thread can carry its own mask.
+ static THREAD_LOCAL(int) _TLS_num_threads = 0;
+ 
+-static void
++NUMBA_WQ_API void
+ set_num_threads(int count)
+ {
+     if (!queues)
+@@ -328,7 +345,7 @@ set_num_threads(int count)
+     _TLS_num_threads = count;
+ }
+ 
+-static int
++NUMBA_WQ_API int
+ get_num_threads(void)
+ {
+     if (!queues)
+@@ -638,6 +655,19 @@ static void reset_after_fork(void)
+     _nesting_level = 0;
+ }
+ 
++#ifdef __EMSCRIPTEN__
++/* the name compiled code calls parallel_for by (see workqueue.h), with the
++   types it declares: the last three arguments are intp there */
++__attribute__((visibility("default"))) void
++numba_parallel_for(void *fn, char **args, size_t *dimensions, size_t *steps,
++                   void *data, size_t inner_ndim, size_t array_count,
++                   intptr_t num_threads)
++{
++    parallel_for(fn, args, dimensions, steps, data, inner_ndim, array_count,
++                 (int)num_threads);
++}
++#endif
++
+ MOD_INIT(workqueue)
+ {
+     PyObject *m;
+diff --git a/numba/np/ufunc/workqueue.h b/numba/np/ufunc/workqueue.h
+index 80558a0..106b18a 100644
+--- a/numba/np/ufunc/workqueue.h
++++ b/numba/np/ufunc/workqueue.h
+@@ -56,10 +56,19 @@ parallel_for(void *fn, char **args, size_t *dims, size_t *steps, void *data,\
+              size_t inner_ndim, size_t array_count, int num_threads);
+ 
+ 
++/* Emscripten: compiled code finds these three (and numba_parallel_for) by name
++   when its module is loaded with dlopen; llvmlite's add_symbol has no effect
++   there. So they must be visible outside this extension module. */
++#ifdef __EMSCRIPTEN__
++#define NUMBA_WQ_API __attribute__((visibility("default")))
++#else
++#define NUMBA_WQ_API static
++#endif
++
+ /* Masking API cf. OpenMP */
+-static void
++NUMBA_WQ_API void
+ set_num_threads(int count);
+-static int
++NUMBA_WQ_API int
+ get_num_threads(void);
+-static int
++NUMBA_WQ_API int
+ get_thread_id(void);
+diff --git a/numba/parfors/parfor.py b/numba/parfors/parfor.py
+index 42445be..d55727e 100644
+--- a/numba/parfors/parfor.py
++++ b/numba/parfors/parfor.py
+@@ -5327,7 +5327,9 @@ class ReduceInfer(AbstractTemplate):
+ def ensure_parallel_support():
+     """Check if the platform supports parallel=True and raise if it does not.
+     """
+-    if config.IS_32BITS:
++    # (wasm32 is exempt: the scheduler and the generated code use the
++    # pointer-sized intp there; the recipe's test runs a prange loop)
++    if config.IS_32BITS and sys.platform != 'emscripten':
+         msg = ("The 'parallel' target is not currently supported on 32 bit "
+                "hardware.")
+         raise errors.UnsupportedParforsError(msg)
+diff --git a/numba/parfors/parfor_lowering.py b/numba/parfors/parfor_lowering.py
+index d83ec4d..68da250 100644
+--- a/numba/parfors/parfor_lowering.py
++++ b/numba/parfors/parfor_lowering.py
+@@ -1786,16 +1786,21 @@ def call_parallel_gufunc(lowerer, cres, gu_signature, outer_sig, expr_args, expr
+ 
+     set_chunksize = cgutils.get_or_insert_function(
+         builder.module,
+-        llvmlite.ir.FunctionType(llvmlite.ir.VoidType(), [uintp_t]),
++        llvmlite.ir.FunctionType(uintp_t, [uintp_t]),
+         name="set_parallel_chunksize")
+ 
++    # (declared as in C, `int get_num_threads(void)`: wasm refuses to link a
++    # function whose declaration differs from its definition)
+     get_num_threads = cgutils.get_or_insert_function(
+         builder.module,
+-        llvmlite.ir.FunctionType(llvmlite.ir.IntType(types.intp.bitwidth), []),
++        llvmlite.ir.FunctionType(llvmlite.ir.IntType(32), []),
+         "get_num_threads")
+ 
+     # Get the current number of threads.
+     num_threads = builder.call(get_num_threads, [])
++    if types.intp.bitwidth != 32:
++        num_threads = builder.sext(
++            num_threads, llvmlite.ir.IntType(types.intp.bitwidth))
+     # Get the current chunksize so we can use it and restore the value later.
+     current_chunksize = builder.call(get_chunksize, [])
+ 
+@@ -1841,8 +1846,9 @@ def call_parallel_gufunc(lowerer, cres, gu_signature, outer_sig, expr_args, expr
+     builder.store(alloc_space, sched)
+ 
+     debug_flag = 1 if config.DEBUG_ARRAY_OPT else 0
++    # (returns void, as in C)
+     scheduling_fnty = llvmlite.ir.FunctionType(
+-        intp_ptr_t, [uintp_t, intp_ptr_t, intp_ptr_t, uintp_t, sched_ptr_type, intp_t])
++        llvmlite.ir.VoidType(), [uintp_t, intp_ptr_t, intp_ptr_t, uintp_t, sched_ptr_type, intp_t])
+     if index_var_typ.signed:
+         do_scheduling = cgutils.get_or_insert_function(builder.module,
+                                                        scheduling_fnty,

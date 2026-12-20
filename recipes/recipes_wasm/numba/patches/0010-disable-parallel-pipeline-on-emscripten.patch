@@ -1,15 +1,16 @@
 diff --git a/numba/core/decorators.py b/numba/core/decorators.py
 --- a/numba/core/decorators.py
 +++ b/numba/core/decorators.py
-@@ -142,6 +142,13 @@ def jit(signature_or_function=None, locals=MappingProxyType({}), cache=False,
+@@ -142,6 +142,14 @@ def jit(signature_or_function=None, locals=MappingProxyType({}), cache=False,
          raise ValueError("Only one of 'nopython' or 'forceobj' can be True.")
      target = options.pop('_target', 'cpu')
- 
-+    # The current Emscripten runtime is single-threaded.  Keep libraries that
-+    # request ``parallel=True`` usable by compiling the same function through
-+    # Numba's serial pipeline; ``prange`` then retains its range semantics.
-+    # This can be removed once the complete Emscripten stack supports pthreads.
-+    if sys.platform == 'emscripten' and options.get('parallel', False):
+
++    # Emscripten without threads: keep libraries that request
++    # ``parallel=True`` usable by compiling the same function through Numba's
++    # serial pipeline; ``prange`` then retains its range semantics. With
++    # threads (the pthreads flavor) the parallel pipeline is used.
++    if (sys.platform == 'emscripten' and options.get('parallel', False)
++            and not getattr(sys._emscripten_info, 'pthreads', False)):
 +        options['parallel'] = False
 +
      if nopython is False:
@@ -18,25 +19,31 @@ diff --git a/numba/core/decorators.py b/numba/core/decorators.py
 diff --git a/numba/core/config.py b/numba/core/config.py
 --- a/numba/core/config.py
 +++ b/numba/core/config.py
-@@ -507,11 +507,18 @@ class _EnvReloader(object):
- 
+@@ -507,11 +507,24 @@ class _EnvReloader(object):
+
              return 1
- 
+
 -        NUMBA_DEFAULT_NUM_THREADS = num_threads_default()
-+        # The packaged Emscripten runtime has no pthread worker pool.  Report
-+        # one worker consistently even when the browser exposes several CPUs.
-+        NUMBA_DEFAULT_NUM_THREADS = (
-+            1 if sys.platform == 'emscripten' else num_threads_default()
-+        )
- 
++        # Emscripten: without threads there is one worker. With threads the
++        # workers come from the runtime's pool of web workers, which is
++        # small (4 in xeus-python); more would wait forever for a worker.
++        _serial = (sys.platform == 'emscripten' and
++                   not getattr(sys._emscripten_info, 'pthreads', False))
++        if _serial:
++            NUMBA_DEFAULT_NUM_THREADS = 1
++        elif sys.platform == 'emscripten':
++            NUMBA_DEFAULT_NUM_THREADS = min(4, num_threads_default())
++        else:
++            NUMBA_DEFAULT_NUM_THREADS = num_threads_default()
+
          # Numba thread pool size (defaults to number of CPUs on the system).
 -        _NUMBA_NUM_THREADS = _readenv("NUMBA_NUM_THREADS", int,
 -                                      NUMBA_DEFAULT_NUM_THREADS)
 +        _NUMBA_NUM_THREADS = (
-+            1 if sys.platform == 'emscripten'
++            1 if _serial
 +            else _readenv("NUMBA_NUM_THREADS", int,
 +                          NUMBA_DEFAULT_NUM_THREADS)
 +        )
          if ('NUMBA_NUM_THREADS' in globals()
                  and globals()['NUMBA_NUM_THREADS'] != _NUMBA_NUM_THREADS):
- 
+

@@ -23,11 +23,11 @@ diff --git a/numba/np/ufunc/decorators.py b/numba/np/ufunc/decorators.py
      @classmethod
      def get_target_implementation(cls, kwargs):
          target = kwargs.pop('target', 'cpu')
-+        # The parallel ufunc target initializes multiprocessing locks and a
-+        # native threading backend, neither of which exists in the current
-+        # single-threaded Emscripten runtime.  Preserve the API and execute the
-+        # same kernel through the serial CPU target instead.
-+        if sys.platform == "emscripten" and target == "parallel":
++        # Emscripten without threads: the parallel ufunc target needs a
++        # native threading backend. Preserve the API and execute the same
++        # kernel through the serial CPU target instead.
++        if (sys.platform == "emscripten" and target == "parallel" and
++                not getattr(sys._emscripten_info, "pthreads", False)):
 +            target = "cpu"
          try:
              return cls.target_registry[target]
