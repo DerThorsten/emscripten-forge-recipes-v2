@@ -166,13 +166,34 @@ if sys._emscripten_info.pthreads:
         with ThreadPoolExecutor(max_workers=2) as pool:
             assert list(pool.map(lambda x: pyjs.run_sync(js.Function("value", later)(x)), range(4))) == [0, 1, 2, 3]
         print("pyjs promises in threads test passed")
-    else:
-        # no JSPI: a thread cannot wait for a promise, and says so
-        try:
-            in_thread(lambda: pyjs.run_sync(js.Promise.resolve(1)))
-        except RuntimeError:
-            pass
-        else:
-            raise AssertionError("run_sync in a thread without JSPI")
+
+    # A thread without JSPI (switched off in the thread's worker; last, since
+    # the worker stays that way): JavaScript and asyncio work, waiting for a
+    # promise raises instead of waiting forever
+    def without_jspi():
+        pyjs.core._disable_jspi()
+        assert not pyjs.jspi_enabled() and not pyjs.can_run_sync()
+        assert js.Math.max(3, 7) == 7
+
+        async def plain():
+            await asyncio.sleep(0.01)
+            return await asyncio.gather(asyncio.sleep(0.01, "a"), asyncio.to_thread(len, "bc"))
+
+        assert asyncio.run(plain()) == ["a", 2]
+
+        async def promise():
+            await js.Promise.resolve(1)
+
+        for wait in (lambda: asyncio.run(promise()), lambda: pyjs.run_sync(js.Promise.resolve(1))):
+            try:
+                wait()
+            except RuntimeError as error:
+                assert "JSPI" in str(error), error
+            else:
+                raise AssertionError("waited for a promise in a thread without JSPI")
+        return True
+
+    assert in_thread(without_jspi)
+    print("pyjs threads without JSPI test passed")
 
 print("pyjs smoke test passed")

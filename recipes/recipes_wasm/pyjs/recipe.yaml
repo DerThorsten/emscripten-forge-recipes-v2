@@ -1,13 +1,13 @@
 context:
   version: 7.0.0
   name: pyjs
-  build_number: 12
+  build_number: 13
 
 source:
   # The branch threads2 (7.0.0 plus the thread support, which is not released
   # yet), at a fixed commit: bump the build number with it.
   git: https://github.com/DerThorsten/pyjs.git
-  rev: f835f47500bc37a7c0adb402b58b25d0f6e99ecb
+  rev: d25444d08769f42e416da512a2e72d18a1542632
   patches:
   - patches/0001-system-expat-and-mpdec.patch
 build:

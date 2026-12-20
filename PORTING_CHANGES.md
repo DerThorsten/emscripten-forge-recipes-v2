@@ -386,7 +386,10 @@ not listed.
   other programs (R). **pyjs** (build 12, `threads2` at f835f47) uses it:
   JavaScript works in every Python thread, and with JSPI a thread can wait
   for promises (`pyjs.run_sync`, `await js.fetch(...)` in `asyncio.run`).
-  **xeus-python** (build 11): a test cell for both.
+  **xeus-python** (build 11): a test cell for both. pyjs build 13
+  (`threads2` at d25444d, xeus-python build 12): awaiting a promise in a
+  thread without JSPI raises instead of waiting forever; the test also runs
+  a thread with JSPI switched off.
 
 - **kissfft**: the test's cmake call passes `${CMAKE_ARGS}` (on wasm64 it
   could not read the package's cmake config, which says 8-byte pointers).
@@ -431,8 +434,8 @@ not listed.
   another thread it raises `RuntimeError`. `js.globalThis` works in every
   thread and is that thread's worker scope (no `window`, no `document`).
 - A Python thread can only wait for a JavaScript promise (`pyjs.run_sync`,
-  `await` in `asyncio.run`) where the browser has JSPI; without it `run_sync`
-  raises and an awaited promise never settles. `run_sync` of a Python
+  `await` in `asyncio.run`) where the browser has JSPI; without it both
+  raise `RuntimeError`. `run_sync` of a Python
   awaitable inside a thread's running event loop raises (await it there).
 - `cross-python` has version 3.14.3 but serves every Python version.
 - Python >= 3.15 warns on every start ("Could not find the platform standard
