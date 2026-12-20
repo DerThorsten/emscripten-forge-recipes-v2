@@ -27,6 +27,10 @@
     "commit": "8112006dfa44506c445ee4a76459c7deedb4c1cc",
     "source": "recipes/recipes_native/generic-testing"
   },
+  "recipes/recipes_native/llvm-tblgen": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_native/llvm-tblgen"
+  },
   "recipes/recipes_native/maturin": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_native/maturin"
@@ -155,6 +159,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/gmpy2"
   },
+  "recipes/recipes_wasm/graphviz": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/graphviz"
+  },
   "recipes/recipes_wasm/h5py": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/h5py"
@@ -275,6 +283,18 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/lightgbm"
   },
+  "recipes/recipes_wasm/lld": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/lld"
+  },
+  "recipes/recipes_wasm/llvm": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/llvm"
+  },
+  "recipes/recipes_wasm/llvmlite": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/llvmlite"
+  },
   "recipes/recipes_wasm/lxml": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/lxml"
@@ -334,6 +354,10 @@
   "recipes/recipes_wasm/nlohmann_json": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/nlohmann_json"
+  },
+  "recipes/recipes_wasm/numba": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/numba"
   },
   "recipes/recipes_wasm/numcodecs": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",

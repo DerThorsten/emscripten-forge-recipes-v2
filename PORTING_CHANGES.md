@@ -393,6 +393,23 @@ not listed.
   xeus-python build 13): a `JSException` raised in a thread and caught in
   another one (the result of a thread pool) broke IPython's traceback.
 
+- **graphviz**: `python` in host of the shared build step (it compiles the
+  Python binding; `python-dev` alone pins no version, so both
+  `graphviz-python` builds would have been made with one Python). Cost:
+  `graphviz-static` and `graphviz` are built once per Python too, although
+  they do not use it.
+- **llvm**: the test of `llvm-static` refused to be compiled with
+  `-pthread` (`#error`), which the pthreads flavor always does. LLVM itself
+  stays without threads (`LLVM_ENABLE_THREADS=OFF`) in both flavors; the
+  test still asserts that.
+- **llvmlite** (with threads): a module that llvmlite links and loads at run
+  time (what numba's JIT does) is linked with `--shared-memory` and with
+  emscripten's start-up code for thread-local storage (`crtbegin-mt.o`, which
+  the build copies into `llvmlite/binding`). Without them a threaded Python
+  refuses the module ("mismatch in shared state of memory", then
+  "tlsInitFunc is not a function"). Nothing changes without threads.
+- **llvmlite, numba**: `python` in host next to `python-dev`; `${PYTHON}`
+  in the scripts; numba installs with `${PIP_ARGS} --no-build-isolation`.
 - **kissfft**: the test's cmake call passes `${CMAKE_ARGS}` (on wasm64 it
   could not read the package's cmake config, which says 8-byte pointers).
 - **lazy-object-proxy, msgspec, fast-histogram, pyclipper, pyroaring,
