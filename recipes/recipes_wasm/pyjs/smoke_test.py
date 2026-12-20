@@ -114,6 +114,18 @@ if sys._emscripten_info.pthreads:
             return str(error)
 
     assert "another thread" in in_thread(use_foreign)
+
+    # a JavaScript error raised in a thread and caught in another one (the
+    # result of a thread pool): its texts are there, its JavaScript object
+    # is not (IPython asks every exception for `_render_traceback_`)
+    try:
+        in_thread(lambda: js.JSON.parse("{not json"))
+    except pyjs.JSException as error:
+        assert error.name == "SyntaxError" and error.message, error
+        assert "SyntaxError" in str(error)
+        assert not hasattr(error, "_render_traceback_")
+    else:
+        raise AssertionError("no JSException from the thread")
     assert array_of_main.length == 3
     print("pyjs JavaScript in threads test passed")
 

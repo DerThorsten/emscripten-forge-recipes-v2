@@ -389,7 +389,9 @@ not listed.
   **xeus-python** (build 11): a test cell for both. pyjs build 13
   (`threads2` at d25444d, xeus-python build 12): awaiting a promise in a
   thread without JSPI raises instead of waiting forever; the test also runs
-  a thread with JSPI switched off.
+  a thread with JSPI switched off. pyjs build 14 (`threads2` at 4bed891,
+  xeus-python build 13): a `JSException` raised in a thread and caught in
+  another one (the result of a thread pool) broke IPython's traceback.
 
 - **kissfft**: the test's cmake call passes `${CMAKE_ARGS}` (on wasm64 it
   could not read the package's cmake config, which says 8-byte pointers).
@@ -437,6 +439,12 @@ not listed.
   `await` in `asyncio.run`) where the browser has JSPI; without it both
   raise `RuntimeError`. `run_sync` of a Python
   awaitable inside a thread's running event loop raises (await it there).
+- JupyterLite with the threaded xeus-python, "Run All Cells" only: the
+  output of a cell that started a thread is sometimes not shown (stdout
+  lines, once a whole cell). The kernel sends every message with the right
+  parent (logged on the page, 2026-12-20); the page loses it. With "Run All"
+  the kernel sends `execute_input` of the next cell before `execute_reply`
+  of the one before. Run cell by cell, everything is shown. Cause not found.
 - `cross-python` has version 3.14.3 but serves every Python version.
 - Python >= 3.15 warns on every start ("Could not find the platform standard
   library directory") when `lib/python3.X/lib-dynload` does not exist. In an
