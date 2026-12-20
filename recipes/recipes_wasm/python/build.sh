@@ -308,6 +308,17 @@ append_side_module_rules "${BUILD}/Modules/Setup.local"
     sed -i -e 's|^\(\t.*/clang -o \$@ \)\$<\( -mgc .*\)-target wasm32-unknown-unknown|\1$(srcdir)/Python/emscripten_trampoline_inner_wasm64.c\2-target wasm64-unknown-unknown|' Makefile
     grep -q -- "emscripten_trampoline_inner_wasm64.c .*-target wasm64-unknown-unknown" Makefile
   fi
+
+  # With threads the memory is shared, and a module that imports it must say
+  # so, or it does not link ("mismatch in shared state of memory") and Python
+  # falls back to the JS trampoline, which breaks JSPI.
+  # (a shared memory has a maximum size, and the one the module names must not
+  # be smaller than the real one: the largest emscripten allows, 4 or 16 GB)
+  if [[ "${EM_FORGE_THREADS:-0}" == "1" ]]; then
+    if [[ "${WASM_BITNESS}" == "64" ]]; then MAX_MEMORY=17179869184; else MAX_MEMORY=4294967296; fi
+    sed -i -e 's|^\(\t.*/clang -o \$@ .* -mgc \)|\1-matomics -mbulk-memory -Wl,--shared-memory -Wl,--max-memory='${MAX_MEMORY}' |' Makefile
+    grep -q -- "-mgc -matomics -mbulk-memory -Wl,--shared-memory" Makefile
+  fi
 )
 
 # ---------------------------------------------------------------------------

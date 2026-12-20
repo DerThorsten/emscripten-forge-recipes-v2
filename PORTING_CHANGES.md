@@ -365,6 +365,16 @@ not listed.
     "Resource temporarily unavailable". It now keeps its runtime.
   - a pool of 8 workers instead of 4: RcppThread packages use two threads
     per core.
+- **python** (build 12), with threads: the wasm-gc call trampoline is now
+  used there too (it was the JS trampoline, which breaks JSPI). Two causes:
+  its module did not link against a shared memory (`build.sh` links it with
+  `--shared-memory`), and only the main thread had it in its function table
+  (patch 0019: every worker puts it at the same index and takes that index
+  out of its free table slots, or a ctypes callback goes over it). The tests
+  require the wasm-gc trampoline in both flavors now.
+- **pyjs** (build 11, `threads2` at 10c197b): no longer switches JSPI off
+  with threads. **xeus-python** (build 10): a test cell that needs
+  `pyjs.run_sync`, in both flavors, wherever the runtime has JSPI.
 - **emscripten-core** (build 12): a thread joined by another thread gave its
   worker back only in the event loop of the main thread (patch 0013, the
   same problem patch 0010 solved for detached threads). Patch 0010 now
@@ -395,8 +405,14 @@ not listed.
   passed, 2085 skipped (3.15: 2099). 36 xfailed and 6 xpassed everywhere.
   What the skipped tests are has not been looked at.
 
-- Threaded Python uses the JS call trampoline, not the wasm-gc one (as in
-  the old `threads` branch): JSPI stack switching does not work there.
+- With threads, a ctypes callback (a libffi closure) only works in the thread
+  that made it: it is a slot in that thread's function table (emscripten
+  patch 0011). Called in another thread, in either direction, it ends the
+  kernel (seen in the browser, 2026-12-20). No test in a recipe, since it
+  cannot pass.
+- With threads, `pyjs` (JavaScript objects) can only be used in the thread
+  the kernel runs in; in another Python thread it ends the kernel instead of
+  raising.
 - `cross-python` has version 3.14.3 but serves every Python version.
 - Python >= 3.15 warns on every start ("Could not find the platform standard
   library directory") when `lib/python3.X/lib-dynload` does not exist. In an

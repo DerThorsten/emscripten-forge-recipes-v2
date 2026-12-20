@@ -1,0 +1,77 @@
+From: emscripten-forge
+Subject: [PATCH] emscripten trampoline: the wasm-gc trampoline in threads
+
+With threads the wasm-gc call trampoline was never used (the JS trampoline
+was, which breaks JSPI stack switching):
+
+- its module did not link against the shared memory ("mismatch in shared
+  state of memory"); build.sh now links it with --shared-memory
+- the startup code puts it into the function table of the main thread only;
+  every other thread has its own table. Each worker now puts its own instance
+  of the module at the same index before its first call, and takes that
+  index out of its list of free table slots.
+
+---
+
+--- a/Python/emscripten_trampoline.c
++++ b/Python/emscripten_trampoline.c
+@@ -5,7 +5,7 @@
+ #include "pycore_runtime.h"         // _PyRuntime
+
+ // emscripten-forge: make sure the JS library functions used below are linked
+-EM_JS_DEPS(_PyEM_trampoline_deps, "$addFunction,$addOnPreRun");
++EM_JS_DEPS(_PyEM_trampoline_deps, "$addFunction,$addOnPreRun,$setWasmTableEntry,$freeTableIndexes");
+
+ // We use the _PyRuntime.emscripten_trampoline field to store a function pointer
+ // for a wasm-gc based trampoline if it works. Otherwise fall back to JS
+@@ -107,6 +107,37 @@
+ });
+ );
+
++#ifdef __EMSCRIPTEN_PTHREADS__
++// emscripten-forge: every thread has its own function table. The startup code
++// above runs in the main thread only and puts the trampoline into that
++// thread's table; a call through it in another thread would be a call of a
++// null function. Each thread puts its own instance of the trampoline module
++// at the same index, before its first call (see _PyEM_TrampolineCall).
++EM_JS(void, _PyEM_InstallTrampolineInThread, (TrampolineFunc ptr), {
++    // (once per worker: a worker runs one thread after the other)
++    if (!ENVIRONMENT_IS_PTHREAD || Module._PyEM_trampolineInWorker) {
++        return;
++    }
++    Module._PyEM_trampolineInWorker = true;
++    // The index is one of the free table slots of the main thread, and each
++    // thread has the same free slots (emscripten-forge emscripten patch 0011):
++    // take it out of this thread's list, or the next addFunction (a ctypes
++    // callback) would put its function over the trampoline.
++    const index = Number(ptr);
++    const free = freeTableIndexes.lastIndexOf(index);
++    if (free < 0) {
++        abort("python: the table slot of the call trampoline is taken in this thread");
++    }
++    freeTableIndexes.splice(free, 1);
++    const trampolineInstance = new WebAssembly.Instance(getWasmTrampolineModule(), {
++        env: { __indirect_function_table: wasmTable, memory: wasmMemory },
++    });
++    setWasmTableEntry(index, trampolineInstance.exports.trampoline_call);
++});
++
++static _Thread_local int _PyEM_trampoline_in_thread = 0;
++#endif
++
+ // emscripten-forge: also kept outside of _PyRuntime, a second Py_Initialize
+ // (after Py_FinalizeEx) resets _PyRuntime to its initial values (pystate.c),
+ // ie. would fall back to the JS trampoline
+@@ -134,6 +165,12 @@
+     if (trampoline == 0) {
+         return _PyEM_TrampolineCall_JS(func, self, args, kw);
+     }
++#ifdef __EMSCRIPTEN_PTHREADS__
++    if (!_PyEM_trampoline_in_thread) {
++        _PyEM_trampoline_in_thread = 1;
++        _PyEM_InstallTrampolineInThread(trampoline);
++    }
++#endif
+     int success = 1;
+     PyObject *result = trampoline(&success, func, self, args, kw);
+     if (!success) {

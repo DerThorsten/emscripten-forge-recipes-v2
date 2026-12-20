@@ -98,9 +98,9 @@ const wasm_gc_supported = (() => {
 })();
 const has_threads = Number(Module.ccall('has_threads', 'number', [], [])) === 1;
 console.log(`pointer size ${pointer_size}, threads ${has_threads}, wasm-gc supported ${wasm_gc_supported}, wasm-gc trampoline used ${uses_wasm_gc === 1}`);
-// threaded builds: known limitation, the wasm-gc trampoline module is not
-// usable with shared memory / per-thread tables yet (JS trampoline is used)
-if (wasm_gc_supported && uses_wasm_gc !== 1 && !has_threads) {
+// (also with threads: patch 0019; the thread tests then call C functions
+// through it in other threads)
+if (wasm_gc_supported && uses_wasm_gc !== 1) {
   throw new Error(`wasm${pointer_size * 8}: the wasm-gc call trampoline is not used (JS trampoline breaks JSPI stack switching)`);
 }
 

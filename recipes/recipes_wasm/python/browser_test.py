@@ -75,7 +75,7 @@ async def main(browsers):
                 if failed:
                     errors.append(f"{browser_name}: python tests failed: {', '.join(failed)}")
                 # threaded builds use the JS trampoline for now (known limitation)
-                if res["wasmGcSupported"] and not res["wasmGcTrampoline"] and not res["hasThreads"]:
+                if res["wasmGcSupported"] and not res["wasmGcTrampoline"]:
                     errors.append(
                         f"{browser_name}: wasm{res['pointerSize'] * 8}: "
                         "the wasm-gc call trampoline is not used"

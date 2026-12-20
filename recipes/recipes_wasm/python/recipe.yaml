@@ -7,7 +7,7 @@ context:
   version: ${{ "3.15.3" if ver2 == "3.15" else "3.14.3" }}
   sha256: ${{ "56662f9aa410e0477977b21dcda5f81884e5e0083c915e7259d2f4ccde4fb1a8" if ver2 == "3.15" else "a97d5549e9ad81fe17159ed02c68774ad5d266c72f8d9a0b5a9c371fe85d902b" }}
   ver2nd: ${{ version | version_to_buildstring }}
-  build_number: 9
+  build_number: 12
   abi_tag: cp${{ ver2nd }}
   # "this build" of an output, for requirements of outputs whose variant only
   # knows `python 3.14.*`: there pin_subpackage('python') picks the build of
@@ -52,6 +52,9 @@ source:
     then:
     - patches/0016-backport-gh-145037-emscripten-trampoline-emcc-4.0.19.patch
   - patches/0017-emscripten-trampoline-robust-setup.patch
+  # with threads: the trampoline module links against a shared memory
+  # (build.sh) and every thread puts it into its own function table
+  - patches/0019-emscripten-trampoline-in-threads.patch
   # only when target_platform is emscripten-wasm32
   - if: target_platform == "emscripten-wasm32"
     then:

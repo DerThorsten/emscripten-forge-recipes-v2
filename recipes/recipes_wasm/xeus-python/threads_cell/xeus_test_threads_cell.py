@@ -17,4 +17,14 @@ if getattr(sys._emscripten_info, "pthreads", False):
     encoded = await asyncio.wait_for(asyncio.to_thread("日本".encode, "euc_jp"), 20)
     assert encoded.decode("euc_jp") == "日本"
 
+# JSPI (waiting for JavaScript without `await`), wherever the browser / node
+# has it, also in the kernel with threads: python must use the wasm-gc call
+# trampoline there (python patch 0019) and pyjs must not switch JSPI off
+import pyjs
+
+if pyjs.js.Function("return typeof WebAssembly.Suspending === 'function'")():
+    assert pyjs.can_run_sync()
+    assert pyjs.run_sync(asyncio.sleep(0.05, "slept")) == "slept"
+    print("jspi works")
+
 print("threads cell done")
