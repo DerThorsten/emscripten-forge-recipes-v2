@@ -61,4 +61,118 @@ if sys._emscripten_info.pthreads:
     assert loaded and loaded[0].xmlCheckVersion(0) is not None
     print("pyjs thread test passed")
 
+    # JavaScript in a thread. Each thread is a web worker with JavaScript
+    # objects of its own.
+    import asyncio
+
+    def in_thread(function):
+        """the result of `function()` run in a new thread (or its exception)"""
+        result = []
+
+        def run():
+            try:
+                result.append((True, function()))
+            except BaseException as error:
+                result.append((False, error))
+
+        thread = threading.Thread(target=run)
+        thread.start()
+        thread.join()
+        ok, value = result[0]
+        if not ok:
+            raise value
+        return value
+
+    def use_js():
+        assert js.Math.max(3, 7) == 7
+        assert js.Function("f", "return f(2, 3)")(lambda a, b: a + b) == 5
+        assert pyjs.to_py(js.JSON.parse('{"a": [1, {"b": "c"}]}')) == {"a": [1, {"b": "c"}]}
+        assert pyjs.to_py(pyjs.to_js({"a": [1, 2]})) == {"a": [1, 2]}
+        # (a thread is a worker: it has no `window`, also when this one has)
+        return str(js.globalThis.constructor.name), js.Array.of(1, 2, 3)
+
+    # (several times: a later thread gets the worker of an earlier one)
+    for _ in range(6):
+        scope, array_of_thread = in_thread(use_js)
+        assert scope == "DedicatedWorkerGlobalScope", scope
+
+        # an object of another thread cannot be used, in both directions
+        try:
+            array_of_thread.length
+        except RuntimeError as error:
+            assert "another thread" in str(error), error
+        else:
+            raise AssertionError("used a JavaScript object of another thread")
+        del array_of_thread
+
+    array_of_main = js.Array.of(1, 2, 3)
+
+    def use_foreign():
+        try:
+            array_of_main.length
+        except RuntimeError as error:
+            return str(error)
+
+    assert "another thread" in in_thread(use_foreign)
+    assert array_of_main.length == 3
+    print("pyjs JavaScript in threads test passed")
+
+    # Waiting for JavaScript promises in a thread (JSPI)
+    if pyjs.jspi_enabled():
+        later = "return new Promise((resolve) => setTimeout(() => resolve(value), 20));"
+
+        def wait_in_thread():
+            assert pyjs.can_run_sync()
+            # run_sync of a promise
+            assert pyjs.run_sync(js.Function("value", later)(42)) == 42
+
+            # awaiting promises in an event loop, next to asyncio's own waiting
+            async def main():
+                fetched = await js.Function("value", later)("a")
+                await asyncio.sleep(0.01)
+                both = await asyncio.gather(js.Function("value", later)("b"), asyncio.sleep(0.01, "c"))
+                return [fetched, *both]
+
+            assert asyncio.run(main()) == ["a", "b", "c"]
+            # run_sync of a coroutine
+            assert pyjs.run_sync(main()) == ["a", "b", "c"]
+            return True
+
+        for _ in range(6):
+            assert in_thread(wait_in_thread)
+
+        # another thread wakes an event loop that waits suspended
+        ready = threading.Event()
+        shared = {}
+
+        def wait_for_main():
+            async def main():
+                shared["loop"] = asyncio.get_running_loop()
+                shared["future"] = shared["loop"].create_future()
+                ready.set()
+                return await shared["future"]
+
+            shared["result"] = asyncio.run(main())
+
+        thread = threading.Thread(target=wait_for_main)
+        thread.start()
+        ready.wait()
+        time.sleep(0.1)
+        shared["loop"].call_soon_threadsafe(shared["future"].set_result, "woken")
+        thread.join()
+        assert shared["result"] == "woken"
+
+        # two threads suspended at the same time
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            assert list(pool.map(lambda x: pyjs.run_sync(js.Function("value", later)(x)), range(4))) == [0, 1, 2, 3]
+        print("pyjs promises in threads test passed")
+    else:
+        # no JSPI: a thread cannot wait for a promise, and says so
+        try:
+            in_thread(lambda: pyjs.run_sync(js.Promise.resolve(1)))
+        except RuntimeError:
+            pass
+        else:
+            raise AssertionError("run_sync in a thread without JSPI")
+
 print("pyjs smoke test passed")

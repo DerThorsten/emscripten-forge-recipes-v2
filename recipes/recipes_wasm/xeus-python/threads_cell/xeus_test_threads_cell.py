@@ -27,4 +27,24 @@ if pyjs.js.Function("return typeof WebAssembly.Suspending === 'function'")():
     assert pyjs.run_sync(asyncio.sleep(0.05, "slept")) == "slept"
     print("jspi works")
 
+# JavaScript in a thread: each thread has JavaScript objects of its own, and
+# with JSPI it can wait for promises (pyjs >= 7.0.0 build 12 and
+# emscripten-core build 13, patch 0014)
+if getattr(sys._emscripten_info, "pthreads", False):
+    later = "return new Promise((resolve) => setTimeout(() => resolve(value), 20));"
+
+    def js_in_thread():
+        assert pyjs.js.Math.max(3, 7) == 7
+        if not pyjs.jspi_enabled():
+            return "no jspi"
+        assert pyjs.run_sync(pyjs.js.Function("value", later)(1)) == 1
+
+        async def main():
+            return await pyjs.js.Function("value", later)(2)
+
+        return asyncio.run(main())
+
+    assert await asyncio.wait_for(asyncio.to_thread(js_in_thread), 20) in (2, "no jspi")
+    print("javascript in threads works")
+
 print("threads cell done")

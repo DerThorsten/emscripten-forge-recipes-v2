@@ -1,0 +1,57 @@
+From: emscripten-forge
+Subject: [PATCH] pthreads: start threads through WebAssembly.promising on request
+
+A thread blocks its worker while its function runs: nothing that needs the
+worker's JavaScript event loop (a promise, a timer, fetch) can happen in a
+thread. With -sJSPI emscripten starts a thread's function through
+WebAssembly.promising, so that it can suspend. Our programs are not built
+with -sJSPI (one build for browsers with and without JSPI; pyjs wraps its own
+import in WebAssembly.Suspending).
+
+A program that sets Module['pthreadEntryPromising'] now gets the same start
+where the browser has WebAssembly.promising, and finds
+PThread.entryIsPromising set in the worker. Nothing changes for programs
+that do not set it.
+
+Used by pyjs: awaiting a JavaScript promise in a Python thread.
+
+---
+
+diff --git a/src/lib/libpthread.js b/src/lib/libpthread.js
+--- a/src/lib/libpthread.js
++++ b/src/lib/libpthread.js
+@@ -1151,7 +1151,7 @@
+ #endif
+   },
+
+-  $invokeEntryPoint__deps: ['_emscripten_thread_exit'],
++  $invokeEntryPoint__deps: ['_emscripten_thread_exit', '$getWasmTableEntry'],
+   $invokeEntryPoint: {{{ asyncIf(ASYNCIFY == 2) }}}(ptr, arg) => {
+ #if PTHREADS_DEBUG
+     dbg(`invokeEntryPoint: ${ptrToString(ptr)}`);
+@@ -1189,6 +1189,25 @@
+     // flag -sEMULATE_FUNCTION_POINTER_CASTS to add in emulation for this x86
+     // ABI extension.
+
++#if ASYNCIFY != 2
++    // emscripten-forge: a program that sets Module['pthreadEntryPromising']
++    // gets its threads started through WebAssembly.promising where the
++    // browser has JSPI. A wasm import the program wrapped in
++    // WebAssembly.Suspending can then suspend the thread, and the event loop
++    // of its worker runs meanwhile. PThread.entryIsPromising tells the
++    // program that this is the case.
++    if (Module['pthreadEntryPromising'] && globalThis.WebAssembly?.promising) {
++      PThread.entryIsPromising = true;
++      WebAssembly.promising(getWasmTableEntry(ptr))({{{ MEMORY64 ? 'BigInt(arg)' : 'arg' }}}).then(
++        (result) => finish({{{ MEMORY64 ? 'Number(result)' : 'result' }}}),
++        (e) => {
++          // (as the caller does for a thread that is not started this way)
++          if (e != 'unwind') throw e;
++        }
++      );
++      return;
++    }
++#endif
+     var result = {{{ makeDynCall('pp', 'ptr', ASYNCIFY == 2) }}}(arg);
+
+ #if STACK_OVERFLOW_CHECK

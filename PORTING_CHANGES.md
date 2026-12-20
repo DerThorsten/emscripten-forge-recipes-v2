@@ -379,6 +379,14 @@ not listed.
   worker back only in the event loop of the main thread (patch 0013, the
   same problem patch 0010 solved for detached threads). Patch 0010 now
   counts what it took back per thread, not per worker.
+- **emscripten-core** (build 13, patch 0014): a program that sets
+  `Module.pthreadEntryPromising` gets its threads started through
+  `WebAssembly.promising` where the browser has JSPI, so a thread can
+  suspend and its worker's event loop runs meanwhile. Nothing changes for
+  other programs (R). **pyjs** (build 12, `threads2` at f835f47) uses it:
+  JavaScript works in every Python thread, and with JSPI a thread can wait
+  for promises (`pyjs.run_sync`, `await js.fetch(...)` in `asyncio.run`).
+  **xeus-python** (build 11): a test cell for both.
 
 - **kissfft**: the test's cmake call passes `${CMAKE_ARGS}` (on wasm64 it
   could not read the package's cmake config, which says 8-byte pointers).
@@ -418,9 +426,14 @@ not listed.
   patch 0011). Called in another thread, in either direction, it ends the
   kernel (seen in the browser, 2026-12-20). No test in a recipe, since it
   cannot pass.
-- With threads, `pyjs` (JavaScript objects) can only be used in the thread
-  the kernel runs in; in another Python thread it ends the kernel instead of
-  raising.
+- With threads, a JavaScript object (`pyjs`) belongs to the Python thread
+  that made it: each thread is a web worker with objects of its own. Used in
+  another thread it raises `RuntimeError`. `js.globalThis` works in every
+  thread and is that thread's worker scope (no `window`, no `document`).
+- A Python thread can only wait for a JavaScript promise (`pyjs.run_sync`,
+  `await` in `asyncio.run`) where the browser has JSPI; without it `run_sync`
+  raises and an awaited promise never settles. `run_sync` of a Python
+  awaitable inside a thread's running event loop raises (await it there).
 - `cross-python` has version 3.14.3 but serves every Python version.
 - Python >= 3.15 warns on every start ("Could not find the platform standard
   library directory") when `lib/python3.X/lib-dynload` does not exist. In an
