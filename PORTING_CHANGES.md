@@ -380,6 +380,14 @@ not listed.
   same problem patch 0010 solved for detached threads). Patch 0010 now
   counts what it took back per thread, not per worker.
 
+- **kissfft**: the test's cmake call passes `${CMAKE_ARGS}` (on wasm64 it
+  could not read the package's cmake config, which says 8-byte pointers).
+- **lazy-object-proxy, msgspec, fast-histogram, pyclipper, pyroaring,
+  marisa-trie**: as the rule above (`python` in build and host, `--no-build-isolation`,
+  build tools such as `setuptools` in build); `${{ PYTHON }}` / `$PYTHON` in
+  the scripts is `${PYTHON}`; fast-histogram calls pip with `${PIP_ARGS}`
+  instead of `--no-deps -vvv`.
+
 ## Known, not fixed yet
 
 - numpy has no openblas (see above): `np.linalg` and `@` are slower than in

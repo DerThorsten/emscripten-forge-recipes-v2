@@ -71,6 +71,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/bzip2"
   },
+  "recipes/recipes_wasm/c-ares": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/c-ares"
+  },
   "recipes/recipes_wasm/cairo": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/cairo"
@@ -107,6 +111,14 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/expat"
   },
+  "recipes/recipes_wasm/fast-histogram": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/fast-histogram"
+  },
+  "recipes/recipes_wasm/fmt": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/fmt"
+  },
   "recipes/recipes_wasm/fontconfig": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/fontconfig"
@@ -119,6 +131,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/freetype"
   },
+  "recipes/recipes_wasm/fribidi": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/fribidi"
+  },
   "recipes/recipes_wasm/frozenlist": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/frozenlist"
@@ -126,6 +142,10 @@
   "recipes/recipes_wasm/geos": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/geos"
+  },
+  "recipes/recipes_wasm/gflags": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/gflags"
   },
   "recipes/recipes_wasm/gmp": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
@@ -155,13 +175,29 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/ipython"
   },
+  "recipes/recipes_wasm/jansson": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/jansson"
+  },
   "recipes/recipes_wasm/jiter": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/jiter"
   },
+  "recipes/recipes_wasm/json-c": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/json-c"
+  },
+  "recipes/recipes_wasm/kissfft": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/kissfft"
+  },
   "recipes/recipes_wasm/kiwisolver": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/kiwisolver"
+  },
+  "recipes/recipes_wasm/lazy-object-proxy": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/lazy-object-proxy"
   },
   "recipes/recipes_wasm/lcms2": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
@@ -170,6 +206,10 @@
   "recipes/recipes_wasm/libarchive": {
     "commit": "1c63b9c1f7fc639eacae5886fbd23dabace5ac18",
     "source": "recipes/recipes_wasm/libarchive"
+  },
+  "recipes/recipes_wasm/libdeflate": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/libdeflate"
   },
   "recipes/recipes_wasm/libffi": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
@@ -206,6 +246,10 @@
   "recipes/recipes_wasm/libtiff": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/libtiff"
+  },
+  "recipes/recipes_wasm/libutf8proc": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/libutf8proc"
   },
   "recipes/recipes_wasm/libuuid": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
@@ -247,6 +291,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/lzo"
   },
+  "recipes/recipes_wasm/marisa-trie": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/marisa-trie"
+  },
   "recipes/recipes_wasm/markupsafe": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/markupsafe"
@@ -274,6 +322,10 @@
   "recipes/recipes_wasm/msgpack-python": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/msgpack-python"
+  },
+  "recipes/recipes_wasm/msgspec": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/msgspec"
   },
   "recipes/recipes_wasm/multidict": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
@@ -335,9 +387,17 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/psutil"
   },
+  "recipes/recipes_wasm/pugixml": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/pugixml"
+  },
   "recipes/recipes_wasm/pybind11_json": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/pybind11_json"
+  },
+  "recipes/recipes_wasm/pyclipper": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/pyclipper"
   },
   "recipes/recipes_wasm/pycryptodome": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
@@ -354,6 +414,10 @@
   "recipes/recipes_wasm/pyjs": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/pyjs"
+  },
+  "recipes/recipes_wasm/pyroaring": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/pyroaring"
   },
   "recipes/recipes_wasm/pyrsistent": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
@@ -378,6 +442,10 @@
   "recipes/recipes_wasm/qhull": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/qhull"
+  },
+  "recipes/recipes_wasm/quirc": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/quirc"
   },
   "recipes/recipes_wasm/r-base": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
