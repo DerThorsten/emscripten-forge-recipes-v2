@@ -598,6 +598,11 @@ not listed.
   does. Without it the threaded runtime could not load such code ("no
   executable loader registered for the given executable format
   'system-wasm-wasm_32'"). WebGPU did not need it.
+- **iree** (build 2), patch `webgpu-imports-shared-memory`: the WebGPU
+  driver's JavaScript reads strings (shader source) with `TextDecoder`, which
+  does not take a view of a SharedArrayBuffer; with threads it copies first.
+  Without it no WebGPU device could be made with threads
+  ("device.createComputePipeline() returned null for builtin shader").
 - **iree-host-tools**: built once, not once per Python (`python >=3.12` in
   build); no `skip: win`.
 - **iree-turbine**: no longer `noarch: python` (it needs emscripten-only
@@ -606,6 +611,35 @@ not listed.
   uses `torch.compile` is skipped on Python 3.15 (see pytorch).
 - **ml_dtypes**: `python-dev` in host instead of `libpython-static`;
   `${PIP_ARGS}`; the `cmake --version` warm-up.
+
+- **rapidjson, eigen, doctest, cpp-expected, cpp-tabulate, eventpp, simde,
+  tsl_ordered_map, fxdiv**: header-only, so one build for both ABI flavors (no
+  threaded variant, no `emscripten-abi` pin), as xsimd. **eigen, simde,
+  fxdiv**: no longer `noarch: generic` (they are in a wasm folder and their
+  tests need the emscripten compiler). **rapidjson, doctest, cpp-expected,
+  cpp-tabulate, eventpp, tsl_ordered_map**: a test that compiles a small
+  program against the headers and runs it in node (was: file checks only or
+  generic-testing only). **cpp-expected**: `build.sh` used `make` and built
+  the package's test suite, which downloads catch2 and does not compile
+  (`std::nothrow`); now `-DEXPECTED_BUILD_TESTS=OFF` with ninja.
+  **fxdiv**: C compiler in build (was only `cmake`, so no compiler package),
+  `emcmake` and ninja, `${CMAKE_ARGS}` in the test's cmake call. **simde,
+  stb**: `${CMAKE_ARGS}` in the test's cmake call (wasm64).
+- **howardhinnant_date-static**: a test that compiles and runs a program
+  against the headers (calendar arithmetic, formatting, weekday).
+- **wheel**: `python` in build and host, `pip` and `flit-core` in build, the
+  pip call in `recipe.yaml` (`build.sh` deleted: it set `-sWASM_BIGINT` in
+  `LDFLAGS`, which a pure Python package does not need, and ran pip without
+  `${PIP_ARGS}`); no C compiler (pure Python); a test that writes and reads a
+  wheel file.
+- **joblib, traits, future**: as the rule for every ported Python package.
+  **future**: no C++ compiler (pure Python); `setuptools` in build, `python` in
+  run. **traits**, **joblib**: `setuptools` in build.
+- **r-rappdirs, r-colorspace, r-xfun, r-class, r-nnet, r-sp, r-zoo** (tests):
+  check results (`stopifnot`) instead of only printing them. **r-sp**: build
+  number 2 (1 failed its own test locally; point in polygon is tested too).
+- **hypothesis** (not ported): its 6.170 releases build with maturin (Rust
+  extension); left for the Rust batch.
 
 ## Known, not fixed yet
 

@@ -1,0 +1,52 @@
+context:
+  version: 2.5.3
+
+package:
+  name: doctest
+  version: ${{ version }}
+
+source:
+  url: https://github.com/onqtam/doctest/archive/refs/tags/v${{ version }}.zip
+  sha256: 5ddeafa34bece65b9f2e5207186fa70cd8ca44c00f41ae2c25e6e50b427c2b79
+
+build:
+  number: 0
+  # header-only: one build fits both ABI flavors
+  skip: cxx_compiler == "emscripten-mt"
+
+requirements:
+  build:
+  - ${{ compiler("cxx") }}
+  - cmake
+  - ninja
+  ignore_run_exports:
+    by_name:
+    - emscripten-abi
+
+tests:
+- script:
+  - test -f $PREFIX/include/doctest/doctest.h
+  - test -f $PREFIX/lib/cmake/doctest/doctestConfig.cmake
+
+- script:
+  - em++ $CXXFLAGS -std=c++17 test_doctest.cpp -o test_doctest.js -I$PREFIX/include $LDFLAGS
+  - node test_doctest.js
+  requirements:
+    build:
+    - ${{ compiler('cxx') }}
+  files:
+    recipe:
+    - test_doctest.cpp
+
+- script: generic-testing
+  requirements:
+    build:
+    - generic-testing
+about:
+  license: MIT
+  license_file: LICENSE.txt
+  summary: doctest
+  homepage: https://github.com/onqtam/doctest
+extra:
+  recipe-maintainers:
+  - DerThorsten

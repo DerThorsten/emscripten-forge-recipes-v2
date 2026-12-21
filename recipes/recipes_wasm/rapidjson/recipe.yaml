@@ -1,0 +1,58 @@
+context:
+  version: 1.2.1
+
+package:
+  name: rapidjson
+  version: ${{ version }}
+
+source:
+  url: https://github.com/jcelerier/rapidjson/archive/refs/tags/v${{ version }}.tar.gz
+  sha256: fff42e07e9506e925dfbe725da95f49f327b2a40420ccf3d952af26600ad765e
+  # No official new releases since 2016!
+  # See https://github.com/Tencent/rapidjson/issues/2284
+
+build:
+  number: 0
+  # header-only: one build fits both ABI flavors
+  skip: cxx_compiler == "emscripten-mt"
+
+requirements:
+  build:
+  - ${{ compiler("cxx") }}
+  - cmake
+  - ninja
+  ignore_run_exports:
+    by_name:
+    - emscripten-abi
+
+tests:
+- package_contents:
+    files:
+    - include/rapidjson/rapidjson.h
+    - lib/cmake/RapidJSON/RapidJSONConfig.cmake
+    - lib/pkgconfig/RapidJSON.pc
+
+- script:
+  - em++ $CXXFLAGS -std=c++17 test_rapidjson.cpp -o test_rapidjson.js -I$PREFIX/include $LDFLAGS
+  - node test_rapidjson.js
+  requirements:
+    build:
+    - ${{ compiler('cxx') }}
+  files:
+    recipe:
+    - test_rapidjson.cpp
+
+- script: generic-testing
+  requirements:
+    build:
+    - generic-testing
+about:
+  license: MIT
+  license_family: MIT
+  license_file: license.txt
+  summary: rapidjson for C++
+  homepage: https://github.com/Tencent/rapidjson
+
+extra:
+  recipe-maintainers:
+  - DerThorsten
