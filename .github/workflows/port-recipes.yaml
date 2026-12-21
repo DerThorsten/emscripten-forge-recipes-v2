@@ -2,7 +2,8 @@ name: Port recipes
 
 # Every 5 hours: port the easiest old recipes (emscripten-forge/recipes, branch
 # emscripten-6x) unchanged, build and test them, upload the ones that passed
-# (built, every package has tests and they ran) and push them to main.
+# (built, every package has tests of its own and they ran) and push them to
+# main. Also started by hand (Actions > Port recipes > Run workflow).
 # Recipes that fail are taken out again by `port try`; nothing records them.
 # The next run ranks everything again and takes the next slice (--offset).
 # All logic is in emforge; this file only calls it (and commits the result).
@@ -43,13 +44,13 @@ jobs:
         # Each run takes the next slice of the ranking (wrapping around), so
         # recipes that failed last time do not come first again.
         continue-on-error: true
-        run: pixi run emforge --config emforge.port-ci.toml port try --easy --limit "$LIMIT" --offset "$(( GITHUB_RUN_NUMBER * LIMIT ))"
+        run: pixi run emforge port try --config emforge.port-ci.toml --easy --limit "$LIMIT" --offset "$(( GITHUB_RUN_NUMBER * LIMIT ))"
       - name: Verify the built packages
         id: verify
-        run: pixi run emforge --config emforge.port-ci.toml verify
+        run: pixi run emforge verify --config emforge.port-ci.toml
       - name: Upload packages
         if: steps.verify.outcome == 'success'
-        run: pixi run emforge --config emforge.port-ci.toml upload --attestation
+        run: pixi run emforge upload --config emforge.port-ci.toml --attestation
       - name: Push the ported recipes
         if: steps.verify.outcome == 'success'
         run: |
@@ -57,6 +58,6 @@ jobs:
           if git diff --cached --quiet; then echo "nothing passed"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Port recipes unchanged with emforge port try --easy (nightly)"
+          git commit -m "Port recipes unchanged with emforge port try --easy (run $GITHUB_RUN_NUMBER)"
           git pull --rebase
           git push
