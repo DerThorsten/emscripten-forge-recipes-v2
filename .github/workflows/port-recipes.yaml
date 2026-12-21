@@ -6,6 +6,10 @@ name: Port recipes
 # main. Also started by hand (Actions > Port recipes > Run workflow).
 # Recipes that fail are taken out again by `port try`; nothing records them.
 # The next run ranks everything again and takes the next slice (--offset).
+#
+# Mode `missing` (by hand): build and upload what the channel is missing for
+# the recipes on main (emforge build --missing), one job per platform, so
+# long builds (new variants, a new Python) do not run on a laptop.
 # All logic is in emforge; this file only calls it (and commits the result).
 
 on:
@@ -14,15 +18,45 @@ on:
     - cron: "0 */5 * * *"
   workflow_dispatch:
     inputs:
+      mode:
+        description: "port: port the easiest old recipes; missing: build what the channel is missing"
+        type: choice
+        options: [port, missing]
+        default: port
       limit:
-        description: How many recipes to try
+        description: "port: how many recipes to try"
         default: "15"
+      recipes:
+        description: "missing: only these recipes (package names or folders, space separated); empty: all"
+        default: ""
 
 concurrency:
-  group: port-recipes
+  group: port-recipes-${{ inputs.mode || 'port' }}
 
 jobs:
+  missing:
+    if: inputs.mode == 'missing'
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [emscripten-wasm32, emscripten-wasm64, native]
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    environment: upload
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      RECIPES: ${{ inputs.recipes }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: prefix-dev/setup-pixi@v0.11.3
+      # (each recipe's packages are checked and uploaded as soon as it is built)
+      - name: Build what is missing
+        run: pixi run emforge build $RECIPES --missing --platform ${{ matrix.platform }} --keep-going --extra=--skip-existing=all --upload all --attestation
+
   port:
+    if: github.event_name == 'schedule' || inputs.mode == 'port'
     runs-on: ubuntu-latest
     timeout-minutes: 340
     environment: upload
