@@ -1,0 +1,38 @@
+diff --git a/compiler/plugins/target/LLVMCPU/internal/WasmLinkerTool.cpp b/compiler/plugins/target/LLVMCPU/internal/WasmLinkerTool.cpp
+--- a/compiler/plugins/target/LLVMCPU/internal/WasmLinkerTool.cpp
++++ b/compiler/plugins/target/LLVMCPU/internal/WasmLinkerTool.cpp
+@@ -143,4 +143,20 @@
+ #if defined(__EMSCRIPTEN__)
+     flags.push_back("--allow-undefined");
+     if (targetTriple.isArch64Bit()) flags.push_back("-mwasm64");
++#if defined(__EMSCRIPTEN_SHARED_MEMORY__)
++    // A process with threads has a shared memory: the module must import it
++    // as shared, and every thread runs emscripten's start-up code for
++    // thread-local storage (crtbegin-mt.o, shipped with the Python package,
++    // which puts its path into IREE_WASM_CRTBEGIN_MT).
++    const char *crt = std::getenv("IREE_WASM_CRTBEGIN_MT");
++    if (!crt) {
++      llvm::errs() << "IREE_WASM_CRTBEGIN_MT is not set\n";
++      return std::nullopt;
++    }
++    for (const char *flag :
++         {"--shared-memory", "--no-check-features",
++          "--export=_emscripten_tls_init", "--export=_emscripten_tls_free",
++          crt})
++      flags.push_back(flag);
++#endif
+     SmallVector<const char *> arguments;
+diff --git a/compiler/bindings/python/iree/compiler/__init__.py b/compiler/bindings/python/iree/compiler/__init__.py
+--- a/compiler/bindings/python/iree/compiler/__init__.py
++++ b/compiler/bindings/python/iree/compiler/__init__.py
+@@ -11,3 +11,10 @@
+ from .tools import *
+
+ from iree.compiler import ir
++
++# With threads (emscripten): code compiled for the CPU is linked with
++# emscripten's crtbegin-mt.o, shipped next to this file (see WasmLinkerTool).
++import os as _os
++_crt = _os.path.join(_os.path.dirname(__file__), "crtbegin-mt.o")
++if _os.path.exists(_crt):
++    _os.environ.setdefault("IREE_WASM_CRTBEGIN_MT", _crt)

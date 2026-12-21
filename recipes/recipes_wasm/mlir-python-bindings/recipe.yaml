@@ -1,0 +1,236 @@
+context:
+  version: 23.1.2
+
+source:
+  url: https://github.com/llvm/llvm-project/archive/refs/tags/llvmorg-${{ version }}.tar.gz
+  sha256: 75788d759e6987a910975b902f554dc77c08b076b945b2cebde54116d8e831ca
+  patches:
+  # Build-system integration for the Emscripten execution engine.
+  - patches/0001-emscripten-wasm-execution-engine-cmake.patch
+  # New CAPI header
+  - patches/0002-add-wasm-execution-engine-header.patch
+  # New CAPI implementation (WasmExecutionEngine.cpp)
+  - patches/0003-add-wasm-execution-engine-capi.patch
+  # New nanobind extension module
+  - patches/0004-add-wasm-execution-engine-nanobind.patch
+  # New Python wrapper class
+  - patches/0005-add-wasm-execution-engine-python.patch
+  # Use the target-native index type in C++ MemRef descriptors.
+  - patches/0006-target-native-crunner-utils.patch
+  # Keep NumPy-backed descriptors ABI-compatible with CRunnerUtils.
+  - patches/0007-target-native-numpy-memrefs.patch
+  # Inline the context threading query when LLVM threads are disabled.
+  - patches/0008-single-threaded-helpers.patch
+  # Handle rank-zero descriptors when converting MemRefs back to NumPy.
+  - patches/0009-ranked-memref-zero-dim.patch
+  # Backport the finite min/max identities merged in LLVM #232257.
+  - patches/0010-finite-minmax-identities.patch
+  # Support aliased vector stores (LLVM #232185, including review follow-up).
+  - patches/0011-spirv-aliased-vector-stores.patch
+  # Preserve native TableGen overrides in the installed SDK (LLVM #189918).
+  - patches/0012-cmake-tablegen-overrides.patch
+  # Keep erfc approximation constants finite for WGSL (LLVM #239507).
+  - patches/0013-erfc-finite-bound.patch
+  # Unify compatible fixed/runtime array views from WebGPU dispatches.
+  - patches/0014-spirv-fixed-array-aliases.patch
+  # Preserve scalar writes and alias access permissions (LLVM #239584).
+  - patches/0015-spirv-webgpu-scalar-storage.patch
+  # Handle equal-width integer/float vector aliases.
+  - patches/0016-spirv-aliased-vector-load-bitcast.patch
+  # Repack logical narrow-integer bits after SPIR-V type emulation.
+  - patches/0017-spirv-emulated-integer-bitcasts.patch
+  # With threads: linked modules use the shared memory (crtbegin-mt.o).
+  - patches/0018-wasm-execution-engine-with-threads.patch
+
+build:
+  number: 10
+
+outputs:
+- staging:
+    name: mlir-build
+  build:
+    script: build.sh
+  requirements:
+    build:
+    - ${{ compiler("c") }}
+    - ${{ compiler("cxx") }}
+    - cmake >=4.3.3,<4.4
+    - make    # [unix]
+    # mlir-tblgen + llvm-tblgen + mlir-linalg-ods-yaml-gen must match the
+    # LLVM/MLIR source version being cross-compiled.
+    - llvm-tblgen ==${{ version }}
+    - cross-python_${{ target_platform }}
+    - python
+    - nanobind >=2.9,<3
+    host:
+    # (`python`: one build per Python of variant.yaml; python-dev alone pins
+    # no version)
+    - python
+    - python-dev
+    # The Wasm execution engine links LLVM and LLD libraries.
+    - llvm-static ==${{ version }}[build_number='>=5']
+    - lld-static ==${{ version }}
+
+- package:
+    name: mlir-static
+    version: ${{ version }}
+  inherit: mlir-build
+  build:
+    script: echo "Packaging MLIR static libraries and development files"
+    files:
+      include:
+      - include/mlir/**
+      - include/mlir-c/**
+      - lib/libMLIR*.a
+      - lib/libmlir*.a
+      - lib/objects-*/obj.MLIR*/**
+      - lib/cmake/mlir/**
+      - share/mlir/**
+      - src/python/**
+  requirements:
+    # (the compiler in every output: it gives the output's own host
+    # environment and its emscripten-abi pin the ABI flavor; see clang)
+    build:
+    - ${{ compiler("cxx") }}
+    host:
+    - llvm-static ==${{ version }}[build_number='>=5']
+    - lld-static ==${{ version }}
+    run:
+    # MLIRConfig.cmake requires the exact LLVM source version.
+    - ${{ pin_compatible('llvm-static', lower_bound='x.x.x', upper_bound='x.x.x') }}
+    - ${{ pin_compatible('lld-static', lower_bound='x.x.x', upper_bound='x.x.x') }}
+  tests:
+  - package_contents:
+      files:
+        exists:
+        - include/mlir/IR/MLIRContext.h
+        - include/mlir-c/IR.h
+        - lib/libMLIRIR.a
+        - lib/libMLIRMlirOptMain.a
+        - lib/libMLIRTranslateLib.a
+        - lib/cmake/mlir/MLIRConfig.cmake
+        not_exists:
+        - bin/**
+        - '**/*.so*'
+  - script: cmake -S tests -B test-build -DCMAKE_PREFIX_PATH="$PREFIX"
+    files:
+      recipe:
+      - tests/CMakeLists.txt
+    requirements:
+      build:
+      - cmake
+      - llvm-tblgen ==${{ version }}
+  # libc++ can retain unused pthread symbols from LLVM's deferred std::async.
+  - script: generic-testing --allow-pthread
+    requirements:
+      build:
+      - generic-testing
+
+- package:
+    name: mlir
+    version: ${{ version }}
+  inherit: mlir-build
+  build:
+    script: echo "Packaging MLIR WebAssembly tools"
+    files:
+      include:
+      - bin/mlir-opt.js
+      - bin/mlir-opt.wasm
+      - bin/mlir-translate.js
+      - bin/mlir-translate.wasm
+  requirements:
+    build:
+    - ${{ compiler("cxx") }}
+  tests:
+  - package_contents:
+      files:
+        exists:
+        - bin/mlir-opt.js
+        - bin/mlir-opt.wasm
+        - bin/mlir-translate.js
+        - bin/mlir-translate.wasm
+        not_exists:
+        - lib/**
+        - include/**
+  - script: generic-testing
+    requirements:
+      build:
+      - generic-testing
+  - script: node test_tools.mjs
+    files:
+      recipe:
+      - test_tools.mjs
+    requirements:
+      build:
+      - nodejs
+
+- package:
+    name: mlir-python-bindings
+    version: ${{ version }}
+  inherit: mlir-build
+  build:
+    script: echo "Packaging the MLIR Python bindings from the shared build"
+    files:
+      include:
+      - lib/python*/site-packages/mlir/**
+      exclude:
+      - '**/__pycache__/**'
+      - '**/*.pyc'
+    python:
+      skip_pyc_compilation:
+      - '**/*.py'
+  requirements:
+    build:
+    - ${{ compiler("cxx") }}
+    host:
+    - python
+    run_exports:
+    - ${{ pin_subpackage('mlir-python-bindings', lower_bound='x.x', upper_bound='x.x') }}
+    run:
+    - python
+    # Used by mlir.runtime.np_to_memref, mlir.ir NumPy interop and the Linalg
+    # Python helpers. The bindings do not compile against the NumPy C API.
+    - numpy
+  tests:
+  - package_contents:
+      files:
+      - lib/python*/site-packages/mlir/__init__.py
+      - lib/python*/site-packages/mlir/dialects/__init__.py
+      - lib/python*/site-packages/mlir/_mlir_libs/_mlir*.so
+      - lib/python*/site-packages/mlir/_mlir_libs/libMLIRPythonCAPI.so*
+      - lib/python*/site-packages/mlir/_mlir_libs/libnanobind-mlir.so
+      - lib/python*/site-packages/mlir/wasm_execution_engine.py
+  # libc++ can retain unused pthread symbols from LLVM's deferred std::async.
+  - script: generic-testing --allow-pthread
+    requirements:
+      build:
+      - generic-testing
+  - script: pytester
+    files:
+      recipe:
+      - test_mlir_python_bindings.py
+    requirements:
+      build:
+      - pytester
+      run:
+      - pytester-run
+
+about:
+  homepage: https://mlir.llvm.org
+  license: Apache-2.0 WITH LLVM-exception
+  license_family: Apache
+  license_file: LICENSE.TXT
+  summary: >
+    MLIR Python bindings compiled for Emscripten, including a WasmExecutionEngine
+    that JIT-compiles MLIR (LLVM dialect) modules in-process using lld::wasm::link and
+    dlopen inside JupyterLite / xeus-python kernels.
+  documentation: https://mlir.llvm.org/docs/Bindings/Python/
+  repository: https://github.com/llvm/llvm-project
+
+extra:
+  ci:
+    platforms:
+      emscripten-wasm32: true
+      emscripten-wasm64: true
+  recipe-maintainers:
+  - anutosh491

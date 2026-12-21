@@ -1,0 +1,11 @@
+diff --git a/runtime/src/iree/hal/drivers/webgpu/webgpu_imports.mjs b/runtime/src/iree/hal/drivers/webgpu/webgpu_imports.mjs
+--- a/runtime/src/iree/hal/drivers/webgpu/webgpu_imports.mjs
++++ b/runtime/src/iree/hal/drivers/webgpu/webgpu_imports.mjs
+@@ -133,4 +133,6 @@
+   function readString(ptr, length) {
+     const offset = memoryOffset(ptr);
+-    return new TextDecoder().decode(u8().subarray(offset, offset + length));
++    // slice, not subarray: with threads the memory is a SharedArrayBuffer,
++    // which TextDecoder does not take
++    return new TextDecoder().decode(u8().slice(offset, offset + length));
+   }

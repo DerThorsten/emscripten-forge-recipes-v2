@@ -1,0 +1,54 @@
+diff --git a/mlir/lib/CAPI/ExecutionEngine/WasmExecutionEngine.cpp b/mlir/lib/CAPI/ExecutionEngine/WasmExecutionEngine.cpp
+--- a/mlir/lib/CAPI/ExecutionEngine/WasmExecutionEngine.cpp
++++ b/mlir/lib/CAPI/ExecutionEngine/WasmExecutionEngine.cpp
+@@ -57,3 +57,4 @@
+ #include <dlfcn.h>
++#include <cstdlib>
+ #include <string>
+ #include <vector>
+@@ -133,5 +134,11 @@
+   llvm::TargetOptions to;
++#ifdef __EMSCRIPTEN_SHARED_MEMORY__
++  // A process with threads has a shared memory: the module must use it.
++  const char *features = "+atomics,+bulk-memory";
++#else
++  const char *features = "";
++#endif
+   std::unique_ptr<llvm::TargetMachine> targetMachine(
+-      target->createTargetMachine(triple, /*CPU=*/"",
+-                                  /*Features=*/"", to, llvm::Reloc::PIC_));
++      target->createTargetMachine(triple, /*CPU=*/"", features, to,
++                                  llvm::Reloc::PIC_));
+   assert(optLevel >= 0 && optLevel <= 3 && "optLevel must be in [0,3]");
+@@ -205,3 +212,17 @@
+                                     "-o",
+                                     binFile.c_str()};
++#ifdef __EMSCRIPTEN_SHARED_MEMORY__
++  // With threads: shared memory, and emscripten's start-up code for
++  // thread-local storage, which every thread runs when it loads the module
++  // (crtbegin-mt.o; the Python package ships it and puts its path into
++  // MLIR_WASM_CRTBEGIN_MT).
++  const char *crt = std::getenv("MLIR_WASM_CRTBEGIN_MT");
++  if (!crt)
++    llvm::report_fatal_error(
++        "mlirWasmLinkLoadModule: MLIR_WASM_CRTBEGIN_MT is not set");
++  args.insert(args.end() - 3,
++              {"--shared-memory", "--no-check-features",
++               "--export=_emscripten_tls_init",
++               "--export=_emscripten_tls_free", crt});
++#endif
+
+diff --git a/mlir/python/mlir/wasm_execution_engine.py b/mlir/python/mlir/wasm_execution_engine.py
+--- a/mlir/python/mlir/wasm_execution_engine.py
++++ b/mlir/python/mlir/wasm_execution_engine.py
+@@ -41,3 +41,10 @@
+ from ._mlir_libs import _mlirWasmExecutionEngine  # noqa: E402
+ from .ir import Module  # noqa: E402
+
++# With threads, a linked module needs emscripten's crtbegin-mt.o, which the
++# package ships next to the extension modules (see WasmExecutionEngine.cpp).
++_crt = os.path.join(
++    os.path.dirname(_mlirWasmExecutionEngine.__file__), "crtbegin-mt.o")
++if os.path.exists(_crt):
++    os.environ.setdefault("MLIR_WASM_CRTBEGIN_MT", _crt)
++
