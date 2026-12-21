@@ -1,0 +1,15 @@
+The size of the cache (a dict) was read with PyList_GET_SIZE, which is for
+lists only: it reads the wrong field, and with assertions on (wasm64) it
+aborts with "Assertion failed: PyList_Check(op)".
+
+--- a/src/cython/speedups.pyx
++++ b/src/cython/speedups.pyx
+@@ -218,7 +218,7 @@ cdef class ContextStackManager:
+
+         objects = self._cache.get(tid)
+         if objects is None:
+-            if PyList_GET_SIZE(self._cache) > _MAX_CONTEXT_OBJECT_CACHE:
++            if len(self._cache) > _MAX_CONTEXT_OBJECT_CACHE:
+                 PyDict_Clear(self._cache)
+             objects = self._global[:]
+             objects.extend(getattr(self._thread_context, 'stack', ()))

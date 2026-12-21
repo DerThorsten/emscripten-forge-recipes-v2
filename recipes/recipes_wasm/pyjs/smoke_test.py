@@ -59,6 +59,20 @@ if sys._emscripten_info.pthreads:
     thread.start()
     thread.join()
     assert loaded and loaded[0].xmlCheckVersion(0) is not None
+
+    # libz.so was only loaded because libxml2.so needs it: every thread uses
+    # the same copy of it (its crc table, data of the library, has one
+    # address; emscripten-core patch 0015)
+    def crc_table():
+        libz = ctypes.CDLL(sys.prefix + "/lib/libz.so")
+        libz.get_crc_table.restype = ctypes.c_void_p
+        return libz.get_crc_table()
+
+    tables = [crc_table()]
+    thread = threading.Thread(target=lambda: tables.append(crc_table()))
+    thread.start()
+    thread.join()
+    assert tables[0] == tables[1], tables
     print("pyjs thread test passed")
 
     # JavaScript in a thread. Each thread is a web worker with JavaScript

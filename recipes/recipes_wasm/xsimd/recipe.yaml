@@ -1,0 +1,55 @@
+context:
+  name: xsimd
+  version: 14.3.0
+
+package:
+  name: ${{ name|lower }}
+  version: ${{ version }}
+
+source:
+  url: https://github.com/xtensor-stack/xsimd/archive/refs/tags/${{ version }}.tar.gz
+  sha256: b3d50e7a73fbf4642ceef30131c93414901d69eee41c2a5302db650b03e2c792
+
+build:
+  number: 0
+  # header-only: one build fits both ABI flavors
+  skip: cxx_compiler == "emscripten-mt"
+
+requirements:
+  build:
+  - ${{ compiler('cxx') }}
+  - cmake
+  - ninja
+  ignore_run_exports:
+    by_name:
+    - emscripten-abi
+
+tests:
+- package_contents:
+    include:
+    - xsimd/xsimd.hpp
+    files:
+    - share/cmake/xsimd/xsimdConfig.cmake
+- script:
+  - em++ $CXXFLAGS -msimd128 -std=c++17 test_xsimd.cpp -o test_xsimd.js -I$PREFIX/include $LDFLAGS
+  - node test_xsimd.js
+  requirements:
+    build:
+    - ${{ compiler('cxx') }}
+  files:
+    recipe:
+    - test_xsimd.cpp
+
+about:
+  homepage: https://github.com/xtensor-stack/xsimd
+  license: BSD-3-Clause
+  license_file: LICENSE
+  summary: C++ Wrappers for SIMD Intrinsices
+  description: High-level APIs for SIMD operations
+  documentation: https://xsimd.readthedocs.io
+  repository: https://github.com/xtensor-stack/xsimd
+
+extra:
+  recipe-maintainers:
+  - JohanMabille
+  - anutosh491

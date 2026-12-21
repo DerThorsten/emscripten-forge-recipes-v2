@@ -1,0 +1,83 @@
+context:
+  version: 0.11.0
+  llvm_version: 23.1.2
+
+package:
+  name: xeus-cpp
+  version: ${{ version }}
+
+source:
+  url: https://github.com/compiler-research/xeus-cpp/archive/refs/tags/${{ version }}.tar.gz
+  sha256: 520a49a594357fccb4a32183bcb62e405106990a22d48ff2739415c64cf3f397
+
+build:
+  number: 0
+  # Not with threads yet: clang's interpreter links every cell into a module
+  # without shared memory, which a threaded kernel cannot load ("mismatch in
+  # shared state of memory"). Needs a patch in the clang recipe first.
+  skip: cxx_compiler == "emscripten-mt"
+  script: build.sh
+
+requirements:
+  build:
+  - ${{ compiler("c") }}
+  - ${{ compiler("cxx") }}
+  - cmake >=4.3.3,<4.4
+  - ninja
+  host:
+  - nlohmann_json
+  - nlohmann_json-abi
+  - xeus
+  - xeus-lite-static
+  - cpp-argparse
+  - pugixml-static
+  - cppinterop >=2,<3
+  - clangdev-static ==${{ llvm_version }}
+  run:
+  - cppinterop >=2,<3
+  - ${{ pin_compatible('nlohmann_json', upper_bound='x.x.x') }}
+
+tests:
+- package_contents:
+    files:
+      exists:
+      - bin/xcpp.js
+      - bin/xcpp.wasm
+      - bin/xcpp.data
+      - share/jupyter/kernels/xcpp23/kernel.json
+- script: |
+    grep -Fq "\"${PREFIX}/bin/xcpp\"" "${PREFIX}/share/jupyter/kernels/xcpp23/kernel.json"
+    grep -q '"libclangCppInterOp.so"' "${PREFIX}/share/jupyter/kernels/xcpp23/kernel.json"
+# libc++ can retain unused pthread symbols from LLVM's deferred std::async.
+- script: generic-testing --allow-pthread
+  requirements:
+    build:
+    - generic-testing
+# The kernel starts and runs C++ cells, in node and in a browser.
+- script:
+  - export XEUS_TESTER_TIMEOUT=120
+  - xeus-tester --shim split-cells
+  files:
+    recipe:
+    - xeus_test_xcpp.cpp
+  requirements:
+    build:
+    - xeus-tester
+    - playwright 1.62.*  # also run xeus-tester tests in a browser
+
+about:
+  license: BSD-3-Clause
+  license_file: LICENSE
+  summary: xeus-cpp Jupyter kernel for WebAssembly
+  homepage: https://github.com/compiler-research/xeus-cpp
+
+extra:
+  ci:
+    platforms:
+      emscripten-wasm32: true
+      emscripten-wasm64: true
+  recipe-maintainers:
+  - alexander-penev
+  - vgvassilev
+  - DerThorsten
+  - anutosh491

@@ -1,0 +1,59 @@
+context:
+  name: ripgrep
+  version: 16.0.0
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+source:
+  url: https://github.com/BurntSushi/ripgrep/archive/refs/tags/${{ version }}.tar.gz
+  sha256: 17e7a1a0db80ed9618a0963c7ae4aecb8fce25c70cf7ebed514daf2b38a0d153
+
+build:
+  number: 2
+  # wasm64: rust-nightly's libc `struct stat` does not match emscripten (file sizes read as 0).
+  skip: target_platform == "emscripten-wasm64"
+
+requirements:
+  build:
+  - ${{ compiler("c") }}
+  - rust-nightly
+  - pkg-config
+  host:
+  - pcre2-static
+
+tests:
+- package_contents:
+    files:
+    - bin/rg.js
+    - bin/rg.wasm
+# rg run in node. (test_rg.mjs is the cockle test of the old repo; it comes
+# back when cockle-tester is ported.)
+- script: PKG_VERSION=${{ version }} node test_rg_node.cjs
+  files:
+    recipe:
+    - test_rg_node.cjs
+  requirements:
+    build:
+    - nodejs
+- script: generic-testing
+  requirements:
+    build:
+    - generic-testing
+
+about:
+  license: Unlicense OR MIT
+  license_file:
+  - COPYING
+  - LICENSE-MIT
+  - UNLICENSE
+  summary: |
+    ripgrep recursively searches directories for a regex pattern while
+    respecting your gitignore
+  homepage: https://github.com/BurntSushi/ripgrep
+  repository: https://github.com/BurntSushi/ripgrep
+
+extra:
+  recipe-maintainers:
+  - ianthomas23

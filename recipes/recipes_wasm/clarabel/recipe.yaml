@@ -1,0 +1,80 @@
+context:
+  name: clarabel
+  version: 0.11.1
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+source:
+  url: https://pypi.python.org/packages/source/${{ name[0] }}/${{ name }}/${{ name }}-${{ version }}.tar.gz
+  sha256: e7c41c47f0e59aeab99aefff9e58af4a8753ee5269bbeecbd5526fc6f41b9598
+  patches:
+  - patches/0001-Update-faer-and-faer-traits-versions.patch
+
+build:
+  number: 0
+  script:
+    # pyo3 knows the Python versions it was released for; 3.15 may be newer.
+  - export PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1
+  - ${PYTHON} -m pip install . ${PIP_ARGS}
+
+  files:
+    exclude:
+    - '**/__pycache__/**'
+    - '**/*.pyc'
+    - '**/test_*.py'
+  python:
+    skip_pyc_compilation:
+    - '**/*.py'
+requirements:
+  build:
+  # emcc links the Rust objects; it also gives the emscripten-abi pin
+  - ${{ compiler('c') }}
+  - cross-python_${{ target_platform }}
+  - python
+  - pip
+  - rust-nightly
+  - maturin
+  host:
+  - python
+  - python-dev
+  run:
+  - python
+  - numpy
+  # BLAS / LAPACK are taken from scipy at run time (scipy.linalg.cython_blas)
+  - scipy
+
+tests:
+- script: pytester
+  files:
+    recipe:
+    - test_clarabel.py
+  requirements:
+    build:
+    - pytester
+    run:
+    - pytester-run
+- script: generic-testing
+  requirements:
+    build:
+    - generic-testing
+
+about:
+  homepage: https://oxfordcontrol.github.io/ClarabelDocs/
+  license: Apache-2.0
+  license_family: Apache
+  license_file:
+  - LICENSE.md
+  summary: 'Python interface for Clarabel: Interior Point Conic Optimization Solver'
+  description: |
+    Clarabel is an interior point numerical solver for convex optimization problems implemented
+    in Rust.  It solves linear programs (LPs), quadratic programs (QPs), second-order cone programs
+    (SOCPs) and semidefinite programs (SDPs). It also solves problems with exponential, power
+    cone and generalized power cone constraints.
+  documentation: https://oxfordcontrol.github.io/ClarabelDocs/
+  repository: https://github.com/oxfordcontrol/Clarabel.rs
+
+extra:
+  recipe-maintainers:
+  - IsabelParedes

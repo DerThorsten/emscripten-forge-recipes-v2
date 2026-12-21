@@ -1,0 +1,30 @@
+On emscripten the trampoline is never set up (patch 0003), so a signal
+raised inside sig_on() (sig_error(), raise()) jumped to a jump buffer that
+no function owns: an uncaught WebAssembly exception. Signals are delivered
+synchronously on the same stack there, so jump to sig_on() directly, which
+is what the trampoline does next anyway.
+
+--- a/src/cysignals/implementation.c
++++ b/src/cysignals/implementation.c
+@@ -395,7 +395,9 @@
+             /* Jump back to sig_on() (the first one if there is a stack).
+              * The signal number is encoded in the return value of sigsetjmp.
+              * Do NOT call Python code from signal handler! */
+-#if !_WIN32
++#if defined(__EMSCRIPTEN__)
++            cylongjmp(cysigs.env, sig);
++#elif !_WIN32
+             siglongjmp(trampoline, sig);
+ #endif
+         }
+@@ -451,7 +453,9 @@
+         /* Jump back to sig_on() (the first one if there is a stack).
+          * The signal number is encoded in the return value of sigsetjmp.
+          * Do NOT call Python code from signal handler! */
+-    #if !_WIN32
++    #if defined(__EMSCRIPTEN__)
++        cylongjmp(cysigs.env, sig);
++    #elif !_WIN32
+         siglongjmp(trampoline, sig);
+     #endif
+     }

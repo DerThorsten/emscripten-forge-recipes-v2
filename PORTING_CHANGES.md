@@ -392,12 +392,51 @@ not listed.
   a thread with JSPI switched off. pyjs build 14 (`threads2` at 4bed891,
   xeus-python build 13): a `JSException` raised in a thread and caught in
   another one (the result of a thread pool) broke IPython's traceback.
+- **emscripten-core** (build 14, patch 0015): a library that is only loaded
+  because another library needs it had no dlopen record, so every thread
+  loaded its own copy of it (own data, constructors run again, functions at
+  another place in the table). Seen with pytorch: operations on torch's
+  thread pool failed or stopped the page (`function signature mismatch`).
+  Such a library now gets a record like one opened with dlopen. Takes effect
+  in programs linked with this build, so these are rebuilt: **pyjs**
+  (build 15; its smoke test checks that a needed library, libz.so, has one
+  copy for all threads), **xeus-python** (build 14), **r-base** (4.6.2
+  build 2, 4.5.3 build 7), **xeus-r** (build 4). **pytorch**: `test_threads`
+  runs `arange` and `linspace` on the pool, which fail without the patch.
 
 - **graphviz**: `python` in host of the shared build step (it compiles the
   Python binding; `python-dev` alone pins no version, so both
   `graphviz-python` builds would have been made with one Python). Cost:
   `graphviz-static` and `graphviz` are built once per Python too, although
   they do not use it.
+- **httpx2-jsfetch, huggingface_hub, tabicl**: no longer `noarch: python`
+  (they need emscripten-only packages, so they are not for every platform);
+  built once per Python with `cross-python`, as `ipython` is. No compiler,
+  so no ABI flavor.
+- **pytorch**: `python` in host of the shared build step (as for graphviz;
+  `libtorch` is therefore built once per Python too).
+- **numba**: its own parallel mode (`parallel=True`, `prange`, the parallel
+  ufunc target) works in the threaded flavor, with the `workqueue` threading
+  layer and at most 4 threads by default. The old repo switched it off
+  everywhere; that is now only the case without threads. What it needed
+  (patch 0011): numba's code generator declares some C functions of the
+  threading layer with other types than they have (`void` instead of a
+  result, pointer-sized integers instead of `int`), which wasm refuses to
+  link; the functions compiled code calls are exported from the workqueue
+  module; the check "no parallel on 32 bit" is lifted for emscripten.
+- **pytorch**: uses threads in the threaded flavor. The source needed no
+  change for that (its own thread pool is built either way); new is a patch
+  that limits the default number of threads to 4 on emscripten (threads are
+  web workers from a small pool; the default was the number of cores), and
+  a test that runs with the pool (`test_threads`).
+- **clang**: every output lists the compiler in its own build requirements.
+  An output of a recipe with a shared build step solves its own host
+  environment; without the compiler nothing there says which ABI flavor to
+  take, so the threaded `clangdev-static` was pinned (exact) to the
+  `llvm-static` without threads and could not be installed. Rule for such
+  recipes: an output with flavored packages in host needs the compiler.
+- **httpx2-jsfetch**: `python-ssl` in run (httpx2 imports `ssl`, which is
+  not in the default python).
 - **llvm**: the test of `llvm-static` refused to be compiled with
   `-pthread` (`#error`), which the pthreads flavor always does. LLVM itself
   stays without threads (`LLVM_ENABLE_THREADS=OFF`) in both flavors; the
@@ -417,8 +456,115 @@ not listed.
   build tools such as `setuptools` in build); `${{ PYTHON }}` / `$PYTHON` in
   the scripts is `${PYTHON}`; fast-histogram calls pip with `${PIP_ARGS}`
   instead of `--no-deps -vvv`.
+- **audioop-lts, unicodedata2, ndindex, texture2ddecoder, tinyarray,
+  logbook, memory-allocator**: as the rule for every ported Python package.
+  **unicodedata2**, **logbook**: the pip call is in `recipe.yaml`, `build.sh`
+  deleted (it ran pip without `${PIP_ARGS}`); `python` in run.
+  **tinyarray**: no `LD_LIBRARY_PATH` in front of pip. **memory-allocator**:
+  `${PIP_ARGS}` instead of `--no-deps -vvv`; `ninja` in build.
+  **logbook**: `python-ssl` in run (`import logbook` imports
+  `logbook.handlers`, which imports `ssl`).
+- **logbook** (build 1), patch `0001`: the Cython speedups read the size of
+  their cache (a dict) with `PyList_GET_SIZE`; on wasm64 that aborted the
+  first log call (`Assertion failed: PyList_Check(op)`). Should go upstream.
+- **unicodedata2, logbook, memory-allocator, texture2ddecoder** (tests): do
+  more than import (unicodedata2: names, lookup, normalization and its
+  Unicode version; logbook: the Cython `_speedups` extension and a log record
+  in a `TestHandler`; memory-allocator: the checks of the doctests in its
+  compiled module `memory_allocator.test` as pytest tests; texture2ddecoder:
+  BC1 blocks decoded to known BGRA pixels).
+- **gsl** (`gsl-static`): a test that compiles and runs a program (Bessel
+  function, normal distribution, integration, BLAS dot product) in node;
+  `set -e` in `build.sh`.
+- **xsimd, cli11**: header-only, so one build for both ABI flavors (no
+  threaded variant, no `emscripten-abi` pin), as nlohmann_json. **xsimd**:
+  no longer builds its test suite into the package (`bin/test_xsimd.js`,
+  `.wasm`, an HTML page and a playwright script were shipped in `bin/`);
+  the `-DEMSCRIPTEN` workaround for those tests is gone. Both have a test
+  that compiles a small program against the headers and runs it in node.
+  **cli11**: no C compiler. Both install with `ninja -C build install`
+  (`cmake --install` fails: the compiler package's `cmake` wrapper adds
+  `-DCMAKE_TOOLCHAIN_FILE`, which `--install` refuses).
+- **r-sourcetools**: C++ compiler added (the package is C++).
+- **r-bitops, r-sys, r-snowballc, r-truncnorm, r-fastmatch, r-bit** (tests):
+  check results (`stopifnot`) instead of only printing them or checking that
+  functions exist.
+- **uuid-utils, pycrdt, tokenizers, clarabel**: as rpds-py:
+  `${{ compiler("c") }}` in build (emcc links the Rust objects; gives the ABI
+  pin and the two flavors), `python` in build and host, `pip` in build,
+  `${PIP_ARGS}`, `MATURIN_PYTHON_SYSCONFIGDATA_DIR` and `-vvv` removed,
+  `PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1` (Python 3.15).
+- **pycrdt**: `cffi` and `setuptools-rust` removed (not used: a maturin /
+  pyo3 package); `python` in run; `python-ssl` in run: pycrdt needs anyio,
+  whose asyncio backend imports `ssl`, and `_ssl` is a package of its own
+  here (`Doc()` failed with "No module named '_ssl'"). Build number 1 (local
+  rebuild after the failed test; never uploaded as 0).
+- **tokenizers**: `PYO3_CROSS_LIB_DIR=${PREFIX}/etc/conda` removed (the
+  activation of rust-nightly sets it).
+- **clarabel**: `crossenv`, `cargo-bundle-licenses`, `setuptools-rust` and
+  the run dependency `cffi` removed (not used); `scipy` / `openblas` no
+  longer repeated in the test requirements (scipy is a run dependency, and
+  BLAS / LAPACK come from scipy at run time); a second test solves an SDP,
+  the part that needs LAPACK.
+- **ripgrep**: the link flags are added to
+  `CARGO_TARGET_WASM{32,64}_UNKNOWN_EMSCRIPTEN_RUSTFLAGS` instead of
+  `RUSTFLAGS`: with `RUSTFLAGS` set cargo ignores the per-target flags, and
+  the threaded flavor would be built without atomics. Tests: `run_modularized`
+  and `cockle-tester` are not ported; `test_rg_node.cjs` runs `rg.js` in node
+  (version, PCRE2, matches, exit codes, a directory with ignore and hidden
+  files). `test_rg.mjs` (cockle) is kept but unused until cockle-tester is
+  ported. Build number 2 (local rebuilds). Skipped on wasm64 for now (see
+  "Known, not fixed yet").
+- **cysignals** (1.13.1): a signal inside `sig_on()` ended the runtime with
+  an uncaught `WebAssembly.Exception`: the old patch 0003 skips the
+  trampoline setup, but the handlers still jumped to it. That includes
+  `sig_error()`, which the error callbacks of PARI and NTL use. New patch
+  `0004-emscripten-jump-to-sig_on-without-the-trampoline.patch` jumps to
+  `sig_on()` directly (to be sent upstream). The test was `import cysignals`
+  only; it now runs `sig_on`/`sig_off`, `sig_retry`, `sig_check` and
+  `sig_error`. `python` added to host, `ninja` to build, `PIP_ARGS` used.
+  Limits that stay on this platform: there is no asynchronous signal (Ctrl-C
+  does not interrupt a `sig_on()` block), and `abort()` or a WebAssembly
+  trap (null pointer, stack overflow) is not caught: it ends the runtime.
+- **cpp-argparse** (folder `argparse`): header-only, so one build for both
+  ABI flavors (no threaded variant, no `emscripten-abi` pin). Built through
+  `emcmake cmake ${CMAKE_ARGS}` and ninja (it called plain `cmake`).
+- **cppinterop-tblgen** (native): `install -Dm755` does not exist on macOS;
+  `mkdir -p` and `cp`.
+- **cppinterop**: `generic-testing --allow-pthread` added (as clang). Built
+  in both flavors.
+- **xeus-cpp**: a real test. `xeus_test_xcpp.cpp` runs as five cells in the
+  kernel, in node and in a browser (`xeus-tester --shim split-cells`): the
+  standard library, a function and a value kept between cells, an exception
+  thrown and caught in a cell, the pointer size of the platform. The old
+  recipe only checked that files exist. `generic-testing` added. Not built
+  with threads (`skip`), see "Known, not fixed yet".
 
 ## Known, not fixed yet
+
+- xeus-cpp with threads needs a patch in the **clang** recipe
+  (`clang/lib/Interpreter/Wasm.cpp`): each cell is linked into a module
+  without shared memory, and the threaded kernel cannot load it
+  (`LinkError: ... mismatch in shared state of memory, declared = 0,
+  imported = 1`). A patch is drafted (wasm-ld gets `--shared-memory`, plus
+  `crtbegin-mt.o` and a worker pool in the kernel; the threaded kernel then
+  passes `xeus_test_xcpp.cpp` in the browser) but is not in the repo. Still
+  failing there: a thread started by a top-level statement of a cell
+  (`std::thread t(f);`), because clang runs it while the module is being
+  loaded and the worker does not have the module yet. The kernel's headers
+  (`xcpp.data`) are copied from the emscripten sysroot (`emscripten-core`) and
+  clang's resource folder (`clangdev-static`) at build time: rebuild xeus-cpp
+  when either changes. The test of **xtl** in the kernel can be switched on
+  once xeus-cpp is on the channel.
+- rust-nightly on wasm64: Rust's libc `struct stat` does not match emscripten
+  7.0.5 (`nlink_t`, `blksize_t`), so file sizes are read as 0. ripgrep fails
+  its test on wasm64 (the default mmap search finds nothing, `--no-mmap`
+  works) and is skipped there until rust-nightly is patched.
+- A recipe that sets plain `RUSTFLAGS` loses the thread flags of rust-nightly
+  (cargo then ignores the per-target ones); set
+  `CARGO_TARGET_<TARGET>_RUSTFLAGS` instead, as ripgrep does.
+- Users of anyio (pycrdt) need `python-ssl` in run: its asyncio backend
+  imports `ssl`.
 
 - numpy has no openblas (see above): `np.linalg` and `@` are slower than in
   the old channel.

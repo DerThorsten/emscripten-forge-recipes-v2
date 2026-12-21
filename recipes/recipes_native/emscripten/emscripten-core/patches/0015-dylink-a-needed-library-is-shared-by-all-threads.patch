@@ -1,0 +1,141 @@
+From: emscripten-forge
+Subject: [PATCH] dylink: a library that another library needs is shared by all threads
+
+A library that is only named as a dependency of another one (DT_NEEDED) is loaded in JS without a handle (no `struct dso` in shared memory). Only a handle tells a thread that the library was loaded before and where: without one every thread took the library for new. It got its own copy of the library's data, ran the constructors again and put the functions at the end of its own table.
+
+Seen with pytorch (torch/_C needs libtorch_python.so, that needs libtorch_cpu.so and libc10.so): a tensor operation that runs on torch's thread pool failed ("There were no tensor arguments to this function", the threads have their own c10::UndefinedTensorImpl singleton and dispatcher) or stopped the page with 'function signature mismatch' (function pointers of the main thread do not fit the table of the thread). The address of a global of libc10.so was 46599008 in the main thread and 403723232 in a Python thread.
+
+A needed library now gets a `struct dso` and an event like a library opened with dlopen, before the library that needs it gets its own. A thread that catches up loads it first, with the memory and table region of the thread that loaded it first.
+
+dlopen does not see these records: a later dlopen of such a library goes on as before (a record of its own; JS finds the library loaded and applies the flags of the call).
+
+Not handled: libraries loaded before the runtime is initialized (C cannot be called yet).
+
+---
+
+diff --git a/src/lib/libdylink.js b/src/lib/libdylink.js
+index cfef565..05793c2 100644
+--- a/src/lib/libdylink.js
++++ b/src/lib/libdylink.js
+@@ -803,7 +803,11 @@ var LibraryDylink = {
+ #if FILESYSTEM
+           needed = findLibraryFS(needed, flags.rpath) ?? needed;
+ #endif
++#if PTHREADS
++          return loadNeededLibrary(needed, flags, localScope);
++#else
+           return loadDynamicLibrary(needed, flags, localScope);
++#endif
+         }), Promise.resolve())
+         .then(() => instantiateModule(binary, metadata, flags, libName, localScope, handle));
+     }
+@@ -812,11 +816,43 @@ var LibraryDylink = {
+ #if FILESYSTEM
+       needed = findLibraryFS(needed, flags.rpath) ?? needed;
+ #endif
++#if PTHREADS
++      loadNeededLibrary(needed, flags, localScope);
++#else
+       loadDynamicLibrary(needed, flags, localScope);
++#endif
+     }
+     return instantiateModule(binary, metadata, flags, libName, localScope, handle);
+   },
+
++#if PTHREADS
++  // emscripten-forge: loads a library that another library needs.  It gets a
++  // handle (a `struct dso` in shared memory, see _emscripten_dlopen_needed in
++  // dynlink.c) like a library opened with dlopen, so that all threads use the
++  // same memory and table region for it and its constructors run once.
++  // Without a handle every thread had its own copy of the library's data.
++  $loadNeededLibrary__deps: ['_emscripten_dlopen_needed', '_emscripten_dlopen_needed_done', '$withStackSave', '$stringToUTF8OnStack'],
++  $loadNeededLibrary: (needed, flags, localScope) => {
++    needed = PATH.normalize(needed);
++    // (before the runtime is initialized C cannot be called, and there are
++    // no threads yet)
++    if (!runtimeInitialized || LDSO.loadedLibsByName[needed]) {
++      return loadDynamicLibrary(needed, flags, localScope);
++    }
++    var cFlags = 2 /* RTLD_NOW */ | (flags.global ? RTLD_GLOBAL : 0) | (flags.nodelete ? RTLD_NODELETE : 0);
++    var handle = withStackSave(() => __emscripten_dlopen_needed(stringToUTF8OnStack(needed), cFlags));
++    var result = loadDynamicLibrary(needed, flags, localScope, handle);
++    if (flags.loadAsync) {
++      return result.then((loaded) => {
++        __emscripten_dlopen_needed_done(handle);
++        return loaded;
++      });
++    }
++    __emscripten_dlopen_needed_done(handle);
++    return result;
++  },
++#endif
++
+   // Instantiates a side module after all its dependencies have been loaded.
+   // Can be called both sync and async.
+   $instantiateModule__internal: true,
+diff --git a/system/lib/libc/dynlink.c b/system/lib/libc/dynlink.c
+index 50beacf..fc70db2 100644
+--- a/system/lib/libc/dynlink.c
++++ b/system/lib/libc/dynlink.c
+@@ -226,6 +226,39 @@ void* _emscripten_read_dylib(const char* name, size_t* size) {
+   return data;
+ }
+
++// emscripten-forge: a library that is only loaded because another library
++// needs it (DT_NEEDED) gets a `struct dso` and an event too, like one that is
++// opened with dlopen.  Without them every thread took the library for new: it
++// got its own copy of the library's data, ran its constructors again and put
++// its functions wherever its own table ended.
++//
++// Called from JS (loadNeededLibrary) while the library that needs it is being
++// loaded, so dlopen's lock is held.  Returns the record of the library that
++// is already there, else a new one, which _emscripten_dlopen_needed_done adds
++// to the events once the library is loaded.
++//
++// DSO_NEEDED hides the record from dlopen, which goes on as before (a record
++// of its own, and the flags of the call are applied in JS).
++#define DSO_NEEDED 0x40000000
++
++struct dso* _emscripten_dlopen_needed(const char* name, int flags) {
++  for (struct dlevent* e = head; e; e = e->next) {
++    if (e->sym_index == -1 && !strcmp(e->dso->name, name)) {
++      return e->dso;
++    }
++  }
++  struct dso* p = calloc(1, sizeof *p + strlen(name) + 1);
++  p->flags = flags | DSO_NEEDED;
++  strcpy(p->name, name);
++  return p;
++}
++
++void _emscripten_dlopen_needed_done(struct dso* p) {
++  if (!p->event) {
++    new_dlevent(p, -1);
++  }
++}
++
+ #ifdef _REENTRANT
+ // When we are attempting to synchronize loaded libraries between threads we
+ // currently abort, rather than rejecting the promises.  We could reject the
+@@ -529,7 +562,7 @@ static const char* find_dylib(char* buf, const char* file, size_t buflen) {
+ // Search for library name to see if it's already loaded
+ static struct dso* find_existing(const char* file) {
+   for (struct dlevent* e = head; e; e = e->next) {
+-    if (e->sym_index == -1 && !strcmp(e->dso->name, file)) {
++    if (e->sym_index == -1 && !(e->dso->flags & DSO_NEEDED) && !strcmp(e->dso->name, file)) {
+       dbg("dlopen: already opened: %p", e->dso);
+       return e->dso;
+     }
+diff --git a/tools/native_sigs.py b/tools/native_sigs.py
+index 9f86b2c..c0da37f 100644
+--- a/tools/native_sigs.py
++++ b/tools/native_sigs.py
+@@ -481,6 +481,8 @@ native_sigs = {
+   '__xstat': '__pp',
+   '__year_to_secs': '__p',
+   '_embind_register_bindings': '_p',
++  '_emscripten_dlopen_needed': 'pp_',
++  '_emscripten_dlopen_needed_done': '_p',
+   '_emscripten_dlsync_self_async': '_p',
+   '_emscripten_find_dylib': 'ppppp',
+   '_emscripten_read_dylib': 'ppp',

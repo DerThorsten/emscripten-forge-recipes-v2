@@ -1,4 +1,8 @@
 {
+  "recipes/recipes_native/cppinterop-tblgen": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_native/cppinterop-tblgen"
+  },
   "recipes/recipes_native/cross-python": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_native/cross-python"
@@ -55,6 +59,14 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_native/xeus-tester"
   },
+  "recipes/recipes_wasm/argparse": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/argparse"
+  },
+  "recipes/recipes_wasm/audioop-lts": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/audioop-lts"
+  },
   "recipes/recipes_wasm/bitarray": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/bitarray"
@@ -91,9 +103,25 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/cftime"
   },
+  "recipes/recipes_wasm/clang": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/clang"
+  },
+  "recipes/recipes_wasm/clarabel": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/clarabel"
+  },
+  "recipes/recipes_wasm/cli11": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/cli11"
+  },
   "recipes/recipes_wasm/contourpy": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/contourpy"
+  },
+  "recipes/recipes_wasm/cppinterop": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/cppinterop"
   },
   "recipes/recipes_wasm/cramjam": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
@@ -106,6 +134,10 @@
   "recipes/recipes_wasm/cryptography": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/cryptography"
+  },
+  "recipes/recipes_wasm/cysignals": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/cysignals"
   },
   "recipes/recipes_wasm/cytoolz": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
@@ -163,6 +195,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/graphviz"
   },
+  "recipes/recipes_wasm/gsl": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/gsl"
+  },
   "recipes/recipes_wasm/h5py": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/h5py"
@@ -174,6 +210,14 @@
   "recipes/recipes_wasm/hdf5": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/hdf5"
+  },
+  "recipes/recipes_wasm/httpx2-jsfetch": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/httpx2-jsfetch"
+  },
+  "recipes/recipes_wasm/huggingface_hub": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/huggingface_hub"
   },
   "recipes/recipes_wasm/iminuit": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
@@ -295,6 +339,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/llvmlite"
   },
+  "recipes/recipes_wasm/logbook": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/logbook"
+  },
   "recipes/recipes_wasm/lxml": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/lxml"
@@ -323,6 +371,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/matplotlib"
   },
+  "recipes/recipes_wasm/memory-allocator": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/memory-allocator"
+  },
   "recipes/recipes_wasm/mmh3": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/mmh3"
@@ -350,6 +402,10 @@
   "recipes/recipes_wasm/multidict": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/multidict"
+  },
+  "recipes/recipes_wasm/ndindex": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/ndindex"
   },
   "recipes/recipes_wasm/nlohmann_json": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
@@ -423,6 +479,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/pyclipper"
   },
+  "recipes/recipes_wasm/pycrdt": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/pycrdt"
+  },
   "recipes/recipes_wasm/pycryptodome": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/pycryptodome"
@@ -455,6 +515,10 @@
     "commit": "8112006dfa44506c445ee4a76459c7deedb4c1cc",
     "source": "recipes/recipes_wasm/python"
   },
+  "recipes/recipes_wasm/pytorch": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/pytorch"
+  },
   "recipes/recipes_wasm/pywavelets": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/pywavelets"
@@ -471,6 +535,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/quirc"
   },
+  "recipes/recipes_wasm/r-backports": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/r-backports"
+  },
   "recipes/recipes_wasm/r-base": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/r-base"
@@ -482,6 +550,18 @@
   "recipes/recipes_wasm/r-base64enc": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/r-base64enc"
+  },
+  "recipes/recipes_wasm/r-bit": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/r-bit"
+  },
+  "recipes/recipes_wasm/r-bitops": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/r-bitops"
+  },
+  "recipes/recipes_wasm/r-cachem": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/r-cachem"
   },
   "recipes/recipes_wasm/r-cli": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
@@ -503,6 +583,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/r-fastmap"
   },
+  "recipes/recipes_wasm/r-fastmatch": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/r-fastmatch"
+  },
   "recipes/recipes_wasm/r-glue": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/r-glue"
@@ -522,6 +606,18 @@
   "recipes/recipes_wasm/r-lattice": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/r-lattice"
+  },
+  "recipes/recipes_wasm/r-lazyeval": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/r-lazyeval"
+  },
+  "recipes/recipes_wasm/r-magrittr": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/r-magrittr"
+  },
+  "recipes/recipes_wasm/r-mime": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/r-mime"
   },
   "recipes/recipes_wasm/r-randtoolbox": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
@@ -547,6 +643,22 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/r-rvinecopulib"
   },
+  "recipes/recipes_wasm/r-snowballc": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/r-snowballc"
+  },
+  "recipes/recipes_wasm/r-sourcetools": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/r-sourcetools"
+  },
+  "recipes/recipes_wasm/r-sys": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/r-sys"
+  },
+  "recipes/recipes_wasm/r-truncnorm": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/r-truncnorm"
+  },
   "recipes/recipes_wasm/r-utf8": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/r-utf8"
@@ -566,6 +678,10 @@
   "recipes/recipes_wasm/regex": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/regex"
+  },
+  "recipes/recipes_wasm/ripgrep": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/ripgrep"
   },
   "recipes/recipes_wasm/rpds-py": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
@@ -615,6 +731,22 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/statsmodels"
   },
+  "recipes/recipes_wasm/tabicl": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/tabicl"
+  },
+  "recipes/recipes_wasm/texture2ddecoder": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/texture2ddecoder"
+  },
+  "recipes/recipes_wasm/tinyarray": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/tinyarray"
+  },
+  "recipes/recipes_wasm/tokenizers": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/tokenizers"
+  },
   "recipes/recipes_wasm/tornado": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/tornado"
@@ -623,6 +755,14 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/ujson"
   },
+  "recipes/recipes_wasm/unicodedata2": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/unicodedata2"
+  },
+  "recipes/recipes_wasm/uuid-utils": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/uuid-utils"
+  },
   "recipes/recipes_wasm/wrapt": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/wrapt"
@@ -630,6 +770,10 @@
   "recipes/recipes_wasm/xeus": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/xeus"
+  },
+  "recipes/recipes_wasm/xeus-cpp": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/xeus-cpp"
   },
   "recipes/recipes_wasm/xeus-lite": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
@@ -642,6 +786,10 @@
   "recipes/recipes_wasm/xeus-r": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/xeus-r"
+  },
+  "recipes/recipes_wasm/xsimd": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/xsimd"
   },
   "recipes/recipes_wasm/xtl": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
