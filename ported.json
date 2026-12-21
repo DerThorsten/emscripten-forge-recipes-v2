@@ -1,4 +1,8 @@
 {
+  "recipes/recipes_native/cockle-tester": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_native/cockle-tester"
+  },
   "recipes/recipes_native/cppinterop-tblgen": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_native/cppinterop-tblgen"
@@ -43,6 +47,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_native/maturin"
   },
+  "recipes/recipes_native/microhs": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_native/microhs"
+  },
   "recipes/recipes_native/pyjs_code_runner": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_native/pyjs_code_runner"
@@ -55,6 +63,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_native/r-wasm-tester"
   },
+  "recipes/recipes_native/run_modularized": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_native/run_modularized"
+  },
   "recipes/recipes_native/rust-nightly": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_native/rust-nightly"
@@ -63,9 +75,17 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_native/xeus-tester"
   },
+  "recipes/recipes_wasm/antlr-cpp-runtime": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/antlr-cpp-runtime"
+  },
   "recipes/recipes_wasm/argparse": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/argparse"
+  },
+  "recipes/recipes_wasm/atlasofliegroups": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/atlasofliegroups"
   },
   "recipes/recipes_wasm/audioop-lts": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
@@ -75,9 +95,17 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/bitarray"
   },
+  "recipes/recipes_wasm/blend2d": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/blend2d"
+  },
   "recipes/recipes_wasm/bottleneck": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/bottleneck"
+  },
+  "recipes/recipes_wasm/box2d": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/box2d"
   },
   "recipes/recipes_wasm/brotli": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
@@ -111,6 +139,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/clang"
   },
+  "recipes/recipes_wasm/clapack": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/clapack"
+  },
   "recipes/recipes_wasm/clarabel": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/clarabel"
@@ -118,6 +150,10 @@
   "recipes/recipes_wasm/cli11": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/cli11"
+  },
+  "recipes/recipes_wasm/cliquer": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/cliquer"
   },
   "recipes/recipes_wasm/contourpy": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
@@ -395,6 +431,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/logbook"
   },
+  "recipes/recipes_wasm/loguru-cpp": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/loguru-cpp"
+  },
   "recipes/recipes_wasm/lxml": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/lxml"
@@ -498,6 +538,10 @@
   "recipes/recipes_wasm/openjpeg": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/openjpeg"
+  },
+  "recipes/recipes_wasm/openssl": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/openssl"
   },
   "recipes/recipes_wasm/openssl3": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
