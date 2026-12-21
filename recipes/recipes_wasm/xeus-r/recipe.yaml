@@ -12,7 +12,7 @@ source:
   sha256: 48ac9c46800f46b8263e3f27c53eb1568a35297fb61a8abbb359ce548493025a
 
 build:
-  number: 3
+  number: 4
   # Not for R 4.6 yet: conda-forge has no r-irdisplay built for it (checked
   # 2026-12-19; r-repr is there).
   skip: ${{ r_base >= '4.6.0' }}
