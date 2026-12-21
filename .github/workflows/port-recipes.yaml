@@ -38,6 +38,8 @@ jobs:
           repository: emscripten-forge/recipes
           ref: emscripten-6x
           path: old-recipes
+          # the commits in ported.json are compared with the branch head
+          fetch-depth: 0
       - uses: prefix-dev/setup-pixi@v0.11.3
       - name: Port, build and test the easiest recipes
         # exits 1 if a recipe did not pass; those are already taken out again.
