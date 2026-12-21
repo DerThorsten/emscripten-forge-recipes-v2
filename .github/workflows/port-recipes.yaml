@@ -1,0 +1,62 @@
+name: Port recipes
+
+# Every 5 hours: port the easiest old recipes (emscripten-forge/recipes, branch
+# emscripten-6x) unchanged, build and test them, upload the ones that passed
+# (built, every package has tests and they ran) and push them to main.
+# Recipes that fail are taken out again by `port try`; nothing records them.
+# The next run ranks everything again and takes the next slice (--offset).
+# All logic is in emforge; this file only calls it (and commits the result).
+
+on:
+  schedule:
+    # (a run still going when the next is due: the next waits for it)
+    - cron: "0 */5 * * *"
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: How many recipes to try
+        default: "15"
+
+concurrency:
+  group: port-recipes
+
+jobs:
+  port:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    environment: upload
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      LIMIT: ${{ inputs.limit || '15' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: emscripten-forge/recipes
+          ref: emscripten-6x
+          path: old-recipes
+      - uses: prefix-dev/setup-pixi@v0.11.3
+      - name: Port, build and test the easiest recipes
+        # exits 1 if a recipe did not pass; those are already taken out again.
+        # Each run takes the next slice of the ranking (wrapping around), so
+        # recipes that failed last time do not come first again.
+        continue-on-error: true
+        run: pixi run emforge --config emforge.port-ci.toml port try --easy --limit "$LIMIT" --offset "$(( GITHUB_RUN_NUMBER * LIMIT ))"
+      - name: Verify the built packages
+        id: verify
+        run: pixi run emforge --config emforge.port-ci.toml verify
+      - name: Upload packages
+        if: steps.verify.outcome == 'success'
+        run: pixi run emforge --config emforge.port-ci.toml upload --attestation
+      - name: Push the ported recipes
+        if: steps.verify.outcome == 'success'
+        run: |
+          git add recipes ported.json
+          if git diff --cached --quiet; then echo "nothing passed"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Port recipes unchanged with emforge port try --easy (nightly)"
+          git pull --rebase
+          git push

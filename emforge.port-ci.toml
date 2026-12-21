@@ -1,0 +1,18 @@
+# emforge.toml for the nightly port workflow (port-recipes.yaml): the same as
+# emforge.toml, but the old repo is checked out inside the workspace.
+channels = ["https://prefix.dev/emscripten-forge/7x-experimental", "conda-forge"]
+upload_channel = "emscripten-forge/7x-experimental"
+variant_config = "variant.yaml"
+noarch_allowed = ["r-ellipsis"]
+
+[[recipe_dirs]]
+path = "recipes/recipes_native"
+
+[[recipe_dirs]]
+path = "recipes/recipes_wasm"
+platforms = ["emscripten-wasm32", "emscripten-wasm64"]
+
+[port]
+source = "old-recipes"
+ref = "HEAD"
+paths = ["recipes/recipes_native", "recipes/recipes_wasm"]
