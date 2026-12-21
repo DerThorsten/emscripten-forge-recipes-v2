@@ -1,0 +1,40 @@
+diff --git a/torch/_inductor/wasm_compiler.py b/torch/_inductor/wasm_compiler.py
+index d8d09e0..5188230 100644
+--- a/torch/_inductor/wasm_compiler.py
++++ b/torch/_inductor/wasm_compiler.py
+@@ -10,6 +10,16 @@ from pathlib import Path
+ ROOT = Path(__file__).with_name("wasm")
+ SYSROOT = ROOT / "sysroot"
+ POINTER_BITS = ctypes.sizeof(ctypes.c_void_p) * 8
++# A Python with threads (the pthreads flavor) has shared memory: a module
++# loaded into it must be built for that, as emcc -pthread would do it, and
++# needs emscripten's thread-local storage start code (crtbegin-mt.o, copied
++# next to this file by the build).
++THREADS = bool(getattr(getattr(sys, "_emscripten_info", None), "pthreads", False))
++THREAD_COMPILE_ARGS = ["-pthread", "-D__EMSCRIPTEN_PTHREADS__=1",
++                       "-D__EMSCRIPTEN_SHARED_MEMORY__=1"] if THREADS else []
++THREAD_LINK_ARGS = ["--shared-memory", "--export=_emscripten_tls_init",
++                    "--export=_emscripten_tls_free",
++                    str(ROOT / "crtbegin-mt.o")] if THREADS else []
+ builds = []
+ 
+ 
+@@ -61,7 +71,7 @@ def build(builder):
+         else:
+             arguments.append(token)
+     arguments += ["-fPIC", "-fwasm-exceptions", "-msimd128", "-mno-tail-call",
+-                  "-c", source, "-o", str(obj)]
++                  *THREAD_COMPILE_ARGS, "-c", source, "-o", str(obj)]
+     started = time.perf_counter()
+     _call("torch_inductor_clang_compile", arguments)
+     compiled = time.perf_counter()
+@@ -69,7 +79,8 @@ def build(builder):
+     if target != obj:
+         link_args = ["wasm-ld", f"-mwasm{POINTER_BITS}", "--shared", "--import-memory",
+             "--experimental-pic", "--unresolved-symbols=import-dynamic",
+-            "--export-dynamic", "-Bsymbolic", str(obj), "-o", str(target)]
++            "--export-dynamic", "-Bsymbolic", *THREAD_LINK_ARGS, str(obj),
++            "-o", str(target)]
+         _call("torch_inductor_lld_link", link_args)
+     record = {"source": source, "output": str(target), "clang": arguments,
+               "lld": link_args, "compile_seconds": compiled - started,

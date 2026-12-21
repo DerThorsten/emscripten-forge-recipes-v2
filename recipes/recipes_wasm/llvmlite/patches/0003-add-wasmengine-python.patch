@@ -3,7 +3,7 @@ new file mode 100644
 index 00000000..307efef5
 --- /dev/null
 +++ b/llvmlite/binding/wasmengine.py
-@@ -0,0 +1,695 @@
+@@ -0,0 +1,700 @@
 +"""
 +WASM Execution Engine for llvmlite.
 +
@@ -51,6 +51,11 @@ index 00000000..307efef5
 +    '--export=_emscripten_tls_init', '--export=_emscripten_tls_free',
 +    os.path.join(os.path.dirname(os.path.abspath(__file__)), 'crtbegin-mt.o'),
 +] if _THREADS else []
++# compiler-rt builtins (__multi3 and others for i128 arithmetic, which numba
++# emits on wasm64); the main module does not export them. Copied next to this
++# file by the build, as emcc links it into a side module; the linker takes
++# only what is used.
++_BUILTINS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'libclang_rt.builtins.a')
 +
 +
 +def _wasm_arch():
@@ -338,7 +343,7 @@ index 00000000..307efef5
 +                'wasm-ld', '-shared', *(['-mwasm64'] if _wasm_arch() == 'wasm64' else []),
 +                '--import-memory', '--stack-first', '--allow-undefined',
 +                *_THREAD_LINK_ARGS,
-+                obj_path, '-o', wasm_path,
++                obj_path, _BUILTINS, '-o', wasm_path,
 +            ]
 +            _dbg(f'  linking: {" ".join(link_args)}')
 +            _link_wasm_emscripten(link_args)

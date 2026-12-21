@@ -29,7 +29,14 @@ ${PYTHON} setup.py install --prefix="$PREFIX"
 # start-up code for thread-local storage (see wasmengine.py). Emscripten made
 # that object when it linked libllvmlite.so above; without threads there is none.
 crt=$(find "$BUILD_PREFIX/opt/emsdk/upstream/emscripten/cache/sysroot/lib" -path "*/pic/crtbegin-mt.o")
+binding_dir=$(find "$PREFIX/lib" -type d -path "*/llvmlite/binding")
 if [[ -n "$crt" ]]; then
-    cp "$crt" "$(find "$PREFIX/lib" -type d -path "*/llvmlite/binding")/"
+    cp "$crt" "${binding_dir}/"
 fi
+
+# compiler-rt builtins for those modules (i128 arithmetic: __multi3 ...); the
+# main module does not export them (see wasmengine.py). Emscripten made the
+# PIC archive when it linked libllvmlite.so (a side module gets it linked in).
+builtins=$(find "$BUILD_PREFIX/opt/emsdk/upstream/emscripten/cache/sysroot/lib" -path "*/pic/libclang_rt.builtins*.a" -print -quit)
+cp "${builtins}" "${binding_dir}/libclang_rt.builtins.a"
 

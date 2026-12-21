@@ -144,6 +144,48 @@ def test_wasm_execution_engine_runs_jitted_code():
     assert total(values, 4) == 10.5
 
 
+def test_wasm_execution_engine_links_compiler_builtins():
+    # i128 arithmetic becomes calls to compiler-rt (__multi3, __udivti3),
+    # which the main module does not export; numba emits it on wasm64.
+    import ctypes
+
+    import llvmlite.binding as llvm
+
+    ir_text = """
+    define i64 @mulhi(i64 %a, i64 %b) {
+      %x = zext i64 %a to i128
+      %y = zext i64 %b to i128
+      %p = mul i128 %x, %y
+      %h = lshr i128 %p, 64
+      %r = trunc i128 %h to i64
+      ret i64 %r
+    }
+
+    define i64 @div128(i64 %a) {
+      %x = zext i64 %a to i128
+      %s = shl i128 %x, 64
+      %q = udiv i128 %s, 3
+      %r = trunc i128 %q to i64
+      ret i64 %r
+    }
+    """
+    engine = llvm.create_wasm_engine()
+    mod = llvm.parse_assembly(ir_text)
+    mod.name = "jit_builtins_test"
+    mod.data_layout = str(engine.target_data)
+    engine.add_module(mod)
+
+    mulhi = ctypes.CFUNCTYPE(ctypes.c_uint64, ctypes.c_uint64, ctypes.c_uint64)(
+        engine.get_function_address("mulhi")
+    )
+    assert mulhi(2**63, 6) == 3
+    div128 = ctypes.CFUNCTYPE(ctypes.c_uint64, ctypes.c_uint64)(
+        engine.get_function_address("div128")
+    )
+    assert div128(3) == 0
+    assert div128(1) == ((1 << 64) // 3) & (2**64 - 1)
+
+
 def test_new_pass_manager_with_numba_passes():
     # Numba adds these passes to its pipelines. A wrong ctypes signature
     # (e.g. the jump-threading threshold) traps on wasm64.
