@@ -15,7 +15,7 @@ source:
   - patches/0001-Exclude-wasm64-from-mac_address-dependency.patch
 
 build:
-  number: 0
+  number: 2
   files:
     exclude:
     - '**/*.pyi'

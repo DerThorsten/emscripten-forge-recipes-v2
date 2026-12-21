@@ -11,7 +11,7 @@ source:
   sha256: daa0fc20cbbf1c5cd6bf7dd132ab76b25b81f236e0ea117b581f08ff7b3847cd
 
 build:
-  number: 1
+  number: 3
 
   files:
     exclude:

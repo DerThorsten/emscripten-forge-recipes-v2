@@ -11,7 +11,7 @@ source:
   sha256: 1f763c5bcb70bd3edcf94ba085ea576de3e1f8ca77703b7c06838a67762d7483
 
 build:
-  number: 0
+  number: 1
   script:
     # the cffi part (_openssl.c) is compiled by the cc crate, which needs the target Python headers
   - export CFLAGS="${CFLAGS} -I${PREFIX}/include/python${PY_VER}"

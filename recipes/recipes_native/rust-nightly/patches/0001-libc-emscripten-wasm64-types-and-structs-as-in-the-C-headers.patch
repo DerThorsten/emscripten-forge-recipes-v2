@@ -1,0 +1,101 @@
+libc 0.2.191: on wasm64-unknown-emscripten, make the types and structs
+match emscripten's C headers (checked with tests/libc_abi.py). `struct stat`
+had st_size at offset 24 instead of 32 (nlink_t, blksize_t), so
+std::fs::metadata().len() was 0. wasm32 is unchanged. This is the copy in
+library/vendor (shipped in rust-src, used by -Zbuild-std); build.sh copies
+the file to vendor/ (used by x.py for the prebuilt std) and updates both
+.cargo-checksum.json files.
+
+diff --git a/library/vendor/libc-0.2.191/src/unix/linux_like/emscripten/mod.rs b/library/vendor/libc-0.2.191/src/unix/linux_like/emscripten/mod.rs
+index 289fbdf..0191d78 100644
+--- a/library/vendor/libc-0.2.191/src/unix/linux_like/emscripten/mod.rs
++++ b/library/vendor/libc-0.2.191/src/unix/linux_like/emscripten/mod.rs
+@@ -20,14 +20,16 @@ pub type idtype_t = c_uint;
+ pub type loff_t = i64;
+ pub type pthread_key_t = c_uint;
+
+-pub type clock_t = c_long;
++// clock_t, suseconds_t, blksize_t are `int` and nlink_t is `unsigned long`
++// in emscripten's bits/alltypes.h; this only differs from c_long/u32 on wasm64.
++pub type clock_t = c_int;
+ pub type time_t = i64;
+-pub type suseconds_t = c_long;
++pub type suseconds_t = c_int;
+ pub type ino_t = u64;
+ pub type off_t = i64;
+ pub type blkcnt_t = i32;
+
+-pub type blksize_t = c_long;
++pub type blksize_t = c_int;
+ cfg_if! {
+     // `fsblkcnt_t` and `fsfilcnt_t` are 64-bit since v4.0.12, see:
+     // https://github.com/emscripten-core/emscripten/pull/24769
+@@ -40,7 +42,7 @@ cfg_if! {
+     }
+ }
+ pub type rlim_t = u64;
+-pub type nlink_t = u32;
++pub type nlink_t = c_ulong;
+
+ // FIXME(1.0,deprecate): lfs binding to be removed
+ pub type ino64_t = ino_t;
+@@ -123,6 +125,7 @@ s! {
+         pub f_ffree: crate::fsfilcnt_t,
+         pub f_favail: crate::fsfilcnt_t,
+         pub f_fsid: c_ulong,
++        #[cfg(target_pointer_width = "32")]
+         __f_unused: Padding<c_int>,
+         pub f_flag: c_ulong,
+         pub f_namemax: c_ulong,
+@@ -158,6 +161,7 @@ s! {
+         __val: [c_int; 2],
+     }
+
++    #[cfg_attr(target_pointer_width = "64", repr(align(8)))]
+     pub struct cpu_set_t {
+         bits: [u32; 32],
+     }
+@@ -241,11 +245,15 @@ s! {
+         pub msg_iovlen: c_int,
+         pub msg_control: *mut c_void,
+         pub msg_controllen: crate::socklen_t,
++        #[cfg(target_pointer_width = "64")]
++        __pad2: Padding<c_int>,
+         pub msg_flags: c_int,
+     }
+
+     pub struct cmsghdr {
+         pub cmsg_len: crate::socklen_t,
++        #[cfg(target_pointer_width = "64")]
++        __pad1: Padding<c_int>,
+         pub cmsg_level: c_int,
+         pub cmsg_type: c_int,
+     }
+@@ -256,7 +264,10 @@ s! {
+     }
+
+     pub struct sem_t {
++        #[cfg(target_pointer_width = "32")]
+         __val: [c_int; 4],
++        #[cfg(target_pointer_width = "64")]
++        __val: [c_int; 8],
+     }
+     pub struct stat {
+         pub st_dev: crate::dev_t,
+@@ -348,12 +359,14 @@ s! {
+         pub ha: [c_uchar; crate::MAX_ADDR_LEN],
+     }
+
+-    #[repr(align(4))]
++    #[cfg_attr(target_pointer_width = "32", repr(align(4)))]
++    #[cfg_attr(target_pointer_width = "64", repr(align(8)))]
+     pub struct pthread_mutex_t {
+         size: [u8; crate::__SIZEOF_PTHREAD_MUTEX_T],
+     }
+
+-    #[repr(align(4))]
++    #[cfg_attr(target_pointer_width = "32", repr(align(4)))]
++    #[cfg_attr(target_pointer_width = "64", repr(align(8)))]
+     pub struct pthread_rwlock_t {
+         size: [u8; crate::__SIZEOF_PTHREAD_RWLOCK_T],
+     }

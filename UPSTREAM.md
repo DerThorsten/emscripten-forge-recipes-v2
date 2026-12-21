@@ -1,0 +1,41 @@
+# To do upstream
+
+Bugs and limits found while building the emscripten 7 channel that should be
+fixed upstream. Tick an entry when it is merged there; add the link when it is
+reported.
+
+- [ ] **jupyterlite/xeus**: on a cross-origin isolated page the kernel can read
+  a half written answer of a drive request and dies ("Fatal Python error:
+  PyGILState_Release"). Reported: draft pull request jupyterlite/xeus#396.
+  Until then our sites build from `DerThorsten/jupyterlite-xeus-loader`,
+  branch `pr393-coincident-test`.
+- [ ] **jupyterlite** (`@jupyterlite/services`): `DriveFS` should turn any
+  failure of a drive request into `EIO`, not let a JavaScript exception
+  through the file system call. Draft: branch `drivefs-errors-as-errno` in the
+  jupyterlite fork (not type-checked).
+- [ ] **emscripten**: threads with dynamic linking (a needed library is shared
+  by all threads, a thread can load one, table slots, workers of joined and
+  detached threads). Our patches: `emscripten-core/patches` 0007, 0009 to 0015.
+- [ ] **rust-lang/libc**: wrong types and structs on
+  `wasm64-unknown-emscripten` (`nlink_t`, `blksize_t`, `clock_t`,
+  `suseconds_t`, `stat`, `timeval`, `msghdr`, `statvfs`, `sem_t`, pthread
+  alignment). Our patch: `rust-nightly/patches/0001`.
+- [ ] **rust** (`-Zbuild-std`): takes `libc` from crates.io, not from the
+  vendor folder of `rust-src`.
+- [ ] **maturin**: support for `wasm64-unknown-emscripten`.
+- [ ] **CPython**: the emscripten trampoline in threads (`python/patches`
+  0017, 0019).
+- [ ] **xeus-python**: release the GIL when back in the event loop (wasm).
+- [ ] **pytorch**: default number of threads on emscripten; inductor modules
+  for a Python with threads.
+- [ ] **numba**: parallel threading layer on emscripten with threads.
+- [ ] **cysignals**: `sig_on` without the trampoline on emscripten.
+- [ ] **tabicl**: make `psutil` optional; two fixes for the ONNX export.
+- [ ] **huggingface_hub**: ask the hub for the file info of xet files.
+- [ ] **logbook**, **tinyarray**: object layout on wasm.
+- [ ] **uuid-utils**: `mac_address` dependency on wasm64.
+- [ ] **LLVM clang interpreter**: cells of a threaded xeus-cpp are linked
+  without shared memory (draft only, not in a recipe).
+- [ ] **LLVM MLIR**: the wasm execution engine with threads (patch 0018).
+- [ ] **onnxruntime-web**: WebGPU Softmax gives slightly wrong numbers for a
+  tensor above 128 MiB (`maxStorageBufferBindingSize`). No fix; report it.

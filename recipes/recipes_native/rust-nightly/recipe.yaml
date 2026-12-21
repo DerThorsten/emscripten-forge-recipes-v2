@@ -11,9 +11,11 @@ package:
 source:
   url: https://static.rust-lang.org/dist/${{ version }}/rustc-nightly-src.tar.xz
   sha256: 1aca6d2ffa7c0ae12e7347c7ee0f10a2c9463d26ed6745f15b39dfb31bfd69aa
+  patches:
+  - patches/0001-libc-emscripten-wasm64-types-and-structs-as-in-the-C-headers.patch
 
 build:
-  number: 2
+  number: 5
   script: build.sh
   string: h${{ hash }}_${{ build_number }}
 
@@ -61,6 +63,8 @@ tests:
   requirements:
     run:
     - emscripten-core
+    - nodejs
+    - python >=3.12
 
 about:
   homepage: https://www.rust-lang.org

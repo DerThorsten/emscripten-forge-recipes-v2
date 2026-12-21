@@ -40,6 +40,14 @@ async function main() {
   assert.equal(r.out, '');
   assert.equal(r.status, 1);
 
+  // file sizes come from stat() (they were read as 0 on wasm64 when Rust's
+  // libc `struct stat` did not match emscripten's)
+  r = await rg(['-l', '--max-filesize', '10', '--sort', 'path', 'an', '/work/sizes'], {
+    '/work/sizes/big.txt': fruit,
+    '/work/sizes/small.txt': 'an\n',
+  });
+  assert.equal(r.out, '/work/sizes/small.txt\n');
+
   // lookahead needs the PCRE2 engine (pcre2-static)
   r = await rg(['-N', '-P', 'foo(?=bar)', '/work/words.txt'], { '/work/words.txt': 'foobar\nfoobaz\n' });
   assert.equal(r.out, 'foobar\n');

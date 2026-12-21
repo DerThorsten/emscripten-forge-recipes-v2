@@ -429,6 +429,12 @@ not listed.
   that limits the default number of threads to 4 on emscripten (threads are
   web workers from a small pool; the default was the number of cores), and
   a test that runs with the pool (`test_threads`).
+- **pytorch** (build 3): no `torch.compile` with Python 3.15. torch itself
+  raises "torch.compile is not supported on Python 3.15+" (dynamo does not
+  know the new bytecode), so `test_inductor_forward_and_backward` is skipped
+  there; it still runs with Python 3.14. Only the test changed; build 3
+  because the Python 3.15 build 2 was already installed for a test (stale
+  package cache).
 - **clang**: every output lists the compiler in its own build requirements.
   An output of a recipe with a shared build step solves its own host
   environment; without the compiler nothing there says which ABI flavor to
@@ -447,6 +453,14 @@ not listed.
   the build copies into `llvmlite/binding`). Without them a threaded Python
   refuses the module ("mismatch in shared state of memory", then
   "tlsInitFunc is not a function"). Nothing changes without threads.
+- **llvmlite** (build 2): a module that llvmlite links at run time is also
+  linked with compiler-rt (`libclang_rt.builtins.a`, the PIC archive emcc
+  made for libllvmlite.so, copied into `llvmlite/binding`; emcc does the
+  same for every side module, and the linker takes only what is used). Numba code on wasm64 does i128 arithmetic (overflow
+  checks on 64-bit integers), which becomes calls to `__multi3` and similar,
+  and the main module (pyjs) does not export them: "Dynamic linking error:
+  cannot resolve symbol __multi3" (seen in tabicl's numba test on wasm64).
+  New test `test_wasm_execution_engine_links_compiler_builtins`.
 - **llvmlite, numba**: `python` in host next to `python-dev`; `${PYTHON}`
   in the scripts; numba installs with `${PIP_ARGS} --no-build-isolation`.
 - **kissfft**: the test's cmake call passes `${CMAKE_ARGS}` (on wasm64 it
@@ -513,8 +527,35 @@ not listed.
   and `cockle-tester` are not ported; `test_rg_node.cjs` runs `rg.js` in node
   (version, PCRE2, matches, exit codes, a directory with ignore and hidden
   files). `test_rg.mjs` (cockle) is kept but unused until cockle-tester is
-  ported. Build number 2 (local rebuilds). Skipped on wasm64 for now (see
-  "Known, not fixed yet").
+  ported. Build number 2 (local rebuilds). Build 4 (3 was local): built for
+  wasm64 again (it was skipped there until rust-nightly build 5); the test also checks
+  `--max-filesize`, which needs the file sizes from `stat()`.
+- **rust-nightly** (build 5; 3 and 4 were local builds): on wasm64 the libc crate vendored in the Rust
+  source did not match emscripten 7.0.5's C headers. `struct stat` had
+  `st_size` at offset 24 instead of 32 (`nlink_t` is `unsigned long`,
+  `blksize_t` is `int`), so `std::fs::metadata().len()` was 0 for every
+  file (ripgrep's default mmap search found nothing). A comparison of 70
+  structs and 41 types (C and Rust programs that print sizes, alignments
+  and field offsets) found more on wasm64: `clock_t` and `suseconds_t` are
+  `int` (`struct tms`, `timeval.tv_usec`), `msghdr` and `cmsghdr` lack the
+  padding of 64-bit musl, `statvfs` has a padding field that only 32-bit
+  has, `sem_t` is 32 bytes, and `pthread_mutex_t`, `pthread_rwlock_t` and
+  `cpu_set_t` are 8-byte aligned. wasm32 matched already and is unchanged.
+  New patch `0001-libc-emscripten-wasm64-types-and-structs-as-in-the-C-headers.patch`;
+  It patches the copy in `library/vendor` (shipped in rust-src); `build.sh`
+  copies the file to `vendor/` (x.py builds the prebuilt std from there)
+  and updates both `.cargo-checksum.json` files. `-Zbuild-std` (threaded
+  flavor) does not use rust-src's vendor folder: it downloads std's
+  dependencies from crates.io. So `build.sh` adds
+  `libc = { path = 'vendor/libc-0.2.191' }` to std's `[patch.crates-io]`
+  in the installed `library/Cargo.toml`. The test runs that comparison
+  (`tests/libc_abi.py`) for wasm32 and wasm64 and reads a file's size
+  through `std::fs::metadata` (`tests/stat_size.rs`), with the prebuilt std
+  for wasm32 and wasm64 and with `-Zbuild-std` for wasm64. Crates that call
+  libc themselves still get it from crates.io, unpatched: on wasm64 their
+  `stat` etc. stay wrong until libc is fixed upstream. Rust packages whose
+  wasm64 builds were made with build 2 are rebuilt with a raised build
+  number (wasm64 only; their wasm32 packages were fine).
 - **cysignals** (1.13.1): a signal inside `sig_on()` ended the runtime with
   an uncaught `WebAssembly.Exception`: the old patch 0003 skips the
   trampoline setup, but the handlers still jumped to it. That includes
@@ -539,6 +580,32 @@ not listed.
   thrown and caught in a cell, the pointer size of the platform. The old
   recipe only checked that files exist. `generic-testing` added. Not built
   with threads (`skip`), see "Known, not fixed yet".
+- **mlir-python-bindings, torch-mlir, iree, ml_dtypes, iree-turbine,
+  iree-host-tools** (ported, the IREE WebGPU stack for pytorch): as the rule
+  for every ported Python package (`python` in build and host); every output
+  of a recipe with a shared build step lists the compiler in its own build
+  requirements (as clang). Cost: `mlir-static` and `mlir`, like graphviz,
+  are built once per Python too. The `pytester =${{ pytester }}` pins are
+  gone (no such keys in `variant.yaml`).
+- **mlir-python-bindings**: new patch `0018`: with threads, a module the
+  `WasmExecutionEngine` links at run time is compiled with
+  `+atomics,+bulk-memory` and linked with `--shared-memory` and emscripten's
+  `crtbegin-mt.o` (shipped in `mlir/_mlir_libs`), as llvmlite does; a
+  threaded Python refuses a module without shared memory.
+- **iree** (build 1), patch `wasm-linker-with-threads`: with threads, the
+  compiler links code for the CPU (`llvm-cpu`, wasm) with `--shared-memory`
+  and emscripten's `crtbegin-mt.o` (shipped in `iree/compiler`), as llvmlite
+  does. Without it the threaded runtime could not load such code ("no
+  executable loader registered for the given executable format
+  'system-wasm-wasm_32'"). WebGPU did not need it.
+- **iree-host-tools**: built once, not once per Python (`python >=3.12` in
+  build); no `skip: win`.
+- **iree-turbine**: no longer `noarch: python` (it needs emscripten-only
+  packages); built once per Python with `cross-python`. No
+  `iree-boo-driver` command (a console script cannot run here). The test that
+  uses `torch.compile` is skipped on Python 3.15 (see pytorch).
+- **ml_dtypes**: `python-dev` in host instead of `libpython-static`;
+  `${PIP_ARGS}`; the `cmake --version` warm-up.
 
 ## Known, not fixed yet
 
@@ -556,10 +623,6 @@ not listed.
   clang's resource folder (`clangdev-static`) at build time: rebuild xeus-cpp
   when either changes. The test of **xtl** in the kernel can be switched on
   once xeus-cpp is on the channel.
-- rust-nightly on wasm64: Rust's libc `struct stat` does not match emscripten
-  7.0.5 (`nlink_t`, `blksize_t`), so file sizes are read as 0. ripgrep fails
-  its test on wasm64 (the default mmap search finds nothing, `--no-mmap`
-  works) and is skipped there until rust-nightly is patched.
 - A recipe that sets plain `RUSTFLAGS` loses the thread flags of rust-nightly
   (cargo then ignores the per-target ones); set
   `CARGO_TARGET_<TARGET>_RUSTFLAGS` instead, as ripgrep does.
