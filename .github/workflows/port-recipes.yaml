@@ -1,21 +1,25 @@
 name: Port recipes
 
-# Every 5 hours: port the easiest old recipes (emscripten-forge/recipes, branch
+# Every 3 hours: port the easiest old recipes (emscripten-forge/recipes, branch
 # emscripten-6x) unchanged, build and test them, upload the ones that passed
 # (built, every package has tests of its own and they ran) and push them to
 # main. Also started by hand (Actions > Port recipes > Run workflow).
+# 8 jobs at once, each on its own slice of the ranking (`limit` recipes each);
+# the next run takes the next slices (--offset). Each job uploads its own
+# packages and hands its recipes on; one last job merges them and pushes once
+# (several pushes of ported.json would conflict).
 # Recipes that fail are taken out again by `port try`; nothing records them.
-# The next run ranks everything again and takes the next slice (--offset).
 #
-# Mode `missing` (by hand): build and upload what the channel is missing for
-# the recipes on main (emforge build --missing), one job per platform, so
-# long builds (new variants, a new Python) do not run on a laptop.
+# Mode `missing` (once a day, and by hand): build and upload what the channel
+# is missing for the recipes on main (emforge build --missing), one job per
+# platform, so long builds (new variants, a new Python) do not run on a laptop.
 # All logic is in emforge; this file only calls it (and commits the result).
 
 on:
   schedule:
     # (a run still going when the next is due: the next waits for it)
-    - cron: "0 */5 * * *"
+    - cron: "0 */3 * * *"
+    - cron: "30 1 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -24,18 +28,21 @@ on:
         options: [port, missing]
         default: port
       limit:
-        description: "port: how many recipes to try"
+        description: "port: how many recipes each of the 8 jobs tries"
         default: "15"
       recipes:
-        description: "only these recipes (package names or folders, space separated). missing: empty means all; port: empty means the easiest"
+        description: "only these recipes (package names or folders, space separated). missing: empty means all; port: empty means the easiest (then one job tries them all)"
         default: ""
 
 concurrency:
-  group: port-recipes-${{ inputs.mode || 'port' }}
+  group: port-recipes-${{ inputs.mode || (github.event.schedule == '30 1 * * *' && 'missing') || 'port' }}
+
+env:
+  SLICES: 8
 
 jobs:
   missing:
-    if: inputs.mode == 'missing'
+    if: inputs.mode == 'missing' || github.event.schedule == '30 1 * * *'
     strategy:
       fail-fast: false
       matrix:
@@ -56,16 +63,21 @@ jobs:
         run: pixi run emforge build $RECIPES --missing --platform ${{ matrix.platform }} --keep-going --extra=--skip-existing=all --upload all --attestation
 
   port:
-    if: github.event_name == 'schedule' || inputs.mode == 'port'
+    if: github.event.schedule == '0 */3 * * *' || inputs.mode == 'port'
+    strategy:
+      fail-fast: false
+      matrix:
+        slice: [0, 1, 2, 3, 4, 5, 6, 7]
     runs-on: ubuntu-latest
     timeout-minutes: 340
     environment: upload
     permissions:
-      contents: write
+      contents: read
       id-token: write
     env:
       LIMIT: ${{ inputs.limit || '15' }}
       RECIPES: ${{ inputs.recipes }}
+      SLICE: ${{ matrix.slice }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/checkout@v7
@@ -78,15 +90,15 @@ jobs:
       - uses: prefix-dev/setup-pixi@v0.11.3
       - name: Port, build and test the easiest recipes
         # exits 1 if a recipe did not pass; those are already taken out again.
-        # Each run takes the next slice of the ranking (wrapping around), so
-        # recipes that failed last time do not come first again. With
-        # `recipes`: those, not a slice.
+        # Slice k of run n starts at (n * SLICES + k) * LIMIT in the ranking
+        # (wrapping around), so recipes that failed last time do not come
+        # first again. With `recipes`: those, in job 0 only.
         continue-on-error: true
         run: |
           if [ -n "$RECIPES" ]; then
-            pixi run emforge port try --config emforge.port-ci.toml $RECIPES
+            if [ "$SLICE" = 0 ]; then pixi run emforge port try --config emforge.port-ci.toml $RECIPES; fi
           else
-            pixi run emforge port try --config emforge.port-ci.toml --easy --limit "$LIMIT" --offset "$(( GITHUB_RUN_NUMBER * LIMIT ))"
+            pixi run emforge port try --config emforge.port-ci.toml --easy --limit "$LIMIT" --offset "$(( (GITHUB_RUN_NUMBER * SLICES + SLICE) * LIMIT ))"
           fi
       - name: Verify the built packages
         id: verify
@@ -94,9 +106,42 @@ jobs:
       - name: Upload packages
         if: steps.verify.outcome == 'success'
         run: pixi run emforge upload --config emforge.port-ci.toml --attestation
-      - name: Push the ported recipes
+      - name: Hand the ported recipes on
         if: steps.verify.outcome == 'success'
         run: |
+          git add recipes ported.json
+          git diff --cached --name-only --diff-filter=A -- recipes > files.txt
+          mkdir -p handover
+          tar -czf handover/recipes.tgz -T files.txt
+          cp ported.json handover/ported.json
+          wc -l < files.txt
+      - uses: actions/upload-artifact@v5
+        if: steps.verify.outcome == 'success'
+        with:
+          name: ported-${{ matrix.slice }}
+          path: handover/
+
+  push:
+    needs: port
+    if: ${{ !cancelled() && needs.port.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: ported-*
+          path: handover
+      - name: Merge and push the ported recipes
+        run: |
+          shopt -s nullglob
+          for archive in handover/*/recipes.tgz; do tar -xzf "$archive"; done
+          set -- handover/*/ported.json
+          if [ "$#" -gt 0 ]; then
+            jq -S --indent 2 -s 'reduce .[] as $x ({}; . * $x)' ported.json "$@" > merged.json
+            mv merged.json ported.json
+          fi
           git add recipes ported.json
           if git diff --cached --quiet; then echo "nothing passed"; exit 0; fi
           git config user.name "github-actions[bot]"
