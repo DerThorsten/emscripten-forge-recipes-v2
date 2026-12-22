@@ -395,7 +395,8 @@ class Process:
         # (the times per thread are not known: all of them go to the main thread)
         t = os.times()
         main = threading.main_thread()
-        return [pthread(thread.native_id or 0, *((t.user, t.system) if thread is main else (0.0, 0.0)))
+        # (no native_id in Python on Emscripten: the ident, as the pthread_t)
+        return [pthread(thread.ident or 0, *((t.user, t.system) if thread is main else (0.0, 0.0)))
                 for thread in threading.enumerate()]
 
     def num_ctx_switches(self):
