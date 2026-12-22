@@ -126,26 +126,43 @@ def _write_status_page():
         status = json.loads((data / "status.json").read_text())
         port = json.loads((data / "port.json").read_text())
         date = (data / "date.txt").read_text().strip() if (data / "date.txt").is_file() else "?"
-        lines += [f"As of {date} (rebuilt daily). What the recipes on main should produce, "
-                  f"and what of it is on `{status['channel']}`. Native packages: linux-64 only.", "",
-                  "## Packages", "", "| | on the channel | missing |", "|---|---|---|"]
-        for key, counts in status["summary"].items():
-            for value, (have, total) in counts.items():
-                lines.append(f"| {key}: {value} | {have} of {total} | {total - have} |")
-        missing = {}
-        for p in status["packages"]:
-            if not p["on_channel"]:
-                folder = str(Path(p["recipe_dir"]).relative_to(docs.parent))
-                missing.setdefault(folder, []).append(f"{p['name']}-{p['version']}-{p['build_string']} ({p['platform']})")
-        lines += ["", f"### Missing ({sum(map(len, missing.values()))} package files)", ""]
-        lines += [f"- `{folder}`: {', '.join(files)}" for folder, files in sorted(missing.items())] or ["Nothing."]
+        # wasm packages only: is every package there for every platform, threads flavor and Python?
+        packages = [p for p in status["packages"] if p["platform"].startswith("emscripten-")]
+        for p in packages:
+            p["threads"] = _threads(p["variant"])
+            p["python"] = (p["variant"].get("python") or "").split(" ")[0].removesuffix(".*")
+        flavors = [f for f in ("no threads", "threads", "both") if any(p["threads"] == f for p in packages)]
+        lines += [f"As of {date} (rebuilt daily): the wasm packages the recipes on main should "
+                  f"produce, and whether they are on `{status['channel']}`.", "",
+                  "## Packages", "",
+                  "Package files on the channel, of all the recipes produce (\"both\": built "
+                  "once for both flavors).", "",
+                  "| | " + " | ".join(flavors) + " |", "|---|" + "---|" * len(flavors)]
+        for platform in sorted({p["platform"] for p in packages}):
+            cells = []
+            for flavor in flavors:
+                group = [p for p in packages if p["platform"] == platform and p["threads"] == flavor]
+                have = sum(p["on_channel"] for p in group)
+                cells.append(f"{have} of {len(group)}" + (f" (**{len(group) - have} missing**)" if have < len(group) else ""))
+            lines.append(f"| {platform.removeprefix('emscripten-')} | " + " | ".join(cells) + " |")
+        missing = sorted((p for p in packages if not p["on_channel"]),
+                         key=lambda p: (p["recipe_dir"], p["name"], p["platform"], p["threads"], p["python"]))
+        lines += ["", f"### Missing ({len(missing)})", ""]
+        if missing:
+            lines += ["| recipe | package | platform | threads | python |", "|---|---|---|---|---|"]
+            lines += [f"| `{Path(p['recipe_dir']).relative_to(docs.parent / 'recipes')}` | {p['name']} {p['version']} | "
+                      f"{p['platform'].removeprefix('emscripten-')} | {p['threads']} | {p['python']} |" for p in missing]
+        else:
+            lines.append("Nothing: every package is there for every platform and flavor.")
         easy = port["easy"]
         ready = sum(r["ready"] for r in easy)
+        ported = port["up_to_date"] + len(port["changed"]) + len(port["unknown"])
+        total = ported + len(port["unported"])
         lines += ["", "## Porting from the old repo", "",
-                  f"Ported: {port['up_to_date']} up to date, {len(port['changed'])} changed in the old repo since "
-                  f"(`emforge port update`), {len(port['unknown'])} from an unknown commit. "
-                  f"Not ported: {len(port['unported'])}, of them {len(easy)} below a recipe folder; "
-                  f"{ready} are ready (everything they need is ported). Easiest first:", "",
+                  f'<progress value="{ported}" max="{total}" style="width: 100%"></progress>', "",
+                  f"**{ported} of {total} recipes ported ({100 * ported // total} %).** "
+                  f"Not ported yet: {len(port['unported'])}; {ready} of them are ready (everything they "
+                  "need is ported), the others wait for what is named. Easiest first:", "",
                   "| recipe | ready | own tests | waits for |", "|---|---|---|---|"]
         for r in easy:
             waits = r["needs"] + [f"{n} (does not solve)" for n in r.get("unavailable", [])]
@@ -153,8 +170,19 @@ def _write_status_page():
             lines.append(f"| `{r['recipe']}` | {'yes' if r['ready'] else ''} | "
                          f"{'yes' if r['own_tests'] else ''} | {shown} |")
         if port["changed"]:
-            lines += ["", "### Changed in the old repo", ""] + [f"- `{d}`" for d in port["changed"]]
+            lines += ["", "### Ported, but changed in the old repo since (`emforge port update`)", ""]
+            lines += [f"- `{d}`" for d in port["changed"]]
     (docs / "development" / "status.md").write_text("\n".join(lines) + "\n")
+
+
+def _threads(variant: dict) -> str:
+    """The threads flavor a package was built for, from its compilers."""
+    values = {variant.get(k) for k in ("c_compiler", "cxx_compiler", "emscripten_abi_flavor")}
+    if values & {"emscripten-mt", "pthreads"}:
+        return "threads"
+    if values & {"emscripten", "nothreads"}:
+        return "no threads"
+    return "both"
 
 
 _write_status_page()
