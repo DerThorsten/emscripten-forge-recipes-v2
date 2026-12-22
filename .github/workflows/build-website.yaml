@@ -45,6 +45,7 @@ jobs:
           mkdir -p docs/_status
           date -u +%Y-%m-%d > docs/_status/date.txt
           pixi run emforge status --json > docs/_status/status.json
+          pixi run emforge list --json > docs/_status/list.json
           pixi run emforge port status --easy --json --config emforge.port-ci.toml > docs/_status/port.json
       - run: pixi run -e docs docs
       - uses: actions/upload-pages-artifact@v4

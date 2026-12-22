@@ -135,6 +135,8 @@ def _write_status_page():
                   f"**{have} of {len(packages)} wasm package files on `{status['channel']}` "
                   f"({100 * have // len(packages)} %)**: of all the recipes on main produce, "
                   "for wasm32 and wasm64, both threads flavors and every Python."]
+        if (data / "list.json").is_file():
+            lines += _gaps(json.loads((data / "list.json").read_text()), docs.parent)
         easy = port["easy"]
         ready = sum(r["ready"] for r in easy)
         ported = port["up_to_date"] + len(port["changed"]) + len(port["unknown"])
@@ -154,6 +156,45 @@ def _write_status_page():
             lines += ["", "### Ported, but changed in the old repo since (`emforge port update`)", ""]
             lines += [f"- `{d}`" for d in port["changed"]]
     (docs / "development" / "status.md").write_text("\n".join(lines) + "\n")
+
+
+def _gaps(outputs: list[dict], repo: Path) -> list[str]:
+    """Packages the recipes do not produce for every platform, threads flavor
+    or Python (from `emforge list --json`): the ones a user may miss."""
+    wasm = [o for o in outputs if o["platform"].startswith("emscripten-")]
+    platforms = sorted({o["platform"] for o in wasm})
+    def py(o):  # "3.14.* *_cp314" or "3.14.3" -> "3.14"
+        return ".".join(o["variant"]["python"].split(".")[:2]) if "python" in o["variant"] else None
+
+    pythons = sorted({py(o) for o in wasm} - {None})
+    by_name = {}
+    for o in wasm:
+        by_name.setdefault(o["name"], []).append(o)
+    rows = []
+    for name, found in sorted(by_name.items()):
+        gaps = []
+        have = {o["platform"] for o in found}
+        gaps += [f"no {p.removeprefix('emscripten-')}" for p in platforms if p not in have]
+        have = {py(o) for o in found} - {None}
+        if have:
+            gaps += [f"no python {p}" for p in pythons if p not in have]
+        # built without threads only, and with run requirements: does not
+        # install with threads. (Header-only packages such as eigen or
+        # pybind11_json need nothing at run time; one build fits both.)
+        compilers = {o["variant"].get(k) for o in found for k in ("c_compiler", "cxx_compiler")}
+        compiled = any(o["requirements"]["run"] for o in found)
+        if compiled and "emscripten" in compilers and "emscripten-mt" not in compilers:
+            gaps.append("no threads")
+        if gaps:
+            folder = Path(found[0]["recipe_dir"]).relative_to(repo / "recipes")
+            rows.append(f"| {name} | {', '.join(gaps)} | `{folder}` |")
+    lines = ["", f"### Gaps ({len(rows)})", "",
+             "Packages that exist, but not for every platform, threads flavor or Python "
+             "(on purpose or not yet). Header-only and pure-Python packages fit both "
+             "threads flavors with one build and are not listed.", ""]
+    if not rows:
+        return lines + ["None."]
+    return lines + ["| package | missing | recipe |", "|---|---|---|"] + rows
 
 
 _write_status_page()
