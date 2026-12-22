@@ -1,0 +1,46 @@
+context:
+  version: 1.4.19
+  name: m4
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+source:
+  url: https://ftp.gnu.org/gnu/m4/m4-${{ version }}.tar.gz
+  sha256: 3be4a26d825ffdfda52a56fc43246456989a3630093cced3fbddf4771ee58a70
+  patches:
+  - patches/obstack_alloc_fail.patch
+  - patches/sys-random-stddef.patch
+
+build:
+  number: 0
+
+  files:
+    exclude:
+    - share/man/man1/**
+requirements:
+  build:
+  - ${{ compiler('c') }}
+  - make
+  - libtool
+  - autoconf
+  - automake
+
+tests:
+- script:
+  - node $PREFIX/bin/m4 --version
+  - echo 'eval(2+3)' | node $PREFIX/bin/m4 | grep -Fx 5
+  requirements:
+    build:
+    - nodejs
+
+- script: generic-testing
+  requirements:
+    build:
+    - generic-testing
+about:
+  homepage: http://www.gnu.org/software/m4/
+  license: GPL-3.0-or-later
+  license_file: COPYING
+  summary: Implementation of the traditional Unix macro processor.

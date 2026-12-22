@@ -399,6 +399,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/gflags"
   },
+  "recipes/recipes_wasm/ggml": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/ggml"
+  },
   "recipes/recipes_wasm/givaro": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/givaro"
@@ -707,6 +711,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/loguru-cpp"
   },
+  "recipes/recipes_wasm/low-index": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/low-index"
+  },
   "recipes/recipes_wasm/lrcalc": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/lrcalc"
@@ -730,6 +738,10 @@
   "recipes/recipes_wasm/lzo": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/lzo"
+  },
+  "recipes/recipes_wasm/m4": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/m4"
   },
   "recipes/recipes_wasm/m4ri": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
@@ -1319,6 +1331,10 @@
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/r-plyr"
   },
+  "recipes/recipes_wasm/r-png": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/r-png"
+  },
   "recipes/recipes_wasm/r-proxy": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/r-proxy"
@@ -1679,6 +1695,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/tsl_ordered_map"
   },
+  "recipes/recipes_wasm/udunits2": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/udunits2"
+  },
   "recipes/recipes_wasm/ujson": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/ujson"
@@ -1774,6 +1794,10 @@
   "recipes/recipes_wasm/yarl": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/yarl"
+  },
+  "recipes/recipes_wasm/zenoh-pico": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/zenoh-pico"
   },
   "recipes/recipes_wasm/zlib": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
