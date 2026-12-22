@@ -19,7 +19,8 @@ on:
   schedule:
     # every hour: a run takes about 2 h, so 2-3 runs (16-24 jobs) overlap
     # and keep CI busy (a run still going when the next is due: both run)
-    - cron: "0 * * * *"
+    # (not at :00, where GitHub drops scheduled runs most)
+    - cron: "17 * * * *"
     - cron: "30 1 * * *"
   workflow_dispatch:
     inputs:
@@ -64,7 +65,7 @@ jobs:
         run: pixi run emforge build $RECIPES --missing --platform ${{ matrix.platform }} --keep-going --extra=--skip-existing=all --upload all --attestation
 
   port:
-    if: github.event.schedule == '0 * * * *' || inputs.mode == 'port'
+    if: github.event.schedule == '17 * * * *' || inputs.mode == 'port'
     strategy:
       fail-fast: false
       matrix:
