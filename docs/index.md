@@ -30,6 +30,7 @@ development/threads
 development/migrating_4x_to_6x
 development/troubleshooting
 development/status
+development/graph
 ```
 
 ```{toctree}
