@@ -1,0 +1,44 @@
+context:
+  version: 10f
+
+package:
+  name: jpeg-static
+  version: ${{ version }}
+
+source:
+  url: https://www.ijg.org/files/jpegsrc.v${{ version }}.tar.gz
+  sha256: 8b9eaa13242690ebd03e1728ab1edf97a81a78ed6e83624d493655f31ac95ab5
+
+build:
+  number: 1
+
+  files:
+    exclude:
+    - share/man/man1/**
+requirements:
+  build:
+  - libtool
+  - ${{ compiler('c') }}
+  - make
+  run_constraints:
+  - libjpeg-turbo <0.0.0a
+  - libjpeg-turbo-static <0.0.0a
+
+tests:
+- package_contents:
+    files:
+    - include/jpeglib.h
+    - lib/libjpeg.a
+    - lib/pkgconfig/libjpeg.pc
+- script:
+    - generic-testing
+  requirements:
+    build:
+    - generic-testing
+
+
+about:
+  homepage: http://www.ijg.org/
+  license: IJG
+  license_file: LICENSE.txt
+  summary: read/write jpeg COM, EXIF, IPTC medata

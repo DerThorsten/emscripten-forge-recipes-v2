@@ -1,0 +1,60 @@
+context:
+  name: nlme
+  version: 3.1-173
+
+package:
+  name: r-${{ name }}
+  version: ${{ version | replace('-', '_') }}
+
+source:
+  url:
+  - https://cran.r-project.org/src/contrib/${{ name }}_${{ version }}.tar.gz
+  - https://cloud.r-project.org/src/contrib/${{ name }}_${{ version }}.tar.gz
+  - https://cran.r-project.org/src/contrib/Archive/${{ name }}/${{ name }}_${{ version }}.tar.gz
+  sha256: e3f1c40f28c5344c21238360ceb5fdd006253c6e95e59d1a02a244f0fd0c7827
+
+build:
+  number: 1
+  script: $R CMD INSTALL $R_ARGS .
+
+requirements:
+  build:
+  - ${{ compiler('c') }}
+  - ${{ compiler('fortran') }}
+  - cross-r-base ==${{ r_base }}
+  - r-lattice
+  host:
+  - r-base ==${{ r_base }}
+  - r-lattice
+  - libflang-rt-static
+  run:
+  - r-lattice
+
+tests:
+- package_contents:
+    lib:
+    - R/library/${{ name }}/libs/${{ name }}.so
+- script:
+  - run_r_test test_${{ name }}.R
+  - generic-testing
+  files:
+    recipe:
+    - test_${{ name }}.R
+  requirements:
+    build:
+    - r-wasm-tester
+    - generic-testing
+
+about:
+  homepage: https://svn.r-project.org/R-packages/trunk/nlme
+  license: GPL-2.0-or-later
+  license_file: ${{ PREFIX }}/lib/R/share/licenses/GPL-3
+  license_family: GPL3
+  summary: Linear and Nonlinear Mixed Effects Models
+  description: |
+    Fit and compare Gaussian linear and nonlinear mixed-effects models.
+
+extra:
+  recipe-maintainers:
+  - IsabelParedes
+  - anutosh491
