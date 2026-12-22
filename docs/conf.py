@@ -174,17 +174,17 @@ def _gaps(outputs: list[dict], repo: Path) -> list[str]:
     for name, found in sorted(by_name.items()):
         gaps = []
         have = {o["platform"] for o in found}
-        gaps += [f"no {p.removeprefix('emscripten-')}" for p in platforms if p not in have]
+        gaps += [f"{p.removeprefix('emscripten-')} build" for p in platforms if p not in have]
         have = {py(o) for o in found} - {None}
         if have:
-            gaps += [f"no python {p}" for p in pythons if p not in have]
+            gaps += [f"python {p} build" for p in pythons if p not in have]
         # built without threads only, and with run requirements: does not
         # install with threads. (Header-only packages such as eigen or
         # pybind11_json need nothing at run time; one build fits both.)
         compilers = {o["variant"].get(k) for o in found for k in ("c_compiler", "cxx_compiler")}
         compiled = any(o["requirements"]["run"] for o in found)
         if compiled and "emscripten" in compilers and "emscripten-mt" not in compilers:
-            gaps.append("no threads")
+            gaps.append("threads build")
         if gaps:
             folder = Path(found[0]["recipe_dir"]).relative_to(repo / "recipes")
             rows.append(f"| {name} | {', '.join(gaps)} | `{folder}` |")
