@@ -1319,6 +1319,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/r-digest"
   },
+  "recipes/recipes_wasm/r-dplyr": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/r-dplyr"
+  },
   "recipes/recipes_wasm/r-dtw": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/r-dtw"
@@ -1607,6 +1611,10 @@
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/r-rcpptoml"
   },
+  "recipes/recipes_wasm/r-readxl": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/r-readxl"
+  },
   "recipes/recipes_wasm/r-reshape2": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/r-reshape2"
@@ -1738,6 +1746,10 @@
   "recipes/recipes_wasm/r-vgam": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/r-vgam"
+  },
+  "recipes/recipes_wasm/r-vroom": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/r-vroom"
   },
   "recipes/recipes_wasm/r-warp": {
     "commit": "4d6047ed2b62140ed379e24146a2eedf9605909e",
