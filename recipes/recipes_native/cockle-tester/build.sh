@@ -6,6 +6,16 @@ set -eux
 # cockle is not published as a bundle, and its web workers must be bundled as classic workers.
 cp $RECIPE_DIR/package.json $RECIPE_DIR/rspack.config.js $RECIPE_DIR/cockle_tester_web.js .
 npm install @jupyterlite/cockle@${PKG_VERSION}
+
+# A command built with threads has its memory in a SharedArrayBuffer, and
+# TextDecoder refuses a view of one: cockle (1.10.1) decodes the command's
+# output straight from that memory, so every line it prints becomes a
+# TypeError. Copy the bytes first when the memory is shared.
+RUNNER=$(grep -rl "const chars = buffer.subarray(offset, offset + length);" node_modules/@jupyterlite/cockle/lib)
+sed -i.bak 's/const chars = buffer.subarray(offset, offset + length);/const chars = buffer.buffer instanceof ArrayBuffer ? buffer.subarray(offset, offset + length) : buffer.slice(offset, offset + length);/' $RUNNER
+rm $RUNNER.bak
+grep -q "buffer.slice(offset, offset + length)" $RUNNER
+
 npx rspack build
 
 SHARE_DIR=$PREFIX/share/cockle-tester

@@ -706,7 +706,26 @@ not listed.
   stays below 0.7.4 (`version-updates`) until conda-forge moves; the 0.7.4
   builds were deleted from the channel.
 
+- **cockle-tester** (build 1): the bundled cockle is patched in `build.sh`.
+  cockle 1.10.1 decodes a command's output straight from its memory
+  (`TextDecoder.decode` on a `subarray`); for a command built with threads
+  that memory is a SharedArrayBuffer, which browsers refuse, so every line
+  the command printed became a TypeError (coreutils with threads: 16 of 28
+  checks failed). The patch copies the bytes when the memory is shared. Its
+  own test takes cockle_fs from 7x-experimental (was 6x).
+
+- **coreutils** (build 5), **awk**: ported unchanged; the threads variants
+  pass with the patched tester.
+
 ## Known, not fixed yet
+
+- The cockle fix above is only in our tester. Real cockle terminals bundle
+  unpatched cockle: commands built with threads cannot print there until
+  jupyterlite/cockle is fixed (`src/commands/runner/wasm_command_runner.ts`,
+  `write()`: `slice` instead of `subarray` when the buffer is shared). Not
+  reported upstream yet.
+- Cockle commands not ported yet: findutils (built and passed on wasm64,
+  wasm32 was cut off), grep, sed, tree, less, nano, vim, jq, git2cpp.
 
 - xeus-cpp with threads needs a patch in the **clang** recipe
   (`clang/lib/Interpreter/Wasm.cpp`): each cell is linked into a module

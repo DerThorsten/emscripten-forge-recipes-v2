@@ -8,7 +8,7 @@ package:
   version: ${{ version }}
 
 build:
-  number: 0
+  number: 1
   noarch: generic
 
 requirements:
@@ -30,7 +30,7 @@ tests:
     # Basic self-test of cockle built-in commands.  Cockle needs the wasm package cockle_fs,
     # which cannot be a requirement of a native package so create the env here.
     micromamba create -y -p ./wasm_env --platform emscripten-wasm32 \
-      -c https://prefix.dev/emscripten-forge/6x cockle_fs
+      -c https://prefix.dev/emscripten-forge/7x-experimental cockle_fs
     PREFIX=$PWD/wasm_env cockle-tester
   files:
     recipe:
