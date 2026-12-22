@@ -1,3 +1,4 @@
+import json
 import os
 import shutil
 from pathlib import Path
@@ -109,6 +110,54 @@ html_theme_options = {
 }
 html_title = project
 html_favicon = "assets/icon.svg"
+
+
+def _write_status_page():
+    """docs/development/status.md (not in git), from the JSON the website
+    workflow writes into docs/_status: `emforge status` (status.json) and
+    `emforge port status --easy` (port.json). Without them: a note."""
+    docs = Path(__file__).parent
+    data = docs / "_status"
+    lines = ["# Status", ""]
+    if not ((data / "status.json").is_file() and (data / "port.json").is_file()):
+        lines.append("Written by the daily website build on CI (`emforge status`, "
+                     "`emforge port status --easy`); not in a local build.")
+    else:
+        status = json.loads((data / "status.json").read_text())
+        port = json.loads((data / "port.json").read_text())
+        date = (data / "date.txt").read_text().strip() if (data / "date.txt").is_file() else "?"
+        lines += [f"As of {date} (rebuilt daily). What the recipes on main should produce, "
+                  f"and what of it is on `{status['channel']}`. Native packages: linux-64 only.", "",
+                  "## Packages", "", "| | on the channel | missing |", "|---|---|---|"]
+        for key, counts in status["summary"].items():
+            for value, (have, total) in counts.items():
+                lines.append(f"| {key}: {value} | {have} of {total} | {total - have} |")
+        missing = {}
+        for p in status["packages"]:
+            if not p["on_channel"]:
+                folder = str(Path(p["recipe_dir"]).relative_to(docs.parent))
+                missing.setdefault(folder, []).append(f"{p['name']}-{p['version']}-{p['build_string']} ({p['platform']})")
+        lines += ["", f"### Missing ({sum(map(len, missing.values()))} package files)", ""]
+        lines += [f"- `{folder}`: {', '.join(files)}" for folder, files in sorted(missing.items())] or ["Nothing."]
+        easy = port["easy"]
+        ready = sum(r["ready"] for r in easy)
+        lines += ["", "## Porting from the old repo", "",
+                  f"Ported: {port['up_to_date']} up to date, {len(port['changed'])} changed in the old repo since "
+                  f"(`emforge port update`), {len(port['unknown'])} from an unknown commit. "
+                  f"Not ported: {len(port['unported'])}, of them {len(easy)} below a recipe folder; "
+                  f"{ready} are ready (everything they need is ported). Easiest first:", "",
+                  "| recipe | ready | own tests | waits for |", "|---|---|---|---|"]
+        for r in easy:
+            waits = r["needs"] + [f"{n} (does not solve)" for n in r.get("unavailable", [])]
+            shown = ", ".join(waits[:6]) + (f", … ({len(waits)})" if len(waits) > 6 else "")
+            lines.append(f"| `{r['recipe']}` | {'yes' if r['ready'] else ''} | "
+                         f"{'yes' if r['own_tests'] else ''} | {shown} |")
+        if port["changed"]:
+            lines += ["", "### Changed in the old repo", ""] + [f"- `{d}`" for d in port["changed"]]
+    (docs / "development" / "status.md").write_text("\n".join(lines) + "\n")
+
+
+_write_status_page()
 
 
 def _copy_qtapp(app, exception):

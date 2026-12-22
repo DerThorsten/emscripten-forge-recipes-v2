@@ -1,8 +1,11 @@
 name: Build website
 
 # Builds the website in docs/ (the content of emscripten-forge.org). A push to
-# main also publishes it to the GitHub Pages of this repo, as a preview:
-# emscripten-forge.org itself is still built from the old repo.
+# main and the daily run also publish it to the GitHub Pages of this repo, as
+# a preview: emscripten-forge.org itself is still built from the old repo.
+# Before the build, emforge writes what the channel is missing and what of the
+# old repo is not ported yet into docs/_status; docs/conf.py turns that into
+# the page development/status (rebuilt daily, as packages and ports land).
 
 on:
   push:
@@ -14,6 +17,8 @@ on:
     paths:
       - "docs/**"
       - ".github/workflows/build-website.yaml"
+  schedule:
+    - cron: "0 5 * * *"
   workflow_dispatch:
 
 permissions:
@@ -22,11 +27,25 @@ permissions:
 jobs:
   website:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
+      # the old repo, for `port status` (emforge.port-ci.toml reads it here)
+      - uses: actions/checkout@v7
+        with:
+          repository: emscripten-forge/recipes
+          ref: emscripten-6x
+          path: old-recipes
+          fetch-depth: 0
       - uses: prefix-dev/setup-pixi@v0.11.3
         with:
-          environments: docs
+          environments: default docs
+      - name: What is missing and what is not ported yet
+        run: |
+          mkdir -p docs/_status
+          date -u +%Y-%m-%d > docs/_status/date.txt
+          pixi run emforge status --json > docs/_status/status.json
+          pixi run emforge port status --easy --json --config emforge.port-ci.toml > docs/_status/port.json
       - run: pixi run -e docs docs
       - uses: actions/upload-pages-artifact@v4
         with:

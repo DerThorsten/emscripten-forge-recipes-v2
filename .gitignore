@@ -8,3 +8,6 @@ emforge.rust.toml
 output-staging/
 emforge.staging.toml
 docs/_build/
+# written by docs/conf.py from the JSON the website workflow puts in docs/_status
+docs/_status/
+docs/development/status.md
