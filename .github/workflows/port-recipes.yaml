@@ -17,7 +17,7 @@ name: Port recipes
 
 on:
   schedule:
-    # (a run still going when the next is due: the next waits for it)
+    # (a run still going when the next is due: both run)
     - cron: "0 */3 * * *"
     - cron: "30 1 * * *"
   workflow_dispatch:
@@ -34,8 +34,8 @@ on:
         description: "only these recipes (package names or folders, space separated). missing: empty means all; port: empty means the easiest (then one job tries them all)"
         default: ""
 
-concurrency:
-  group: port-recipes-${{ inputs.mode || (github.event.schedule == '30 1 * * *' && 'missing') || 'port' }}
+# No concurrency group: port runs overlap (each takes other slices, the push
+# job puts its recipes on the latest main), so CI stays busy.
 
 env:
   SLICES: 8
@@ -113,7 +113,9 @@ jobs:
           git diff --cached --name-only --diff-filter=A -- recipes > files.txt
           mkdir -p handover
           tar -czf handover/recipes.tgz -T files.txt
-          cp ported.json handover/ported.json
+          # only the new entries: main may have changed meanwhile
+          git show HEAD:ported.json > old.json
+          jq -S --slurpfile old old.json 'with_entries(select(.key as $k | $old[0] | has($k) | not))' ported.json > handover/ported.json
           wc -l < files.txt
       - uses: actions/upload-artifact@v5
         if: steps.verify.outcome == 'success'
@@ -134,18 +136,25 @@ jobs:
           pattern: ported-*
           path: handover
       - name: Merge and push the ported recipes
+        # runs overlap: put the new recipes on the latest main, retry if
+        # another run pushed in between
         run: |
           shopt -s nullglob
-          for archive in handover/*/recipes.tgz; do tar -xzf "$archive"; done
-          set -- handover/*/ported.json
-          if [ "$#" -gt 0 ]; then
-            jq -S --indent 2 -s 'reduce .[] as $x ({}; . * $x)' ported.json "$@" > merged.json
-            mv merged.json ported.json
-          fi
-          git add recipes ported.json
-          if git diff --cached --quiet; then echo "nothing passed"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Port recipes unchanged with emforge port try (run $GITHUB_RUN_NUMBER)"
-          git pull --rebase
-          git push
+          for attempt in 1 2 3 4 5; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            for archive in handover/*/recipes.tgz; do tar -xzf "$archive"; done
+            set -- handover/*/ported.json
+            if [ "$#" -gt 0 ]; then
+              jq -S --indent 2 -s 'reduce .[] as $x ({}; . * $x)' ported.json "$@" > merged.json
+              mv merged.json ported.json
+            fi
+            git add recipes ported.json
+            if git diff --cached --quiet; then echo "nothing passed"; exit 0; fi
+            git commit -q -m "Port recipes unchanged with emforge port try (run $GITHUB_RUN_NUMBER)"
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 20
+          done
+          exit 1
