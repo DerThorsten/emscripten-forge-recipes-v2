@@ -698,6 +698,14 @@ not listed.
   on the build machine), and only bioconda has those natively. Nothing from
   bioconda ends up in our packages.
 
+- **r-vctrs**: back from 0.7.4 to 0.7.3, the version conda-forge has natively.
+  Cross-building an R package that uses vctrs loads the native vctrs on the
+  build machine, and R aborts when its version differs from the wasm one
+  ("DLL version (0.7.3) does not correspond to the package version
+  (0.7.4)"); r-tibble, r-purrr and everything behind them failed. The recipe
+  stays below 0.7.4 (`version-updates`) until conda-forge moves; the 0.7.4
+  builds were deleted from the channel.
+
 ## Known, not fixed yet
 
 - xeus-cpp with threads needs a patch in the **clang** recipe
