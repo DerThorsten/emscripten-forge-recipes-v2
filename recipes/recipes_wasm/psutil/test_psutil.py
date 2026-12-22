@@ -1,9 +1,14 @@
 import os
+import sys
+import threading
 from importlib.metadata import version
 
 import pytest
 
 import psutil
+
+# a Python built with threads (the emscripten-mt flavor)?
+THREADS = sys._emscripten_info.pthreads
 
 
 def test_version():
@@ -12,12 +17,39 @@ def test_version():
 
 
 def test_cpu():
-    assert psutil.cpu_count() == 1
-    assert psutil.cpu_count(logical=False) == 1
+    n = psutil.cpu_count()
+    print("threads:", THREADS, "cpu_count:", n)
+    assert n >= 1 if THREADS else n == 1
+    assert psutil.cpu_count(logical=False) == n
     assert psutil.cpu_percent() == 0.0
-    assert psutil.cpu_percent(percpu=True) == [0.0]
-    assert len(psutil.cpu_times(percpu=True)) == 1
+    assert psutil.cpu_percent(percpu=True) == [0.0] * n
+    assert len(psutil.cpu_times(percpu=True)) == n
     assert psutil.cpu_times().user >= 0
+    assert psutil.Process().cpu_affinity() == list(range(n))
+
+
+def test_threads():
+    p = psutil.Process()
+    assert p.num_threads() == threading.active_count() == 1
+    if not THREADS:
+        return
+    # cpu_count() threads can run at the same time (what a pool sized by it does)
+    n = psutil.cpu_count()
+    barrier, done = threading.Barrier(n + 1, timeout=30), threading.Event()
+
+    def work():
+        barrier.wait()
+        done.wait(30)
+
+    threads = [threading.Thread(target=work) for _ in range(n)]
+    for thread in threads:
+        thread.start()
+    barrier.wait()  # (all n are running now)
+    assert p.num_threads() == n + 1
+    assert len(p.threads()) == n + 1
+    done.set()
+    for thread in threads:
+        thread.join()
 
 
 def test_virtual_memory():
@@ -38,9 +70,7 @@ def test_process():
     assert p.pid == os.getpid()
     assert p == psutil.Process(os.getpid())
     assert p.is_running()
-    assert p.num_threads() == 1
     assert p.children() == []
-    assert p.cpu_affinity() == [0]
     p.cpu_affinity([0])  # (a no-op)
     assert p.memory_info().rss > 0
     assert set(p.as_dict(["pid", "name"])) == {"pid", "name"}

@@ -1,13 +1,16 @@
 """psutil for Emscripten / WebAssembly: a pure-python stand-in.
 
 The real psutil reads /proc, sysctl & co. None of that exists in a browser: there is
-exactly one process (us), threads are not allowed, and the "machine" is the wasm memory
-of this tab. This module offers psutil's API and answers with the best values possible
-in that world, so that libraries which import psutil (to log memory, size a pool, pick
-CPUs, ...) keep working:
+exactly one process (us), and the "machine" is the wasm memory of this tab. This module
+offers psutil's API and answers with the best values possible in that world, so that
+libraries which import psutil (to log memory, size a pool, pick CPUs, ...) keep working:
 
-- cpu_count() is always 1: there is no threading, so nobody must size a thread or
-  process pool above 1
+- cpu_count(): with a Python built with threads (the emscripten-mt flavor, seen at run
+  time in sys._emscripten_info.pthreads) the browser's number of cores
+  (navigator.hardwareConcurrency), but at most as many as threads can start (the
+  runtime's pool of workers), so thread pools use the cores and do not fail; without
+  threads always 1, so nobody sizes a pool above 1
+- num_threads() / threads(): the running Python threads (1 without threads)
 - memory: total = how far the wasm heap may grow, used = how far it has grown
 - the process list holds only this process
 - disks, network, sensors, users: empty or zeros
@@ -19,6 +22,7 @@ import collections
 import contextlib
 import os
 import sys
+import threading
 import time
 
 __version__ = "7.2.2"
@@ -144,10 +148,45 @@ def swap_memory():
     return sswap(0, 0, 0, 0.0, 0, 0)
 
 
-# ---- cpu: one, never busy as far as we know ----
+# ---- cpu: the browser's cores with threads, else one; never busy as far as we know ----
+
+def _threads():
+    """whether this Python can run threads (built with -pthread: the emscripten-mt flavor)"""
+    info = getattr(sys, "_emscripten_info", None)
+    return bool(info and info.pthreads)
+
+
+# The workers for threads exist before python starts (a new one only comes to life when
+# its creator returns to the browser's event loop): pyjs and xeus-python make 4, or as
+# many as the module option `pthreadPoolSize` says. More threads at once cannot start.
+_DEFAULT_THREAD_POOL = 4
+
+
+def _thread_pool():
+    try:
+        import pyjs
+
+        size = int(pyjs._module.pthreadPoolSize)
+        if size > 0:
+            return size
+    except Exception:
+        pass
+    return _DEFAULT_THREAD_POOL
+
 
 def cpu_count(logical=True):
-    return 1  # no threading in the browser: pools must not grow beyond 1
+    """With threads: the cores of the machine, but no more than threads can start (the
+    pool), so a library that starts cpu_count() threads gets them. Without: 1."""
+    if not _threads():
+        return 1  # no threading: pools must not grow beyond 1
+    cores = 0
+    try:
+        import pyjs
+
+        cores = int(pyjs.js.navigator.hardwareConcurrency)
+    except Exception:
+        pass
+    return max(1, min(cores or os.cpu_count() or 1, _thread_pool()))
 
 
 def _cpu_times():
@@ -156,20 +195,24 @@ def _cpu_times():
 
 
 def cpu_times(percpu=False):
-    return [_cpu_times()] if percpu else _cpu_times()
+    if not percpu:
+        return _cpu_times()
+    # (the times per core are not known: the process's times, spread evenly)
+    n = cpu_count()
+    return [scputimes(*(value / n for value in _cpu_times()))] * n
 
 
 def cpu_percent(interval=None, percpu=False):
     if interval:
         time.sleep(interval)
-    return [0.0] if percpu else 0.0
+    return [0.0] * cpu_count() if percpu else 0.0
 
 
 def cpu_times_percent(interval=None, percpu=False):
     if interval:
         time.sleep(interval)
     t = scputimes(0.0, 0.0, 100.0)
-    return [t] if percpu else t
+    return [t] * cpu_count() if percpu else t
 
 
 def cpu_stats():
@@ -337,7 +380,7 @@ class Process:
         return 0.0
 
     def cpu_affinity(self, cpus=None):
-        return [0] if cpus is None else None  # (setting it: nothing to do)
+        return list(range(cpu_count())) if cpus is None else None  # (setting it: nothing to do)
 
     def cpu_num(self):
         return 0
@@ -346,11 +389,14 @@ class Process:
         return 0 if value is None else None
 
     def num_threads(self):
-        return 1
+        return threading.active_count()
 
     def threads(self):
+        # (the times per thread are not known: all of them go to the main thread)
         t = os.times()
-        return [pthread(self._pid, t.user, t.system)]
+        main = threading.main_thread()
+        return [pthread(thread.native_id or 0, *((t.user, t.system) if thread is main else (0.0, 0.0)))
+                for thread in threading.enumerate()]
 
     def num_ctx_switches(self):
         return pctxsw(0, 0)

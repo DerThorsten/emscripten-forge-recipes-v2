@@ -10,14 +10,15 @@ package:
 
 # no upstream source: psutil has no Emscripten port (it reads /proc, sysctl, ...). The
 # package is a pure-python stand-in, written here (src/), that answers psutil's API as
-# well as a browser allows: one process, cpu_count() == 1 (no threading), memory = the
-# wasm heap. Arch-specific on purpose (not noarch), so it never replaces the real psutil
-# in a native environment.
+# well as a browser allows: one process, memory = the wasm heap, cpu_count() == 1 without
+# threads and the cores (at most the runtime's thread pool) with threads. One package
+# for both flavors: which one runs is seen at run time. Arch-specific on purpose (not
+# noarch), so it never replaces the real psutil in a native environment.
 source:
   path: src
 
 build:
-  number: 0
+  number: 1
   script: ${PYTHON} -m pip install . --no-deps --no-build-isolation -vv
   files:
     exclude:
@@ -40,6 +41,7 @@ requirements:
   - python
 
 tests:
+# the same tests with each flavor of python (the package is the same for both)
 - script: pytester
   files:
     recipe:
@@ -49,6 +51,17 @@ tests:
     - pytester
     run:
     - pytester-run
+    - emscripten-abi * nothreads_*
+- script: pytester
+  files:
+    recipe:
+    - test_psutil.py
+  requirements:
+    build:
+    - pytester
+    run:
+    - pytester-run
+    - emscripten-abi * pthreads_*
 - script: generic-testing
   requirements:
     build:
@@ -61,10 +74,11 @@ about:
   summary: psutil's API for Emscripten / WebAssembly (a pure-python stand-in, not upstream psutil)
   description: |
     Libraries import psutil to log memory, size worker pools or pick CPUs. In the
-    browser there is one process, no threads and the wasm heap as memory. This package
-    answers psutil's API accordingly: cpu_count() is 1, virtual_memory() describes the
-    wasm heap, the process list holds only this process, disks / network / sensors are
-    empty. Anything else raises psutil.AccessDenied.
+    browser there is one process and the wasm heap as memory. This package answers
+    psutil's API accordingly: cpu_count() is 1 without threads, and with threads the
+    cores, but no more than threads can start; virtual_memory() describes the wasm heap,
+    the process list holds only this process, disks / network / sensors are empty.
+    Anything else raises psutil.AccessDenied.
 
 extra:
   recipe-maintainers:
