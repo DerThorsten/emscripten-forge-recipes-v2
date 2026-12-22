@@ -133,8 +133,9 @@ def _write_status_page():
                   "## Packages", "",
                   f'<progress value="{have}" max="{len(packages)}" style="width: 100%"></progress>', "",
                   f"**{have} of {len(packages)} wasm package files on `{status['channel']}` "
-                  f"({100 * have // len(packages)} %)**: of all the recipes on main produce, "
-                  "for wasm32 and wasm64, both threads flavors and every Python."]
+                  f"({100 * have // len(packages)} %)**: of all the builds the recipes on main "
+                  "make. Builds the recipes do not make (yet) are not counted here; they are the "
+                  "gaps below."]
         if (data / "list.json").is_file():
             lines += _gaps(json.loads((data / "list.json").read_text()), docs.parent)
         easy = port["easy"]
@@ -189,8 +190,8 @@ def _gaps(outputs: list[dict], repo: Path) -> list[str]:
             folder = Path(found[0]["recipe_dir"]).relative_to(repo / "recipes")
             rows.append(f"| {name} | {', '.join(gaps)} | `{folder}` |")
     lines = ["", f"### Gaps ({len(rows)})", "",
-             "Packages that exist, but not for every platform, threads flavor or Python "
-             "(on purpose or not yet). Header-only and pure-Python packages fit both "
+             "Builds no recipe makes: a package is there, but its recipe skips a platform, "
+             "the threads flavor or a Python. Header-only and pure-Python packages fit both "
              "threads flavors with one build and are not listed.", ""]
     if not rows:
         return lines + ["None."]
