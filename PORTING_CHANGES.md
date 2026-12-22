@@ -689,6 +689,15 @@ not listed.
   and `PROXYFS`, and writes and reads back a file. Before, only
   generic-testing ran.
 
+- **bioconductor-biostrings**: version 2.80.2 -> 2.82.0. The old source URLs
+  return 404 (Bioconductor `release/` moved on, no archive copy), so the old
+  version cannot be fetched any more.
+
+- **bioconda** is now the last channel (`emforge.toml`): the Bioconductor
+  recipes have their Bioconductor dependencies in `build:` too (R loads them
+  on the build machine), and only bioconda has those natively. Nothing from
+  bioconda ends up in our packages.
+
 ## Known, not fixed yet
 
 - xeus-cpp with threads needs a patch in the **clang** recipe

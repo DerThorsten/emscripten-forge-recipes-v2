@@ -1,12 +1,14 @@
 # Configuration of this recipes repo for the emforge tooling.
 
 # In priority order: our channel first, so our packages win over conda-forge.
-channels = ["https://prefix.dev/emscripten-forge/7x-experimental", "conda-forge"]
+# bioconda last: the native Bioconductor packages that R loads while it builds
+# a wasm Bioconductor package (nothing from it ends up in our packages).
+channels = ["https://prefix.dev/emscripten-forge/7x-experimental", "conda-forge", "bioconda"]
 upload_channel = "emscripten-forge/7x-experimental"
 variant_config = "variant.yaml"
 
 # Packages in a wasm recipe folder that may be noarch (pure R: nothing compiled).
-noarch_allowed = ["r-ellipsis"]
+noarch_allowed = ["r-ellipsis", "bioconductor-genomicranges"]
 
 # Built for the machine that runs the build (compilers, cross tools, testers).
 [[recipe_dirs]]
