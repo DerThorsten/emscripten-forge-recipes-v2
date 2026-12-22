@@ -17,8 +17,9 @@ name: Port recipes
 
 on:
   schedule:
-    # (a run still going when the next is due: both run)
-    - cron: "0 */3 * * *"
+    # every hour: a run takes about 2 h, so 2-3 runs (16-24 jobs) overlap
+    # and keep CI busy (a run still going when the next is due: both run)
+    - cron: "0 * * * *"
     - cron: "30 1 * * *"
   workflow_dispatch:
     inputs:
