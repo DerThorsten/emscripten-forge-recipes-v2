@@ -1,0 +1,57 @@
+context:
+  version: 1.0.0
+
+package:
+  name: xeus-sqlite
+  version: ${{ version }}
+
+source:
+  url: https://github.com/jupyter-xeus/xeus-sqlite/archive/refs/tags/${{ version }}.tar.gz
+  sha256: 08c77315ffbb80724ee7b24ce2ffef29dc2f5dc91dde917a6942a58fecf8c59c
+
+build:
+  number: 0
+
+requirements:
+  build:
+  - ${{ compiler("cxx") }}
+  - cmake
+  - ninja
+  host:
+  - nlohmann_json >= 3.12
+  - xproperty 0.13.*
+  - cpp-tabulate
+  - xvega-static 0.2.*
+  - xvega-bindings 0.2.*
+  - xeus-lite-static
+  - xeus
+  - sqlitecpp-static
+
+tests:
+- script:
+  - test -f $PREFIX/bin/xsqlite.wasm
+  - test -f $PREFIX/bin/xsqlite.js
+  - test -f $PREFIX/share/jupyter/kernels/xsqlite/kernel.json
+  - generic-testing
+  requirements:
+    build:
+    - generic-testing
+- script: xeus-tester --shim sqlite
+  files:
+    recipe:
+    - xeus_test_xsqlite.sql
+  requirements:
+    build:
+    - xeus-tester
+    - playwright  # also run xeus-tester tests in a browser
+
+about:
+  license: BSD-3-Clause
+  license_family: BSD-3
+  license_file: LICENSE
+  summary: xeus-sqlite
+  homepage: https://github.com/jupyter-xeus/xeus-sqlite
+extra:
+  recipe-maintainers:
+  - DerThorsten
+  - JohanMabille
