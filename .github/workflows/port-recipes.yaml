@@ -133,6 +133,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write  # (to start the next run)
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v5
@@ -140,6 +141,7 @@ jobs:
           pattern: ported-*
           path: handover
       - name: Merge and push the ported recipes
+        id: push
         # runs overlap: put the new recipes on the latest main, retry if
         # another run pushed in between
         run: |
@@ -158,7 +160,14 @@ jobs:
             git add recipes ported.json
             if git diff --cached --quiet; then echo "nothing passed"; exit 0; fi
             git commit -q -m "Port recipes unchanged with emforge port try (run $GITHUB_RUN_NUMBER)"
-            if git push origin HEAD:main; then exit 0; fi
+            if git push origin HEAD:main; then echo "pushed=1" >> "$GITHUB_OUTPUT"; exit 0; fi
             sleep 20
           done
           exit 1
+      - name: Start the next run
+        # GitHub drops many scheduled runs, so a run that ported something
+        # starts the next one itself; the chain stops when nothing passes.
+        if: steps.push.outputs.pushed == '1' && inputs.recipes == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run port-recipes.yaml --repo "$GITHUB_REPOSITORY" -f mode=port
