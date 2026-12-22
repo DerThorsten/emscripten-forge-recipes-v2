@@ -93,11 +93,13 @@ jobs:
         # exits 1 if a recipe did not pass; those are already taken out again.
         # Slice k of run n starts at (n * SLICES + k) * LIMIT in the ranking
         # (wrapping around), so recipes that failed last time do not come
-        # first again. With `recipes`: those, in job 0 only.
+        # first again. With `recipes`: those, spread over the jobs (every
+        # SLICES-th one each; a recipe that needs one in another job is not run).
         continue-on-error: true
         run: |
           if [ -n "$RECIPES" ]; then
-            if [ "$SLICE" = 0 ]; then pixi run emforge port try --config emforge.port-ci.toml $RECIPES; fi
+            mine=$(echo $RECIPES | tr ' ' '\n' | awk -v n="$SLICES" -v k="$SLICE" '(NR - 1) % n == k')
+            if [ -n "$mine" ]; then pixi run emforge port try --config emforge.port-ci.toml $mine; fi
           else
             pixi run emforge port try --config emforge.port-ci.toml --easy --limit "$LIMIT" --offset "$(( (GITHUB_RUN_NUMBER * SLICES + SLICE) * LIMIT ))"
           fi
