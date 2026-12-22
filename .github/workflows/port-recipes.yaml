@@ -27,7 +27,7 @@ on:
         description: "port: how many recipes to try"
         default: "15"
       recipes:
-        description: "missing: only these recipes (package names or folders, space separated); empty: all"
+        description: "only these recipes (package names or folders, space separated). missing: empty means all; port: empty means the easiest"
         default: ""
 
 concurrency:
@@ -65,6 +65,7 @@ jobs:
       id-token: write
     env:
       LIMIT: ${{ inputs.limit || '15' }}
+      RECIPES: ${{ inputs.recipes }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/checkout@v7
@@ -78,9 +79,15 @@ jobs:
       - name: Port, build and test the easiest recipes
         # exits 1 if a recipe did not pass; those are already taken out again.
         # Each run takes the next slice of the ranking (wrapping around), so
-        # recipes that failed last time do not come first again.
+        # recipes that failed last time do not come first again. With
+        # `recipes`: those, not a slice.
         continue-on-error: true
-        run: pixi run emforge port try --config emforge.port-ci.toml --easy --limit "$LIMIT" --offset "$(( GITHUB_RUN_NUMBER * LIMIT ))"
+        run: |
+          if [ -n "$RECIPES" ]; then
+            pixi run emforge port try --config emforge.port-ci.toml $RECIPES
+          else
+            pixi run emforge port try --config emforge.port-ci.toml --easy --limit "$LIMIT" --offset "$(( GITHUB_RUN_NUMBER * LIMIT ))"
+          fi
       - name: Verify the built packages
         id: verify
         run: pixi run emforge verify --config emforge.port-ci.toml
@@ -94,6 +101,6 @@ jobs:
           if git diff --cached --quiet; then echo "nothing passed"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Port recipes unchanged with emforge port try --easy (run $GITHUB_RUN_NUMBER)"
+          git commit -m "Port recipes unchanged with emforge port try (run $GITHUB_RUN_NUMBER)"
           git pull --rebase
           git push
