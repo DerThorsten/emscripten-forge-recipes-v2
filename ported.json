@@ -167,6 +167,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/cairo"
   },
+  "recipes/recipes_wasm/ccluster": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/ccluster"
+  },
   "recipes/recipes_wasm/cddlib": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/cddlib"
@@ -903,6 +907,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/pandas"
   },
+  "recipes/recipes_wasm/pari": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/pari"
+  },
   "recipes/recipes_wasm/patsy": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/patsy"
@@ -1006,6 +1014,10 @@
   "recipes/recipes_wasm/pyerfa": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/pyerfa"
+  },
+  "recipes/recipes_wasm/pyiceberg": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/pyiceberg"
   },
   "recipes/recipes_wasm/pyjpegls": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
@@ -1155,9 +1167,21 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/r-digest"
   },
+  "recipes/recipes_wasm/r-dtw": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/r-dtw"
+  },
+  "recipes/recipes_wasm/r-e1071": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/r-e1071"
+  },
   "recipes/recipes_wasm/r-ellipsis": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/r-ellipsis"
+  },
+  "recipes/recipes_wasm/r-energy": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/r-energy"
   },
   "recipes/recipes_wasm/r-fansi": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
@@ -1190,6 +1214,10 @@
   "recipes/recipes_wasm/r-fs": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/r-fs"
+  },
+  "recipes/recipes_wasm/r-gdtools": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/r-gdtools"
   },
   "recipes/recipes_wasm/r-glue": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
@@ -1323,6 +1351,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/r-nnet"
   },
+  "recipes/recipes_wasm/r-openssl": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/r-openssl"
+  },
   "recipes/recipes_wasm/r-parallelly": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/r-parallelly"
@@ -1383,6 +1415,10 @@
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/r-rcpptoml"
   },
+  "recipes/recipes_wasm/r-reshape2": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/r-reshape2"
+  },
   "recipes/recipes_wasm/r-rlang": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/r-rlang"
@@ -1390,6 +1426,14 @@
   "recipes/recipes_wasm/r-rngwell": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/r-rngwell"
+  },
+  "recipes/recipes_wasm/r-rocr": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/r-rocr"
+  },
+  "recipes/recipes_wasm/r-rspectra": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/r-rspectra"
   },
   "recipes/recipes_wasm/r-rtsne": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
@@ -1446,6 +1490,10 @@
   "recipes/recipes_wasm/r-stringi": {
     "commit": "4d6047ed2b62140ed379e24146a2eedf9605909e",
     "source": "recipes/recipes_wasm/r-stringi"
+  },
+  "recipes/recipes_wasm/r-survival": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/r-survival"
   },
   "recipes/recipes_wasm/r-sys": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
@@ -1530,6 +1578,10 @@
   "recipes/recipes_wasm/raylib": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/raylib"
+  },
+  "recipes/recipes_wasm/re2": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/re2"
   },
   "recipes/recipes_wasm/readline": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
@@ -1687,6 +1739,26 @@
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/tree-sitter"
   },
+  "recipes/recipes_wasm/tree-sitter-bash": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/tree-sitter-bash"
+  },
+  "recipes/recipes_wasm/tree-sitter-go": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/tree-sitter-go"
+  },
+  "recipes/recipes_wasm/tree-sitter-java": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/tree-sitter-java"
+  },
+  "recipes/recipes_wasm/tree-sitter-python": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/tree-sitter-python"
+  },
+  "recipes/recipes_wasm/treedec": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/treedec"
+  },
   "recipes/recipes_wasm/tskit": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/tskit"
@@ -1779,9 +1851,21 @@
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/xtensor"
   },
+  "recipes/recipes_wasm/xtensor-r": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/xtensor-r"
+  },
   "recipes/recipes_wasm/xtl": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/xtl"
+  },
+  "recipes/recipes_wasm/xvega": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/xvega"
+  },
+  "recipes/recipes_wasm/xwidgets": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/xwidgets"
   },
   "recipes/recipes_wasm/xxhash": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
