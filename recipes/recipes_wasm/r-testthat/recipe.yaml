@@ -1,0 +1,87 @@
+context:
+  name: testthat
+  version: 3.3.2
+
+package:
+  name: r-${{ name }}
+  version: ${{ version }}
+
+source:
+  url:
+  - https://cran.r-project.org/src/contrib/${{ name }}_${{ version }}.tar.gz
+  - https://cran.r-project.org/src/contrib/Archive/${{ name }}/${{ name }}_${{ version }}.tar.gz
+  sha256: 5d2e2fa2c3dcb523afb6898c02be9544c24c1c7e0789149c436fef768a409808
+
+build:
+  number: 0
+  script: $R CMD INSTALL $R_ARGS .
+
+# EXPERIMENT (reticulate-shared): so that reticulate's own tests
+# (tests/testthat) can run in wasm.
+requirements:
+  build:
+  - ${{ compiler('c') }}
+  - ${{ compiler('cxx') }}
+  - cross-r-base ==${{ r_base }}
+  - r-brio
+  - r-callr
+  - r-cli
+  - r-desc
+  - r-evaluate
+  - r-jsonlite
+  - r-lifecycle
+  - r-magrittr
+  - r-pkgload
+  - r-praise
+  - r-processx
+  - r-ps
+  - r-r6
+  - r-rlang
+  - r-waldo
+  - r-withr
+  host:
+  - r-base ==${{ r_base }}
+  - r-brio
+  - r-callr
+  - r-cli
+  - r-desc
+  - r-evaluate
+  - r-jsonlite
+  - r-lifecycle
+  - r-magrittr
+  - r-pkgload
+  - r-praise
+  - r-processx
+  - r-ps
+  - r-r6
+  - r-rlang
+  - r-waldo
+  - r-withr
+  run:
+  - r-brio
+  - r-callr
+  - r-cli
+  - r-desc
+  - r-evaluate
+  - r-jsonlite
+  - r-lifecycle
+  - r-magrittr
+  - r-pkgload
+  - r-praise
+  - r-processx
+  - r-ps
+  - r-r6
+  - r-rlang
+  - r-waldo
+  - r-withr
+
+tests:
+- package_contents:
+    lib:
+    - R/library/${{ name }}/libs/${{ name }}.so
+
+about:
+  homepage: https://testthat.r-lib.org
+  license: MIT
+  license_file: LICENSE
+  summary: Unit Testing for R

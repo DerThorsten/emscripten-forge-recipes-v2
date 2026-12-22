@@ -1,0 +1,87 @@
+context:
+  name: reticulate
+  version: 1.46.0
+
+package:
+  name: r-${{ name }}
+  version: ${{ version }}
+
+# EXPERIMENT (branch reticulate-shared): reticulate that dlopen()s
+# $PREFIX/lib/libpythonX.Y.so, a side module, as it does natively. R's normal
+# main module is used; nothing of Python is linked into R or into this package.
+# No Python at build time: reticulate has its own declarations of the C API
+# (src/libpython.h) and looks every symbol up with dlsym.
+#
+# Not a finished recipe:
+#  - no package provides lib/libpythonX.Y.so yet, so there is no `python` in
+#    `run` and no test that starts Python (see the experiment's scripts);
+#  - the CRAN tarball has no LICENSE file and R's share/licenses has no
+#    Apache-2.0: add the text to this folder.
+source:
+  url:
+  - https://cran.r-project.org/src/contrib/${{ name }}_${{ version }}.tar.gz
+  - https://cran.r-project.org/src/contrib/Archive/${{ name }}/${{ name }}_${{ version }}.tar.gz
+  sha256: ddce0df52079ff6df2655e65e141d9f7c685ba3713200e65a69adeb5cde90765
+  patches:
+  # needed to start Python: its configuration from the files of the
+  # environment instead of from running `python config.py`
+  - patches/0001-Emscripten-find-Python-by-its-files-not-by-running-i.patch
+  # a clear R error from everything that would create, change or select a
+  # Python environment (nothing is removed)
+  - patches/0002-Emscripten-a-clear-error-from-what-creates-changes-o.patch
+  # wasm32 (C long has 32 bit): ints of 2^31 or more, int32 arrays
+  - patches/0003-wasm32-Python-ints-of-2-31-or-more-and-int32-arrays.patch
+
+build:
+  number: 4
+  script: $R CMD INSTALL $R_ARGS .
+
+requirements:
+  build:
+  - ${{ compiler('c') }}
+  - cross-r-base ==${{ r_base }}
+  - r-matrix
+  - r-rcpp >=1.0.7
+  - r-rcpptoml
+  - r-here
+  - r-jsonlite
+  - r-png
+  - r-rappdirs
+  - r-rlang
+  - r-withr
+  host:
+  - r-base ==${{ r_base }}
+  - r-matrix
+  - r-rcpp >=1.0.7
+  - r-rcpptoml
+  - r-here
+  - r-jsonlite
+  - r-png
+  - r-rappdirs
+  - r-rlang
+  - r-withr
+  run:
+  - r-matrix
+  - r-rcpp >=1.0.7
+  - r-rcpptoml
+  - r-here
+  - r-jsonlite
+  - r-png
+  - r-rappdirs
+  - r-rlang
+  - r-withr
+
+tests:
+- package_contents:
+    lib:
+    - R/library/${{ name }}/libs/${{ name }}.so
+
+about:
+  homepage: https://github.com/rstudio/reticulate
+  license: Apache-2.0
+  license_family: APACHE
+  summary: Interface to 'Python'
+
+extra:
+  recipe-maintainers:
+  - DerThorsten

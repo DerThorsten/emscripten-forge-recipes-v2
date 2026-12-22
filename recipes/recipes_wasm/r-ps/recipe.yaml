@@ -1,0 +1,42 @@
+context:
+  name: ps
+  version: 1.9.3
+
+package:
+  name: r-${{ name }}
+  version: ${{ version }}
+
+source:
+  url:
+  - https://cran.r-project.org/src/contrib/${{ name }}_${{ version }}.tar.gz
+  - https://cran.r-project.org/src/contrib/Archive/${{ name }}/${{ name }}_${{ version }}.tar.gz
+  sha256: 7b227f0627709a2073daf960ac612a0b87d03e18f7dd5c1938048ed440ef2e68
+
+build:
+  number: 0
+  script:
+  # ps's configure knows Emscripten (webR) by these two variables; without
+  # them it asks `uname` of the machine that builds
+  - export EMSCRIPTEN=1
+  - export CROSS_COMPILE=1
+  - $R CMD INSTALL $R_ARGS .
+
+# EXPERIMENT (reticulate-shared): only here so that testthat can run
+# reticulate's own tests in wasm.
+requirements:
+  build:
+  - ${{ compiler('c') }}
+  - cross-r-base ==${{ r_base }}
+  host:
+  - r-base ==${{ r_base }}
+
+tests:
+- package_contents:
+    lib:
+    - R/library/${{ name }}/libs/${{ name }}.so
+
+about:
+  homepage: https://ps.r-lib.org
+  license: MIT
+  license_file: LICENSE
+  summary: List, Query, Manipulate System Processes

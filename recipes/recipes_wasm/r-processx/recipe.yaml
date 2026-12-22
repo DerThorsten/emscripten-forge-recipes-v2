@@ -1,0 +1,47 @@
+context:
+  name: processx
+  version: 3.10.0
+
+package:
+  name: r-${{ name }}
+  version: ${{ version }}
+
+source:
+  url:
+  - https://cran.r-project.org/src/contrib/${{ name }}_${{ version }}.tar.gz
+  - https://cran.r-project.org/src/contrib/Archive/${{ name }}/${{ name }}_${{ version }}.tar.gz
+  sha256: 3c032ceb1233ef7359d30590800b6a8313386ce5753fde29643e595f5a4331d0
+
+build:
+  number: 0
+  script:
+  - export EMSCRIPTEN=1
+  - export CROSS_COMPILE=1
+  - $R CMD INSTALL $R_ARGS .
+
+# EXPERIMENT (reticulate-shared): only here so that testthat can run
+# reticulate's own tests in wasm. It cannot start a process there.
+requirements:
+  build:
+  - ${{ compiler('c') }}
+  - cross-r-base ==${{ r_base }}
+  - r-ps
+  - r-r6
+  host:
+  - r-base ==${{ r_base }}
+  - r-ps
+  - r-r6
+  run:
+  - r-ps
+  - r-r6
+
+tests:
+- package_contents:
+    lib:
+    - R/library/${{ name }}/libs/${{ name }}.so
+
+about:
+  homepage: https://processx.r-lib.org
+  license: MIT
+  license_file: LICENSE
+  summary: Execute and Control System Processes

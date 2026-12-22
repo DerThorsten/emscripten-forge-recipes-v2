@@ -1,0 +1,155 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: DerThorsten <derthorstenbeier@gmail.com>
+Date: Tue, 22 Dec 2026 22:21:12 +0100
+Subject: [PATCH 1/3] Emscripten: find Python by its files, not by running it
+
+R cannot start a process on Emscripten, so there is no python executable that could be asked for its configuration (config.py), and the default (an environment made by uv) cannot exist. py_discover_config() returns the Python of the environment R is installed in: <prefix>/lib/libpythonX.Y.so, a side module that reticulate loads with dlopen() as everywhere else. python_munge_path() does nothing (it would ask conda run for the PATH). Py_ssize_t is int on wasm32: R_xlen_t is int there and Rcpp's operator[] is ambiguous for a long index.
+---
+ R/config.R      |  9 +++++
+ R/emscripten.R  | 94 +++++++++++++++++++++++++++++++++++++++++++++++++
+ src/libpython.h |  4 +++
+ 3 files changed, 107 insertions(+)
+ create mode 100644 R/emscripten.R
+
+diff --git a/R/config.R b/R/config.R
+index da68490..9714baf 100644
+--- a/R/config.R
++++ b/R/config.R
+@@ -173,6 +173,10 @@ py_discover_config <- function(required_module = NULL, use_environment = NULL) {
+   if (!is.null(required_module))
+     required_module <- strsplit(required_module, ".", fixed = TRUE)[[1L]][[1L]]
+ 
++  # Emscripten: there is one Python, and no python executable to ask
++  if (is_emscripten())
++    return(python_config_emscripten(required_module))
++
+   # check if python symbols can already be found in the current process
+   main_process_info <- main_process_python_info()
+   if (!is.null(main_process_info)) {
+@@ -639,6 +643,11 @@ python_environments <- function(env_dirs, required_module = NULL) {
+ 
+ python_munge_path <- function(python) {
+ 
++  # Emscripten: no process is ever started, so PATH is of no use (and for a
++  # conda environment the PATH would be asked from `conda run`)
++  if (is_emscripten())
++    return(Sys.getenv("PATH"))
++
+   # add the python bin dir to the PATH (so that any execution of python from
+   # within the interpreter, from a system call, or from within a terminal
+   # hosted within the front end will use the same version of python.
+diff --git a/R/emscripten.R b/R/emscripten.R
+new file mode 100644
+index 0000000..57c8c6f
+--- /dev/null
++++ b/R/emscripten.R
+@@ -0,0 +1,94 @@
++
++# Emscripten (WebAssembly): R cannot start a process there, so there is no
++# python executable that could be asked for its configuration, and no tool
++# (uv, virtualenv, conda, pip) that could create or change an environment.
++# Python is the shared library `libpythonX.Y.so` of the environment R itself
++# is installed in; its packages are installed with that environment's package
++# manager, before R starts.
++
++is_emscripten <- function() {
++  identical(R.version$os, "emscripten")
++}
++
++# What python_config() gets by running `python config.py`, found by looking
++# at the files instead. The environment is the first of these that has a
++# lib/libpythonX.Y.so: PYTHONHOME, the environment of RETICULATE_PYTHON
++# (<prefix>/bin/python, the file need not exist), the environment R is
++# installed in (R_HOME is <prefix>/lib/R), "/".
++python_config_emscripten <- function(required_module = NULL) {
++
++  prefixes <- c(
++    Sys.getenv("PYTHONHOME", unset = NA),
++    dirname(dirname(Sys.getenv("RETICULATE_PYTHON", unset = NA))),
++    dirname(dirname(R.home())),
++    "/"
++  )
++  prefixes <- unique(prefixes[!is.na(prefixes) & nzchar(prefixes)])
++
++  libpython <- NULL
++  for (prefix in prefixes) {
++    # ("" for "/": file.path("/", "lib") would be "//lib")
++    prefix <- sub("/+$", "", prefix)
++    libpython <- list.files(paste0(prefix, "/lib"),
++                            pattern = "^libpython3\\.[0-9]+\\.so$",
++                            full.names = TRUE)
++    if (length(libpython))
++      break
++  }
++  if (!length(libpython))
++    return(NULL)
++
++  libpython <- libpython[[1L]]
++  version <- sub("^libpython(.*)\\.so$", "\\1", basename(libpython))
++  python <- paste0(prefix, "/bin/python", version)
++  stdlib <- paste0(prefix, "/lib/python", version)
++  site_packages <- file.path(stdlib, "site-packages")
++  if (!nzchar(prefix))
++    prefix <- "/"
++
++  module_path <- function(module) {
++    path <- file.path(site_packages, c(module, paste0(module, ".py")))
++    path <- path[file.exists(path)]
++    if (length(path)) path[[1L]]
++  }
++
++  numpy <- NULL
++  numpy_version <- file.path(site_packages, "numpy", "version.py")
++  if (file.exists(numpy_version)) {
++    line <- grep("^(short_)?version *=", readLines(numpy_version, warn = FALSE),
++                 value = TRUE)
++    if (length(line)) {
++      numpy <- list(
++        path = dirname(numpy_version),
++        version = numeric_version(clean_version(gsub("^[^'\"]*['\"]|['\"].*$", "", line[[1L]])))
++      )
++    }
++  }
++
++  info <- list(
++    python               = python,
++    libpython            = libpython,
++    pythonhome           = prefix,
++    pythonpath           = NULL,
++    prefix               = prefix,
++    exec_prefix          = prefix,
++    base_exec_prefix     = prefix,
++    virtualenv           = "",
++    virtualenv_activate  = "",
++    executable           = python,
++    base_executable      = "",
++    version_string       = paste(version, "(Emscripten)"),
++    version              = as.package_version(version),
++    architecture         = if (.Machine$sizeof.pointer == 8L) "64bit" else "32bit",
++    anaconda             = FALSE,
++    conda                = if (dir.exists(file.path(prefix, "conda-meta"))) "True" else "False",
++    numpy                = numpy,
++    required_module      = required_module,
++    required_module_path = if (!is.null(required_module)) module_path(required_module),
++    available            = FALSE,
++    python_versions      = python,
++    forced               = NULL
++  )
++  class(info) <- "py_config"
++  info
++}
+diff --git a/src/libpython.h b/src/libpython.h
+index a8384fd..74a1313 100644
+--- a/src/libpython.h
++++ b/src/libpython.h
+@@ -24,6 +24,10 @@ typedef __int64 Py_ssize_t;
+ #else
+ typedef int Py_ssize_t;
+ #endif
++#elif defined(__EMSCRIPTEN__) && !defined(__wasm64__)
++// wasm32: long and int are both 32 bit, but R_xlen_t is int and Rcpp's
++// operator[] is ambiguous for a long index
++typedef int Py_ssize_t;
+ #else
+ typedef long Py_ssize_t;
+ #endif

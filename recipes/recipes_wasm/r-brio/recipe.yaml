@@ -1,0 +1,37 @@
+context:
+  name: brio
+  version: 1.1.5
+
+package:
+  name: r-${{ name }}
+  version: ${{ version }}
+
+source:
+  url:
+  - https://cran.r-project.org/src/contrib/${{ name }}_${{ version }}.tar.gz
+  - https://cran.r-project.org/src/contrib/Archive/${{ name }}/${{ name }}_${{ version }}.tar.gz
+  sha256: a9f22335ea39039de25bb27bccd5ff1ffb2b743579b31d150b6b91c9ea81d0b8
+
+build:
+  number: 0
+  script: $R CMD INSTALL $R_ARGS .
+
+# EXPERIMENT (reticulate-shared): only here so that testthat can run
+# reticulate's own tests in wasm.
+requirements:
+  build:
+  - ${{ compiler('c') }}
+  - cross-r-base ==${{ r_base }}
+  host:
+  - r-base ==${{ r_base }}
+
+tests:
+- package_contents:
+    lib:
+    - R/library/${{ name }}/libs/${{ name }}.so
+
+about:
+  homepage: https://brio.r-lib.org
+  license: MIT
+  license_file: LICENSE
+  summary: Basic R Input Output

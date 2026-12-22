@@ -1,0 +1,41 @@
+context:
+  name: diffobj
+  version: 0.3.10
+
+package:
+  name: r-${{ name }}
+  version: ${{ version }}
+
+source:
+  url:
+  - https://cran.r-project.org/src/contrib/${{ name }}_${{ version }}.tar.gz
+  - https://cran.r-project.org/src/contrib/Archive/${{ name }}/${{ name }}_${{ version }}.tar.gz
+  sha256: 216927655cc63b44c4822b39838d3855a86a47a06e21c3136510fccac907ba81
+
+build:
+  number: 0
+  script: $R CMD INSTALL $R_ARGS .
+
+# EXPERIMENT (reticulate-shared): only here so that testthat can run
+# reticulate's own tests in wasm.
+requirements:
+  build:
+  - ${{ compiler('c') }}
+  - cross-r-base ==${{ r_base }}
+  - r-crayon
+  host:
+  - r-base ==${{ r_base }}
+  - r-crayon
+  run:
+  - r-crayon
+
+tests:
+- package_contents:
+    lib:
+    - R/library/${{ name }}/libs/${{ name }}.so
+
+about:
+  homepage: https://github.com/brodieG/diffobj
+  license: GPL-2.0-or-later
+  license_file: ${{ PREFIX }}/lib/R/share/licenses/GPL-2
+  summary: Diffs for R Objects

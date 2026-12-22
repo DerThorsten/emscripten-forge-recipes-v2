@@ -1,0 +1,153 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: DerThorsten <derthorstenbeier@gmail.com>
+Date: Tue, 22 Dec 2026 22:21:18 +0100
+Subject: [PATCH 2/3] Emscripten: a clear error from what creates, changes or
+ selects a Python environment
+
+Nothing was removed. One check each in check_forbidden_install() (py_install, virtualenv_create, virtualenv_install, conda_create, conda_install, install_python, install_miniconda), conda_binary() (every conda_* function), uv_binary() (uv_run_tool, py_require's environments), py_list_packages(), and use_python(), use_python_version(), use_virtualenv(), use_condaenv(), use_miniconda() (these do nothing when the request is optional, as in a package's .onLoad).
+---
+ R/conda.R                   |  2 ++
+ R/emscripten-environments.R | 23 +++++++++++++++++++++++
+ R/install.R                 |  1 +
+ R/package.R                 |  2 ++
+ R/py_require.R              |  5 +++++
+ R/use_python.R              | 14 ++++++++++++++
+ 6 files changed, 47 insertions(+)
+ create mode 100644 R/emscripten-environments.R
+
+diff --git a/R/conda.R b/R/conda.R
+index c72b785..0ca744a 100644
+--- a/R/conda.R
++++ b/R/conda.R
+@@ -530,6 +530,8 @@ conda_install <- function(envname = NULL,
+ #' @export
+ conda_binary <- function(conda = "auto") {
+ 
++  stop_if_emscripten("conda")
++
+   # automatic lookup if requested
+   if (identical(conda, "auto") || isTRUE(is.na(conda))) {
+     conda <- find_conda()
+diff --git a/R/emscripten-environments.R b/R/emscripten-environments.R
+new file mode 100644
+index 0000000..7079b9f
+--- /dev/null
++++ b/R/emscripten-environments.R
+@@ -0,0 +1,23 @@
++
++# Emscripten: nothing can create, change or select a Python environment (see
++# emscripten.R). These give a clear error where the tools would be looked for,
++# instead of "Unable to find conda binary. Is Anaconda installed?" or an
++# attempt to download uv.
++
++stop_if_emscripten <- function(what) {
++  if (is_emscripten())
++    stop(what, " is not available on Emscripten: no process can be started there. ",
++         "Python is the one of the environment R runs in; install Python ",
++         "packages with that environment's package manager.",
++         call. = FALSE)
++}
++
++# For use_python() and its relatives: TRUE if there is nothing to do because
++# this is Emscripten (an error if the request is not optional).
++use_python_emscripten <- function(what, required) {
++  if (!is_emscripten())
++    return(FALSE)
++  if (isTRUE(required %||% use_python_required()))
++    stop_if_emscripten(what)
++  TRUE
++}
+diff --git a/R/install.R b/R/install.R
+index bc467c2..4a31ffe 100644
+--- a/R/install.R
++++ b/R/install.R
+@@ -251,6 +251,7 @@ py_list_packages <- function(envname = NULL,
+                              type = c("auto", "virtualenv", "conda"),
+                              python = NULL)
+ {
++  stop_if_emscripten("py_list_packages()")
+   type <- match.arg(type)
+   python <- python %||% py_resolve(envname, type)
+ 
+diff --git a/R/package.R b/R/package.R
+index 9954b15..683b310 100644
+--- a/R/package.R
++++ b/R/package.R
+@@ -457,6 +457,8 @@ check_forbidden_initialization <- function() {
+ 
+ check_forbidden_install <- function(label) {
+ 
++  stop_if_emscripten(paste("Installing", label))
++
+   # escape hatch for users who know, or claim to know, what they're doing
+   envvar <- Sys.getenv("_RETICULATE_I_KNOW_WHAT_IM_DOING_", unset = NA)
+   if (identical(tolower(envvar), "true"))
+diff --git a/R/py_require.R b/R/py_require.R
+index 86a7f1a..28e8393 100644
+--- a/R/py_require.R
++++ b/R/py_require.R
+@@ -575,6 +575,11 @@ py_reqs_get <- function(x = NULL) {
+ # uv ---------------------------------------------------------------------------
+ 
+ uv_binary <- function(bootstrap_install = TRUE) {
++  if (is_emscripten()) {
++    if (!bootstrap_install)
++      return(NULL)
++    stop_if_emscripten("uv")
++  }
+   min_uv_version <- numeric_version("0.6.3")
+   is_usable_uv <- function(uv) {
+     if (is.null(uv) || is.na(uv) || uv == "" || !file.exists(uv)) {
+diff --git a/R/use_python.R b/R/use_python.R
+index d00bbad..9a53775 100644
+--- a/R/use_python.R
++++ b/R/use_python.R
+@@ -79,6 +79,9 @@
+ #' @export
+ use_python <- function(python, required = NULL) {
+ 
++  if (use_python_emscripten("use_python()", required))
++    return(invisible(NULL))
++
+   required <- required %||% use_python_required()
+   if (required && !file_test("-f", python) && !file_test("-d", python))
+     stop("Specified version of python '", python, "' does not exist.")
+@@ -150,6 +153,8 @@ use_python <- function(python, required = NULL) {
+ #' @rdname use_python
+ #' @export
+ use_python_version <- function(version, required = NULL) {
++  if (use_python_emscripten("use_python_version()", required))
++    return(invisible(NULL))
+   required <- required %||% use_python_required()
+   path <- pyenv_python(version)
+   use_python(path, required = required)
+@@ -159,6 +164,9 @@ use_python_version <- function(version, required = NULL) {
+ #' @export
+ use_virtualenv <- function(virtualenv = NULL, required = NULL) {
+ 
++  if (use_python_emscripten("use_virtualenv()", required))
++    return(invisible(NULL))
++
+   required <- required %||% use_python_required()
+ 
+   # resolve path to virtualenv
+@@ -179,6 +187,9 @@ use_virtualenv <- function(virtualenv = NULL, required = NULL) {
+ #' @export
+ use_condaenv <- function(condaenv = NULL, conda = "auto", required = NULL) {
+ 
++  if (use_python_emscripten("use_condaenv()", required))
++    return(invisible(NULL))
++
+   required <- required %||% use_python_required()
+ 
+   if (grepl("[/\\]", condaenv) &&
+@@ -253,6 +264,9 @@ use_condaenv <- function(condaenv = NULL, conda = "auto", required = NULL) {
+ #' @export
+ use_miniconda <- function(condaenv = NULL, required = NULL) {
+ 
++  if (use_python_emscripten("use_miniconda()", required))
++    return(invisible(NULL))
++
+   required <- required %||% use_python_required()
+ 
+   # check that Miniconda is installed
