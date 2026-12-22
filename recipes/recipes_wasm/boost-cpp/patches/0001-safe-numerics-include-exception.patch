@@ -1,0 +1,15 @@
+checked_result_operations.hpp calls std::terminate without including
+<exception>. Older libc++ pulled it in through other headers; the libc++ of
+emscripten 7 no longer does ("no member named 'terminate' in namespace 'std'").
+Upstream has the same line on boostorg/safe_numerics develop: drop this
+patch with the first boost release that contains it.
+
+--- a/libs/safe_numerics/include/boost/safe_numerics/checked_result_operations.hpp
++++ b/libs/safe_numerics/include/boost/safe_numerics/checked_result_operations.hpp
+@@ -20,5 +20,6 @@
+ // integer type is an "extended" integer.
+
+ #include <cassert>
++#include <exception> // std::terminate
+
+ #include <boost/logic/tribool.hpp>

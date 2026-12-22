@@ -657,6 +657,21 @@ not listed.
   dropped the `.a`, so numba failed at its first compile (`wasm-ld: cannot
   open .../libclang_rt.builtins.a`). wasm-ld reads them by content.
 
+- **boost-cpp** (build 2): patch `safe_numerics/checked_result_operations.hpp`
+  to include `<exception>`. It calls `std::terminate`, which the libc++ of
+  emscripten 7 no longer brings in through other headers, so every user of
+  the header (and the recipe's own test) failed to compile. Upstream has the
+  same fix on `develop`; drop the patch with the boost release that has it.
+  The tests also get `cmake` in their requirements (and the generator
+  `scripts/gen_boost_deps.py` writes it): they used whatever cmake was on the
+  machine.
+
+- **gap** (build 2): the threads flavor is built with `-pthread`. `build.sh`
+  unset `EMCC_CFLAGS` (which holds `-pthread` of `emscripten-mt`) and removed
+  GAP's own pthread flags, so the threads package had no threaded code
+  (generic-testing: "pinned to pthreads_* but no library was compiled with
+  -pthread"). Both now only happen in the no-threads flavor.
+
 ## Known, not fixed yet
 
 - xeus-cpp with threads needs a patch in the **clang** recipe
