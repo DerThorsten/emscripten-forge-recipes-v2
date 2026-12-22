@@ -651,6 +651,12 @@ not listed.
   build tool there; without a version it is a variant and the package
   would be built once per Python.
 
+- **llvmlite** (build 3): the linker inputs of `WasmExecutionEngine` are
+  shipped as `clang_rt.builtins.wasmlib` and `crtbegin-mt.wasmobj` (were
+  `libclang_rt.builtins.a`, `crtbegin-mt.o`). The notebook.link build
+  dropped the `.a`, so numba failed at its first compile (`wasm-ld: cannot
+  open .../libclang_rt.builtins.a`). wasm-ld reads them by content.
+
 ## Known, not fixed yet
 
 - xeus-cpp with threads needs a patch in the **clang** recipe

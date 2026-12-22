@@ -21,7 +21,7 @@ source:
   - patches/0006-fix-jump-threading-module-argtypes.patch
 
 build:
-  number: 2
+  number: 3
 
 requirements:
   build:
@@ -48,6 +48,15 @@ requirements:
   - graphviz-python 15.*
 
 tests:
+# the linker inputs of WasmExecutionEngine are not named *.a / *.o (packing
+# tools for the browser drop those)
+- package_contents:
+    files:
+      exists:
+      - lib/python*/site-packages/llvmlite/binding/clang_rt.builtins.wasmlib
+      not_exists:
+      - lib/python*/site-packages/llvmlite/binding/*.a
+      - lib/python*/site-packages/llvmlite/binding/*.o
 - script: pytester
   files:
     recipe:
