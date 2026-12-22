@@ -3,7 +3,7 @@ new file mode 100644
 index 00000000..307efef5
 --- /dev/null
 +++ b/llvmlite/binding/wasmengine.py
-@@ -0,0 +1,700 @@
+@@ -0,0 +1,701 @@
 +"""
 +WASM Execution Engine for llvmlite.
 +
@@ -45,17 +45,18 @@ index 00000000..307efef5
 +_THREADS = bool(getattr(getattr(sys, '_emscripten_info', None), 'pthreads', False))
 +# What a module loaded into such a Python needs: shared memory, and
 +# emscripten's start-up code for thread-local storage (crtbegin-mt.o, copied
-+# next to this file by the build), which every thread calls.
++# next to this file by the build as crtbegin-mt.wasmobj), which every thread calls.
 +_THREAD_LINK_ARGS = [
 +    '--shared-memory', '--no-check-features',
 +    '--export=_emscripten_tls_init', '--export=_emscripten_tls_free',
-+    os.path.join(os.path.dirname(os.path.abspath(__file__)), 'crtbegin-mt.o'),
++    os.path.join(os.path.dirname(os.path.abspath(__file__)), 'crtbegin-mt.wasmobj'),
 +] if _THREADS else []
 +# compiler-rt builtins (__multi3 and others for i128 arithmetic, which numba
 +# emits on wasm64); the main module does not export them. Copied next to this
 +# file by the build, as emcc links it into a side module; the linker takes
-+# only what is used.
-+_BUILTINS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'libclang_rt.builtins.a')
++# only what is used. Not named *.a / *.o: tools that pack an environment for
++# the browser drop those; wasm-ld goes by the content, not the name.
++_BUILTINS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'clang_rt.builtins.wasmlib')
 +
 +
 +def _wasm_arch():
