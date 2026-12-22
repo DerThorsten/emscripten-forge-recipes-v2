@@ -640,6 +640,16 @@ not listed.
   number 2 (1 failed its own test locally; point in polygon is tested too).
 - **hypothesis** (not ported): its 6.170 releases build with maturin (Rust
   extension); left for the Rust batch.
+- **gdcm**: two staging builds instead of one. `gdcm-cpp` (C++ only, no
+  python or swig, `GDCM_WRAP_PYTHON=OFF`) gives `gdcm-static`; `gdcm-python`
+  (the same sources with the python module) gives `python-gdcm`. With one
+  staging that had python in host, `gdcm-static` was built once per Python
+  (py314/py315 in its build string) with the same content, which
+  `emforge verify` refuses. `python` added to host (the port fix).
+- **cpuinfo, lie, gap, singular, polymake, ...** (ported with `port try`):
+  `python` in build becomes `python >=3.12` (port fix): Python is only a
+  build tool there; without a version it is a variant and the package
+  would be built once per Python.
 
 ## Known, not fixed yet
 
