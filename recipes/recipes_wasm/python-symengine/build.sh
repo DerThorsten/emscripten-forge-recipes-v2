@@ -1,0 +1,7 @@
+#!/bin/bash
+
+export BOOST_ROOT="$PREFIX"
+export CMAKE_ARGS="${CMAKE_ARGS} -DBoost_NO_SYSTEM_PATHS=ON -DCMAKE_CXX_STANDARD=17"
+export SKBUILD_INSTALL_STRIP=false
+
+${PYTHON} -m pip install . ${PIP_ARGS}
