@@ -1,6 +1,6 @@
 name: Port recipes
 
-# Every 3 hours: port the easiest old recipes (emscripten-forge/recipes, branch
+# Every hour: port the easiest old recipes (emscripten-forge/recipes, branch
 # emscripten-6x) unchanged, build and test them, upload the ones that passed
 # (built, every package has tests of its own and they ran) and push them to
 # main. Also started by hand (Actions > Port recipes > Run workflow).
@@ -64,7 +64,7 @@ jobs:
         run: pixi run emforge build $RECIPES --missing --platform ${{ matrix.platform }} --keep-going --extra=--skip-existing=all --upload all --attestation
 
   port:
-    if: github.event.schedule == '0 */3 * * *' || inputs.mode == 'port'
+    if: github.event.schedule == '0 * * * *' || inputs.mode == 'port'
     strategy:
       fail-fast: false
       matrix:
