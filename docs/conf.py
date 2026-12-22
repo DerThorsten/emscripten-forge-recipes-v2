@@ -114,31 +114,20 @@ html_favicon = "assets/icon.svg"
 
 def _write_status_page():
     """docs/development/status.md (not in git), from the JSON the website
-    workflow writes into docs/_status: `emforge status` (status.json) and
+    workflow writes into docs/_status: `emforge list` (list.json) and
     `emforge port status --easy` (port.json). Without them: a note."""
     docs = Path(__file__).parent
     data = docs / "_status"
     lines = ["# Status", ""]
-    if not ((data / "status.json").is_file() and (data / "port.json").is_file()):
-        lines.append("Written by the daily website build on CI (`emforge status`, "
+    if not (data / "port.json").is_file():
+        lines.append("Written by the daily website build on CI (`emforge list`, "
                      "`emforge port status --easy`); not in a local build.")
     else:
-        status = json.loads((data / "status.json").read_text())
         port = json.loads((data / "port.json").read_text())
         date = (data / "date.txt").read_text().strip() if (data / "date.txt").is_file() else "?"
-        # wasm packages only: how many of what the recipes produce are on the channel
-        packages = [p for p in status["packages"] if p["platform"].startswith("emscripten-")]
-        have = sum(p["on_channel"] for p in packages)
-        files = sorted(f"{p['platform']}/{p['name']}-{p['version']}-{p['build_string']}.conda" for p in packages)
         lines += [f'<p id="status-asof">As of {date} (rebuilt daily).</p>', "",
                   '<p id="live"><progress id="live-bar" value="0" max="1"></progress> '
-                  '<span id="live-text">Updating from the channel and main …</span></p>', "",
-                  "## Packages", "",
-                  f'<progress id="pkg-bar" value="{have}" max="{len(packages)}" style="width: 100%"></progress>', "",
-                  f'<p><b id="pkg-text">{have} of {len(packages)} wasm package files on '
-                  f'{status["channel"]} ({100 * have // len(packages)} %)</b>: of all the builds '
-                  "the recipes on main make. Builds the recipes do not make (yet) are not counted "
-                  "here; they are the gaps below.</p>"]
+                  '<span id="live-text">Updating from main …</span></p>']
         if (data / "list.json").is_file():
             lines += _gaps(json.loads((data / "list.json").read_text()), docs.parent)
         easy = port["easy"]
@@ -156,8 +145,7 @@ def _write_status_page():
             shown = ", ".join(waits[:6]) + (f", … ({len(waits)})" if len(waits) > 6 else "")
             lines.append(f"| `{r['recipe']}` | {'yes' if r['ready'] else ''} | "
                          f"{'yes' if r['own_tests'] else ''} | {shown} |")
-        lines += ["", _LIVE.replace("FILES", json.dumps(files)).replace("CHANNEL", json.dumps(status["channel"]))
-                  .replace("TOTAL", str(total))]
+        lines += ["", _LIVE.replace("TOTAL", str(total))]
         if port["changed"]:
             lines += ["", "### Ported, but changed in the old repo since (`emforge port update`)", ""]
             lines += [f"- `{d}`" for d in port["changed"]]
@@ -165,30 +153,16 @@ def _write_status_page():
 
 
 # Run in the browser: the numbers above are from the daily build; this
-# updates them from the channel's index and ported.json on main, as they are
-# now. If a fetch fails, the daily numbers stay.
+# updates the porting numbers from ported.json on main, as it is now. If the
+# fetch fails, the daily numbers stay.
 _LIVE = """<script>
 (async () => {
-  const files = FILES, channel = CHANNEL, total = TOTAL;
+  const total = TOTAL;
   const repo = "https://raw.githubusercontent.com/DerThorsten/emscripten-forge-recipes-v2/main/";
   const pct = (a, b) => Math.floor(100 * a / b);
-  const platforms = [...new Set(files.map(f => f.split("/")[0]))];
   const bar = document.getElementById("live-bar"), text = document.getElementById("live-text");
-  bar.max = platforms.length + 1;
-  const step = what => { text.textContent = `Updating: ${what} …`; };
+  bar.removeAttribute("value");  // (moving until done)
   try {
-    const have = new Set();
-    for (const platform of platforms) {
-      step(`reading the channel's index for ${platform}`);
-      const index = await (await fetch(`${channel}/${platform}/repodata.json`)).json();
-      for (const name in index["packages.conda"] || {}) have.add(`${platform}/${name}`);
-      bar.value += 1;
-    }
-    step("reading ported.json on main");
-    const n = files.filter(f => have.has(f)).length;
-    document.getElementById("pkg-bar").value = n;
-    document.getElementById("pkg-text").textContent =
-      `${n} of ${files.length} wasm package files on ${channel} (${pct(n, files.length)} %)`;
     const ported = await (await fetch(repo + "ported.json", {cache: "no-store"})).json();
     const p = Object.keys(ported).length;
     document.getElementById("port-bar").value = p;
@@ -199,7 +173,7 @@ _LIVE = """<script>
       if (sources.has(code.textContent)) code.closest("tr").remove();
     document.getElementById("live").remove();
     document.getElementById("status-asof").textContent +=
-      ` Numbers updated just now from the channel and from main (${new Date().toLocaleString()}).`;
+      ` Porting numbers updated just now from main (${new Date().toLocaleString()}).`;
   } catch (e) {
     console.warn("status: live update failed, showing the daily numbers", e);
     bar.remove();
@@ -239,7 +213,7 @@ def _gaps(outputs: list[dict], repo: Path) -> list[str]:
         if gaps:
             folder = Path(found[0]["recipe_dir"]).relative_to(repo / "recipes")
             rows.append(f"| {name} | {', '.join(gaps)} | `{folder}` |")
-    lines = ["", f"### Gaps ({len(rows)})", "",
+    lines = ["", f"## Gaps ({len(rows)})", "",
              "Builds no recipe makes: a package is there, but its recipe skips a platform, "
              "the threads flavor or a Python. Header-only and pure-Python packages fit both "
              "threads flavors with one build and are not listed.", ""]

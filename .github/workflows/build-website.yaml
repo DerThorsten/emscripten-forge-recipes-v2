@@ -3,8 +3,8 @@ name: Build website
 # Builds the website in docs/ (the content of emscripten-forge.org). A push to
 # main and the daily run also publish it to the GitHub Pages of this repo, as
 # a preview: emscripten-forge.org itself is still built from the old repo.
-# Before the build, emforge writes what the channel is missing and what of the
-# old repo is not ported yet into docs/_status; docs/conf.py turns that into
+# Before the build, emforge writes the rendered recipes (for the gaps) and what
+# of the old repo is not ported yet into docs/_status; docs/conf.py turns that into
 # the page development/status (rebuilt daily, as packages and ports land).
 
 on:
@@ -44,7 +44,6 @@ jobs:
         run: |
           mkdir -p docs/_status
           date -u +%Y-%m-%d > docs/_status/date.txt
-          pixi run emforge status --json > docs/_status/status.json
           pixi run emforge list --json > docs/_status/list.json
           pixi run emforge port status --easy --json --config emforge.port-ci.toml > docs/_status/port.json
       - run: pixi run -e docs docs
