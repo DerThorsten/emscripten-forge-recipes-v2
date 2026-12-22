@@ -89,11 +89,23 @@ renderer.on("clickStage", () => show(null));
 document.getElementById("graph-search").addEventListener("change", e => show(e.target.value));
 
 // the layout: ForceAtlas2 in a web worker; positions arrive while it runs
-const layout = new FA2Layout(graph, { settings: { ...forceAtlas2.inferSettings(graph), barnesHutOptimize: graph.order > 500 } });
+// (slowDown: smaller steps, the nodes do not jitter)
+const layout = new FA2Layout(graph, { settings: { ...forceAtlas2.inferSettings(graph), barnesHutOptimize: graph.order > 500, slowDown: 10 } });
+// sigma fits the view to the graph on every frame, so the view shakes while
+// the layout runs: after a few seconds the view keeps that extent
+setTimeout(() => {
+  let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
+  graph.forEachNode((n, { x, y }) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+  const mx = (x1 - x0) * 0.1, my = (y1 - y0) * 0.1;
+  renderer.setCustomBBox({ x: [x0 - mx, x1 + mx], y: [y0 - my, y1 + my] });
+}, 3000);
 const button = document.getElementById("graph-layout");
-const stop = () => { layout.stop(); button.textContent = "continue layout"; progress.remove(); };
-button.addEventListener("click", () => layout.isRunning() ? stop() : (layout.start(), button.textContent = "pause layout"));
-layout.start();
+// while it runs only the big nodes have labels (sigma picks the labels that
+// fit anew every frame, so small ones would blink)
+const start = () => { layout.start(); button.textContent = "pause layout"; renderer.setSetting("labelRenderedSizeThreshold", 14); };
+const stop = () => { layout.stop(); button.textContent = "continue layout"; progress.remove(); renderer.setSetting("labelRenderedSizeThreshold", 8); };
+button.addEventListener("click", () => layout.isRunning() ? stop() : start());
+start();
 setTimeout(() => layout.isRunning() && stop(), 60000);  // (settled by then)
 show(null);
 </script>
