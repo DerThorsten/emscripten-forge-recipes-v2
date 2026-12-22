@@ -10,6 +10,22 @@ if [[ -n "${EM_FORGE_THREADS:-}" ]]; then
 fi
 BASEDIR="$(pwd)"
 
+# GASMAN finds live objects by scanning the C stack, but wasm keeps locals off
+# it. wasm32: Binaryen's --spill-pointers pass (at link time) writes every
+# pointer live across a call to the stack; then there are no registers to
+# scan, and emscripten_scan_registers (only there with Asyncify) is not
+# called. --profiling-funcs keeps the name section, where the pass finds the
+# stack pointer. A program that links libgap.a must link with the pass too.
+# wasm64: the pass aborts in Binaryen 7.0.5 ("unhandled pointerType"), so
+# Asyncify (which spills the locals in emscripten_scan_registers) stays there.
+if [[ "${target_platform}" == "emscripten-wasm32" ]]; then
+    sed -i.bak '/emscripten_scan_registers(ScanRange);/d' src/gasman.c
+    rm -f src/gasman.c.bak
+    GC_LDFLAGS="-sBINARYEN_EXTRA_PASSES=--spill-pointers --profiling-funcs"
+else
+    GC_LDFLAGS="-s ASYNCIFY=1 -sASYNCIFY_STACK_SIZE=16mb"
+fi
+
 if ! command -v emmake &> /dev/null; then
     echo Please install, and source, emscripten
     echo This script was tested with version 3.1.23
@@ -49,8 +65,7 @@ rm -f src/c_oper1.c src/c_type1.c src/ffdata.c src/ffdata.h
 #     them in to 'make'
 #
 # These options are:
-# -sASYNCIFY -- we don't care about ASYNC, but this forces the compiler to output
-# all variables onto the stack, which is required for GASMAN
+# GC_LDFLAGS -- so that GASMAN sees all pointers (see above)
 # Note we could use 'ALLOW_MEMORY_GROWTH', both we don't currently, we instead set
 # a big memory window.
 # -O2 : Some optimisation
@@ -70,7 +85,7 @@ if [[ ! -f GNUmakefile ]] || ! grep '/emcc' GNUmakefile > /dev/null; then
     emconfigure ./configure --prefix="${PREFIX}" --host="${HOST}" ABI=${GAP_ABI} \
     --with-gmp=${PREFIX} \
     --with-zlib=${PREFIX} \
-    LDFLAGS="-s ASYNCIFY=1 -O2"
+    LDFLAGS="${GC_LDFLAGS} -O2"
 fi;
 
 # GAP unconditionally compiles/links with -pthread (only HPC-GAP uses threads).
@@ -106,7 +121,19 @@ cp native-build/build/c_*.c native-build/build/ffdata.* src/
 # The EXEEXT is usually for windows, but here it lets us set GAP's extension,
 # so emcc emits gap.js + gap.wasm (the html page comes from gap-web-assets;
 # emitting gap.html would run emcc's html minifier, which is broken in emsdk 6x).
-emmake make -j${CPU_COUNT} LDFLAGS="-lidbfs.js -lworkerfs.js -s ASYNCIFY=1 -sASYNCIFY_STACK_SIZE=16mb -sTOTAL_STACK=32mb -sINITIAL_MEMORY=2048mb -O2" EXEEXT=".js"
+LINK_FLAGS="-lidbfs.js -lworkerfs.js ${GC_LDFLAGS} -sTOTAL_STACK=32mb -sINITIAL_MEMORY=2048mb -O2"
+
+# The GC test: objects held only in C locals of the kernel must survive
+# forced collections (gc_test.g). Run with a gap.js linked for node (it reads
+# GAP's library from the source tree), then linked again for the package.
+# -s 512m: without it GAP on wasm64 asks for more memory at the start than
+# there is and aborts (OOM); whoever starts gap.js on wasm64 needs it too.
+emmake make -j${CPU_COUNT} LDFLAGS="${LINK_FLAGS} -sNODERAWFS=1" EXEEXT=".js"
+node gap.js -l "${SRC_DIR}" -A -q -s 512m "${RECIPE_DIR}/gc_test.g" < /dev/null | tee gc_test.log
+grep -q "GCTEST PASSED" gc_test.log
+rm -f gap.js gap.wasm gc_test.log
+
+emmake make -j${CPU_COUNT} LDFLAGS="${LINK_FLAGS}" EXEEXT=".js"
 emmake make install-bin install-gaproot install-sysinfo install-headers install-libgap
 
 mkdir -p "${PREFIX}/bin/gapwasm"

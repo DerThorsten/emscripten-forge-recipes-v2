@@ -12,7 +12,7 @@ source:
   target_directory: web
 
 build:
-  number: 2
+  number: 3
   script: build.sh
 
 requirements:
@@ -22,6 +22,7 @@ requirements:
   - libtool
   - make
   - python >=3.12
+  - nodejs  # (gc_test.g runs in the build)
   - ${{ compiler('c') }}
   - ${{ compiler('cxx') }}
   host:
