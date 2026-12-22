@@ -215,6 +215,10 @@
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/cobs-python"
   },
+  "recipes/recipes_wasm/cockle_fs": {
+    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "source": "recipes/recipes_wasm/cockle_fs"
+  },
   "recipes/recipes_wasm/cohomcalg": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/cohomcalg"
