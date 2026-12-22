@@ -1331,6 +1331,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/r-foptions"
   },
+  "recipes/recipes_wasm/r-forecast": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/r-forecast"
+  },
   "recipes/recipes_wasm/r-fracdiff": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/r-fracdiff"
@@ -1374,6 +1378,10 @@
   "recipes/recipes_wasm/r-gtools": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/r-gtools"
+  },
+  "recipes/recipes_wasm/r-haven": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/r-haven"
   },
   "recipes/recipes_wasm/r-hexbin": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
@@ -1507,6 +1515,10 @@
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/r-pspline"
   },
+  "recipes/recipes_wasm/r-purrr": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/r-purrr"
+  },
   "recipes/recipes_wasm/r-quadprog": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/r-quadprog"
@@ -1591,6 +1603,10 @@
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/r-scip"
   },
+  "recipes/recipes_wasm/r-sirus": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/r-sirus"
+  },
   "recipes/recipes_wasm/r-slhd": {
     "commit": "4d6047ed2b62140ed379e24146a2eedf9605909e",
     "source": "recipes/recipes_wasm/r-slhd"
@@ -1642,6 +1658,10 @@
   "recipes/recipes_wasm/r-systemfonts": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/r-systemfonts"
+  },
+  "recipes/recipes_wasm/r-tibble": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/r-tibble"
   },
   "recipes/recipes_wasm/r-timechange": {
     "commit": "4d6047ed2b62140ed379e24146a2eedf9605909e",
