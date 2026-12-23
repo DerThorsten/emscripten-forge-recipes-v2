@@ -1,0 +1,28 @@
+From 2340d98e18f97730008d50170677f8dbaf19e642 Mon Sep 17 00:00:00 2001
+From: Thorsten Beier <derthorstenbeier@gmail.com>
+Date: Wed, 23 Dec 2026 11:14:18 +0100
+Subject: [PATCH] Weak instead of common linkage for wasm
+
+LLVM's wasm object writer cannot write common symbols ("common symbols are not yet implemented for Wasm"), so a COMMON block without initial values did not compile. Such a global becomes a weak definition: the linker merges the definitions of all files, and a strong definition (BLOCK DATA) wins.
+---
+ flang/lib/Optimizer/CodeGen/CodeGen.cpp | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/flang/lib/Optimizer/CodeGen/CodeGen.cpp b/flang/lib/Optimizer/CodeGen/CodeGen.cpp
+index 57a6534..dcec2a9 100644
+--- a/flang/lib/Optimizer/CodeGen/CodeGen.cpp
++++ b/flang/lib/Optimizer/CodeGen/CodeGen.cpp
+@@ -3607,6 +3607,13 @@ struct GlobalOpConversion : public fir::FIROpConversion<fir::GlobalOp> {
+     mlir::Attribute initAttr = global.getInitVal().value_or(mlir::Attribute());
+     assert(attributeTypeIsCompatible(global.getContext(), initAttr, tyAttr));
+     auto linkage = convertLinkage(global.getLinkName());
++    // LLVM cannot write common symbols into a wasm object file ("common
++    // symbols are not yet implemented for Wasm"). A weak definition is merged
++    // by the linker as well, and a strong one (BLOCK DATA) still wins.
++    if (linkage == mlir::LLVM::Linkage::Common &&
++        fir::getTargetTriple(global->getParentOfType<mlir::ModuleOp>())
++            .isWasm())
++      linkage = mlir::LLVM::Linkage::Weak;
+     auto isConst = global.getConstant().has_value();
+     mlir::SymbolRefAttr comdat;
+     llvm::ArrayRef<mlir::NamedAttribute> attrs;

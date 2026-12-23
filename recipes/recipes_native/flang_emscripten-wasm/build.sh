@@ -46,8 +46,10 @@ cmake --install .
 
 # Copy the [de]activate scripts to $PREFIX/etc/conda/[de]activate.d.
 # This will allow them to be run on environment activation.
+# zz: runs after the compiler's activation (activate_z-emscripten-mt.sh sets
+# EM_FORGE_THREADS, which activate.sh reads)
 for TASK in "activate" "deactivate"
 do
     mkdir -p "${PREFIX}/etc/conda/${TASK}.d"
-    envsubst '${WASM_TARGET}' < "${RECIPE_DIR}/${TASK}.sh" > "${PREFIX}/etc/conda/${TASK}.d/${TASK}_${PKG_NAME}.sh"
+    envsubst '${WASM_TARGET}' < "${RECIPE_DIR}/${TASK}.sh" > "${PREFIX}/etc/conda/${TASK}.d/${TASK}_zz-${PKG_NAME}.sh"
 done
