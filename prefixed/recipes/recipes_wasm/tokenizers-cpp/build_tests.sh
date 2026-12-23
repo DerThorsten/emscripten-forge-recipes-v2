@@ -37,7 +37,7 @@ cd ../..
 mkdir -p build_tests
 cd build_tests
 
-emcmake cmake ../tests \
+emcmake cmake ${CMAKE_ARGS} ../tests \
     -G Ninja \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_PREFIX_PATH="${PREFIX}" \
