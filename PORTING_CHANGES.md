@@ -773,6 +773,28 @@ per recipe: what was wrong, what the fix is.
   rpds-py (`${{ compiler("c") }}`, `python` in build and host, `pip`,
   `${PIP_ARGS}`, `PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1`, no
   `MATURIN_PYTHON_SYSCONFIGDATA_DIR` / `PYO3_CROSS_LIB_DIR`).
+- **Fortran-only static libraries** (lapack, slicot, arpack): in the threads
+  flavor nothing in them was compiled for threads, because `-pthread` reaches
+  emcc (`EMCC_CFLAGS`) but not flang (generic-testing: "pinned to pthreads_*
+  but no library was compiled with -pthread"). `build.sh` adds
+  `-Xflang -target-feature -Xflang +atomics` (and `+bulk-memory`) to `FFLAGS`
+  when `EM_FORGE_THREADS` is set. Belongs in the activation of the compiler
+  packages (`FFLAGS` of the threads flavor); then these lines can go.
+- **lapack** (`libblas-static`, `libcblas-static`, `liblapack-static`): the
+  flang flags above. New test: a C program solves a system with `dgesv` and
+  checks it with `dgemv` and `ddot`, in node.
+- **slicot**: the flang flags above.
+- **arpack**: `compiler('fortran')` instead of `llvm-toolchain_<platform>`
+  (not on our channel). Its COMMON blocks (debug, timing) are compiled
+  through `flang-weak-common`, a copy of the wrapper of cross-r-base (LLVM
+  cannot write common symbols into a wasm object; goes away with the fix in
+  flang). The flang flags above; cmake gets `${CMAKE_ARGS}`. `test.sh` (it
+  only set the other toolchain up) is replaced by a C program that computes
+  eigenvalues through arpack's C interface, in node.
+- **petsc**: `python >=3.12` in build of `petsc-static` (only a build tool
+  there; `petsc-static` was built once per Python, which `emforge verify`
+  refuses). The automatic port fix does not see it because the recipe also
+  has `petsc4py`.
 
 ## Known, not fixed yet
 
