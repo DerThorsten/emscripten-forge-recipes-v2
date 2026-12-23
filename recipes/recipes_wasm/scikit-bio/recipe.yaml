@@ -44,6 +44,8 @@ requirements:
   - cython
   run:
   - python
+  # `import skbio` imports sqlite3 (skbio.metadata)
+  - python-sqlite3
   - requests >=2.20.0
   - decorator >=3.4.2
   - natsort >=4.0.3

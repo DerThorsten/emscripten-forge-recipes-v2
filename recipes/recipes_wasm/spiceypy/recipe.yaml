@@ -25,6 +25,7 @@ requirements:
   build:
   - ${{ compiler('c') }}
   - cross-python_${{ target_platform }}
+  - python
   - pip
   - cmake
   - ninja
@@ -36,6 +37,7 @@ requirements:
   - python-dev
   - numpy >=2.0,<3
   run:
+  - python
   - numpy >=1.23.5,<3
 
 tests:
@@ -48,6 +50,10 @@ tests:
     - pytester
     run:
     - pytester-run
+- script: generic-testing
+  requirements:
+    build:
+    - generic-testing
 
 about:
   homepage: https://github.com/AndrewAnnex/SpiceyPy

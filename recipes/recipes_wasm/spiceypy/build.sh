@@ -10,4 +10,7 @@ toolchain_path="${emscripten_root}/cmake/Modules/Platform/Emscripten.cmake"
 export CMAKE_BUILD_PARALLEL_LEVEL="${CPU_COUNT}"
 export CMAKE_ARGS="${CMAKE_ARGS} -DCMAKE_TOOLCHAIN_FILE=${toolchain_path}"
 
-${PYTHON} -m pip install . --no-deps -vv -Cinstall.strip=false
+# scikit-build-core gives cmake 5 seconds to answer; its first start can take longer
+cmake --version
+
+${PYTHON} -m pip install . ${PIP_ARGS} --no-build-isolation -Cinstall.strip=false

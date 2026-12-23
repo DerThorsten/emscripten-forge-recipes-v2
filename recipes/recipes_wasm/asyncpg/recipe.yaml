@@ -33,6 +33,8 @@ requirements:
   - setuptools
   run:
   - python
+  # `import asyncpg` imports ssl
+  - python-ssl
 
 tests:
 - script: pytester

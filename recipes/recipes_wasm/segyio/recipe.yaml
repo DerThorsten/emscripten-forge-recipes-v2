@@ -29,6 +29,7 @@ requirements:
   - ${{ compiler("c") }}
   - cross-python_${{ target_platform }}
   - cmake
+  - make
   - python
   - pip
   - setuptools_scm

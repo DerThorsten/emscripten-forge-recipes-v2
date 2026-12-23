@@ -5,7 +5,9 @@ export CMAKE_GENERATOR="Unix Makefiles"
 # Must match the flags libtorch was built with (exception handling, SIMD, longjmp).
 wasm_flags="-fPIC -fwasm-exceptions -msimd128 -mno-tail-call -sSUPPORT_LONGJMP=wasm"
 export CFLAGS="${CFLAGS:-} ${wasm_flags}"
-export CXXFLAGS="${CXXFLAGS:-} ${wasm_flags}"
+# -include ctime: torch/csrc/stable/macros.h (libtorch) uses std::time_t,
+# std::time and std::localtime without including <ctime>
+export CXXFLAGS="${CXXFLAGS:-} ${wasm_flags} -include ctime"
 export LDFLAGS="${LDFLAGS:-} -O2 ${wasm_flags} -Wl,-rpath,\$ORIGIN -Wl,-rpath,/lib"
 
 # --- extension libraries (_C_stable.so, image_stable.so) ---

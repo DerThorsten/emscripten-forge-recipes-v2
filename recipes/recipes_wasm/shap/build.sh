@@ -11,4 +11,10 @@ CMAKE_ARGS="${CMAKE_ARGS} -DPython_INCLUDE_DIR=${PREFIX}/include/python${PY_VER}
 CMAKE_ARGS="${CMAKE_ARGS} -DPython_LIBRARY=${PREFIX}/lib/libpython${PY_VER}.a"
 export CMAKE_ARGS
 
+# shap/cutils/kernel_explainer_utils.h uses std::fill without <algorithm>
+export CXXFLAGS="${CXXFLAGS} -include algorithm"
+
+# scikit-build-core gives cmake 5 seconds to answer; its first start can take longer
+cmake --version
+
 ${PYTHON} -m pip install . --prefix="$PREFIX" --no-deps --no-build-isolation -vv

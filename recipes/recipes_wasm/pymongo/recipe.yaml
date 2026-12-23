@@ -37,6 +37,8 @@ requirements:
   - python-dev
   run:
   - python
+  # `import pymongo` imports ssl
+  - python-ssl
   - dnspython >=2.7.0,<3.0.0
 
 tests:

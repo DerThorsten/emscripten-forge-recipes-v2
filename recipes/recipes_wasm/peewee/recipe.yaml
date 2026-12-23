@@ -25,13 +25,16 @@ requirements:
   build:
   - ${{ compiler("c") }}
   - cross-python_${{ target_platform }}
+  - python
   - pip
   - cython
+  - setuptools
   host:
-  - python-dev >=3.7
+  - python
+  - python-dev
   - libsqlite-static
   run:
-  - python >=3.7
+  - python
   - cffi
 
 tests:
