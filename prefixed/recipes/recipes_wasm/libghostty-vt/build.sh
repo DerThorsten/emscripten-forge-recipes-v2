@@ -30,8 +30,7 @@ fi
     -Demit-docs=false -Demit-macos-app=false
 
 # Link with emcc so Python/CFFI can dlopen the library in the host runtime.
-read -r -a cflags <<< "${CFLAGS:-}"
-emcc "${cflags[@]}" -O2 -shared \
+emcc ${CFLAGS:-} -O2 -shared \
     -Wl,--whole-archive "$PREFIX/lib/libghostty-vt.a" -Wl,--no-whole-archive \
     -o "$PREFIX/lib/libghostty-vt.so"
 mkdir -p "$PREFIX/include/ghostty" "$PREFIX/lib/pkgconfig"
