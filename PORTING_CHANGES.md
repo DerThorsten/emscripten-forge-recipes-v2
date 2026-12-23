@@ -1151,6 +1151,11 @@ per recipe: what was wrong, what the fix is.
   compiled for each cell is built for shared memory too (`+atomics`,
   `+bulk-memory`, `wasm-ld --shared-memory`); loading it failed with
   "mismatch in shared state of memory" (109 of 112 test cases).
+- **octave-statistics**: two demo texts are not installed
+  (`demos/prob.BetaDistribution.a`, `demos/prob.GammaDistribution.a`: the
+  demos of the property `a`). generic-testing took them for static
+  libraries ("llvm-readobj: The file was not recognized as a valid object
+  file").
 
 ## Known, not fixed yet
 
