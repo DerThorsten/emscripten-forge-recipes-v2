@@ -1483,6 +1483,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/pyrsistent"
   },
+  "recipes/recipes_wasm/pyscipopt": {
+    "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
+    "source": "recipes/recipes_wasm/pyscipopt"
+  },
   "recipes/recipes_wasm/pysocks": {
     "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
     "source": "recipes/recipes_wasm/pysocks"
@@ -2490,6 +2494,10 @@
   "recipes/recipes_wasm/tokenizers": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/tokenizers"
+  },
+  "recipes/recipes_wasm/tokenizers-cpp": {
+    "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
+    "source": "recipes/recipes_wasm/tokenizers-cpp"
   },
   "recipes/recipes_wasm/topcom": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
