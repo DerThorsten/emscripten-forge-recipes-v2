@@ -147,6 +147,10 @@
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/bioconductor-rhtslib"
   },
+  "recipes/recipes_wasm/bioconductor-rsamtools": {
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "source": "recipes/recipes_wasm/bioconductor-rsamtools"
+  },
   "recipes/recipes_wasm/bioconductor-s4vectors": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/bioconductor-s4vectors"
@@ -370,6 +374,10 @@
   "recipes/recipes_wasm/ewah_bool_utils": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/ewah_bool_utils"
+  },
+  "recipes/recipes_wasm/executorch-cpp": {
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "source": "recipes/recipes_wasm/executorch-cpp"
   },
   "recipes/recipes_wasm/expat": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
@@ -603,6 +611,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/huggingface_hub"
   },
+  "recipes/recipes_wasm/iceberg-cpp": {
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "source": "recipes/recipes_wasm/iceberg-cpp"
+  },
   "recipes/recipes_wasm/icu": {
     "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
     "source": "recipes/recipes_wasm/icu"
@@ -722,6 +734,10 @@
   "recipes/recipes_wasm/less": {
     "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
     "source": "recipes/recipes_wasm/less"
+  },
+  "recipes/recipes_wasm/leveldb": {
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "source": "recipes/recipes_wasm/leveldb"
   },
   "recipes/recipes_wasm/lfortran": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
@@ -2363,6 +2379,10 @@
     "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
     "source": "recipes/recipes_wasm/xcanvas"
   },
+  "recipes/recipes_wasm/xerces-c": {
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "source": "recipes/recipes_wasm/xerces-c"
+  },
   "recipes/recipes_wasm/xeus": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/xeus"
@@ -2470,6 +2490,10 @@
   "recipes/recipes_wasm/yarl": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/yarl"
+  },
+  "recipes/recipes_wasm/zarr": {
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "source": "recipes/recipes_wasm/zarr"
   },
   "recipes/recipes_wasm/zengl": {
     "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
