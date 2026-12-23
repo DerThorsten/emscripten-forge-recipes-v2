@@ -111,6 +111,10 @@
     "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
     "source": "recipes/recipes_wasm/arpack"
   },
+  "recipes/recipes_wasm/arrow": {
+    "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
+    "source": "recipes/recipes_wasm/arrow"
+  },
   "recipes/recipes_wasm/asyncpg": {
     "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
     "source": "recipes/recipes_wasm/asyncpg"
