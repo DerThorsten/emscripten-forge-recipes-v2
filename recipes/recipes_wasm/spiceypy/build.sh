@@ -10,6 +10,15 @@ toolchain_path="${emscripten_root}/cmake/Modules/Platform/Emscripten.cmake"
 export CMAKE_BUILD_PARALLEL_LEVEL="${CPU_COUNT}"
 export CMAKE_ARGS="${CMAKE_ARGS} -DCMAKE_TOOLCHAIN_FILE=${toolchain_path}"
 
+# For emscripten that CMakeLists.txt downloads the 32 bit toolkit, where
+# SpiceInt and f2c's integer are `long`: 64 bit on wasm64, while spiceypy
+# passes c_int ("Cannot convert 10 to a BigInt" on the first ctypes call).
+# The 64 bit toolkit declares them as `int`.
+if [ "${target_platform}" = "emscripten-wasm64" ]; then
+    gzip -dc cspice64.tar.Z | tar -xf -
+    export CSPICE_SRC="${SRC_DIR}/cspice"
+fi
+
 # scikit-build-core gives cmake 5 seconds to answer; its first start can take longer
 cmake --version
 

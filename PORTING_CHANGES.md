@@ -752,6 +752,13 @@ not listed.
   `torch/csrc/stable/macros.h` of our libtorch package). All three should go
   upstream. **segyio**: `-DBUILD_TESTING=OFF`; its bundled catch2 has the same
   problem (`std::nothrow` without `<new>`) and the C++ tests were never run.
+- **spiceypy** (wasm64; the old repo did not build it there): its CMake
+  downloads the 32 bit CSPICE toolkit for emscripten, where `SpiceInt` and
+  f2c's `integer` are `long`, so 64 bit on wasm64, while spiceypy passes
+  `c_int`: the first ctypes call failed ("Cannot convert 10 to a BigInt").
+  On wasm64 the recipe now brings the 64 bit toolkit (`int`) as a second
+  source and hands it over with `CSPICE_SRC`. wasm32 is unchanged. `python`
+  in run, generic-testing added.
 - **xcanvas**: host requirement `xwidgets >=1.0,<2` (was `>=0.31.1,<0.32`).
   The xwidgets recipe was ported at 1.0.0 (0.31.1 plus the move to xeus 7),
   so nothing on the channel matched; xcanvas 0.8.0 builds against it
