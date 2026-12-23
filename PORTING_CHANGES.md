@@ -849,6 +849,33 @@ per recipe: what was wrong, what the fix is.
 - **ppl**: `gmp-static` is a run dependency (`ppl.hh` includes `gmpxx.h`;
   found by the new test, which builds a polyhedron and maximizes over it).
   `build.sh` stops at the first error (`set -e`).
+- **passagemath-environment** (with **passagemath-abi**),
+  **passagemath-setup**, **passagemath-repl**: no generic-testing test. They
+  stay `noarch` (python / generic): every compiled passagemath package needs
+  them in its build environment, on the build machine, so they cannot be
+  emscripten packages; and generic-testing refuses a `noarch: python`
+  package ("depends on python but not on python_abi"). They need an entry in
+  `noarch_allowed` (`emforge lint`).
+- **cocoalib**: compiled with `-include iterator` (`std::back_inserter` in
+  `SparsePolyOps-vector.C` without `<iterator>`; the missing-header cause
+  above). The Makefiles called the `ar` of the build machine; now `emar`
+  (on macOS `libcocoa.a` came out with 96 bytes, and the old test only
+  checked that the file exists). New test: a program multiplies polynomials
+  in QQ[x,y], in node.
+- **libbrial**: compiled with `-include ctime` (`std::time` in
+  `interpolate.cc`). `libboost-headers` is a run dependency (`polybori.h`
+  includes boost headers). New test: a program computes in a Boolean
+  polynomial ring, in node.
+- **palp**: linked with `-sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=16mb`, and
+  with `-sINITIAL_MEMORY=256mb` in the threads flavor. No program of the old
+  package ran: "Aborted(OOM)", then "memory access out of bounds" (large
+  arrays on a 64 kB stack); with threads it did not link ("initial memory
+  too small, 48249424 bytes needed"). New test: `poly.x` counts the lattice
+  points of a triangle and of its dual, in node (before: file checks only).
+- **snappy-manifolds, spherogram, snappy-computop, fpylll**: `python` in
+  host. **snappy-manifolds**: `python-sqlite3` in run (its censuses are
+  sqlite databases). **fpylll**: `${PIP_ARGS}`; the test reduces a lattice
+  basis with LLL (it only imported).
 
 - **python** (build 14): new output **`libpython`**: `lib/libpythonX.Y.so`,
   all of `libpythonX.Y.a` and the static libraries it needs linked as one
