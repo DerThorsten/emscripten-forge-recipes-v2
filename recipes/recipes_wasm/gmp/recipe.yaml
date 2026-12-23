@@ -11,9 +11,11 @@ source:
   - https://gmplib.org/download/gmp/gmp-${{ version }}.tar.bz2
   - https://mirror.latigo.net/gnu/gmp/gmp-${{ version }}.tar.bz2
   sha256: ac28211a7cfb609bae2e2c8d6058d66c8fe96434f740cf6fe2e47b000d1c20cb
+  patches:
+  - patches/0001-scanf-callbacks-have-the-type-they-are-called-with.patch
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -32,6 +34,16 @@ tests:
     - include/gmpxx.h
     - lib/libgmp.a
     - lib/libgmpxx.a
+- script:
+  - emcc test_gmp.c -o test_gmp.js -I${PREFIX}/include -L${PREFIX}/lib -lgmp
+  - node test_gmp.js
+  requirements:
+    build:
+    - ${{ compiler('c') }}
+    - nodejs
+  files:
+    recipe:
+    - test_gmp.c
 - script: generic-testing
   requirements:
     build:

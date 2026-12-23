@@ -816,7 +816,16 @@ per recipe: what was wrong, what the fix is.
   `LucasChainGen`, which is not installed, did not link with threads
   ("initial memory too small, 1633125152 bytes needed": its static data
   against the fixed initial memory of a threaded build). New test: P-1
-  factors a number with `bin/ecm` in node.
+  factors a number with `bin/ecm` in node. Build 1: the test showed that
+  `bin/ecm` stopped at once in both flavors (gmp, next entry).
+- **gmp** (build 1): `gmp_sscanf` works. It stopped with "RuntimeError:
+  function signature mismatch": two callbacks of the string scanner are
+  called through a pointer of another type than they have (`step` is
+  `void`, called as returning `void *`; `unget` is `void`, called as
+  returning `int`), which wasm does not allow. A patch makes the types
+  equal. New test: big number arithmetic and `gmp_sscanf`. Packages that
+  link `libgmp.a` and scan strings with it only work after a rebuild (ecm
+  is rebuilt; no other was looked for).
 - **msolve**: the source comes from the GitHub release
   (`algebraic-solving/msolve`); `msolve.lip6.fr` does not answer. The file
   there has another checksum than the one from lip6 had (both are release

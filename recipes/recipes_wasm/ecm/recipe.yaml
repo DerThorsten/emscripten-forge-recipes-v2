@@ -11,7 +11,7 @@ source:
   sha256: cfc1c0745694e7b24a8a373d8e854f8ab42cff177dbd98beba3b093e3858ca8a
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -32,11 +32,11 @@ tests:
     - include/ecm.h
     - bin/ecm
     - bin/ecm.wasm
-# P-1 finds 65537 (65536 is smooth) and not the other factor
+# P-1 finds 2311 (2310 = 2*3*5*7*11) and not the other factor
 - script:
-  - echo "65537*(2^89-1)" | node ${PREFIX}/bin/ecm -pm1 1000 > out.txt || true
+  - echo "2311*(2^89-1)" | node ${PREFIX}/bin/ecm -pm1 1000 > out.txt || true
   - cat out.txt
-  - 'grep -q "Factor found in step 1: 65537" out.txt'
+  - 'grep -q "Factor found in step 1: 2311" out.txt'
   requirements:
     build:
     - nodejs
