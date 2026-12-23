@@ -119,6 +119,10 @@
     "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
     "source": "recipes/recipes_wasm/astropy"
   },
+  "recipes/recipes_wasm/astropy-healpix": {
+    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "source": "recipes/recipes_wasm/astropy-healpix"
+  },
   "recipes/recipes_wasm/asyncpg": {
     "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
     "source": "recipes/recipes_wasm/asyncpg"
@@ -251,6 +255,10 @@
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/cartopy"
   },
+  "recipes/recipes_wasm/casa-formats-io": {
+    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "source": "recipes/recipes_wasm/casa-formats-io"
+  },
   "recipes/recipes_wasm/ccluster": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/ccluster"
@@ -258,6 +266,10 @@
   "recipes/recipes_wasm/cddlib": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/cddlib"
+  },
+  "recipes/recipes_wasm/cdshealpix": {
+    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "source": "recipes/recipes_wasm/cdshealpix"
   },
   "recipes/recipes_wasm/cffi": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
@@ -642,6 +654,10 @@
   "recipes/recipes_wasm/hdf5": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/hdf5"
+  },
+  "recipes/recipes_wasm/healpy": {
+    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "source": "recipes/recipes_wasm/healpy"
   },
   "recipes/recipes_wasm/highfive": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
@@ -1143,6 +1159,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/mmh3"
   },
+  "recipes/recipes_wasm/mocpy": {
+    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "source": "recipes/recipes_wasm/mocpy"
+  },
   "recipes/recipes_wasm/mpc": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/mpc"
@@ -1490,6 +1510,10 @@
   "recipes/recipes_wasm/phispy": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/phispy"
+  },
+  "recipes/recipes_wasm/photutils": {
+    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "source": "recipes/recipes_wasm/photutils"
   },
   "recipes/recipes_wasm/pillow": {
     "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
@@ -2454,6 +2478,14 @@
   "recipes/recipes_wasm/regex": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/regex"
+  },
+  "recipes/recipes_wasm/regions": {
+    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "source": "recipes/recipes_wasm/regions"
+  },
+  "recipes/recipes_wasm/reproject": {
+    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "source": "recipes/recipes_wasm/reproject"
   },
   "recipes/recipes_wasm/requireit": {
     "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
