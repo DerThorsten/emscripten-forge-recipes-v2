@@ -1219,6 +1219,10 @@
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/obspy"
   },
+  "recipes/recipes_wasm/octave": {
+    "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
+    "source": "recipes/recipes_wasm/octave"
+  },
   "recipes/recipes_wasm/onetbb": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/onetbb"
@@ -1782,6 +1786,10 @@
   "recipes/recipes_wasm/r-httpuv": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/r-httpuv"
+  },
+  "recipes/recipes_wasm/r-igraph": {
+    "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
+    "source": "recipes/recipes_wasm/r-igraph"
   },
   "recipes/recipes_wasm/r-isoband": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
