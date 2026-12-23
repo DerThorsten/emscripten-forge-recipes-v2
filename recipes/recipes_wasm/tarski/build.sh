@@ -19,6 +19,11 @@ printf '#!/bin/sh\nexec emranlib "$@"\n' > "${SRC_DIR}/_embin/ranlib"
 chmod +x "${SRC_DIR}/_embin/ranlib"
 export PATH="${SRC_DIR}/_embin:${PATH}"
 
+# -include iterator: onecell/opennucad.cpp uses std::inserter without
+# <iterator>, which the libc++ of emscripten 7 no longer brings in through
+# other headers.
+export CXXFLAGS="${CXXFLAGS} -include iterator"
+
 yes | TOOLCHAIN=emmake READLINE=0 bash ./build.sh
 
 mkdir -p "$PREFIX/bin"

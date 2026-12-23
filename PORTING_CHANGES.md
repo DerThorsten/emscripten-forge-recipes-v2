@@ -1135,6 +1135,15 @@ per recipe: what was wrong, what the fix is.
 - **cdshealpix, mocpy**: as the Rust packages above (C compiler,
   `PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1`, no
   `MATURIN_PYTHON_SYSCONFIGDATA_DIR`).
+- **tarski**: `-include iterator` (`onecell/opennucad.cpp` uses
+  `std::inserter` without the header).
+- **libaom**: `-DENABLE_APPS=OFF`: 3.15 builds `aomdec` / `aomenc` under
+  that option, no longer under `ENABLE_EXAMPLES`, and they do not link as
+  side modules (duplicate symbols). The cmake calls pass `${CMAKE_ARGS}`.
+- **xleaflet**: built against `xwidgets` 1.0 (asked for `>=0.31.1,<0.32`,
+  which the channel does not have): new patch `xwidgets-1.patch` sets the
+  version cmake asks for. Upstream 0.22.1 has no release for xwidgets 1.0;
+  it compiles unchanged, nothing runs it (the test only checks the files).
 - **rasterio**: `python` in host and run, C++ compiler.
 - **pyogrio, casa-formats-io**: `${PIP_ARGS}` (pip looked at PyPI).
 - **tokenizers-cpp**: `python` in build is a tool only (`python >=3.12`),
