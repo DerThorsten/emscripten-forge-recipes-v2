@@ -1328,7 +1328,7 @@
     "source": "recipes/recipes_wasm/passagemath-cliquer"
   },
   "recipes/recipes_wasm/passagemath-cmr": {
-    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "commit": "5d038f13145bc039aa838a3c870fd64139cf6882",
     "source": "recipes/recipes_wasm/passagemath-cmr"
   },
   "recipes/recipes_wasm/passagemath-combinat": {
@@ -1336,7 +1336,7 @@
     "source": "recipes/recipes_wasm/passagemath-combinat"
   },
   "recipes/recipes_wasm/passagemath-eclib": {
-    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "commit": "5d038f13145bc039aa838a3c870fd64139cf6882",
     "source": "recipes/recipes_wasm/passagemath-eclib"
   },
   "recipes/recipes_wasm/passagemath-environment": {
@@ -1360,7 +1360,7 @@
     "source": "recipes/recipes_wasm/passagemath-graphs"
   },
   "recipes/recipes_wasm/passagemath-groups": {
-    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "commit": "5d038f13145bc039aa838a3c870fd64139cf6882",
     "source": "recipes/recipes_wasm/passagemath-groups"
   },
   "recipes/recipes_wasm/passagemath-gsl": {
@@ -1416,7 +1416,7 @@
     "source": "recipes/recipes_wasm/passagemath-plot"
   },
   "recipes/recipes_wasm/passagemath-polyhedra": {
-    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "commit": "5d038f13145bc039aa838a3c870fd64139cf6882",
     "source": "recipes/recipes_wasm/passagemath-polyhedra"
   },
   "recipes/recipes_wasm/passagemath-ppl": {
@@ -1452,7 +1452,7 @@
     "source": "recipes/recipes_wasm/passagemath-symbolics"
   },
   "recipes/recipes_wasm/passagemath-sympow": {
-    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "commit": "5d038f13145bc039aa838a3c870fd64139cf6882",
     "source": "recipes/recipes_wasm/passagemath-sympow"
   },
   "recipes/recipes_wasm/passagemath-tdlib": {
