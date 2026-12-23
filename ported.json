@@ -1599,6 +1599,10 @@
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/qutip"
   },
+  "recipes/recipes_wasm/r-arrow": {
+    "commit": "6222664d83d0f70889ac69091446630240fef8eb",
+    "source": "recipes/recipes_wasm/r-arrow"
+  },
   "recipes/recipes_wasm/r-askpass": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/r-askpass"
