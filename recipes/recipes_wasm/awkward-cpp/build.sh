@@ -19,7 +19,3 @@ export CMAKE_ARGS="${CMAKE_ARGS} -Dpybind11_DIR=${PYBIND11_DIR}"
 cmake --version
 
 ${PYTHON} -m pip install . ${PIP_ARGS}
-
-# _ext.so needs libawkward.so, and the loader looks for needed libraries
-# in $PREFIX/lib, not next to the module
-cp "${SP_DIR}/awkward_cpp/lib/libawkward.so" "${PREFIX}/lib/"

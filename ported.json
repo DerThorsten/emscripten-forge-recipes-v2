@@ -123,6 +123,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/awk"
   },
+  "recipes/recipes_wasm/awkward-cpp": {
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "source": "recipes/recipes_wasm/awkward-cpp"
+  },
   "recipes/recipes_wasm/bcbio-gff": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/bcbio-gff"
@@ -1243,6 +1247,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/pillow"
   },
+  "recipes/recipes_wasm/pillow-heif": {
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "source": "recipes/recipes_wasm/pillow-heif"
+  },
   "recipes/recipes_wasm/pixman": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/pixman"
@@ -1346,6 +1354,10 @@
   "recipes/recipes_wasm/pyerfa": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/pyerfa"
+  },
+  "recipes/recipes_wasm/pyheif": {
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "source": "recipes/recipes_wasm/pyheif"
   },
   "recipes/recipes_wasm/pyiceberg": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
