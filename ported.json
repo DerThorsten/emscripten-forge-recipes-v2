@@ -291,6 +291,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/cockle_fs"
   },
+  "recipes/recipes_wasm/cocoalib": {
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
+    "source": "recipes/recipes_wasm/cocoalib"
+  },
   "recipes/recipes_wasm/cohomcalg": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/cohomcalg"
@@ -462,6 +466,10 @@
   "recipes/recipes_wasm/fplll": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/fplll"
+  },
+  "recipes/recipes_wasm/fpylll": {
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
+    "source": "recipes/recipes_wasm/fpylll"
   },
   "recipes/recipes_wasm/freesasa": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
@@ -798,6 +806,10 @@
   "recipes/recipes_wasm/libbraiding": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/libbraiding"
+  },
+  "recipes/recipes_wasm/libbrial": {
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
+    "source": "recipes/recipes_wasm/libbrial"
   },
   "recipes/recipes_wasm/libdeflate": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
@@ -1155,6 +1167,10 @@
     "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
     "source": "recipes/recipes_wasm/nlopt"
   },
+  "recipes/recipes_wasm/normaliz": {
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
+    "source": "recipes/recipes_wasm/normaliz"
+  },
   "recipes/recipes_wasm/ntl": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/ntl"
@@ -1215,6 +1231,10 @@
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/osqp"
   },
+  "recipes/recipes_wasm/palp": {
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
+    "source": "recipes/recipes_wasm/palp"
+  },
   "recipes/recipes_wasm/pandas": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/pandas"
@@ -1223,6 +1243,14 @@
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/pari"
   },
+  "recipes/recipes_wasm/passagemath-categories": {
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
+    "source": "recipes/recipes_wasm/passagemath-categories"
+  },
+  "recipes/recipes_wasm/passagemath-objects": {
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
+    "source": "recipes/recipes_wasm/passagemath-objects"
+  },
   "recipes/recipes_wasm/passagemath-ppl": {
     "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
     "source": "recipes/recipes_wasm/passagemath-ppl"
@@ -1230,6 +1258,14 @@
   "recipes/recipes_wasm/passagemath-primesieve-primecount": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/passagemath-primesieve-primecount"
+  },
+  "recipes/recipes_wasm/passagemath-repl": {
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
+    "source": "recipes/recipes_wasm/passagemath-repl"
+  },
+  "recipes/recipes_wasm/passagemath-setup": {
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
+    "source": "recipes/recipes_wasm/passagemath-setup"
   },
   "recipes/recipes_wasm/patsy": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
@@ -2275,6 +2311,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/simplejson"
   },
+  "recipes/recipes_wasm/singular": {
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
+    "source": "recipes/recipes_wasm/singular"
+  },
   "recipes/recipes_wasm/sirocco": {
     "commit": "4d6047ed2b62140ed379e24146a2eedf9605909e",
     "source": "recipes/recipes_wasm/sirocco"
@@ -2286,6 +2326,14 @@
   "recipes/recipes_wasm/snappy": {
     "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
     "source": "recipes/recipes_wasm/snappy"
+  },
+  "recipes/recipes_wasm/snappy-computop": {
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
+    "source": "recipes/recipes_wasm/snappy-computop"
+  },
+  "recipes/recipes_wasm/snappy-manifolds": {
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
+    "source": "recipes/recipes_wasm/snappy-manifolds"
   },
   "recipes/recipes_wasm/soplex": {
     "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
@@ -2306,6 +2354,10 @@
   "recipes/recipes_wasm/spherical-geometry": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/spherical-geometry"
+  },
+  "recipes/recipes_wasm/spherogram": {
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
+    "source": "recipes/recipes_wasm/spherogram"
   },
   "recipes/recipes_wasm/spiceypy": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
