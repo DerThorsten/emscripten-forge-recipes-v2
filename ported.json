@@ -747,6 +747,10 @@
     "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
     "source": "recipes/recipes_wasm/lakers-python"
   },
+  "recipes/recipes_wasm/landlab": {
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "source": "recipes/recipes_wasm/landlab"
+  },
   "recipes/recipes_wasm/lapack": {
     "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
     "source": "recipes/recipes_wasm/lapack"
@@ -830,6 +834,10 @@
   "recipes/recipes_wasm/libgd": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/libgd"
+  },
+  "recipes/recipes_wasm/libgdal-core": {
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "source": "recipes/recipes_wasm/libgdal-core"
   },
   "recipes/recipes_wasm/libgeogram": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
@@ -1354,6 +1362,10 @@
   "recipes/recipes_wasm/pyerfa": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/pyerfa"
+  },
+  "recipes/recipes_wasm/pygame-ce": {
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "source": "recipes/recipes_wasm/pygame-ce"
   },
   "recipes/recipes_wasm/pyheif": {
     "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
@@ -2206,6 +2218,10 @@
   "recipes/recipes_wasm/scikit-learn": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/scikit-learn"
+  },
+  "recipes/recipes_wasm/scikit-plots": {
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "source": "recipes/recipes_wasm/scikit-plots"
   },
   "recipes/recipes_wasm/scipy": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
