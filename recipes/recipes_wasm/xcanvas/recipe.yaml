@@ -1,0 +1,50 @@
+context:
+  version: 0.8.0
+
+
+source:
+  url: https://github.com/jupyter-xeus/xcanvas/archive/refs/tags/${{ version }}.tar.gz
+  sha256: fa29aae0f500f9d72463f7dce58d258919ed8e429ea5b82f9c40b116b09525ab
+
+build:
+  number: 0
+
+
+outputs:
+  - package:
+      name: xcanvas
+      version: ${{ version }}
+    build:
+      script: build_pkg.sh
+    requirements:
+      build:
+      - ${{ compiler("cxx") }}
+      - cmake
+      - make
+      host:
+      - xproperty >=0.13.1,<0.14
+      - nlohmann_json
+      - xwidgets >=0.31.1,<0.32
+      run_exports:
+          - ${{ pin_subpackage("xcanvas", upper_bound="x.x") }}
+    tests:
+    - script:
+      - test -f $PREFIX/include/xcanvas/xcanvas.hpp
+      - test -f $PREFIX/lib/libxcanvas.so
+      - generic-testing
+      requirements:
+        build:
+        - generic-testing
+
+
+about:
+  license: BSD-3-Clause
+  license_family: BSD-3
+  license_file: LICENSE
+  summary: C++ back-end for ipycanvas
+  homepage: https://github.com/jupyter-xeus/xcanvas
+extra:
+  recipe-maintainers:
+  - DerThorsten
+  - JohanMabille
+
