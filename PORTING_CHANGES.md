@@ -768,7 +768,10 @@ not listed.
   `<cmath>`, which the libc++ of emscripten 7 no longer brings in through
   other headers ("no member named 'abs' in namespace 'std'" in
   `DataStructs/nbWrap`). The same cause as shap and torchvision above;
-  should go upstream to nanobind.
+  should go upstream to nanobind. `libfreetype.a` is no longer in the list
+  of cairo's libraries: rdkit's CMake adds it itself, and a side module is
+  linked with `--whole-archive` ("duplicate symbol: af_blue_stringsets" in
+  `libRDKitMolDraw2D.so`).
 
 - **snappy**: the cmake call of the test (`build_tests.sh`) passes
   `${CMAKE_ARGS}`; without it the wasm64 test did not find Snappy, so

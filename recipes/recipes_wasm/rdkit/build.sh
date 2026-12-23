@@ -1,9 +1,12 @@
 #!/bin/bash
 set -ex
 
-# cairo-static: link cairo together with all its static dependencies
+# cairo-static: link cairo together with all its static dependencies.
+# Without freetype: rdkit's CMake adds libfreetype.a itself, and a side
+# module is linked with --whole-archive, so a second one gives "duplicate
+# symbol" for all of freetype.
 CAIRO_LIBS="${PREFIX}/lib/libcairo.a"
-for l in fontconfig expat freetype png16 z pixman-1; do
+for l in fontconfig expat png16 z pixman-1; do
   CAIRO_LIBS="${CAIRO_LIBS};${PREFIX}/lib/lib${l}.a"
 done
 NUMPY_INCLUDE=$(${PYTHON} -c "import numpy; print(numpy.get_include())")
