@@ -899,6 +899,10 @@
     "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
     "source": "recipes/recipes_wasm/libheif"
   },
+  "recipes/recipes_wasm/libhomfly": {
+    "commit": "6222664d83d0f70889ac69091446630240fef8eb",
+    "source": "recipes/recipes_wasm/libhomfly"
+  },
   "recipes/recipes_wasm/libiconv": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/libiconv"
@@ -2786,6 +2790,10 @@
   "recipes/recipes_wasm/xeus-lua": {
     "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
     "source": "recipes/recipes_wasm/xeus-lua"
+  },
+  "recipes/recipes_wasm/xeus-nelson": {
+    "commit": "6222664d83d0f70889ac69091446630240fef8eb",
+    "source": "recipes/recipes_wasm/xeus-nelson"
   },
   "recipes/recipes_wasm/xeus-ocaml": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
