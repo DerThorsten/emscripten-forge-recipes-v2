@@ -11,7 +11,7 @@ source:
   sha256: f6641deb07fa69165b7815de9008af3ea47eb39b2bb97521fbf74c97aba6e844
 
 build:
-  number: 3
+  number: 4
 
 requirements:
   build:
@@ -34,7 +34,7 @@ tests:
     - include/arpack/arpack.hpp
     - lib/libarpack.a
 - script:
-  - emcc $CFLAGS test_arpack.c -o test_arpack.js -I$PREFIX/include -L$PREFIX/lib -larpack -llapack -lblas -lflang_rt.runtime $LDFLAGS
+  - emcc $CFLAGS test_arpack.c -o test_arpack.js -L$PREFIX/lib -larpack -llapack -lblas -lflang_rt.runtime $LDFLAGS
   - node test_arpack.js
   files:
     recipe:

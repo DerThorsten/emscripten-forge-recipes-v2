@@ -790,7 +790,8 @@ per recipe: what was wrong, what the fix is.
   cannot write common symbols into a wasm object; goes away with the fix in
   flang). The flang flags above; cmake gets `${CMAKE_ARGS}`. `test.sh` (it
   only set the other toolchain up) is replaced by a C program that computes
-  eigenvalues through arpack's C interface, in node.
+  eigenvalues with `dsaupd_` / `dseupd_`, in node. Not through arpack's C
+  interface (`arpack.h`): see "Known, not fixed yet".
 - **petsc**: `python >=3.12` in build of `petsc-static` (only a build tool
   there; `petsc-static` was built once per Python, which `emforge verify`
   refuses). The automatic port fix does not see it because the recipe also
@@ -819,6 +820,13 @@ per recipe: what was wrong, what the fix is.
   (`pCopula` of a normal copula goes through mvtnorm's Fortran).
 
 ## Known, not fixed yet
+
+- **arpack**: its C interface (`arpack.h`, `dsaupd_c` and the others with
+  string arguments) cannot be called: our flang gives a `bind(c)` procedure
+  one hidden length argument per `character` argument, which the C header
+  does not have (wasm-ld: "function signature mismatch: dsaupd_c", then
+  "unreachable" at the call). Call the Fortran routines (`dsaupd_`, with the
+  lengths at the end) instead.
 
 - The cockle fix above is only in our tester. Real cockle terminals bundle
   unpatched cockle: commands built with threads cannot print there until
