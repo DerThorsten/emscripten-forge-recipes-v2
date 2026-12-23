@@ -1,0 +1,47 @@
+From: emscripten-forge
+Subject: [PATCH] emscripten trampoline: the module's bytes as C data
+
+Python/emscripten_trampoline_wasm.c (written by this script) was an EM_JS
+function with a helper function after its body. The dynamic linker cannot
+load that from a side module (libpythonX.Y.so). The bytes are a C array now;
+Python/emscripten_trampoline.c compiles the module from memory.
+(Python 3.15 has the same file in Platforms/emscripten: patches/3.15.)
+
+diff --git a/Tools/wasm/emscripten/prepare_external_wasm.py b/Tools/wasm/emscripten/prepare_external_wasm.py
+index 1b0a9de..284ea50 100644
+--- a/Tools/wasm/emscripten/prepare_external_wasm.py
++++ b/Tools/wasm/emscripten/prepare_external_wasm.py
+@@ -4,19 +4,12 @@ import argparse
+ import sys
+ from pathlib import Path
+ 
++# emscripten-forge: the module's bytes as C data instead of an EM_JS function
++# with a helper function after its body, which cannot be loaded from a side
++# module (see Python/emscripten_trampoline.c).
+ JS_TEMPLATE = """
+-#include "emscripten.h"
+-
+-EM_JS(void, {function_name}, (void), {{
+-    return new WebAssembly.Module(hexStringToUTF8Array("{hex_string}"));
+-}}
+-function hexStringToUTF8Array(hex) {{
+-  const bytes = [];
+-  for (let i = 0; i < hex.length; i += 2) {{
+-    bytes.push(parseInt(hex.substr(i, 2), 16));
+-  }}
+-  return new Uint8Array(bytes);
+-}});
++const unsigned char {function_name}_bytes[] = {{{hex_string}}};
++const int {function_name}_size = sizeof({function_name}_bytes);
+ """
+ 
+ 
+@@ -24,7 +17,7 @@ def prepare_wasm(input_file, output_file, function_name):
+     # Read the compiled WASM as binary and convert to hex
+     wasm_bytes = Path(input_file).read_bytes()
+ 
+-    hex_string = "".join(f"{byte:02x}" for byte in wasm_bytes)
++    hex_string = ",".join(f"0x{byte:02x}" for byte in wasm_bytes)
+ 
+     # Generate JavaScript module
+     js_content = JS_TEMPLATE.format(

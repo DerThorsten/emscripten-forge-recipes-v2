@@ -1,0 +1,111 @@
+context:
+  name: reticulate
+  version: 1.46.0
+
+package:
+  name: r-${{ name }}
+  version: ${{ version }}
+
+# reticulate loads Python as a shared library with dlopen, here as everywhere
+# else: lib/libpythonX.Y.so of the environment (the package `libpython`, an
+# emscripten side module). R is the normal R; nothing of Python is linked into
+# R or into this package.
+# No Python at build time, so there is one build for every Python version:
+# reticulate has its own declarations of the C API (src/libpython.h) and
+# looks every symbol up with dlsym. Which Python it is, is decided by the
+# `libpython` that is installed next to it.
+# (1.48.0 is out; the patches below need rework for it.)
+source:
+  url:
+  - https://cran.r-project.org/src/contrib/${{ name }}_${{ version }}.tar.gz
+  - https://cran.r-project.org/src/contrib/Archive/${{ name }}/${{ name }}_${{ version }}.tar.gz
+  sha256: ddce0df52079ff6df2655e65e141d9f7c685ba3713200e65a69adeb5cde90765
+  patches:
+  # needed to start Python: its configuration from the files of the
+  # environment instead of from running `python config.py`
+  - patches/0001-Emscripten-find-Python-by-its-files-not-by-running-i.patch
+  # a clear R error from everything that would create, change or select a
+  # Python environment (nothing is removed)
+  - patches/0002-Emscripten-a-clear-error-from-what-creates-changes-o.patch
+  # wasm32 (C long has 32 bit): ints of 2^31 or more, int32 arrays
+  - patches/0003-wasm32-Python-ints-of-2-31-or-more-and-int32-arrays.patch
+
+build:
+  number: 0
+  script: $R CMD INSTALL $R_ARGS .
+
+requirements:
+  build:
+  - ${{ compiler('c') }}
+  - ${{ compiler('cxx') }}
+  - cross-r-base ==${{ r_base }}
+  - r-matrix
+  - r-rcpp >=1.0.7
+  - r-rcpptoml
+  - r-here
+  - r-jsonlite
+  - r-png
+  - r-rappdirs
+  - r-rlang
+  - r-withr
+  host:
+  - r-base ==${{ r_base }}
+  - r-matrix
+  - r-rcpp >=1.0.7
+  - r-rcpptoml
+  - r-here
+  - r-jsonlite
+  - r-png
+  - r-rappdirs
+  - r-rlang
+  - r-withr
+  run:
+  # lib/libpythonX.Y.so; it brings `python` (the stdlib) of the same build
+  - libpython
+  - r-matrix
+  - r-rcpp >=1.0.7
+  - r-rcpptoml
+  - r-here
+  - r-jsonlite
+  - r-png
+  - r-rappdirs
+  - r-rlang
+  - r-withr
+
+tests:
+- package_contents:
+    lib:
+    - R/library/${{ name }}/libs/${{ name }}.so
+# starts Python through reticulate's public API, with nothing configured
+- script:
+  - RTESTER_MOUNT_PYTHON=1 RTESTER_NO_HOST_COMMANDS=1 run_r_test test_${{ name }}.R
+  - generic-testing
+  files:
+    recipe:
+    - test_${{ name }}.R
+  requirements:
+    run:
+    - numpy
+    - python-sqlite3
+    build:
+    - r-wasm-tester >=0.7
+    - generic-testing
+
+about:
+  homepage: https://rstudio.github.io/reticulate/
+  repository: https://github.com/rstudio/reticulate
+  license: Apache-2.0
+  license_family: APACHE
+  # (the CRAN source has no license file, and R's share/licenses has no
+  # Apache-2.0: LICENSE is the file of the v1.46.0 tag of the repository)
+  license_file: LICENSE
+  summary: Interface to 'Python'
+  description: |
+    Interface to 'Python' modules, classes, and functions. When calling into
+    'Python', R data types are automatically converted to their equivalent
+    'Python' types. When values are returned from 'Python' to R they are
+    converted back to R types.
+
+extra:
+  recipe-maintainers:
+  - DerThorsten

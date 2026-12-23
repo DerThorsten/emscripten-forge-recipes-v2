@@ -461,6 +461,37 @@ for module in "${BUILD}/Modules"/*; do
   cp "${module}"/*.a "${PY_STATIC_LIBDIR}/" 2>/dev/null || true
 done
 
+# ---------------------------------------------------------------------------
+# Shared libpython (the output `libpython`): lib/libpythonX.Y.so, an emscripten
+# side module with all of libpythonX.Y.a and what it needs of the static
+# libraries an embedder would link (the list of build_tests.sh). A main module
+# without Python (R: reticulate) loads it with dlopen and finds the C API with
+# dlsym. libpython_shared.c: what only the shared library needs.
+# The main module must be linked like R's: -sMAIN_MODULE=1, wasm exceptions
+# and wasm longjmp, a stack of some MB, libc++.
+# -mno-extended-const: on wasm64 emscripten turns extended-const on, wasm-ld
+# then writes one data segment per section (offset: __memory_base + n), and
+# Binaryen's post-emscripten pass does not find the EM_JS_DEPS data in them
+# ("Segment data not found between symbols __start_em_lib_deps ..."). Without
+# the feature there is one segment, as on wasm32, where the flag changes
+# nothing.
+# ---------------------------------------------------------------------------
+emcc ${OPTFLAGS} -fPIC -c "${RECIPE_DIR}/libpython_shared.c" -o libpython_shared.o
+emcc ${OPTFLAGS} \
+  -sSIDE_MODULE=1 \
+  -mno-extended-const \
+  -fwasm-exceptions -sSUPPORT_LONGJMP \
+  libpython_shared.o \
+  -Wl,--whole-archive "${PREFIX}/lib/${LIB}" -Wl,--no-whole-archive \
+  "${PREFIX}/lib/libexpat.a" \
+  "${PREFIX}/lib/libmpdec.a" \
+  "${PY_STATIC_LIBDIR}"/libHacl_Hash_*.a \
+  "${PREFIX}/lib/libbz2.a" \
+  "${PREFIX}/lib/libz.a" \
+  "${PREFIX}/lib/libffi.a" \
+  "${PREFIX}/lib/libzstd.a" \
+  -o "${PREFIX}/lib/libpython${PYMAJOR}.${PYMINOR}${CPYTHON_ABI_FLAGS}.so"
+
 
 
 # ---------------------------------------------------------------------------

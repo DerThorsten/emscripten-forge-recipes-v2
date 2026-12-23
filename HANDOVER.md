@@ -269,6 +269,9 @@ are not looked at.
   `python-cjkcodecs`, `python-test-modules`. A recipe that needs one lists it.
 - `libpython-static` = `libpythonX.Y.a` and headers.
 - `python-dev` = `python` + `libpython-static` + pkg-config files.
+- `libpython` = `lib/libpythonX.Y.so`, the whole interpreter as one side
+  module, for a main module without Python that loads it with `dlopen`
+  (`r-reticulate` in the normal R). It brings `python`.
 - Versions come from `python:` in `variant.yaml` (3.14 and 3.15).
 - libmpdec and expat are our packages `mpdecimal-static`, `libexpat-static`.
 

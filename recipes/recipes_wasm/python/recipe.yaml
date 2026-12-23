@@ -7,7 +7,7 @@ context:
   version: ${{ "3.15.3" if ver2 == "3.15" else "3.14.3" }}
   sha256: ${{ "56662f9aa410e0477977b21dcda5f81884e5e0083c915e7259d2f4ccde4fb1a8" if ver2 == "3.15" else "a97d5549e9ad81fe17159ed02c68774ad5d266c72f8d9a0b5a9c371fe85d902b" }}
   ver2nd: ${{ version | version_to_buildstring }}
-  build_number: 12
+  build_number: 14
   abi_tag: cp${{ ver2nd }}
   # "this build" of an output, for requirements of outputs whose variant only
   # knows `python 3.14.*`: there pin_subpackage('python') picks the build of
@@ -51,17 +51,20 @@ source:
   - if: ver2 == "3.14"
     then:
     - patches/0016-backport-gh-145037-emscripten-trampoline-emcc-4.0.19.patch
-  - patches/0017-emscripten-trampoline-robust-setup.patch
-  # with threads: the trampoline module links against a shared memory
-  # (build.sh) and every thread puts it into its own function table
-  - patches/0019-emscripten-trampoline-in-threads.patch
+  # The setup of the trampoline, the same code for the static library and for
+  # libpythonX.Y.so (a side module cannot have JS after an EM_JS body): a C
+  # constructor, the module's bytes as C data (0020), every thread puts the
+  # module into its own function table, wasm64 pointers (BigInt).
+  - patches/0017-emscripten-trampoline-static-and-shared-libpython.patch
+  - if: ver2 == "3.14"
+    then:
+    - patches/0020-trampoline-module-bytes-as-c-data.patch
+    else:
+    - patches/3.15/0020-trampoline-module-bytes-as-c-data.patch
   # only when target_platform is emscripten-wasm32
   - if: target_platform == "emscripten-wasm32"
     then:
       - patches/0005-Fix-LONG_BIT-constant-to-be-always-32bit.patch
-  - if: target_platform == "emscripten-wasm64"
-    then:
-      - patches/0014-trampoline_wasm64_bigint_return.patch
   - patches/0013-remove_not_needed_emscripten_syscalls.patch
   # (Python >= 3.15 writes the suffix itself)
   - if: ver2 == "3.14"
@@ -93,6 +96,12 @@ source:
 #                        each: emscripten side modules in lib-dynload, python
 #                        dlopen's them on import (see SIDE_MODULES in build.sh)
 #   python-dev           meta package: python + libpython-static + pkg-config
+#   libpython            lib/libpythonX.Y.so: all of libpythonX.Y.a and the
+#                        static libraries it needs as one emscripten side
+#                        module, for a main module without Python that loads
+#                        it with dlopen (R: r-reticulate). Brings `python`
+#                        (the stdlib). Not for embedders that link the static
+#                        library, and not in `python`: 8 MB nobody else needs.
 #
 # There is no package that pulls in all extension modules: a recipe that needs
 # one lists it in its run requirements (e.g. `python-ssl`). Without it,
@@ -275,6 +284,8 @@ outputs:
         - '**/*.pc'
         # the extension modules have their own outputs
         - ${{ dynload }}/**
+        # the shared library too (libpython)
+        - lib/libpython*.so
 
       python:
         skip_pyc_compilation:
@@ -300,6 +311,7 @@ outputs:
         - test -f $PREFIX/lib/python${{ver2}}/ast.py
         - test -f $PREFIX/lib/python${{ver2}}/ssl.py
         - test ! -e $PREFIX/${{ dynload }}
+        - test ! -e $PREFIX/lib/libpython${{ver2}}.so
         - generic-testing
         requirements:
           build:
@@ -502,6 +514,47 @@ outputs:
           - browser_test.html
           - browser_test.mjs
           - browser_test.py
+
+  # --- the shared library -----------------------------------------------------
+
+  - package:
+      name: libpython
+      version: ${{ version }}
+    inherit: python-build
+    build:
+      string: h_${{ hash }}_${{ build_number }}_${{ abi_tag }}
+      script: echo "nothing to do here, we take all content from the python-build package"
+      files:
+        include:
+        - lib/libpython${{ ver2 }}.so
+    requirements:
+      run:
+      # the stdlib of the same build
+      - ${{ pin_subpackage('python', exact=True) }}
+      - python_abi ${{ ver2 }}.* *_${{ abi_tag }}
+    tests:
+      - package_contents:
+          files:
+          - lib/libpython${{ ver2 }}.so
+      - script:
+        - test ! -f $PREFIX/lib/libpython${{ver2}}.a
+        - generic-testing
+        requirements:
+          build:
+          - generic-testing
+      # a main module without Python, linked like R's, loads the library
+      # with dlopen and runs Python scripts in node (see libpython_test)
+      - script:
+        - PY_VER=${{ ver2 }} bash libpython_test/run.sh
+        requirements:
+          run:
+          - python-sqlite3 ${{ same_build }}
+          build:
+          - ${{ compiler("c") }}
+          - nodejs
+        files:
+          recipe:
+          - libpython_test/
 
 about:
   license: Python-2.0

@@ -21,6 +21,11 @@ Environment:
   PREFIX      Conda environment prefix with r-base (WebAssembly) installed.
   RTESTER_MOUNT_FONTS
               Copy $PREFIX/fonts to /fonts in the WebAssembly filesystem.
+  RTESTER_MOUNT_PYTHON
+              Copy $PREFIX/lib/pythonX.Y and $PREFIX/lib/libpythonX.Y.so to
+              /lib (Python for reticulate, loaded with dlopen).
+  RTESTER_NO_HOST_COMMANDS
+              system() finds no program of this machine (as in a browser).
 EOF
 }
 
