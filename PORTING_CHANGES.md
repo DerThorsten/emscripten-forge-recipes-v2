@@ -797,6 +797,9 @@ per recipe: what was wrong, what the fix is.
 - **r-igraph**: no `llvm-toolchain_<platform>` (it has no Fortran of its own;
   the other linker was only needed for the old arpack). New test:
   `eigen_centrality`, which goes through arpack. Waits for arpack.
+- **octave**: `compiler('fortran')` instead of `llvm-toolchain_<platform>`;
+  `flang.sh` calls our flang, and the linker and `llvm-ar` of emscripten are
+  used. Not built yet: waits for arpack and for the same fix in flang.
 - **petsc**: `python >=3.12` in build of `petsc-static` (only a build tool
   there; `petsc-static` was built once per Python, which `emforge verify`
   refuses). The automatic port fix does not see it because the recipe also

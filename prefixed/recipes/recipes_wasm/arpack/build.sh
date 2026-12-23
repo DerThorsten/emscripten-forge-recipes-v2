@@ -5,6 +5,7 @@ set -eux
 # Does not build until flang can compile COMMON blocks for wasm (arpack has
 # two: debug, timing): "common symbols are not yet implemented for Wasm".
 
+# Remove when flang's activation sets the thread flags.
 # Threaded flavor: flang has no -pthread, so ask for what -pthread means for
 # wasm. The library is Fortran only; without this nothing in it would be
 # compiled for threads.
