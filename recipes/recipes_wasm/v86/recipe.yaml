@@ -15,9 +15,6 @@ build:
 
 requirements:
   build:
-  # only for the emscripten-abi pin every package with .wasm files needs;
-  # v86.wasm itself is built by rust for wasm32-unknown-unknown
-  - ${{ compiler('c') }}
   - make
   - clang
   - rust

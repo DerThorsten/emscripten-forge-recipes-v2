@@ -12,24 +12,19 @@ source:
 
 build:
   number: 0
-  script:
-  # pyo3 knows the Python versions it was released for; 3.15 may be newer.
-  - export PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1
-  - ${PYTHON} -m pip install . ${PIP_ARGS}
+  script: ${PYTHON} -m pip install . ${PIP_ARGS}
 
 requirements:
   build:
-  # emcc links the Rust objects; it also gives the emscripten-abi pin
-  - ${{ compiler("c") }}
-  - cross-python_${{ target_platform }}
   - python
-  - pip
-  - setuptools
+  - cross-python_${{ target_platform }}
   - setuptools-rust
   - rust-nightly
+  - pip
   host:
   - python
   - python-dev
+  - pip
   run:
   - python
 

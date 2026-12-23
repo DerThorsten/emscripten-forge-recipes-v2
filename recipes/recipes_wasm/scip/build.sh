@@ -1,10 +1,6 @@
 #!/bin/bash
 set -ex
 
-# the bundled amplmp headers call exit() and use errno without <cstdlib> /
-# <cerrno>; the libc++ of emscripten 7 no longer brings them in
-export CXXFLAGS="${CXXFLAGS} -include cstdlib -include cerrno"
-
 mkdir build
 cd build
 

@@ -27,6 +27,13 @@ chmod +x "$BUILD_PREFIX/bin/cython"
 sed -i.bak '/^__version__: Final\[str\] = "1\.0\.1"$/d' scikitplot/memmap/_memmap/mem_map.pyx
 rm -f scikitplot/memmap/_memmap/mem_map.pyx.bak
 
+# No OpenMP: meson finds it (emcc accepts -fopenmp), and -fopenmp makes every
+# module import a shared memory, which the no-threads Python cannot load
+# ("mismatch in shared state of memory, declared = 1, imported = 0").
+sed -i.bak "s/^dep_openmp = dependency('openmp', required : false)/dep_openmp = dependency('', required : false)/" meson.build
+rm -f meson.build.bak
+grep -q "^dep_openmp = dependency('', required : false)" meson.build
+
 # Use the toolchain-provided meson cross file (handles wasm32 and wasm64).
 
 # Meson finds numpy_config via pkg_config and numpy.pc

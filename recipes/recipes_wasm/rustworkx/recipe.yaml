@@ -24,19 +24,15 @@ build:
     - '**/*.py'
 requirements:
   build:
-  # emcc links the Rust objects; it also gives the emscripten-abi pin
-  - ${{ compiler("c") }}
-  - cross-python_${{ target_platform }}
-  - python
   - pip
-  - setuptools
+  - cross-python_${{ target_platform }}
+  - ${{ compiler("c") }}
   - setuptools-rust
   - rust-nightly
   - maturin
   host:
   - python
   - python-dev
-  - numpy
   run:
   - python
   - numpy

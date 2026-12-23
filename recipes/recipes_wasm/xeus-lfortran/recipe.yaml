@@ -14,7 +14,6 @@ source:
   - patches/0001-link-shared-xeus.patch
   - patches/0002-float128-treat-wasm64-like-wasm32.patch
   - patches/0003-wasm64-cell-executor.patch
-  - patches/0004-threads-cell-executor.patch
 
 build:
   number: 0

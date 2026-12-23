@@ -19,7 +19,7 @@ for mode in "${modes[@]}"; do
         options=(-DTEST_DYNAMIC -sMAIN_MODULE=1 --preload-file
             "$PREFIX/lib/libghostty-vt.so@/libghostty-vt.so")
     fi
-    emcc ${CFLAGS:-} -O2 -UNDEBUG -I"$PREFIX/include" \
+    emcc "${cflags[@]}" -O2 -UNDEBUG -I"$PREFIX/include" \
         "$recipe_dir/test-lib.c" "${options[@]}" \
         -sEXIT_RUNTIME=1 -sALLOW_MEMORY_GROWTH=1 -o "test-$mode.js"
     output=$(timeout 120 node "test-$mode.js")

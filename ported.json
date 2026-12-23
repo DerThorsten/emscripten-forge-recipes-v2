@@ -108,7 +108,7 @@
     "source": "recipes/recipes_wasm/argparse"
   },
   "recipes/recipes_wasm/arpack": {
-    "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
     "source": "recipes/recipes_wasm/arpack"
   },
   "recipes/recipes_wasm/asyncpg": {
@@ -136,7 +136,7 @@
     "source": "recipes/recipes_wasm/bcbio-gff"
   },
   "recipes/recipes_wasm/bcrypt": {
-    "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
     "source": "recipes/recipes_wasm/bcrypt"
   },
   "recipes/recipes_wasm/bilby.cython": {
@@ -776,7 +776,7 @@
     "source": "recipes/recipes_wasm/lakers-python"
   },
   "recipes/recipes_wasm/landlab": {
-    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
     "source": "recipes/recipes_wasm/landlab"
   },
   "recipes/recipes_wasm/lapack": {
@@ -868,7 +868,7 @@
     "source": "recipes/recipes_wasm/libgd"
   },
   "recipes/recipes_wasm/libgdal-core": {
-    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
     "source": "recipes/recipes_wasm/libgdal-core"
   },
   "recipes/recipes_wasm/libgeogram": {
@@ -876,7 +876,7 @@
     "source": "recipes/recipes_wasm/libgeogram"
   },
   "recipes/recipes_wasm/libghostty-vt": {
-    "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
     "source": "recipes/recipes_wasm/libghostty-vt"
   },
   "recipes/recipes_wasm/libgit2": {
@@ -1176,7 +1176,7 @@
     "source": "recipes/recipes_wasm/ndindex"
   },
   "recipes/recipes_wasm/nelson": {
-    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
     "source": "recipes/recipes_wasm/nelson"
   },
   "recipes/recipes_wasm/netcdf4": {
@@ -1230,6 +1230,10 @@
   "recipes/recipes_wasm/onetbb": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/onetbb"
+  },
+  "recipes/recipes_wasm/onnxruntime": {
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
+    "source": "recipes/recipes_wasm/onnxruntime"
   },
   "recipes/recipes_wasm/openblas": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
@@ -1424,7 +1428,7 @@
     "source": "recipes/recipes_wasm/pyerfa"
   },
   "recipes/recipes_wasm/pygame-ce": {
-    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
     "source": "recipes/recipes_wasm/pygame-ce"
   },
   "recipes/recipes_wasm/pyheif": {
@@ -2284,7 +2288,7 @@
     "source": "recipes/recipes_wasm/ruamel.yaml.clib"
   },
   "recipes/recipes_wasm/rustworkx": {
-    "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
     "source": "recipes/recipes_wasm/rustworkx"
   },
   "recipes/recipes_wasm/rw": {
@@ -2308,7 +2312,7 @@
     "source": "recipes/recipes_wasm/scikit-learn"
   },
   "recipes/recipes_wasm/scikit-plots": {
-    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
     "source": "recipes/recipes_wasm/scikit-plots"
   },
   "recipes/recipes_wasm/scip": {
@@ -2400,7 +2404,7 @@
     "source": "recipes/recipes_wasm/sparrow"
   },
   "recipes/recipes_wasm/sparrow-ipc": {
-    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
     "source": "recipes/recipes_wasm/sparrow-ipc"
   },
   "recipes/recipes_wasm/spatialgeometry": {
@@ -2504,7 +2508,7 @@
     "source": "recipes/recipes_wasm/tokenizers"
   },
   "recipes/recipes_wasm/tokenizers-cpp": {
-    "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
     "source": "recipes/recipes_wasm/tokenizers-cpp"
   },
   "recipes/recipes_wasm/topcom": {
@@ -2588,7 +2592,7 @@
     "source": "recipes/recipes_wasm/uuid-utils"
   },
   "recipes/recipes_wasm/v86": {
-    "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
     "source": "recipes/recipes_wasm/v86"
   },
   "recipes/recipes_wasm/vim": {
@@ -2648,7 +2652,7 @@
     "source": "recipes/recipes_wasm/xeus-haskell-mhs"
   },
   "recipes/recipes_wasm/xeus-lfortran": {
-    "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
     "source": "recipes/recipes_wasm/xeus-lfortran"
   },
   "recipes/recipes_wasm/xeus-lite": {

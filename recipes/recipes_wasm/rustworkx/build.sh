@@ -1,7 +1,8 @@
 #!/bin/bash
-set -euxo pipefail
 
-# pyo3 knows the Python versions it was released for; 3.15 may be newer.
+
+export MATURIN_PYTHON_SYSCONFIGDATA_DIR=${PREFIX}/etc/conda/_sysconfigdata__emscripten_${target_platform#emscripten-}-emscripten.py
 export PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1
 
-${PYTHON} -m pip install . -vvv ${PIP_ARGS}
+${PYTHON} -m pip  install . -vvv ${PIP_ARGS}
+

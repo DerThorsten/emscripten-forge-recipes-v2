@@ -11,10 +11,7 @@ source:
     target_directory: vt-deps
 
 build:
-  # 1: the channel has `libghostty-vt-dev` build 0 from an earlier port run
-  # (the other packages of that run failed); a build under the same name
-  # fails with "hash mismatch" when the new file replaces the copied one.
-  number: 1
+  number: 0
 
 outputs:
 - staging:

@@ -11,25 +11,23 @@ export CXXFLAGS="${CXXFLAGS:-} ${EM_FORGE_CFLAGS_BASE:-}"
 export LDFLAGS="${LDFLAGS:-} ${EM_FORGE_LDFLAGS_BASE:-}"
 
 # Download test models (same URLs as upstream build_and_run.sh)
-# These will be embedded into the WASM binary via --preload-file.
-# -f and retries: a failed download (an error page saved as the model) showed
-# as "Model is not initialized" in the test
+# These will be embedded into the WASM binary via --preload-file
 mkdir -p tests/dist
 cd tests/dist
 if [ ! -f tokenizer.model ]; then
-    curl -fsSL --retry 5 --retry-all-errors -o tokenizer.model \
+    curl -sL -o tokenizer.model \
         https://huggingface.co/lmsys/vicuna-7b-v1.5/resolve/main/tokenizer.model
 fi
 if [ ! -f tokenizer.json ]; then
-    curl -fsSL --retry 5 --retry-all-errors -o tokenizer.json \
+    curl -sL -o tokenizer.json \
         https://huggingface.co/togethercomputer/RedPajama-INCITE-Chat-3B-v1/resolve/main/tokenizer.json
 fi
 if [ ! -f vocab.json ]; then
-    curl -fsSL --retry 5 --retry-all-errors -o vocab.json \
+    curl -sL -o vocab.json \
         https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/resolve/main/vocab.json
 fi
 if [ ! -f merges.txt ]; then
-    curl -fsSL --retry 5 --retry-all-errors -o merges.txt \
+    curl -sL -o merges.txt \
         https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/resolve/main/merges.txt
 fi
 cd ../..
@@ -37,7 +35,7 @@ cd ../..
 mkdir -p build_tests
 cd build_tests
 
-emcmake cmake ${CMAKE_ARGS} ../tests \
+emcmake cmake ../tests \
     -G Ninja \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_PREFIX_PATH="${PREFIX}" \
