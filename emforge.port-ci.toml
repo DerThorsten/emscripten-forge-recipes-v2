@@ -5,6 +5,7 @@ upload_channel = "emscripten-forge/7x-experimental"
 variant_config = "variant.yaml"
 noarch_allowed = [
   "bioconductor-genomicranges", "r-ellipsis", "r-plotly", "r-rocr", "r-usethis", "zarr",
+  "passagemath-repl", "passagemath-setup",
   "cxxopts", "minja", "raygui", "utfcpp",
   "fricas0-data", "jax",
 ]

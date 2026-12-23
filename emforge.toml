@@ -11,6 +11,7 @@ variant_config = "variant.yaml"
 # compiled: pure R, header-only C++, text files.
 noarch_allowed = [
   "bioconductor-genomicranges", "r-ellipsis", "r-plotly", "r-rocr", "r-usethis", "zarr",
+  "passagemath-repl", "passagemath-setup",
   "cxxopts", "minja", "raygui", "utfcpp",
   "fricas0-data", "jax",
 ]
