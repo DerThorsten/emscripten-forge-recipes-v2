@@ -24,5 +24,7 @@ emcmake cmake ${CMAKE_ARGS} -S . -B build \
     -DICEBERG_BUILD_REST_INTEGRATION_TESTS=OFF \
     -DICEBERG_S3=OFF
 
-emmake ninja -C build
+# libzstd_static by name: the vendored zstd is excluded from `all` and
+# nothing links it (static build), but `install` wants its library
+emmake ninja -C build all libzstd_static
 emmake ninja -C build install

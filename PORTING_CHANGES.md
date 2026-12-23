@@ -764,6 +764,15 @@ not listed.
   so nothing on the channel matched; xcanvas 0.8.0 builds against it
   unchanged.
 
+- **snappy**: the cmake call of the test (`build_tests.sh`) passes
+  `${CMAKE_ARGS}`; without it the wasm64 test did not find Snappy, so
+  `snappy-static` had no wasm64 package and arrow could not be built there.
+- **iceberg-cpp**, **pytensor-base**: were in `recipes/` unchanged with no
+  package on the channel, so the port run did not take their fixed versions
+  from `prefixed/`; those are now the recipes (iceberg-cpp builds the vendored
+  zstd library that `install` wants; pytensor-base lists `python` in build
+  and run and skips Python 3.15, which pytensor 3.3 does not accept).
+
 ## Fixed before porting
 
 Old recipes that do not pass unchanged get our fixed version in `prefixed/`
