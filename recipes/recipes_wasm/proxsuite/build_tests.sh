@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-emcmake cmake -S tests -B build_tests \
+emcmake cmake ${CMAKE_ARGS} -S tests -B build_tests \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_PREFIX_PATH="${PREFIX}" \
   -DCMAKE_FIND_ROOT_PATH="${PREFIX}"
