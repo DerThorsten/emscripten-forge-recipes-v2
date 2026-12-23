@@ -793,7 +793,7 @@ per recipe: what was wrong, what the fix is.
   (`arpack.h`): see "Known, not fixed yet".
 - **r-igraph**: no `llvm-toolchain_<platform>` (it has no Fortran of its own;
   the other linker was only needed for the old arpack). New test:
-  `eigen_centrality`, which goes through arpack.
+  `eigen_centrality`, which goes through arpack. `sed -i.bak` (macOS).
 - **octave**: `compiler('fortran')` instead of `llvm-toolchain_<platform>`;
   `flang.sh` calls our flang, and the linker and `llvm-ar` of emscripten are
   used. Not built yet.
