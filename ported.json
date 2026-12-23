@@ -1223,6 +1223,10 @@
     "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
     "source": "recipes/recipes_wasm/octave"
   },
+  "recipes/recipes_wasm/octave-datatypes": {
+    "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
+    "source": "recipes/recipes_wasm/octave-datatypes"
+  },
   "recipes/recipes_wasm/onetbb": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/onetbb"
@@ -2658,6 +2662,10 @@
   "recipes/recipes_wasm/xeus-ocaml": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/xeus-ocaml"
+  },
+  "recipes/recipes_wasm/xeus-octave": {
+    "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
+    "source": "recipes/recipes_wasm/xeus-octave"
   },
   "recipes/recipes_wasm/xeus-python": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
