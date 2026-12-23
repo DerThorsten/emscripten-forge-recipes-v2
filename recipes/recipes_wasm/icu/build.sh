@@ -29,6 +29,11 @@ make -j${CPU_COUNT}
 EXTRA_OPTS="$EXTRA_OPTS --with-cross-build=$PWD"
 popd
 
+# configure does not know the host wasm32/wasm64-unknown-emscripten and takes
+# config/mh-unknown, which stops make ("configure could not detect your
+# platform"); as it says, use the linux file for it.
+cp config/mh-linux config/mh-unknown
+
 # --with-data-packaging="static" fails, "files" and "archive" ok
 emconfigure ./configure   \
     --prefix=${PREFIX}    \
