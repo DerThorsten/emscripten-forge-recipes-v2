@@ -1120,6 +1120,8 @@ per recipe: what was wrong, what the fix is.
 - **pytensor-base**: `python` in build (cross-python: "Version mismatch:
   host=3.14, build=3.15") and in run; not built for Python 3.15 (pytensor
   3.3 asks for `<3.15`).
+- **nelson**: `-include algorithm` (`ListFiles.cpp` uses `std::sort`
+  without the header).
 - **scikit-plots**: built without OpenMP: meson found it (emcc takes
   `-fopenmp`), and with it every module imports a shared memory, which the
   no-threads Python cannot load.
