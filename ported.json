@@ -680,7 +680,7 @@
     "source": "recipes/recipes_wasm/lcms2"
   },
   "recipes/recipes_wasm/less": {
-    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
     "source": "recipes/recipes_wasm/less"
   },
   "recipes/recipes_wasm/lfortran": {
@@ -880,11 +880,11 @@
     "source": "recipes/recipes_wasm/lrslib"
   },
   "recipes/recipes_wasm/lua": {
-    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
     "source": "recipes/recipes_wasm/lua"
   },
   "recipes/recipes_wasm/lua-5.4": {
-    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
     "source": "recipes/recipes_wasm/lua-5.4"
   },
   "recipes/recipes_wasm/lxml": {
@@ -1008,8 +1008,12 @@
     "source": "recipes/recipes_wasm/multidict"
   },
   "recipes/recipes_wasm/nano": {
-    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
     "source": "recipes/recipes_wasm/nano"
+  },
+  "recipes/recipes_wasm/nanoarrow": {
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "source": "recipes/recipes_wasm/nanoarrow"
   },
   "recipes/recipes_wasm/nauty": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
@@ -1666,6 +1670,10 @@
   "recipes/recipes_wasm/r-parallelly": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/r-parallelly"
+  },
+  "recipes/recipes_wasm/r-pcapp": {
+    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "source": "recipes/recipes_wasm/r-pcapp"
   },
   "recipes/recipes_wasm/r-plotly": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
