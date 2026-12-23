@@ -1247,6 +1247,10 @@
     "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
     "source": "recipes/recipes_wasm/octave-datatypes"
   },
+  "recipes/recipes_wasm/octave-dynare": {
+    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "source": "recipes/recipes_wasm/octave-dynare"
+  },
   "recipes/recipes_wasm/octave-image": {
     "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
     "source": "recipes/recipes_wasm/octave-image"
