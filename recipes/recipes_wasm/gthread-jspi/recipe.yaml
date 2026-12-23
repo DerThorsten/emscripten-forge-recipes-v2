@@ -13,6 +13,8 @@ source:
 build:
   number: 0
   script: build.sh
+  # gthread.c static_asserts a 32-bit layout
+  skip: ${{ target_platform != "emscripten-wasm32" }}
 
 requirements:
   build:
