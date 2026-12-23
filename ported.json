@@ -1139,6 +1139,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/ndindex"
   },
+  "recipes/recipes_wasm/nelson": {
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "source": "recipes/recipes_wasm/nelson"
+  },
   "recipes/recipes_wasm/netcdf4": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/netcdf4"
@@ -2294,6 +2298,10 @@
   "recipes/recipes_wasm/sparrow": {
     "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
     "source": "recipes/recipes_wasm/sparrow"
+  },
+  "recipes/recipes_wasm/sparrow-ipc": {
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "source": "recipes/recipes_wasm/sparrow-ipc"
   },
   "recipes/recipes_wasm/spherical-geometry": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
