@@ -9,6 +9,8 @@ package:
 source:
   url: https://github.com/fplll/fplll/releases/download/${{ version }}/fplll-${{ version }}.tar.gz
   sha256: f0af6bdd0ebd5871e87ff3ef7737cb5360b1e38181a4e5a8c1236f3476fec3b2
+  patches:
+  - patches/0001-thread_pool-include-type_traits.patch
 
 build:
   number: 0

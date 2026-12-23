@@ -27,7 +27,16 @@ tests:
     files:
     - lib/libgf2x.a
     - include/gf2x.h
-
+- script:
+  - emcc test_gf2x.c -o test_gf2x.js -I${PREFIX}/include -L${PREFIX}/lib -lgf2x
+  - node test_gf2x.js
+  requirements:
+    build:
+    - ${{ compiler('c') }}
+    - nodejs
+  files:
+    recipe:
+    - test_gf2x.c
 - script: generic-testing
   requirements:
     build:

@@ -1,0 +1,20 @@
+--- a/linbox/algorithms/polynomial-matrix/order-basis.h
++++ b/linbox/algorithms/polynomial-matrix/order-basis.h
+@@ -43,6 +43,7 @@
+ #include <algorithm>
+ #include <fstream>
+ #include <chrono>
++#include <exception>
+ #include "fflas-ffpack/fflas-ffpack.h"
+ #define MBASIS_THRESHOLD_LOG 5
+ #define MBASIS_THRESHOLD (1<<MBASIS_THRESHOLD_LOG)
+--- a/linbox/algorithms/polynomial-matrix/matpoly-mult-fft.h
++++ b/linbox/algorithms/polynomial-matrix/matpoly-mult-fft.h
+@@ -39,6 +39,7 @@
+ #include "givaro/givtimer.h"
+ #include <sstream>
+ #include <iostream>
++#include <exception>
+ 
+ #ifdef FFT_PROFILER
+ #ifndef FFT_PROF_LEVEL

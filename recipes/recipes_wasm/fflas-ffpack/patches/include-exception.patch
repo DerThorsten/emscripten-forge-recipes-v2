@@ -1,0 +1,10 @@
+--- a/fflas-ffpack/field/rns-double-recint.inl
++++ b/fflas-ffpack/field/rns-double-recint.inl
+@@ -29,6 +29,7 @@
+ #define __FFLASFFPACK_field_rns_double_recint_INL
+ 
+ #include "fflas-ffpack/fflas/fflas_freduce.h"
++#include <exception>
+ 
+ namespace FFPACK {
+ 

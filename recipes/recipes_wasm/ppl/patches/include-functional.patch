@@ -1,0 +1,20 @@
+--- a/src/Powerset_inlines.hh
++++ b/src/Powerset_inlines.hh
+@@ -26,6 +26,7 @@
+ 
+ #include "assertions.hh"
+ #include <algorithm>
++#include <functional>
+ 
+ namespace Parma_Polyhedra_Library {
+ 
+--- a/src/Pointset_Powerset_inlines.hh
++++ b/src/Pointset_Powerset_inlines.hh
+@@ -33,6 +33,7 @@
+ #include "C_Polyhedron_defs.hh"
+ #include "NNC_Polyhedron_defs.hh"
+ #include <algorithm>
++#include <functional>
+ #include <deque>
+ 
+ namespace Parma_Polyhedra_Library {

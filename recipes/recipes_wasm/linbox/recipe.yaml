@@ -9,6 +9,8 @@ package:
 source:
   url: https://github.com/linbox-team/linbox/releases/download/v${{ version }}/linbox-${{ version }}.tar.gz
   sha256: a2b5f910a54a46fa75b03f38ad603cae1afa973c95455813d85cf72c27553bd8
+  patches:
+  - patches/include-exception.patch
 
 build:
   number: 1

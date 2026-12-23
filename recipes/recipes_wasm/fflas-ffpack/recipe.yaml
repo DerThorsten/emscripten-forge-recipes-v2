@@ -9,9 +9,11 @@ package:
 source:
   url: https://github.com/linbox-team/fflas-ffpack/releases/download/v${{ version }}/fflas-ffpack-${{ version }}.tar.gz
   sha256: dafb4c0835824d28e4f823748579be6e4c8889c9570c6ce9cce1e186c3ebbb23
+  patches:
+  - patches/include-exception.patch
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:

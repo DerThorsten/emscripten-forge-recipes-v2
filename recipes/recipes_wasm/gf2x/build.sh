@@ -1,17 +1,14 @@
 #!/usr/bin/env bash
 set -euxo pipefail
 
+# No compiler for the build machine: only the tuning programs in src/ need
+# one (gen_bb_mul_code), and configure's check program for it calls exit()
+# without a declaration, which no current compiler accepts. src/ is not
+# built (SUBDIRS below): nothing of it is installed.
+sed -e '/^GF2X_PROG_CC_FOR_BUILD$/d' -e '/^GF2X_PROG_EXEEXT_FOR_BUILD$/d' configure.ac > configure.ac.new
+mv configure.ac.new configure.ac
+
 autoreconf -vfi
-
-export CFLAGS_FOR_BUILD="-O2"
-export CXXFLAGS_FOR_BUILD="-O2"
-export CPPFLAGS_FOR_BUILD=""
-export LDFLAGS_FOR_BUILD=""
-
-export HOST_CFLAGS="-O2"
-export HOST_CXXFLAGS="-O2"
-export HOST_LDFLAGS=""
-
 
 # Specific variables for cross-compilation
 if [[ "$target_platform" == "emscripten-wasm32" ]]; then
@@ -25,17 +22,12 @@ else
     exit 1
 fi
 
-BUILD_ARCH=$("${CC_FOR_BUILD:-cc}" -dumpmachine || echo "x86_64-pc-linux-gnu")
-
 emconfigure ./configure \
-    --build="${BUILD_ARCH}" \
+    --build="${BUILD}" \
     --host="${CHOST}" \
     --disable-shared \
     --prefix="${PREFIX}" \
-    CC_FOR_BUILD="${CC_FOR_BUILD:-cc}" \
-    CPP_FOR_BUILD="${CC_FOR_BUILD:-cc} -E" \
-    HOST_CC="${CC_FOR_BUILD:-cc}" \
     ABI="${ABI}"
 
-emmake make -j${CPU_COUNT:-4} 
-emmake make install
+emmake make -j${CPU_COUNT:-4} SUBDIRS="lowlevel . fft"
+emmake make install SUBDIRS="lowlevel . fft"
