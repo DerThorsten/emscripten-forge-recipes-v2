@@ -867,6 +867,10 @@
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/libflint"
   },
+  "recipes/recipes_wasm/libgc": {
+    "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
+    "source": "recipes/recipes_wasm/libgc"
+  },
   "recipes/recipes_wasm/libgd": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/libgd"
@@ -1082,6 +1086,10 @@
   "recipes/recipes_wasm/mathicgb": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/mathicgb"
+  },
+  "recipes/recipes_wasm/mathilda": {
+    "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
+    "source": "recipes/recipes_wasm/mathilda"
   },
   "recipes/recipes_wasm/matio": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
@@ -2710,6 +2718,10 @@
   "recipes/recipes_wasm/xeus-shakespearelang": {
     "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
     "source": "recipes/recipes_wasm/xeus-shakespearelang"
+  },
+  "recipes/recipes_wasm/xeus-singular": {
+    "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
+    "source": "recipes/recipes_wasm/xeus-singular"
   },
   "recipes/recipes_wasm/xeus-sqlite": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
