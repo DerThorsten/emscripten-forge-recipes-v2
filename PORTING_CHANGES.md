@@ -740,6 +740,9 @@ not listed.
   not defined", and that failure came first, so the threads variant was
   never built. **libffi-jspi** is built without threads only (with them its
   JSPI test fails: "trying to suspend JS frames").
+  **reboundx, zengl**: wasm32 only, as in the old repo (wasm64: reboundx's
+  first ctypes call stops in libffi's `ffi_call_js`, zengl's JavaScript
+  uses 32-bit heap offsets; both "Cannot mix BigInt and other types").
 
 - **qutip, spiceypy, dynare-preprocessor-pylib, peewee**: `python` in build
   (the rule for every ported Python package; they stopped with "Version

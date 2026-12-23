@@ -15,6 +15,9 @@ source:
 build:
   number: 0
   script: ${PYTHON} -m pip install . ${PIP_ARGS}
+  # zengl's JavaScript (zengl.js) uses 32-bit heap offsets; on wasm64
+  # zengl_glGetIntegerv stops with "Cannot mix BigInt and other types"
+  skip: ${{ target_platform != "emscripten-wasm32" }}
 
 requirements:
   build:
