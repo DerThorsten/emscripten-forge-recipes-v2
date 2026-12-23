@@ -732,6 +732,38 @@ not listed.
   carry gmp's scanf code in their extension module but do not call it; they
   get the fixed gmp with their next build.
 
+- **qutip, spiceypy, dynare-preprocessor-pylib, peewee**: `python` in build
+  (the rule for every ported Python package; they stopped with "Version
+  mismatch: host=3.14, build=3.13"). **peewee** also `python` in host: it was
+  built once, without `py3xx` in the build string; `setuptools` in build.
+  **qutip**, **spiceypy**, **segyio**: `${PIP_ARGS} --no-build-isolation`
+  (no downloads from PyPI during the build). **spiceypy**, **shap**: the
+  `cmake --version` warm-up.
+- **pymongo, asyncpg**: `python-ssl` in run (both import `ssl` on import).
+  **scikit-bio**: `python-sqlite3` in run (`skbio.metadata` imports
+  `sqlite3`). **torchvision**: `python-lzma` in run
+  (`torchvision.datasets.utils` imports `lzma`).
+- Headers the libc++ of emscripten 7 no longer brings in through other
+  headers (as boost-cpp above), fixed with a compiler flag `-include <header>`:
+  **shap** (`<algorithm>`, `std::fill` in `kernel_explainer_utils.h`),
+  **dynare-preprocessor-pylib** (`<iterator>`, `std::move_iterator` in
+  `EquationTags.hh`; `<algorithm>`, `std::ranges::equal` in
+  `macro/Expressions.cc`), **torchvision** (`<ctime>`; the header that lacks it is
+  `torch/csrc/stable/macros.h` of our libtorch package). All three should go
+  upstream. **segyio**: `-DBUILD_TESTING=OFF`; its bundled catch2 has the same
+  problem (`std::nothrow` without `<new>`) and the C++ tests were never run.
+- **spiceypy** (wasm64; the old repo did not build it there): its CMake
+  downloads the 32 bit CSPICE toolkit for emscripten, where `SpiceInt` and
+  f2c's `integer` are `long`, so 64 bit on wasm64, while spiceypy passes
+  `c_int`: the first ctypes call failed ("Cannot convert 10 to a BigInt").
+  On wasm64 the recipe now brings the 64 bit toolkit (`int`) as a second
+  source and hands it over with `CSPICE_SRC`. wasm32 is unchanged. `python`
+  in run, generic-testing added.
+- **xcanvas**: host requirement `xwidgets >=1.0,<2` (was `>=0.31.1,<0.32`).
+  The xwidgets recipe was ported at 1.0.0 (0.31.1 plus the move to xeus 7),
+  so nothing on the channel matched; xcanvas 0.8.0 builds against it
+  unchanged.
+
 ## Fixed before porting
 
 Old recipes that do not pass unchanged get our fixed version in `prefixed/`

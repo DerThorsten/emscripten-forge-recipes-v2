@@ -45,6 +45,8 @@ requirements:
   - zlib-static
   run:
   - python
+  # `import torchvision` imports lzma (torchvision.datasets.utils)
+  - python-lzma
   # extensions use torch's stable ABI (>= 2.14)
   - pytorch >=2.14
   - numpy
