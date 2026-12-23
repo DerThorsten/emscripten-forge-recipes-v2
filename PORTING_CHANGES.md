@@ -741,7 +741,8 @@ not listed.
   `cmake --version` warm-up.
 - **pymongo, asyncpg**: `python-ssl` in run (both import `ssl` on import).
   **scikit-bio**: `python-sqlite3` in run (`skbio.metadata` imports
-  `sqlite3`).
+  `sqlite3`). **torchvision**: `python-lzma` in run
+  (`torchvision.datasets.utils` imports `lzma`).
 - Headers the libc++ of emscripten 7 no longer brings in through other
   headers (as boost-cpp above), fixed with a compiler flag `-include <header>`:
   **shap** (`<algorithm>`, `std::fill` in `kernel_explainer_utils.h`),
