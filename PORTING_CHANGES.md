@@ -763,6 +763,12 @@ not listed.
   The xwidgets recipe was ported at 1.0.0 (0.31.1 plus the move to xeus 7),
   so nothing on the channel matched; xcanvas 0.8.0 builds against it
   unchanged.
+- **rdkit**: compiled with `-include cmath`. `nanobind/operators.h`
+  (nanobind 2.10 of conda-forge) calls `std::abs` without including
+  `<cmath>`, which the libc++ of emscripten 7 no longer brings in through
+  other headers ("no member named 'abs' in namespace 'std'" in
+  `DataStructs/nbWrap`). The same cause as shap and torchvision above;
+  should go upstream to nanobind.
 
 - **snappy**: the cmake call of the test (`build_tests.sh`) passes
   `${CMAKE_ARGS}`; without it the wasm64 test did not find Snappy, so

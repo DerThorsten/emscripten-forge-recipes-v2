@@ -9,6 +9,10 @@ done
 NUMPY_INCLUDE=$(${PYTHON} -c "import numpy; print(numpy.get_include())")
 NANOBIND_CMAKE_DIR=$(python -m nanobind --cmake_dir)
 
+# nanobind/operators.h calls std::abs without including <cmath>, which the
+# libc++ of emscripten 7 no longer brings in through other headers
+export CXXFLAGS="${CXXFLAGS} -include cmath"
+
 mkdir -p build
 cd build
 
