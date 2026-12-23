@@ -7,6 +7,11 @@ EMBUILDER_FLAGS=(--pic)
 if [[ "$ARCH" == wasm64 ]]; then
     EMBUILDER_FLAGS+=(--wasm64)
 fi
+# the threads flavor takes the objects below from the threaded libraries
+MT=""
+if [ -n "${EM_FORGE_THREADS:-}" ]; then
+    MT="-mt"
+fi
 
 pushd preprocessor/src
 
@@ -35,13 +40,13 @@ OCTAVE_INC=$(echo "$PREFIX"/include/octave-*)
 em++ -std=gnu++20 -O2 -fPIC -fwasm-exceptions -I"$OCTAVE_INC" -I"$OCTAVE_INC/octave" -I"$PREFIX/include" \
     -c "$RECIPE_DIR/dynare_preprocessor.cc" -o dynare_preprocessor_oct.o
 
-embuilder build libc++-legacyexcept "${EMBUILDER_FLAGS[@]}"
+embuilder build "libc++${MT}-legacyexcept" "${EMBUILDER_FLAGS[@]}"
 mkdir -p cxxshim
 pushd cxxshim
-embuilder build libc "${EMBUILDER_FLAGS[@]}"
-emar x "$(em-config CACHE)/sysroot/lib/${ARCH}-emscripten/pic/libc++-legacyexcept.a" \
+embuilder build "libc${MT}" "${EMBUILDER_FLAGS[@]}"
+emar x "$(em-config CACHE)/sysroot/lib/${ARCH}-emscripten/pic/libc++${MT}-legacyexcept.a" \
     atomic.o chrono.o directory_iterator.o filesystem_error.o operations.o optional.o path.o regex.o variant.o
-emar x "$(em-config CACHE)/sysroot/lib/${ARCH}-emscripten/pic/libc.a" unlinkat.o syscall_ret.o
+emar x "$(em-config CACHE)/sysroot/lib/${ARCH}-emscripten/pic/libc${MT}.a" unlinkat.o syscall_ret.o
 emcc -O2 -fPIC -c "$RECIPE_DIR/octave_cli_shim.c" -o octave_cli_shim.o
 popd
 
