@@ -13,6 +13,11 @@ CMAKE_ARGS="${CMAKE_ARGS} -DGEOGRAM_LIBRARY=${PREFIX}/lib/libgeogram.so"
 CMAKE_ARGS="${CMAKE_ARGS} -DGEOGRAM_INCLUDE_DIR=${PREFIX}/include/geogram1"
 export CMAKE_ARGS
 
+# -include: nanobind calls alloca (nb_call.h) and malloc, free, abort
+# (src/buffer.h) without the headers, which the libc++ of emscripten 7 no
+# longer brings in through other headers.
+export CXXFLAGS="${CXXFLAGS} -include alloca.h -include cstdlib"
+
 # install.strip=false: stripping removes the dylink.0 section, and the
 # extension would no longer load as a side module
 ${PYTHON} -m pip install . --prefix="$PREFIX" --no-deps --no-build-isolation -Cinstall.strip=false -vv
