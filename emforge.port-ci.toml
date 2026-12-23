@@ -4,7 +4,7 @@ channels = ["https://prefix.dev/emscripten-forge/7x-experimental", "conda-forge"
 upload_channel = "emscripten-forge/7x-experimental"
 variant_config = "variant.yaml"
 noarch_allowed = [
-  "bioconductor-genomicranges", "r-ellipsis", "r-plotly", "r-rocr", "r-usethis",
+  "bioconductor-genomicranges", "r-ellipsis", "r-plotly", "r-rocr", "r-usethis", "zarr",
   "cxxopts", "minja", "raygui", "utfcpp",
   "fricas0-data", "jax",
 ]
