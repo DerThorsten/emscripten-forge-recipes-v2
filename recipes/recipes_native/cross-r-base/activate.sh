@@ -5,6 +5,8 @@ echo "R_HOME=$PREFIX/lib/R" > $MAKECONF_FILE
 echo "R_INCLUDE_DIR=$PREFIX/lib/R/include" >> $MAKECONF_FILE
 echo "R_SHARE_DIR=$PREFIX/lib/R/share" >> $MAKECONF_FILE
 cat "${PREFIX}/lib/R/etc/Makeconf" >> $MAKECONF_FILE
+# flang cannot compile COMMON blocks for wasm: see bin/flang-weak-common
+echo "FC=flang-weak-common" >> $MAKECONF_FILE
 
 export R="${BUILD_PREFIX}/bin/R"
 export R_ARGS="--no-byte-compile --no-test-load --library=$PREFIX/lib/R/library"

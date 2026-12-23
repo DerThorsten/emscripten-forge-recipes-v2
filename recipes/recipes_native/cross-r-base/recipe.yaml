@@ -2,7 +2,7 @@ context:
   name: cross-r-base
 
 build:
-  number: 4
+  number: 5
 
 outputs:
 
@@ -23,6 +23,7 @@ outputs:
       files:
       - etc/conda/activate.d/activate_z-${{ name }}.sh
       - etc/conda/deactivate.d/deactivate_z-${{ name }}.sh
+      - bin/flang-weak-common
 
 - package:
     name: ${{ name }}
@@ -37,6 +38,7 @@ outputs:
       files:
       - etc/conda/activate.d/activate_z-${{ name }}.sh
       - etc/conda/deactivate.d/deactivate_z-${{ name }}.sh
+      - bin/flang-weak-common
 
 about:
   summary: Package to cross-compile R packages to WebAssembly using Emscripten.

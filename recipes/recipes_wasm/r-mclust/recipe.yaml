@@ -15,12 +15,13 @@ source:
 
 build:
   number: 0
+  script: $R CMD INSTALL $R_ARGS .
 
 requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - llvm-toolchain_${{ target_platform }}
+  - ${{ compiler('fortran') }}
   host:
   - r-base ==${{ r_base }}
   - libflang-rt-static
