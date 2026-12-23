@@ -1,6 +1,6 @@
 name: Port recipes
 
-# Every hour: port the easiest old recipes (emscripten-forge/recipes, branch
+# Started by hand (until 2026-12-23 every hour): port the easiest old recipes (emscripten-forge/recipes, branch
 # emscripten-6x), unchanged or in our fixed version if `prefixed/` has one
 # (see prefixed/README.md), build and test them, upload the ones that passed
 # (built, every package has tests of its own and they ran) and push them to
@@ -18,10 +18,10 @@ name: Port recipes
 
 on:
   schedule:
-    # every hour: a run takes about 2 h, so 2-3 runs (16-24 jobs) overlap
-    # and keep CI busy (a run still going when the next is due: both run)
-    # (not at :00, where GitHub drops scheduled runs most)
-    - cron: "17 * * * *"
+    # once a day: mode `missing`. The hourly port run is off since
+    # 2026-12-23: no old recipe passes unchanged any more, so port runs are
+    # started by hand for the recipes that got a fixed version in prefixed/
+    # (to turn it on again: add `- cron: "17 * * * *"`, the port job runs on it).
     - cron: "30 1 * * *"
   workflow_dispatch:
     inputs:
