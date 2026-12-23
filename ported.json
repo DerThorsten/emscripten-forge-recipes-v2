@@ -440,7 +440,7 @@
     "source": "recipes/recipes_wasm/flatcc"
   },
   "recipes/recipes_wasm/flex": {
-    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "commit": "a1f3a926105cba70ad542152c742aac58ae66d34",
     "source": "recipes/recipes_wasm/flex"
   },
   "recipes/recipes_wasm/fmt": {
