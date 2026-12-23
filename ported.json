@@ -435,6 +435,10 @@
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/findutils"
   },
+  "recipes/recipes_wasm/fiona": {
+    "commit": "a1f3a926105cba70ad542152c742aac58ae66d34",
+    "source": "recipes/recipes_wasm/fiona"
+  },
   "recipes/recipes_wasm/flatbuffers": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/flatbuffers"
@@ -1439,6 +1443,10 @@
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/pymongo"
   },
+  "recipes/recipes_wasm/pyogrio": {
+    "commit": "a1f3a926105cba70ad542152c742aac58ae66d34",
+    "source": "recipes/recipes_wasm/pyogrio"
+  },
   "recipes/recipes_wasm/pyopengl": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/pyopengl"
@@ -2183,6 +2191,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/rapidjson"
   },
+  "recipes/recipes_wasm/rasterio": {
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
+    "source": "recipes/recipes_wasm/rasterio"
+  },
   "recipes/recipes_wasm/raygui": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/raygui"
@@ -2262,6 +2274,10 @@
   "recipes/recipes_wasm/scikit-plots": {
     "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
     "source": "recipes/recipes_wasm/scikit-plots"
+  },
+  "recipes/recipes_wasm/scip": {
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
+    "source": "recipes/recipes_wasm/scip"
   },
   "recipes/recipes_wasm/scipy": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
