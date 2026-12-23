@@ -1173,7 +1173,15 @@ per recipe: what was wrong, what the fix is.
   (`demos/prob.BetaDistribution.a`, `demos/prob.GammaDistribution.a`: the
   demos of the property `a`). generic-testing took them for static
   libraries ("llvm-readobj: The file was not recognized as a valid object
-  file").
+  file"). Build 1 installs them again: generic-testing 0.5.0 build 1 no
+  longer takes them for libraries.
+- **generic-testing** (0.5.0 build 1): only a `*.a` file that is an `ar`
+  archive is checked as a static library (old repo 8978), and only such a
+  file counts as compiled for the `emscripten-abi` pin check (ours). Taken
+  by hand: `port update` also wanted to undo everything that is only here
+  (the bitcode and thread checks in `check_lib.py`, their tests, the help
+  text of `--allow-pthread`), because the commit recorded in `ported.json`
+  was a pull request branch of the old repo that already had some of it.
 - **octave-image**: `playwright` in the requirements of the xeus-tester
   test. In the threads flavor xeus-octave only runs in a browser
   (xeus-tester: "the kernel is built with threads and only runs in a

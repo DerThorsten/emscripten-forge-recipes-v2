@@ -11,7 +11,7 @@ from generic_testing.check_lib import (
     is_memoryless_function_module,
     run_llvm_readobj,
 )
-from generic_testing.generic_testing import check_python_abi_pin
+from generic_testing.generic_testing import check_abi_pin, check_python_abi_pin, per_file_test
 
 
 # Emscripten 6.0.8 shared wrapper: void *entry(void) { return wrapped(); }
@@ -227,6 +227,34 @@ class PythonAbiPinTests(unittest.TestCase):
 
     def test_build_string_does_not_name_the_python(self):
         self.rejected(build="h1_0", files=self.FILES, depends=["python_abi 3.14.* *_cp314"])
+
+
+class NotAnArchiveTests(unittest.TestCase):
+    """A file named *.a that is no `ar` archive (octave-statistics: the demo
+    text of the property `a`) is not a static library"""
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.directory = Path(directory.name)
+
+    def test_text_file(self):
+        path = self.directory / "prob.BetaDistribution.a"
+        path.write_text("demo text\n")
+        per_file_test(path, "emscripten-wasm32", False)
+        # not a compiled file either: no emscripten-abi pin needed
+        check_abi_pin({"depends": []}, [path])
+
+    def test_real_archive_is_still_checked(self):
+        path = self.directory / "libexample.a"
+        path.write_bytes(archive(("a.o", b"\x7fELF" + b"\0" * 12)))
+        with contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                check_abi_pin({"depends": []}, [path])
+            with mock.patch("generic_testing.check_lib.run_llvm_readobj",
+                            return_value="File: libexample.a\n"):
+                with self.assertRaises(SystemExit):
+                    per_file_test(path, "emscripten-wasm32", False)
 
 
 if __name__ == "__main__":
