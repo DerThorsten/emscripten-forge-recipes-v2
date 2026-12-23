@@ -9,6 +9,10 @@ export CMAKE_SYSTEM_PREFIX_PATH=$PREFIX
 export EIGEN3_DIR=$PREFIX/share/eigen3/cmake
 export EIGEN3_INCLUDE_DIR=$PREFIX/include/eigen3
 
+# -include algorithm: ListFiles.cpp uses std::sort without <algorithm>, which
+# the libc++ of emscripten 7 no longer brings in through other headers.
+export CXXFLAGS="${CXXFLAGS} -include algorithm"
+
 # Configure step
 cmake ${CMAKE_ARGS} ..                                \
     -GNinja                                           \
