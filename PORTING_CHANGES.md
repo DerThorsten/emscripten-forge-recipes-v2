@@ -697,6 +697,13 @@ not listed.
   recipes have their Bioconductor dependencies in `build:` too (R loads them
   on the build machine), and only bioconda has those natively. Nothing from
   bioconda ends up in our packages.
+- **bioconductor-rsamtools**: no `bioconductor-genomicranges` in `build:`.
+  Ours is noarch, so the build environment took it too (first channel), and
+  it asks for IRanges >= 2.47.3 while bioconda's native one is 2.46 ("no
+  candidates were found"). It is not needed there: the build environment
+  only gives the native libraries of the packages R loads, and
+  GenomicRanges has none. The same will happen to every recipe that has a
+  noarch package of ours with compiled dependencies in `build:`.
 
 - **r-vctrs**: back from 0.7.4 to 0.7.3, the version conda-forge has natively.
   Cross-building an R package that uses vctrs loads the native vctrs on the

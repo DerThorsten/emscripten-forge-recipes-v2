@@ -33,7 +33,10 @@ requirements:
   - bioconductor-xvector
   - bioconductor-biostrings
   - bioconductor-seqinfo
-  - bioconductor-genomicranges
+  # no bioconductor-genomicranges here: the build environment only gives the
+  # native libraries of the packages R loads, and GenomicRanges has none.
+  # Ours is noarch, so it would be taken here too, and it asks for an
+  # IRanges that bioconda does not have natively.
   - bioconductor-rhtslib
   - r-bitops
   host:
