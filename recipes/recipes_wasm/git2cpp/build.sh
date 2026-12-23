@@ -16,7 +16,7 @@ export CONFIG_LDFLAGS="\
     -lproxyfs.js \
     "
 
-emcmake cmake \
+emcmake cmake ${CMAKE_ARGS} \
     -Bbuild \
     -DCMAKE_PREFIX_PATH=$PREFIX \
     -Dlibgit2_DIR=$PREFIX/lib/cmake/libgit2 \
