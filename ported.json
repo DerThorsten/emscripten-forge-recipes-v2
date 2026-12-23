@@ -2868,7 +2868,7 @@
     "source": "recipes/recipes_wasm/xeus-pywrap"
   },
   "recipes/recipes_wasm/xeus-r": {
-    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
     "source": "recipes/recipes_wasm/xeus-r"
   },
   "recipes/recipes_wasm/xeus-shakespearelang": {
