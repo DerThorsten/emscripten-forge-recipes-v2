@@ -1427,6 +1427,10 @@
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/passagemath-primesieve-primecount"
   },
+  "recipes/recipes_wasm/passagemath-qepcad": {
+    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "source": "recipes/recipes_wasm/passagemath-qepcad"
+  },
   "recipes/recipes_wasm/passagemath-rankwidth": {
     "commit": "6222664d83d0f70889ac69091446630240fef8eb",
     "source": "recipes/recipes_wasm/passagemath-rankwidth"
@@ -1442,6 +1446,10 @@
   "recipes/recipes_wasm/passagemath-sirocco": {
     "commit": "6222664d83d0f70889ac69091446630240fef8eb",
     "source": "recipes/recipes_wasm/passagemath-sirocco"
+  },
+  "recipes/recipes_wasm/passagemath-symbolics": {
+    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "source": "recipes/recipes_wasm/passagemath-symbolics"
   },
   "recipes/recipes_wasm/passagemath-sympow": {
     "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
