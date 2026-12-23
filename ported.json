@@ -2187,6 +2187,10 @@
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/r-reshape2"
   },
+  "recipes/recipes_wasm/r-reticulate": {
+    "commit": "5d038f13145bc039aa838a3c870fd64139cf6882",
+    "source": "recipes/recipes_wasm/r-reticulate"
+  },
   "recipes/recipes_wasm/r-rlang": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/r-rlang"
