@@ -15,6 +15,9 @@ build:
   number: ${{ build_number }}
   string: h${{ hash }}_${{ build_number }}_threads
   script: build.sh
+  # a program with threads (-sPROXY_TO_PTHREAD): the other flavor's compiler
+  # takes -pthread out again
+  skip: ${{ c_compiler != "emscripten-mt" }}
 
 requirements:
   build:

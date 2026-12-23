@@ -840,6 +840,13 @@ not listed.
 - **astropy**: `python-lzma` in run of astropy-base (`No module named '_lzma'`).
 - **opencv**: also `-include iterator` (`std::back_inserter` in gapi's `infer/ie.hpp`).
 
+- **clangd**: only built in the threads flavor (`skip` for
+  `c_compiler != "emscripten-mt"`). It is linked with `-sPROXY_TO_PTHREAD`;
+  the compiler of the other flavor removes `-pthread`
+  (`EM_FORGE_REMOVE_FLAGS`), so cmake's first link test failed ("em++:
+  error: -sPROXY_TO_PTHREAD requires -pthread to work!", shown by cmake as
+  "libstdc++ version must be at least 7.4") and nothing was ever built.
+
 ## Fixed before porting
 
 Old recipes that do not pass unchanged get our fixed version in `prefixed/`
