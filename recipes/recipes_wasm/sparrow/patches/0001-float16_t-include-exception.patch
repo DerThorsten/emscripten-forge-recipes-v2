@@ -1,0 +1,13 @@
+float16_t.hpp calls std::terminate without <exception>; the libc++ of
+emscripten 7 no longer brings it in through other headers.
+
+--- a/include/sparrow/details/3rdparty/float16_t.hpp
++++ b/include/sparrow/details/3rdparty/float16_t.hpp
+@@ -76,6 +76,7 @@
+ #include <ostream>
+ #include <limits>
+ #include <stdexcept>
++#include <exception>
+ #include <climits>
+ #include <cmath>
+ #include <cstring>

@@ -9,7 +9,7 @@ echo "Building simple test with CMake..."
 mkdir -p build
 cd build
 
-emcmake cmake ../tests/. \
+emcmake cmake ${CMAKE_ARGS} ../tests/. \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_FIND_ROOT_PATH=$PREFIX \
   -DCMAKE_PREFIX_PATH=$PREFIX
