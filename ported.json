@@ -2143,6 +2143,10 @@
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/r-quadprog"
   },
+  "recipes/recipes_wasm/r-quanteda": {
+    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "source": "recipes/recipes_wasm/r-quanteda"
+  },
   "recipes/recipes_wasm/r-quantreg": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/r-quantreg"
