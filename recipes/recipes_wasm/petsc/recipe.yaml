@@ -108,6 +108,7 @@ outputs:
     - ${{ pin_subpackage('petsc-static', exact=True) }}
     # petsc4py links libpetsc.a, whose BLAS/LAPACK symbols come from here.
     - f2cblaslapack-static ${{ f2c_version }}.*
+    - python
     - python-dev
     - numpy
     - cython >=3

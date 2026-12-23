@@ -703,6 +703,10 @@
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/kwant"
   },
+  "recipes/recipes_wasm/lapack": {
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "source": "recipes/recipes_wasm/lapack"
+  },
   "recipes/recipes_wasm/lazy-object-proxy": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/lazy-object-proxy"
@@ -1178,6 +1182,10 @@
   "recipes/recipes_wasm/perl": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/perl"
+  },
+  "recipes/recipes_wasm/petsc": {
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "source": "recipes/recipes_wasm/petsc"
   },
   "recipes/recipes_wasm/phispy": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
@@ -2138,6 +2146,10 @@
   "recipes/recipes_wasm/sirocco": {
     "commit": "4d6047ed2b62140ed379e24146a2eedf9605909e",
     "source": "recipes/recipes_wasm/sirocco"
+  },
+  "recipes/recipes_wasm/slicot": {
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "source": "recipes/recipes_wasm/slicot"
   },
   "recipes/recipes_wasm/snappy": {
     "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
