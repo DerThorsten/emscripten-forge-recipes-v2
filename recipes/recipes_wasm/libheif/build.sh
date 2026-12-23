@@ -10,7 +10,7 @@ export LDFLAGS="$LDFLAGS $EM_FORGE_SIDE_MODULE_LDFLAGS"
 
 # Build a minimal configuration: no external codecs, static library only.
 # Uses the same flags as upstream build-emscripten.sh for the library itself.
-emcmake cmake .. \
+emcmake cmake ${CMAKE_ARGS} .. \
   -GNinja \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_INSTALL_PREFIX="${PREFIX}" \

@@ -21,7 +21,7 @@ requirements:
   - cmake
   - ninja
   # protoc must match the libprotobuf-static runtime in host
-  - libprotobuf 7.36.*
+  - libprotobuf 7.37.*
   host:
   - libabseil-static
   - libprotobuf-static
