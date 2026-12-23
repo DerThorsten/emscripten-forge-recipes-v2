@@ -1141,6 +1141,10 @@ per recipe: what was wrong, what the fix is.
   so the library is not built once per Python.
 - **scip** (second try): `-include cstdlib -include cerrno` (the bundled
   amplmp headers call `exit` and use `errno` without the headers).
+- **executorch-cpp**: `flatbuffers 25.9.23.*` in build: `flatc` from
+  conda-forge was 26, our `flatbuffers-static` is 25.9.23 (the generated
+  headers refuse another version). The cmake calls pass `${CMAKE_ARGS}`
+  (wasm64).
 - **tokenizers-cpp** (second, third try): the test's downloads fail loudly
   and retry (an error page saved as the model showed as "Model is not
   initialized"); its cmake call passes `${CMAKE_ARGS}` (wasm64).

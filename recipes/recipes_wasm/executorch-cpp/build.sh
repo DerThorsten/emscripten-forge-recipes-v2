@@ -18,7 +18,10 @@ mkdir -p backends/xnnpack/third-party/FXdiv
 ln -sfn "${PREFIX}/include" backends/xnnpack/third-party/FXdiv/include
 cp "${RECIPE_DIR}/fxdiv.cmake" backends/xnnpack/third-party/FXdiv/CMakeLists.txt
 
-emcmake cmake -S "$src_dir" -B build \
+# CMAKE_C_FLAGS is passed again: on wasm64 CMAKE_ARGS sets it (to -m64), and
+# cmake then no longer reads CFLAGS
+emcmake cmake ${CMAKE_ARGS} -S "$src_dir" -B build \
+    -DCMAKE_C_FLAGS="${CFLAGS}" \
     -GNinja \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX="${PREFIX}" \
