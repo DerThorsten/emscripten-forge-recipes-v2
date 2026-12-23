@@ -759,6 +759,13 @@ not listed.
   On wasm64 the recipe now brings the 64 bit toolkit (`int`) as a second
   source and hands it over with `CSPICE_SRC`. wasm32 is unchanged. `python`
   in run, generic-testing added.
+- **xeus-pywrap**: links the static libraries of this channel's Python, as
+  xeus-python does (system `libexpat.a` / `libmpdec.a`; no sqlite, openssl,
+  lzma: "'$PREFIX/lib/libsqlite3.a', needed by 'xpywrap.js', missing");
+  they are host requirements now. `python` in build and host, so there is
+  one build per Python version (it was built for one only, and the test
+  named `lib/python3.14`). **xeus-shakespearelang**: `build.sh` stops at the
+  first error (`set -eux`); it only waited for xeus-pywrap.
 - **xcanvas**: host requirement `xwidgets >=1.0,<2` (was `>=0.31.1,<0.32`).
   The xwidgets recipe was ported at 1.0.0 (0.31.1 plus the move to xeus 7),
   so nothing on the channel matched; xcanvas 0.8.0 builds against it
