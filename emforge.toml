@@ -7,8 +7,13 @@ channels = ["https://prefix.dev/emscripten-forge/7x-experimental", "conda-forge"
 upload_channel = "emscripten-forge/7x-experimental"
 variant_config = "variant.yaml"
 
-# Packages in a wasm recipe folder that may be noarch (pure R: nothing compiled).
-noarch_allowed = ["r-ellipsis", "bioconductor-genomicranges"]
+# Packages in a wasm recipe folder that may be noarch, because nothing in them is
+# compiled: pure R, header-only C++, text files.
+noarch_allowed = [
+  "bioconductor-genomicranges", "r-ellipsis", "r-plotly", "r-rocr",
+  "cxxopts", "minja", "raygui", "utfcpp",
+  "fricas0-data",
+]
 
 # Built for the machine that runs the build (compilers, cross tools, testers).
 [[recipe_dirs]]

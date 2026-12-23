@@ -3,7 +3,11 @@
 channels = ["https://prefix.dev/emscripten-forge/7x-experimental", "conda-forge", "bioconda"]
 upload_channel = "emscripten-forge/7x-experimental"
 variant_config = "variant.yaml"
-noarch_allowed = ["r-ellipsis", "bioconductor-genomicranges"]
+noarch_allowed = [
+  "bioconductor-genomicranges", "r-ellipsis", "r-plotly", "r-rocr",
+  "cxxopts", "minja", "raygui", "utfcpp",
+  "fricas0-data",
+]
 
 [[recipe_dirs]]
 path = "recipes/recipes_native"
