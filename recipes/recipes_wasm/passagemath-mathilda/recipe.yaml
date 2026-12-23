@@ -10,10 +10,9 @@ source:
   sha256: 8ff975d504aed2d561bdd20bac6a3ad5b7339e5d154cbbf694e520efe9523f4e
 
 build:
-  # passagemath 10.8 asks for Python < 3.15 (it uses PyWeakref_GET_OBJECT)
-  skip: match(python, ">=3.15")
-  script: ${{ PYTHON }} -m pip install .
-  number: 0
+  # the release says python <3.15; it works there (see passagemath-objects)
+  script: ${{ PYTHON }} -m pip install . --ignore-requires-python
+  number: 1
 
 requirements:
   build:

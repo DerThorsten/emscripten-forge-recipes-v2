@@ -840,6 +840,11 @@ not listed.
 - **astropy**: `python-lzma` in run of astropy-base (`No module named '_lzma'`).
 - **opencv**: also `-include iterator` (`std::back_inserter` in gapi's `infer/ie.hpp`).
 
+- **passagemath-*** (the 28 compiled packages besides objects, categories
+  and modules): no skip for Python 3.15 any more; pip installs with
+  `--ignore-requires-python` (the release says `<3.15`). None of them uses
+  the C API that 3.15 removed; the patch is in passagemath-objects.
+
 ## Fixed before porting
 
 Old recipes that do not pass unchanged get our fixed version in `prefixed/`
