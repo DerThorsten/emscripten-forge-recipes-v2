@@ -8,7 +8,7 @@ package:
 
 source:
   url: https://github.com/${{ name }}/${{ name }}/archive/v${{ version }}.tar.gz
-  sha256: 445790cf82c9faf44e7c812deb95ae2e3ea52eac4ee1f7e3eef54b641422cabd
+  sha256: 3a4944481eaf483ce1773684aadffc6573a4b59943a0db8424cc18271e7b9ef4
 
 build:
   number: 0
