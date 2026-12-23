@@ -1,6 +1,6 @@
 context:
   name: openssl
-  version: 3.0.0
+  version: 2.6.0
 
 package:
   name: r-${{ name }}
@@ -11,10 +11,10 @@ source:
   - https://cran.r-project.org/src/contrib/${{ name }}_${{ version }}.tar.gz
   - https://cloud.r-project.org/src/contrib/${{ name }}_${{ version }}.tar.gz
   - https://cran.r-project.org/src/contrib/Archive/${{ name }}/${{ name }}_${{ version }}.tar.gz
-  sha256: cd701a92fde12b88fd6e331805dc5287969dbb5309fd665c199030f0091d193b
+  sha256: 5c94c361bca1aece2ba88518042617fd501dc8e5e3da72503a3cef3251cee1a8
 
 build:
-  number: 1
+  number: 0
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -65,5 +65,13 @@ about:
     large multibyte integers.
 
 extra:
+  version-updates:
+    allow: "<3"
+    reason: >-
+      The same version as conda-forge's native r-openssl: R packages built
+      with openssl (r-gert) load the native one on the build machine, with the
+      R code of this package ("no such symbol R_kem_decapsulate in package
+      .../openssl/libs/openssl.so" with 3.0.0 here and 2.6.0 there). Raise it
+      together with conda-forge.
   recipe-maintainers:
   - IsabelParedes
