@@ -11,9 +11,11 @@ source:
   sha256: a2b5f910a54a46fa75b03f38ad603cae1afa973c95455813d85cf72c27553bd8
   patches:
   - patches/include-exception.patch
+  # wasm32: Givaro::Integer converts to int32_t and int64_t, not to long
+  - patches/long-coefficients.patch
 
 build:
-  number: 1
+  number: 2
 
 requirements:
   build:

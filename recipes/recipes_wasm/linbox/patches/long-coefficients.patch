@@ -1,0 +1,11 @@
+--- a/linbox/ring/ntl/ntl-lzz_px.h	2026-12-23 16:14:11
++++ b/linbox/ring/ntl/ntl-lzz_px.h	2026-12-23 16:14:19
+@@ -540,7 +540,7 @@
+ 			long deg;
+ 			i >> deg;
+ 
+-			std::vector<integer> coeffs(deg + 1);
++			std::vector<long> coeffs(deg + 1);
+ 			for(; deg >= 0; --deg) {
+ 				i >> coeffs[deg];
+ 			}
