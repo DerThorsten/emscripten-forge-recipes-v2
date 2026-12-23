@@ -721,6 +721,12 @@ not listed.
   recipe `libnlopt` builds the same package (same source, same cmake call);
   the old repo had both, and lint (`duplicate-package`) rejects that.
 
+## Fixed before porting
+
+Old recipes that do not pass unchanged get our fixed version in `prefixed/`
+(see `prefixed/README.md`); the hourly port run takes it from there. One line
+per recipe: what was wrong, what the fix is.
+
 ## Known, not fixed yet
 
 - **nlopt** (the Python package): its test fails on emscripten-wasm32.

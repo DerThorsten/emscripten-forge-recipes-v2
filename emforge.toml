@@ -29,3 +29,6 @@ platforms = ["emscripten-wasm32", "emscripten-wasm64"]
 source = "../recipes"
 ref = "upstream/emscripten-6x"
 paths = ["recipes/recipes_native", "recipes/recipes_wasm"]
+# Our fixed versions of old recipes that do not work unchanged (see
+# prefixed/README.md); `emforge port try` takes them in place of the old ones.
+prefixed = "prefixed"

@@ -20,3 +20,4 @@ platforms = ["emscripten-wasm32", "emscripten-wasm64"]
 source = "old-recipes"
 ref = "HEAD"
 paths = ["recipes/recipes_native", "recipes/recipes_wasm"]
+prefixed = "prefixed"

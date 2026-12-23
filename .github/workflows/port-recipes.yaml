@@ -1,7 +1,8 @@
 name: Port recipes
 
 # Every hour: port the easiest old recipes (emscripten-forge/recipes, branch
-# emscripten-6x) unchanged, build and test them, upload the ones that passed
+# emscripten-6x), unchanged or in our fixed version if `prefixed/` has one
+# (see prefixed/README.md), build and test them, upload the ones that passed
 # (built, every package has tests of its own and they ran) and push them to
 # main. Also started by hand (Actions > Port recipes > Run workflow).
 # 8 jobs at once, each on its own slice of the ranking (`limit` recipes each);
@@ -152,14 +153,19 @@ jobs:
             git fetch -q origin main
             git reset -q --hard origin/main
             for archive in handover/*/recipes.tgz; do tar -xzf "$archive"; done
+            # a prefixed version that passed is the recipe now (the job that
+            # tried it deleted it in its own checkout only)
+            for ported in handover/*/ported.json; do
+              jq -r '.[].source' "$ported" | while read -r source; do rm -rf "prefixed/$source"; done
+            done
             set -- handover/*/ported.json
             if [ "$#" -gt 0 ]; then
               jq -S --indent 2 -s 'reduce .[] as $x ({}; . * $x)' ported.json "$@" > merged.json
               mv merged.json ported.json
             fi
-            git add recipes ported.json
+            git add -A recipes ported.json prefixed
             if git diff --cached --quiet; then echo "nothing passed"; exit 0; fi
-            git commit -q -m "Port recipes unchanged with emforge port try (run $GITHUB_RUN_NUMBER)"
+            git commit -q -m "Port recipes with emforge port try (run $GITHUB_RUN_NUMBER)"
             if git push origin HEAD:main; then echo "pushed=1" >> "$GITHUB_OUTPUT"; exit 0; fi
             sleep 20
           done
