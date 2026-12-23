@@ -800,6 +800,9 @@ per recipe: what was wrong, what the fix is.
 - **octave**: `compiler('fortran')` instead of `llvm-toolchain_<platform>`;
   `flang.sh` calls our flang, and the linker and `llvm-ar` of emscripten are
   used. Not built yet: waits for arpack and for the same fix in flang.
+- **suitesparse**: with threads its one program (`suitesparse_mongoose`) is
+  linked with `INITIAL_MEMORY` instead of `INITIAL_HEAP` (emcc: "INITIAL_HEAP
+  is currently not compatible with IMPORTED_MEMORY").
 - **petsc**: `python >=3.12` in build of `petsc-static` (only a build tool
   there; `petsc-static` was built once per Python, which `emforge verify`
   refuses). The automatic port fix does not see it because the recipe also
