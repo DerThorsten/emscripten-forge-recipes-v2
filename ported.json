@@ -12,7 +12,7 @@
     "source": "recipes/recipes_native/cross-python"
   },
   "recipes/recipes_native/cross-r-base": {
-    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
     "source": "recipes/recipes_native/cross-r-base"
   },
   "recipes/recipes_native/emscripten/emscripten-core": {
