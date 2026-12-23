@@ -1,0 +1,117 @@
+diff --git a/sage/cpython/atexit.pyx b/sage/cpython/atexit.pyx
+index ac056b4..e3297a6 100644
+--- a/sage/cpython/atexit.pyx
++++ b/sage/cpython/atexit.pyx
+@@ -170,7 +170,7 @@ cdef extern from *:
+     static PyObject* get_atexit_callbacks_list(PyObject *self) {
+         PyGILState_STATE gstate;
+         gstate = PyGILState_Ensure();
+-        PyInterpreterState *interp = _PyInterpreterState_GET();
++        PyInterpreterState *interp = PyInterpreterState_Get();
+         // Access the callbacks list directly from the interpreter state
+         // We return a new reference because Cython expects an owned reference
+         PyObject *callbacks = interp->atexit.callbacks;
+@@ -187,7 +187,7 @@ cdef extern from *:
+     #else
+     // Python < 3.14: atexit uses C array
+     static atexit_callback_struct** get_atexit_callbacks_array(PyObject *self) {
+-        PyInterpreterState *interp = _PyInterpreterState_GET();
++        PyInterpreterState *interp = PyInterpreterState_Get();
+         struct atexit_state state = interp->atexit;
+         // Cast from atexit_callback** to our struct type
+         return (atexit_callback_struct**)state.callbacks;
+diff --git a/sage/cpython/weakref_compat.h b/sage/cpython/weakref_compat.h
+new file mode 100644
+index 0000000..69d88c6
+--- /dev/null
++++ b/sage/cpython/weakref_compat.h
+@@ -0,0 +1,47 @@
++/* sage_setup: distribution = sagemath-objects
++ */
++/* Python 3.15 removed PyWeakref_GetObject and PyWeakref_GET_OBJECT.
++ * These are the two as Python 3.14 had them (Objects/weakrefobject.c,
++ * Include/cpython/weakrefobject.h), on top of PyWeakref_GetRef: they
++ * return a borrowed reference, or Py_None if the referent is dead.
++ * As before, the borrowed reference is only safe while the GIL is held
++ * (not in a free-threaded build). */
++#include <Python.h>
++
++#if PY_VERSION_HEX >= 0x030F0000
++/* SystemError and NULL if ref is not a weak reference */
++static inline PyObject *
++Sage_PyWeakref_GetObject(PyObject *ref)
++{
++    PyObject *obj = NULL;
++    if (ref == NULL || !PyWeakref_Check(ref)) {
++        PyErr_BadInternalCall();
++        return NULL;
++    }
++    if (PyWeakref_GetRef(ref, &obj) <= 0) {
++        return Py_None;
++    }
++    /* the referent is alive: somebody else holds a reference, so this
++     * cannot deallocate it */
++    Py_DECREF(obj);
++    return obj;
++}
++
++/* no check and no error: ref must be a weak reference; never NULL */
++static inline PyObject *
++Sage_PyWeakref_GET_OBJECT(PyObject *ref)
++{
++    PyObject *obj = NULL;
++    int alive = PyWeakref_GetRef(ref, &obj);
++    if (alive < 0) {
++        PyErr_Clear();
++    }
++    if (alive <= 0) {
++        return Py_None;
++    }
++    Py_DECREF(obj);
++    return obj;
++}
++#define PyWeakref_GetObject(ref) Sage_PyWeakref_GetObject((PyObject *)(ref))
++#define PyWeakref_GET_OBJECT(ref) Sage_PyWeakref_GET_OBJECT((PyObject *)(ref))
++#endif
+diff --git a/sage/misc/weak_dict.pyx b/sage/misc/weak_dict.pyx
+index 462b636..ed8b88e 100644
+--- a/sage/misc/weak_dict.pyx
++++ b/sage/misc/weak_dict.pyx
+@@ -130,6 +130,9 @@ from sage.cpython.dict_del_by_value cimport *
+ 
+ from sage.misc.superseded import deprecation
+ 
++cdef extern from "../cpython/weakref_compat.h":
++    pass
++
+ cdef extern from "Python.h":
+     PyObject* Py_None
+     # we need this redefinition because we want to be able to call
+diff --git a/sage/structure/coerce.pyx b/sage/structure/coerce.pyx
+index d11096d..681f5e7 100644
+--- a/sage/structure/coerce.pyx
++++ b/sage/structure/coerce.pyx
+@@ -83,6 +83,9 @@ from cpython.weakref cimport PyWeakref_GET_OBJECT, PyWeakref_NewRef
+ from libc.string cimport strncmp
+ cimport gmpy2
+ 
++cdef extern from "../cpython/weakref_compat.h":
++    pass
++
+ cdef mul, truediv
+ from operator import mul, truediv
+ 
+diff --git a/sage/structure/coerce_dict.pyx b/sage/structure/coerce_dict.pyx
+index e060bc7..4969df2 100644
+--- a/sage/structure/coerce_dict.pyx
++++ b/sage/structure/coerce_dict.pyx
+@@ -74,6 +74,9 @@ from cysignals.memory cimport check_calloc, sig_free
+ cdef extern from "Python.h":
+     void PyTuple_SET_ITEM(object tuple, Py_ssize_t index, PyObject* item)
+ 
++cdef extern from "../cpython/weakref_compat.h":
++    pass
++
+ cdef extern from "../cpython/pyx_visit.h":
+     void Py_VISIT3(PyObject*, visitproc, void*)
+ 
