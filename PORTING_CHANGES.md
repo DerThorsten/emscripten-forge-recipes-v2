@@ -823,6 +823,9 @@ not listed.
   reads `EMCC_CFLAGS` (patch 0016). Recipes that pass
   `-DCMAKE_C_FLAGS="${CFLAGS}"` for this keep working.
 
+- **leafmap**: `python-sqlite3` in run (the test failed with
+  `No module named '_sqlite3'`).
+
 ## Fixed before porting
 
 Old recipes that do not pass unchanged get our fixed version in `prefixed/`
