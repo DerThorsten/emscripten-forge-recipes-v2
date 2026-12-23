@@ -1319,13 +1319,25 @@
     "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
     "source": "recipes/recipes_wasm/passagemath-categories"
   },
+  "recipes/recipes_wasm/passagemath-cddlib": {
+    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "source": "recipes/recipes_wasm/passagemath-cddlib"
+  },
   "recipes/recipes_wasm/passagemath-cliquer": {
     "commit": "6222664d83d0f70889ac69091446630240fef8eb",
     "source": "recipes/recipes_wasm/passagemath-cliquer"
   },
+  "recipes/recipes_wasm/passagemath-cmr": {
+    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "source": "recipes/recipes_wasm/passagemath-cmr"
+  },
   "recipes/recipes_wasm/passagemath-combinat": {
     "commit": "6222664d83d0f70889ac69091446630240fef8eb",
     "source": "recipes/recipes_wasm/passagemath-combinat"
+  },
+  "recipes/recipes_wasm/passagemath-eclib": {
+    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "source": "recipes/recipes_wasm/passagemath-eclib"
   },
   "recipes/recipes_wasm/passagemath-environment": {
     "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
@@ -1346,6 +1358,10 @@
   "recipes/recipes_wasm/passagemath-graphs": {
     "commit": "6222664d83d0f70889ac69091446630240fef8eb",
     "source": "recipes/recipes_wasm/passagemath-graphs"
+  },
+  "recipes/recipes_wasm/passagemath-groups": {
+    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "source": "recipes/recipes_wasm/passagemath-groups"
   },
   "recipes/recipes_wasm/passagemath-gsl": {
     "commit": "6222664d83d0f70889ac69091446630240fef8eb",
@@ -1399,6 +1415,10 @@
     "commit": "6222664d83d0f70889ac69091446630240fef8eb",
     "source": "recipes/recipes_wasm/passagemath-plot"
   },
+  "recipes/recipes_wasm/passagemath-polyhedra": {
+    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "source": "recipes/recipes_wasm/passagemath-polyhedra"
+  },
   "recipes/recipes_wasm/passagemath-ppl": {
     "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
     "source": "recipes/recipes_wasm/passagemath-ppl"
@@ -1423,9 +1443,17 @@
     "commit": "6222664d83d0f70889ac69091446630240fef8eb",
     "source": "recipes/recipes_wasm/passagemath-sirocco"
   },
+  "recipes/recipes_wasm/passagemath-sympow": {
+    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "source": "recipes/recipes_wasm/passagemath-sympow"
+  },
   "recipes/recipes_wasm/passagemath-tdlib": {
     "commit": "6222664d83d0f70889ac69091446630240fef8eb",
     "source": "recipes/recipes_wasm/passagemath-tdlib"
+  },
+  "recipes/recipes_wasm/passagemath-topcom": {
+    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "source": "recipes/recipes_wasm/passagemath-topcom"
   },
   "recipes/recipes_wasm/patsy": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
