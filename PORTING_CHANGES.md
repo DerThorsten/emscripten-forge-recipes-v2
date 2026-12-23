@@ -826,6 +826,9 @@ not listed.
 - **leafmap**: `python-sqlite3` in run (the test failed with
   `No module named '_sqlite3'`).
 
+- **opencv**: `-include atomic` (gapi's `gasync_context.hpp`:
+  `no template named 'atomic' in namespace 'std'`).
+
 ## Fixed before porting
 
 Old recipes that do not pass unchanged get our fixed version in `prefixed/`
