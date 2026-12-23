@@ -176,8 +176,12 @@ jobs:
           exit 1
       - name: Start the next run
         # GitHub drops many scheduled runs, so a run that ported something
-        # starts the next one itself; the chain stops when nothing passes.
-        if: steps.push.outputs.pushed == '1' && inputs.recipes == ''
+        # started the next one itself; the chain stopped when nothing passed.
+        # SWITCHED OFF (2026-12-23), to be fixed before it is used again: with
+        # few recipes left, the 8 jobs of a run without `recipes` all try the
+        # same ones (offset wraps around), so each was built 5-6 times; and a
+        # run started by hand without `recipes` starts a chain nobody asked for.
+        if: false
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run port-recipes.yaml --repo "$GITHUB_REPOSITORY" -f mode=port
