@@ -6,7 +6,7 @@ source:
   sha256: 53e552d83e9294d67db37f0f4a23f15933a9ef698485301a18b98b40004cf0de
 
 build:
-  number: 0
+  number: 1
 
 outputs:
 - package:
@@ -27,6 +27,8 @@ outputs:
 
   requirements:
     build:
+    - ${{ compiler('c') }}
+    - ${{ compiler('cxx') }}
     - cross-python_${{ target_platform }}
     - python
     - swig
