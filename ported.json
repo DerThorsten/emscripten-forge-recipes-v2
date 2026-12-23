@@ -1247,6 +1247,14 @@
     "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
     "source": "recipes/recipes_wasm/octave-datatypes"
   },
+  "recipes/recipes_wasm/octave-image": {
+    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "source": "recipes/recipes_wasm/octave-image"
+  },
+  "recipes/recipes_wasm/octave-statistics": {
+    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "source": "recipes/recipes_wasm/octave-statistics"
+  },
   "recipes/recipes_wasm/onetbb": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/onetbb"
