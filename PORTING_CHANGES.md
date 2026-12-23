@@ -1161,6 +1161,10 @@ per recipe: what was wrong, what the fix is.
   (xeus-tester: "the kernel is built with threads and only runs in a
   browser: add playwright to the test requirements"); the other flavor
   passed in node.
+- **octave-dynare**: the preprocessor is compiled with `-include iterator
+  -include algorithm` (`std::inserter` in `ModFile.cc`, `std::move_iterator`
+  in `EquationTags.hh`, `std::ranges::equal` in `macro/Expressions.cc`,
+  used without their headers).
 
 ## Known, not fixed yet
 
