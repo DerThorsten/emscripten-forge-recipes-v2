@@ -1060,7 +1060,13 @@ per recipe: what was wrong, what the fix is.
 - **libghostty-vt**: in the threaded flavor zig compiles with
   `-Dcpu=baseline+atomics+bulk_memory` (wasm-ld: "--shared-memory is
   disallowed by ... ghostty-vt-static_zcu.o because it was not compiled with
-  'atomics' or 'bulk-memory' features").
+  'atomics' or 'bulk-memory' features"). Build number 1: the channel has
+  `libghostty-vt-dev` build 0 of an earlier port run whose other packages
+  failed; `build` copies it into the output folder, the new build replaces
+  the file and the test then fails with "hash mismatch" (the index still
+  has the old checksum). `CFLAGS` without a bash array.
+- **xeus-lfortran** (second try): the cell's module also defines and
+  exports `_emscripten_tls_init` ("tlsInitFunc is not a function").
 - **xeus-lfortran**: patch `0004`: in the threaded flavor the module
   compiled for each cell is built for shared memory too (`+atomics`,
   `+bulk-memory`, `wasm-ld --shared-memory`); loading it failed with
