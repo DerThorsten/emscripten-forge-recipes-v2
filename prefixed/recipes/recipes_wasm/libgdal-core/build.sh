@@ -4,7 +4,7 @@ export CFLAGS="$CFLAGS -fPIC"
 export LDFLAGS="$LDFLAGS  -fPIC"
 # gdal calls std::strtoull and friends without including <cstdlib>; the
 # libc++ of emscripten 7 no longer brings it in through other headers
-export CXXFLAGS="$CXXFLAGS -fPIC -include cstdlib"
+export CXXFLAGS="$CXXFLAGS -fPIC -include cstdlib -include atomic"
 
 # zlib, libjpeg, libpng and sqlite come from the host env as static libs
 # (sqlite is our own build since we need to enable column metadata)

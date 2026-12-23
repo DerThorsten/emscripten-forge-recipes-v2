@@ -829,6 +829,43 @@ per recipe: what was wrong, what the fix is.
   finds three groups).
 - **r-copula** (ported), **r-pcapp**: a test with a checked result each
   (`pCopula` of a normal copula goes through mvtnorm's Fortran).
+- **libgdal-core** (second try): also `-include atomic`
+  (`apps/gdalalg_raster_tile.h` uses `std::atomic` without the header).
+- **awkward-cpp** (second try): `libawkward.so` is also copied to
+  `$PREFIX/lib`: `_ext.so` needs it and the loader looks for needed
+  libraries there, not next to the module (404 for `libawkward.so`).
+- **arrow** (second try): `boost-cmake/BoostConfig.cmake`, a stand-in passed
+  as `Boost_DIR`: cmake 4 has no FindBoost module and `libboost-headers`
+  ships no cmake files.
+- **iceberg-cpp**: `ninja all libzstd_static`: the zstd it fetches is
+  excluded from `all` and nothing links it in a static build, but `install`
+  wants `libiceberg_vendored_zstd.a`. (Our `zstd-static` is not found
+  instead: it has no `zstdConfigVersion.cmake`, and iceberg asks for a
+  version.)
+- **pytensor-base**: `python` in build (cross-python: "Version mismatch:
+  host=3.14, build=3.15") and in run; not built for Python 3.15 (pytensor
+  3.3 asks for `<3.15`).
+- **scikit-plots**: built without OpenMP: meson found it (emcc takes
+  `-fopenmp`), and with it every module imports a shared memory, which the
+  no-threads Python cannot load.
+- **pygame-ce**: emscripten 7 names the SDL2_image port `...-legacysjlj`
+  (was `...-wasm-sjlj`), and the ports of the threads flavor `...-mt...`;
+  the names in pygame's `meson.build` are changed to the ones that were
+  built. The SDL ports are built through emcc (it builds the variant that
+  goes with the compiler flags), the ports they need before, by embuilder.
+- **scip**: `libboost-headers`.
+- **astropy**: the `astropy` metapackage was `noarch: python`; now built
+  once per Python. `python` in host and run of `astropy-base`, `set -e` and
+  `${PIP_ARGS}` in its build script.
+- **cdshealpix, mocpy**: as the Rust packages above (C compiler,
+  `PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1`, no
+  `MATURIN_PYTHON_SYSCONFIGDATA_DIR`).
+- **rasterio**: `python` in host and run, C++ compiler.
+- **pyogrio, casa-formats-io**: `${PIP_ARGS}` (pip looked at PyPI).
+- **tokenizers-cpp**: `python` in build is a tool only (`python >=3.12`),
+  so the library is not built once per Python.
+- **astropy-healpix, photutils, regions, reproject, healpy, pillow-heif**:
+  `python` in host, `${PYTHON}` / `${PIP_ARGS}` as shell variables.
 
 ## Known, not fixed yet
 

@@ -59,6 +59,8 @@ ARROW_CPP_OPTIONS=(
     "-DARROW_WITH_OPENTELEMETRY=OFF"
 
     "-DBoost_ROOT=${PREFIX}"
+    # libboost-headers ships no cmake files and cmake 4 has no FindBoost
+    "-DBoost_DIR=${RECIPE_DIR}/boost-cmake"
     "-DBrotli_ROOT=${PREFIX}"
     "-DBROTLI_ROOT=${PREFIX}"
     "-DBrotliAlt_ROOT=${PREFIX}"
