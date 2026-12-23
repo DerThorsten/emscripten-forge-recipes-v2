@@ -15,16 +15,22 @@ if [[ -z "$zig_command" ]]; then
     exit 1
 fi
 
+# Threaded flavor (EM_FORGE_THREADS, set by emscripten-mt): zig's objects need
+# the thread features too, or they cannot be linked with shared memory.
+cpu=baseline
+if [[ -n "${EM_FORGE_THREADS:-}" ]]; then
+    cpu=baseline+atomics+bulk_memory
+fi
+
 "$zig_command" build \
     -Demit-lib-vt=true -Demit-xcframework=false \
     --prefix "$PREFIX" --system "$SRC_DIR/vt-deps" \
-    -Dtarget=$ARCH-emscripten -Dcpu=baseline -Doptimize=fast \
+    -Dtarget=$ARCH-emscripten -Dcpu=$cpu -Doptimize=fast \
     -Dsimd=false -Dapp-runtime=none -Demit-exe=false \
     -Demit-docs=false -Demit-macos-app=false
 
 # Link with emcc so Python/CFFI can dlopen the library in the host runtime.
-read -r -a cflags <<< "${CFLAGS:-}"
-emcc "${cflags[@]}" -O2 -shared \
+emcc ${CFLAGS:-} -O2 -shared \
     -Wl,--whole-archive "$PREFIX/lib/libghostty-vt.a" -Wl,--no-whole-archive \
     -o "$PREFIX/lib/libghostty-vt.so"
 mkdir -p "$PREFIX/include/ghostty" "$PREFIX/lib/pkgconfig"
