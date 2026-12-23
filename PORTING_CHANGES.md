@@ -773,33 +773,30 @@ per recipe: what was wrong, what the fix is.
   rpds-py (`${{ compiler("c") }}`, `python` in build and host, `pip`,
   `${PIP_ARGS}`, `PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1`, no
   `MATURIN_PYTHON_SYSCONFIGDATA_DIR` / `PYO3_CROSS_LIB_DIR`).
-- **Fortran-only static libraries** (lapack, slicot, arpack): in the threads
-  flavor nothing in them was compiled for threads, because `-pthread` reaches
-  emcc (`EMCC_CFLAGS`) but not flang (generic-testing: "pinned to pthreads_*
-  but no library was compiled with -pthread"). `build.sh` adds
+- **Fortran-only static libraries** (lapack, slicot): in the threads flavor
+  nothing in them was compiled for threads, because `-pthread` reaches emcc
+  (`EMCC_CFLAGS`) but not flang (generic-testing: "pinned to pthreads_* but
+  no library was compiled with -pthread"). `build.sh` adds
   `-Xflang -target-feature -Xflang +atomics` (and `+bulk-memory`) to `FFLAGS`
-  when `EM_FORGE_THREADS` is set. Belongs in the activation of the compiler
-  packages (`FFLAGS` of the threads flavor); then these lines can go.
+  when `EM_FORGE_THREADS` is set. Since flang build 1 the activation does
+  that itself, so these lines in the `build.sh` of lapack and slicot can go
+  (the flags are only doubled until then).
 - **lapack** (`libblas-static`, `libcblas-static`, `liblapack-static`): the
   flang flags above. New test: a C program solves a system with `dgesv` and
   checks it with `dgemv` and `ddot`, in node.
 - **slicot**: the flang flags above.
 - **arpack**: `compiler('fortran')` instead of `llvm-toolchain_<platform>`
-  (not on our channel). Still does not build: it has COMMON blocks (debug,
-  timing), which our flang cannot compile for wasm ("common symbols are not
-  yet implemented"); waits for the fix in flang. Compiled through the
-  `flang-weak-common` wrapper of cross-r-base it built and passed its test
-  on wasm32 (tried locally, not in the recipe). The flang flags above; cmake
-  gets `${CMAKE_ARGS}`. `test.sh` (it
-  only set the other toolchain up) is replaced by a C program that computes
-  eigenvalues with `dsaupd_` / `dseupd_`, in node. Not through arpack's C
-  interface (`arpack.h`): see "Known, not fixed yet".
+  (not on our channel; needs flang build 1, which compiles its COMMON
+  blocks). cmake gets `${CMAKE_ARGS}`. `test.sh` (it only set the other
+  toolchain up) is replaced by a C program that computes eigenvalues with
+  `dsaupd_` / `dseupd_`, in node. Not through arpack's C interface
+  (`arpack.h`): see "Known, not fixed yet".
 - **r-igraph**: no `llvm-toolchain_<platform>` (it has no Fortran of its own;
   the other linker was only needed for the old arpack). New test:
-  `eigen_centrality`, which goes through arpack. Waits for arpack.
+  `eigen_centrality`, which goes through arpack.
 - **octave**: `compiler('fortran')` instead of `llvm-toolchain_<platform>`;
   `flang.sh` calls our flang, and the linker and `llvm-ar` of emscripten are
-  used. Not built yet: waits for arpack and for the same fix in flang.
+  used. Not built yet.
 - **suitesparse**: with threads its one program (`suitesparse_mongoose`) is
   linked with `INITIAL_MEMORY` instead of `INITIAL_HEAP` (emcc: "INITIAL_HEAP
   is currently not compatible with IMPORTED_MEMORY").

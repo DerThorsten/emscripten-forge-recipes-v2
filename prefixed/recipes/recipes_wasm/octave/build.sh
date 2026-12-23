@@ -6,9 +6,7 @@ set -eux
 # FLANG                                                                        #
 ################################################################################
 
-# flang.sh compiles with flang and links with emcc. Does not build until flang
-# can compile COMMON blocks for wasm ("common symbols are not yet implemented
-# for Wasm"); octave's Fortran has many.
+# flang.sh compiles with flang and links with emcc.
 
 # Set flags (similar to Flang's activation script)
 export FLANG=$RECIPE_DIR/flang.sh

@@ -2,17 +2,6 @@
 
 set -eux
 
-# Does not build until flang can compile COMMON blocks for wasm (arpack has
-# two: debug, timing): "common symbols are not yet implemented for Wasm".
-
-# Remove when flang's activation sets the thread flags.
-# Threaded flavor: flang has no -pthread, so ask for what -pthread means for
-# wasm. The library is Fortran only; without this nothing in it would be
-# compiled for threads.
-if [ -n "${EM_FORGE_THREADS:-}" ]; then
-    FFLAGS="$FFLAGS -Xflang -target-feature -Xflang +atomics -Xflang -target-feature -Xflang +bulk-memory"
-fi
-
 emcmake cmake -S . -B _build \
     ${CMAKE_ARGS:-} \
     -DCMAKE_BUILD_TYPE=Release \
