@@ -1128,6 +1128,10 @@ per recipe: what was wrong, what the fix is.
   the names in pygame's `meson.build` are changed to the ones that were
   built. The SDL ports are built through emcc (it builds the variant that
   goes with the compiler flags), the ports they need before, by embuilder.
+- **icu**: `config/mh-linux` is copied to `config/mh-unknown` before the
+  cross build: ICU's configure does not know the host
+  `wasm32/wasm64-unknown-emscripten`, and the `mh-unknown` it then takes
+  stops make ("configure could not detect your platform").
 - **scip**: `libboost-headers`.
 - **astropy**: the `astropy` metapackage was `noarch: python`; now built
   once per Python. `python` in host and run of `astropy-base`, `set -e` and

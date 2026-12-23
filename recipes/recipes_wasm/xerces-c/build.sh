@@ -4,6 +4,7 @@ set -exuo pipefail
 mkdir -p build
 cd build
 
+# transcoder=icu: the static ICU libraries of icu-static
 emcmake cmake -GNinja \
     ${CMAKE_ARGS} \
     -DCMAKE_BUILD_TYPE=Release \
