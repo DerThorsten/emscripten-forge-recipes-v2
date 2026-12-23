@@ -13,6 +13,9 @@ build:
   number: 0
   script: |
     sed -i.bak "/libraries=/s/'normaliz'/'normaliz', 'eanticxx', 'eantic', 'cocoa', 'flint', 'mpfr', 'gmpxx', 'gmp', 'nauty'/" setup.py
+    # a side module takes whole archives, and libeantic.a has a few
+    # functions that flint 3 has too ("duplicate symbol")
+    export LDFLAGS="$LDFLAGS -Wl,--allow-multiple-definition"
     ${{ PYTHON }} -m pip install .
 
 requirements:

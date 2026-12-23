@@ -12,8 +12,12 @@ source:
 build:
   # passagemath 10.8 asks for Python < 3.15 (it uses PyWeakref_GET_OBJECT)
   skip: match(python, ">=3.15")
-  script: ${{ PYTHON }} -m pip install .
-  number: 0
+  script: |
+    # liblcalc.a is built with pari, the extension links only lcalc
+    # ("Dynamic linking error: undefined symbol 'avma'")
+    export LDFLAGS="$LDFLAGS -lpari"
+    ${{ PYTHON }} -m pip install .
+  number: 1
 
 requirements:
   build:

@@ -15,6 +15,9 @@ build:
   skip: match(python, ">=3.15")
   script: |
     export PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig:$PKG_CONFIG_PATH"
+    # pkg-config --static names libz three times (m4ri, gd, png), and a side
+    # module takes the whole archive each time ("duplicate symbol")
+    export LDFLAGS="$LDFLAGS -Wl,--allow-multiple-definition"
     ${{ PYTHON }} -m pip install . -vv
 
 requirements:
