@@ -717,7 +717,13 @@ not listed.
 - **coreutils** (build 5), **awk**: ported unchanged; the threads variants
   pass with the patched tester.
 
+- **nlopt**: the output `libnlopt-static` is gone from this recipe. The
+  recipe `libnlopt` builds the same package (same source, same cmake call);
+  the old repo had both, and lint (`duplicate-package`) rejects that.
+
 ## Known, not fixed yet
+
+- **nlopt** (the Python package): its test fails on emscripten-wasm32.
 
 - The cockle fix above is only in our tester. Real cockle terminals bundle
   unpatched cockle: commands built with threads cannot print there until

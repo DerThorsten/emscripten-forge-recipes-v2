@@ -10,9 +10,9 @@ variant_config = "variant.yaml"
 # Packages in a wasm recipe folder that may be noarch, because nothing in them is
 # compiled: pure R, header-only C++, text files.
 noarch_allowed = [
-  "bioconductor-genomicranges", "r-ellipsis", "r-plotly", "r-rocr",
+  "bioconductor-genomicranges", "r-ellipsis", "r-plotly", "r-rocr", "r-usethis",
   "cxxopts", "minja", "raygui", "utfcpp",
-  "fricas0-data",
+  "fricas0-data", "jax",
 ]
 
 # Built for the machine that runs the build (compilers, cross tools, testers).
