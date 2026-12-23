@@ -15,9 +15,11 @@ source:
     - patches/0005-Specialize-iso_c_binding-for-wasm32.patch
     - patches/0006-Fix-signature-mismatches.patch
     - patches/0007-Disable-pthread-support.patch
+    # COMMON blocks: LLVM cannot write common symbols into a wasm object
+    - patches/0008-Weak-instead-of-common-linkage-for-wasm.patch
 
 build:
-  number: 0
+  number: 1
 
 outputs:
 
@@ -55,6 +57,23 @@ outputs:
       - script:
           - flang -v
           - test "${FFLAGS}" = "--target=wasm32-unknown-emscripten"
+          # a COMMON block without initial values compiles (patch 0008)
+          - flang ${FFLAGS} -c test_common.f -o common.o
+        files:
+          recipe:
+            - test_common.f
+      # Threaded flavor: the activation of emscripten-mt runs before ours, so
+      # FFLAGS has the thread flags and the object has the atomics feature.
+      - script:
+          - echo "${FFLAGS}" | grep -e "+atomics"
+          - flang ${FFLAGS} -c test_common.f -o common.o
+          - grep -a -q atomics common.o
+        requirements:
+          run:
+            - emscripten-mt_emscripten-wasm32
+        files:
+          recipe:
+            - test_common.f
 
 #==============================================================================#
 
@@ -90,6 +109,20 @@ outputs:
       - script:
           - flang -v
           - test "${FFLAGS}" = "--target=wasm64-unknown-emscripten"
+          - flang ${FFLAGS} -c test_common.f -o common.o
+        files:
+          recipe:
+            - test_common.f
+      - script:
+          - echo "${FFLAGS}" | grep -e "+atomics"
+          - flang ${FFLAGS} -c test_common.f -o common.o
+          - grep -a -q atomics common.o
+        requirements:
+          run:
+            - emscripten-mt_emscripten-wasm64
+        files:
+          recipe:
+            - test_common.f
 
 #==============================================================================#
 

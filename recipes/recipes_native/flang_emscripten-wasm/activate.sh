@@ -9,6 +9,12 @@ export FLANG=flang
 
 export TARGET_TRIPLE="${WASM_TARGET}"
 export FFLAGS="--target=${WASM_TARGET}"
+# Threaded flavor (EM_FORGE_THREADS, set by emscripten-mt, whose activation
+# runs before this one: this file is named activate_zz-*). flang has no
+# -pthread, so ask for what -pthread means for wasm.
+if [ -n "${EM_FORGE_THREADS:-}" ]; then
+    export FFLAGS="${FFLAGS} -Xflang -target-feature -Xflang +atomics -Xflang -target-feature -Xflang +bulk-memory"
+fi
 export FPICFLAGS="-fPIC"
 export FCLIBS="-lflang_rt.runtime"
 
