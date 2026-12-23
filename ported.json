@@ -1635,6 +1635,10 @@
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/r-ggiraph"
   },
+  "recipes/recipes_wasm/r-ggrepel": {
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "source": "recipes/recipes_wasm/r-ggrepel"
+  },
   "recipes/recipes_wasm/r-glmnet": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/r-glmnet"
@@ -1702,6 +1706,10 @@
   "recipes/recipes_wasm/r-kernsmooth": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/r-kernsmooth"
+  },
+  "recipes/recipes_wasm/r-ks": {
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "source": "recipes/recipes_wasm/r-ks"
   },
   "recipes/recipes_wasm/r-later": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
@@ -2274,6 +2282,10 @@
   "recipes/recipes_wasm/stb": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/stb"
+  },
+  "recipes/recipes_wasm/suitesparse": {
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "source": "recipes/recipes_wasm/suitesparse"
   },
   "recipes/recipes_wasm/swiglpk": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
