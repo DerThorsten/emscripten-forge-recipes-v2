@@ -12,6 +12,11 @@ if [[ "$PKG_NAME" == jaxlib ]]; then
         wasm64) task_arch_flags=(--copt=-m64 --linkopt=-m64) ;;
         *) echo "Expected wasm32 or wasm64" >&2; exit 2 ;;
     esac
+    # Bazel does not hand the environment to its actions, so the -pthread of
+    # the threads flavor (EMCC_CFLAGS) has to be passed here.
+    if [[ "${EM_FORGE_THREADS:-0}" == "1" ]]; then
+        task_arch_flags+=(--copt=-pthread --linkopt=-pthread)
+    fi
     task_build="$SRC_DIR/build/emscripten-$task_arch"
     task_python_version="${PY_VER:-3.14}"
     task_platform_tag="emscripten_${EMSCRIPTEN_VERSION//./_}_$task_arch"
@@ -31,7 +36,11 @@ if [[ "$PKG_NAME" == jaxlib ]]; then
         --runtime-sources "$SRC_DIR/llvm-project/mlir/lib/ExecutionEngine" \
         --python-version "$task_python_version" --output "$JAX_WASM_LLVM_REPOSITORY"
 
+    # EM_FROZEN_CACHE=0: the emsdk Bazel toolchain forbids emcc to build
+    # system libraries (FROZEN_CACHE), but our emscripten-core ships none
+    # prebuilt; emcc builds the ones a link needs (libclang_rt.builtins).
     bazel --output_base="$task_build/bazel" build \
+        --action_env=EM_FROZEN_CACHE=0 \
         --override_module=xla="$SRC_DIR/xla" \
         --enable_platform_specific_config=false \
         --incompatible_enable_cc_toolchain_resolution \

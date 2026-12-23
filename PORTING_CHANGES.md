@@ -732,6 +732,14 @@ not listed.
 - **coreutils** (build 5), **awk**: ported unchanged; the threads variants
   pass with the patched tester.
 
+- **jax** (`jaxlib`): bazel runs emcc with `EM_FROZEN_CACHE=0`. The emsdk
+  Bazel toolchain sets `FROZEN_CACHE`, which forbids emcc to build a system
+  library, and our `emscripten-core` ships none prebuilt (build 6): every
+  side module failed to link ("FROZEN_CACHE is set, but cache file is
+  missing: .../pic/libclang_rt.builtins.a"). The threads flavor passes
+  `-pthread` as `--copt` / `--linkopt`: Bazel does not hand `EMCC_CFLAGS` to
+  its actions, so that flavor would have been built without threads.
+
 - **nlopt**: the output `libnlopt-static` is gone from this recipe. The
   recipe `libnlopt` builds the same package (same source, same cmake call);
   the old repo had both, and lint (`duplicate-package`) rejects that.
