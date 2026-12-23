@@ -1165,6 +1165,9 @@ per recipe: what was wrong, what the fix is.
   -include algorithm` (`std::inserter` in `ModFile.cc`, `std::move_iterator`
   in `EquationTags.hh`, `std::ranges::equal` in `macro/Expressions.cc`,
   used without their headers).
+- **passagemath-symbolics**: C++ compiled with `-include ctime`
+  (`sage/symbolic/ginac/sum.cpp`: "no member named 'time' in namespace
+  'std'").
 
 ## Known, not fixed yet
 
