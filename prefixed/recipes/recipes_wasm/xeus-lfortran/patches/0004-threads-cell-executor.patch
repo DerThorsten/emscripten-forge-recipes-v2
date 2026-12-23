@@ -1,11 +1,13 @@
 In a kernel built with threads the memory is shared: a cell's side module
 that is not compiled and linked for shared memory cannot be loaded
-("mismatch in shared state of memory").
+("mismatch in shared state of memory"), and emscripten calls
+_emscripten_tls_init of every module it loads ("tlsInitFunc is not a
+function").
 
 diff -ru a/src/libasr/codegen/evaluator.cpp b/src/libasr/codegen/evaluator.cpp
 --- a/src/libasr/codegen/evaluator.cpp	2026-12-23 14:29:57
-+++ b/src/libasr/codegen/evaluator.cpp	2026-12-23 14:30:09
-@@ -1374,12 +1374,18 @@
++++ b/src/libasr/codegen/evaluator.cpp	2026-12-23 16:09:12
+@@ -1374,16 +1374,36 @@
      if (!Target)
          throw LCompilersException("WasmLFortranExecutor: failed to find wasm32 target: " + err);
 
@@ -26,12 +28,30 @@ diff -ru a/src/libasr/codegen/evaluator.cpp b/src/libasr/codegen/evaluator.cpp
  #endif
      );
      mod->setTargetTriple(llvm::Triple(triple));
-@@ -1407,6 +1413,9 @@
+     mod->setDataLayout(TM->createDataLayout());
++#if defined(__EMSCRIPTEN_PTHREADS__)
++    // With threads emscripten calls _emscripten_tls_init of every module it
++    // loads (emcc links one in from crtbegin.o). The cell's module has no
++    // thread-local data: return null, as that one does then.
++    if (!mod->getFunction("_emscripten_tls_init")) {
++        llvm::LLVMContext &ctx = mod->getContext();
++        llvm::PointerType *ptr = llvm::PointerType::getUnqual(ctx);
++        llvm::Function *tls_init = llvm::Function::Create(
++            llvm::FunctionType::get(ptr, false),
++            llvm::Function::ExternalLinkage, "_emscripten_tls_init", mod.get());
++        llvm::ReturnInst::Create(ctx, llvm::ConstantPointerNull::get(ptr),
++            llvm::BasicBlock::Create(ctx, "entry", tls_init));
++    }
++#endif
+
+     llvm::SmallString<256> objFile, wasmFile;
+     objFile = TempDir;
+@@ -1407,6 +1427,9 @@
  #if defined(__wasm64__)
          "-mwasm64",
  #endif
 +#if defined(__EMSCRIPTEN_PTHREADS__)
-+        "--shared-memory",
++        "--shared-memory", "--export=_emscripten_tls_init",
 +#endif
          "--import-memory", "--experimental-pic", "--stack-first", "--allow-undefined",
          objFile.c_str(), "-o", wasmFile.c_str()
