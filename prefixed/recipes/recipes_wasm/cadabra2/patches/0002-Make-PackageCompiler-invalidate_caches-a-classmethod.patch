@@ -1,0 +1,13 @@
+--- a/core/cdb_package_compiler.py
++++ b/core/cdb_package_compiler.py
+@@ -21,6 +21,10 @@
+ _compile_package = None
+ 
+ class PackageCompiler(MetaPathFinder):
++        @classmethod
++        def invalidate_caches(cls):
++                pass
++
+         @classmethod
+         def find_spec(cls, fullname, path, target=None):
+                 # Top-level import if path=None

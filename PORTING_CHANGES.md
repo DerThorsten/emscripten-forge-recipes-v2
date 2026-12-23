@@ -731,6 +731,49 @@ Old recipes that do not pass unchanged get our fixed version in `prefixed/`
 (see `prefixed/README.md`); the port run takes it from there. One line
 per recipe: what was wrong, what the fix is.
 
+- **thrift, soplex, cgal-cpp, cadabra2, arrow**: asked for `boost-headers`
+  (cadabra2: `boost-config`, `boost-core`, ...), packages no recipe builds
+  any more; it is `libboost-headers`.
+- **thrift**: `python` in host of the Python output; the test's cmake call
+  passes `${CMAKE_ARGS}` (wasm64).
+- **cgal-cpp**: was `noarch: generic` in a wasm folder; now a normal package
+  built once for both ABI flavors (header-only), through `emcmake cmake
+  ${CMAKE_ARGS}`. Its test brings a stand-in `BoostConfig.cmake`
+  (`tests/boost`): CGAL's cmake files look for Boost in config mode and
+  `libboost-headers` ships no cmake files. Users of CGAL's cmake files need
+  the same until it does.
+- **cadabra2**: `python` in host.
+- **arrow**: `python` in host of `pyarrow`; the `cmake --version` warm-up.
+- **keyring, requireit, pysoundfile, zarr**: were `noarch: python` (so no
+  `python_abi` pin, which generic-testing refuses); built once per Python
+  with `cross-python`, as `ipython` is. **keyring**: no `entry_points` (the
+  script cannot run here).
+- **pysocks**: `setuptools` in build (pip tried to download it);
+  `cross-python_${{ target_platform }}`; `python` without a version in host.
+- **aiohttp**: patch `0001`: llhttp's code path for a standalone wasm module
+  (callbacks imported from JavaScript, `wasm_on_message_begin`, ...) is off
+  on emscripten; loading `_http_parser` with all symbols bound failed with
+  "undefined symbol". C compiler, `pip`, `setuptools`, `pkgconfig` in build
+  (no downloads from PyPI), `python` in host and run. The test checks that
+  the compiled parser and writer are the ones in use.
+- **awkward-cpp**: `build.sh` did not use the recipe's `overwriteProp.cmake`,
+  so `_ext.so` was no side module ("need the dylink section to be first");
+  `pybind11` from the build environment; the `cmake --version` warm-up.
+- **libheif, leveldb, sparrow-ipc**: cmake calls (libheif: the build too, the
+  others: the test) pass `${CMAKE_ARGS}`; on wasm64 the cmake config files
+  claimed 4-byte pointers or were refused.
+- **sentencepiece**: `protoc` in build was 7.36, our `libprotobuf-static`
+  is 7.37 (generated code did not compile); now `libprotobuf 7.37.*`.
+- **libgdal-core**: compiled with `-include cstdlib`: gdal calls
+  `std::strtoull` and friends without including `<cstdlib>`, which the
+  libc++ of emscripten 7 no longer brings in through other headers. C++
+  compiler listed in every output; the static build and the test build pass
+  `${CMAKE_ARGS}` (wasm64).
+- **hypothesis, lakers-python, pylibjpeg-rle, safetensors, tiktoken**: as
+  rpds-py (`${{ compiler("c") }}`, `python` in build and host, `pip`,
+  `${PIP_ARGS}`, `PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1`, no
+  `MATURIN_PYTHON_SYSCONFIGDATA_DIR` / `PYO3_CROSS_LIB_DIR`).
+
 ## Known, not fixed yet
 
 - The cockle fix above is only in our tester. Real cockle terminals bundle

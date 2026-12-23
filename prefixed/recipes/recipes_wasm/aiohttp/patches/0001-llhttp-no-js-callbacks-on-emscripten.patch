@@ -1,0 +1,16 @@
+llhttp: its "wasm" build (callbacks imported from JavaScript, wasm_on_*) is
+for a standalone wasm module. In a Python extension on emscripten nothing
+provides these symbols, and loading the module with all symbols bound at
+once fails ("undefined symbol 'wasm_on_message_begin'").
+
+--- a/vendor/llhttp/src/native/api.c
++++ b/vendor/llhttp/src/native/api.c
+@@ -39,7 +39,7 @@
+ }
+
+
+-#if defined(__wasm__)
++#if defined(__wasm__) && !defined(__EMSCRIPTEN__)
+
+ extern int wasm_on_message_begin(llhttp_t * p);
+ extern int wasm_on_url(llhttp_t* p, const char* at, size_t length);

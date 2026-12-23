@@ -1,0 +1,12 @@
+--- a/cmake/sparrow-ipcConfig.cmake.in
++++ b/cmake/sparrow-ipcConfig.cmake.in
+@@ -18,6 +18,9 @@ endif()
+ 
+ find_dependency(sparrow)
+ find_dependency(FlatBuffers)
++
++find_dependency(lz4 CONFIG)
++find_dependency(zstd CONFIG)
+ 
+ if(NOT TARGET sparrow-ipc::sparrow-ipc)
+     include("${CMAKE_CURRENT_LIST_DIR}/@PROJECT_NAME@Targets.cmake")
