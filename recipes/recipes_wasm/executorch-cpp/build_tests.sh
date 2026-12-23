@@ -12,7 +12,7 @@ download_model() {
     curl --fail --location --retry 3 --output "${destination}" "${url}"
 }
 
-emcmake cmake -S tests -B build_tests \
+emcmake cmake ${CMAKE_ARGS} -S tests -B build_tests \
     -GNinja \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_PREFIX_PATH="${PREFIX}" \

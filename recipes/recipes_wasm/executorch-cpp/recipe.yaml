@@ -21,7 +21,9 @@ requirements:
   - ${{ compiler('c') }}
   - ${{ compiler('cxx') }}
   - cmake
-  - flatbuffers
+  # flatc: the version of our flatbuffers-static (the generated headers
+  # refuse another one)
+  - flatbuffers 25.9.23.*
   - make
   - ninja
   - python >=3.12
