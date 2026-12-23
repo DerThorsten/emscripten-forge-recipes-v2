@@ -791,6 +791,10 @@
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/libgit2"
   },
+  "recipes/recipes_wasm/libheif": {
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "source": "recipes/recipes_wasm/libheif"
+  },
   "recipes/recipes_wasm/libiconv": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/libiconv"
@@ -1342,6 +1346,10 @@
   "recipes/recipes_wasm/pyrsistent": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/pyrsistent"
+  },
+  "recipes/recipes_wasm/pytensor-base": {
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "source": "recipes/recipes_wasm/pytensor-base"
   },
   "recipes/recipes_wasm/pytest": {
     "commit": "1c63b9c1f7fc639eacae5886fbd23dabace5ac18",
@@ -2043,6 +2051,10 @@
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/raylib"
   },
+  "recipes/recipes_wasm/rdkit": {
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "source": "recipes/recipes_wasm/rdkit"
+  },
   "recipes/recipes_wasm/re2": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/re2"
@@ -2122,6 +2134,10 @@
   "recipes/recipes_wasm/segyio": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/segyio"
+  },
+  "recipes/recipes_wasm/sentencepiece": {
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "source": "recipes/recipes_wasm/sentencepiece"
   },
   "recipes/recipes_wasm/shap": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
@@ -2382,6 +2398,10 @@
   "recipes/recipes_wasm/xeus-r": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/xeus-r"
+  },
+  "recipes/recipes_wasm/xeus-shakespearelang": {
+    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "source": "recipes/recipes_wasm/xeus-shakespearelang"
   },
   "recipes/recipes_wasm/xeus-sqlite": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
