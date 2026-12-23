@@ -47,6 +47,8 @@ outputs:
     - numpy
     run:
     - python
+    # lzma is its own package here; astropy's io imports it
+    - python-lzma
     - numpy
     - pyerfa
     - pyyaml

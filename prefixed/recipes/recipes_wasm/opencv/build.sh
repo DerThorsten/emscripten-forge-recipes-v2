@@ -30,8 +30,8 @@ TARGET_PYTHON_LIB="${PREFIX}/lib/libpython${PY_VER}.a"
 TARGET_NUMPY_INCLUDE="${TARGET_PYTHON_SITE_PACKAGES}/numpy/_core/include"
 
 export CFLAGS="${CFLAGS:-} $EM_FORGE_SIDE_MODULE_CFLAGS -sSUPPORT_LONGJMP=wasm -fwasm-exceptions"
-# gapi uses std::atomic without <atomic> (emscripten 7 libc++)
-export CXXFLAGS="${CXXFLAGS:-} $EM_FORGE_SIDE_MODULE_CFLAGS -sSUPPORT_LONGJMP=wasm -fwasm-exceptions -include atomic"
+# gapi uses std::atomic and std::back_inserter without their headers (emscripten 7 libc++)
+export CXXFLAGS="${CXXFLAGS:-} $EM_FORGE_SIDE_MODULE_CFLAGS -sSUPPORT_LONGJMP=wasm -fwasm-exceptions -include atomic -include iterator"
 export LDFLAGS="${LDFLAGS:-} $EM_FORGE_SIDE_MODULE_LDFLAGS -sSUPPORT_LONGJMP=wasm -fwasm-exceptions"
 
 cmake_args=(

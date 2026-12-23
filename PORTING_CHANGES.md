@@ -837,6 +837,9 @@ not listed.
 - **opencv**: `-include atomic` (gapi's `gasync_context.hpp`:
   `no template named 'atomic' in namespace 'std'`).
 
+- **astropy**: `python-lzma` in run of astropy-base (`No module named '_lzma'`).
+- **opencv**: also `-include iterator` (`std::back_inserter` in gapi's `infer/ie.hpp`).
+
 ## Fixed before porting
 
 Old recipes that do not pass unchanged get our fixed version in `prefixed/`
