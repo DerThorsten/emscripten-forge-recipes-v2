@@ -3,7 +3,7 @@ context:
   version: 7.0.5
 
 build:
-  number: 3
+  number: 4
 
 outputs:
   - package:
@@ -23,6 +23,16 @@ outputs:
           - emscripten-abi ==${{ emscripten_abi }} nothreads_*
 
     tests:
+    - requirements:
+        run:
+          - cmake
+          - make
+      script:
+      # cmake knows it is wasm64 also when a project sets its own C flags
+      # (emscripten-core patch 0016)
+      - |
+        printf 'cmake_minimum_required(VERSION 3.20)\nproject(t NONE)\nif(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)\nmessage(FATAL_ERROR "cmake does not see wasm64")\nendif()\n' > CMakeLists.txt
+        emcmake cmake -B cmake_build -DCMAKE_C_FLAGS=-O2 .
     - script:
       - emcc -v
       # the no-threads flavor: a -pthread on the command line is removed

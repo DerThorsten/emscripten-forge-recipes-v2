@@ -1,0 +1,20 @@
+emscripten-forge: the cmake toolchain file also reads EMCC_CFLAGS for wasm64
+
+Emscripten.cmake decides the pointer size from CMAKE_C_FLAGS only. Our wasm64
+compiler package puts -m64 into EMCC_CFLAGS (every emcc call gets it), so the
+toolchain file looks there too. Before, the compiler package had to pass
+-DCMAKE_C_FLAGS=-m64 through CMAKE_ARGS: that made cmake ignore CFLAGS on
+wasm64 only, and a recipe that set CMAKE_C_FLAGS itself got 4-byte pointers
+in cmake's view (find_package refused wasm64 packages).
+
+--- a/cmake/Modules/Platform/Emscripten.cmake
++++ b/cmake/Modules/Platform/Emscripten.cmake
+@@ -221,7 +221,7 @@
+ list(APPEND CMAKE_FIND_ROOT_PATH "${EMSCRIPTEN_SYSROOT}")
+ list(APPEND CMAKE_SYSTEM_PREFIX_PATH /)
+ 
+-if (${CMAKE_C_FLAGS} MATCHES "MEMORY64|-m64|--target=wasm64")
++if ("${CMAKE_C_FLAGS} $ENV{EMCC_CFLAGS}" MATCHES "MEMORY64|-m64|--target=wasm64")
+   set(CMAKE_LIBRARY_ARCHITECTURE "wasm64-emscripten")
+   set(CMAKE_SIZEOF_VOID_P 8)
+   set(CMAKE_C_SIZEOF_DATA_PTR 8)

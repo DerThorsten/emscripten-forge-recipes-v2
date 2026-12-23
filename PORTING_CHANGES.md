@@ -815,6 +815,14 @@ not listed.
   zstd library that `install` wants; pytensor-base lists `python` in build
   and run and skips Python 3.15, which pytensor 3.3 does not accept).
 
+- **emscripten-core** build 15, **emscripten_emscripten-wasm64** build 4:
+  the wasm64 compiler no longer passes `-DCMAKE_C_FLAGS=-m64` in
+  `CMAKE_ARGS`. With it cmake ignored `CFLAGS` on wasm64 only, and a recipe
+  that set `CMAKE_C_FLAGS` itself lost the `-m64` that tells the toolchain
+  file the pointer size (cmr, jxrlib, libgit2). The toolchain file now also
+  reads `EMCC_CFLAGS` (patch 0016). Recipes that pass
+  `-DCMAKE_C_FLAGS="${CFLAGS}"` for this keep working.
+
 ## Fixed before porting
 
 Old recipes that do not pass unchanged get our fixed version in `prefixed/`
