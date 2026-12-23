@@ -724,6 +724,13 @@ not listed.
   it was built once, without threads, and did not load in the threads Python
   ("mismatch in shared state of memory"). With `compiler('c')` and
   `compiler('cxx')` in `build` it has both flavors.
+- **passagemath-ppl**: was in `recipes/` unchanged with no package on the
+  channel: the port run that took it (31) built it before `ppl-static`
+  existed ("No candidates were found for ppl-static") and kept it anyway.
+  Now as the rule for every ported Python package
+  (`cross-python_${{ target_platform }}`, `${PYTHON}`, `${PIP_ARGS}`,
+  `setuptools` in build). The test computes the corners of a triangle (it
+  only imported).
 
 - **form** (build 1): rebuilt against gmp build 1. It is the one package on
   the channel that calls gmp's scanf functions (`gmp_sscanf` in

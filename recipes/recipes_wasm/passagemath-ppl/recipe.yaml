@@ -13,16 +13,17 @@ build:
   number: 1
   script: |
     export CXXFLAGS="$CXXFLAGS -std=c++14"
-    ${{ PYTHON }} -m pip install .
+    ${PYTHON} -m pip install . ${PIP_ARGS}
 
 requirements:
   build:
   - python
   - crossenv >=1.2
-  - cross-python_emscripten-wasm32
+  - cross-python_${{ target_platform }}
   - ${{ compiler("c") }}
   - ${{ compiler("cxx") }}
   - pip
+  - setuptools
   - cython<3.3
   - gmpy2
   - cysignals
