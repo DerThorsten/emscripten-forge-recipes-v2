@@ -1,5 +1,5 @@
 #!/bin/bash
-
+set -eux
 
 SIDE_PATH=$PREFIX/lib/python$PY_VER/site-packages
 KERNEL_DIR=$PREFIX/share/jupyter/kernels/xeus_shakespearelang

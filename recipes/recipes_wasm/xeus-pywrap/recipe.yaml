@@ -15,11 +15,20 @@ build:
 requirements:
   build:
   - ${{ compiler("cxx") }}
-  - cross-python_${{target_platform}}
+  - cross-python_${{ target_platform }}
+  - python
   - cmake >=4
   - ninja
   host:
+  - python
   - python-dev
+  # what a python main module links (see build.sh)
+  - libbzip2-static
+  - libzlib-static
+  - libffi-static
+  - zstd-static
+  - libexpat-static
+  - mpdecimal-static
   - nlohmann_json
   - nlohmann_json-abi
   - xeus
@@ -42,7 +51,7 @@ tests:
       exists:
       - bin/xpywrap.wasm
       - bin/xpywrap.js
-      - lib/python3.14/site-packages/xpywrap/__init__.py
+      - lib/python3.*/site-packages/xpywrap/__init__.py
       not_exists:
       - share/jupyter/kernels/**
 - script:
