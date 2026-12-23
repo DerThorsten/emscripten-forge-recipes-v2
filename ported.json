@@ -1116,7 +1116,7 @@
     "source": "recipes/recipes_wasm/msolve"
   },
   "recipes/recipes_wasm/multidict": {
-    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "commit": "a1f3a926105cba70ad542152c742aac58ae66d34",
     "source": "recipes/recipes_wasm/multidict"
   },
   "recipes/recipes_wasm/nano": {
