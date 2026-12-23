@@ -1684,7 +1684,7 @@
     "source": "recipes/recipes_wasm/pytest"
   },
   "recipes/recipes_wasm/python": {
-    "commit": "8112006dfa44506c445ee4a76459c7deedb4c1cc",
+    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
     "source": "recipes/recipes_wasm/python"
   },
   "recipes/recipes_wasm/python-igraph": {
@@ -2608,7 +2608,7 @@
     "source": "recipes/recipes_wasm/sqlalchemy"
   },
   "recipes/recipes_wasm/sqlite": {
-    "commit": "8112006dfa44506c445ee4a76459c7deedb4c1cc",
+    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
     "source": "recipes/recipes_wasm/sqlite"
   },
   "recipes/recipes_wasm/sqlitecpp": {
