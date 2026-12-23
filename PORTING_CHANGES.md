@@ -853,6 +853,91 @@ per recipe: what was wrong, what the fix is.
   found by the new test, which builds a polyhedron and maximizes over it).
   `build.sh` stops at the first error (`set -e`).
 
+- **python** (build 14): new output **`libpython`**: `lib/libpythonX.Y.so`,
+  all of `libpythonX.Y.a` and the static libraries it needs linked as one
+  emscripten side module (`-sSIDE_MODULE=1`, in `build.sh`). A main module
+  without Python loads it with `dlopen` and finds the C API with `dlsym`
+  (R's reticulate, see below). It pins `python` of the same build exactly;
+  it is not part of `python` or `libpython-static`. `libpython_shared.c` is
+  linked into the `.so` only: a hidden copy of musl's `__default_guardsize`
+  (`ceval.c` reads it; a side module cannot import a hidden symbol of the
+  main module's C library), and an `ioctl()` that calls CPython's own
+  `__syscall_ioctl` (it accepts `FIOCLEX`; with the C library in the main
+  module CPython's function was never called and no file could be opened).
+  It is linked with `-mno-extended-const`: on wasm64 emscripten turns the
+  extended-const feature on, the linker then writes several data segments,
+  and Binaryen (`wasm-opt --post-emscripten`) stops with "Segment data not
+  found between symbols __start_em_lib_deps ..." for any side module that
+  has `EM_JS_DEPS` (5 lines of C reproduce it; not reported upstream yet).
+  CPython's `__syscall_umask` / `__syscall_getuid32` are not used in the
+  `.so` either, on purpose: `os.getuid()` and `os.umask()` say what the main
+  module's C library says, the same as for the program that loaded Python.
+  The main module must be linked like R's: `-sMAIN_MODULE=1`, wasm
+  exceptions and wasm longjmp, a stack of some MB, libc++. Test
+  (`libpython_test/`): a C main module without Python, with R's link flags,
+  loads the library and runs Python scripts in node (trampoline calls with a
+  mismatched signature into the main module, files and ioctl, ctypes with a
+  callback, sqlite3 as a side module of the side module's Python; with
+  threads: trampoline calls and ctypes callbacks in threads).
+- **python** (build 14), call trampoline: patches `0017` (robust setup),
+  `0019` (threads) and `0014` (wasm64) are replaced by one,
+  `0017-emscripten-trampoline-static-and-shared-libpython.patch`, used by the
+  static and the shared library. The dynamic linker evaluates an EM_JS
+  function of a side module as `(args) => BODY`, so JS after the body (as
+  upstream has it: a second function and `addOnPreRun`) cannot be loaded, and
+  one EM_JS function cannot call another by name. Now the setup is a C
+  constructor that calls one plain EM_JS function, also once per thread
+  (what `0019` did); the bytes of the trampoline module are a C array
+  (patch `0020`, for `prepare_external_wasm.py`; a copy in `patches/3.15`
+  because the file moved) instead of a second EM_JS function. Nothing is
+  exported for it any more (`_PyEM_SetTrampoline` is gone).
+- **libffi** (build 2): patch `0001`. Its JS helper `unbox_small_structs` was
+  an EM_JS function that two other EM_JS functions called by name, which only
+  exists in a static link: the first ctypes call in `libpythonX.Y.so` failed
+  with "unbox_small_structs is not defined". It is a macro with a JS function
+  expression now, part of both callers. To be sent upstream.
+- **r-wasm-tester** (0.7.0): `RTESTER_MOUNT_PYTHON=1` copies
+  `lib/pythonX.Y` and `lib/libpythonX.Y.so` into the virtual `/lib`
+  (reticulate); `RTESTER_NO_HOST_COMMANDS=1` empties node's `PATH`, so
+  `system()` finds no program of the build machine, as in a browser.
+- **r-reticulate** (1.46.0, new here, not a port of the old recipe): from
+  the CRAN source with three patches, instead of the fork
+  `DerThorsten/reticulate` (branch `web-reticulate-py314`). It loads
+  `lib/libpythonX.Y.so` with `dlopen`, as reticulate does on every other
+  platform, in the normal R. `libpython` is a run requirement (it brings
+  `python`); there is no Python in build or host (reticulate has its own
+  declarations of the C API), so there is one build for all Python versions
+  and the installed `libpython` decides which one runs. The patches:
+  - `0001`: Python's configuration comes from the files of the environment
+    (`<prefix>/lib/libpythonX.Y.so`, prefix from `PYTHONHOME`,
+    `RETICULATE_PYTHON` or `R_HOME`) instead of from running
+    `python config.py`: R cannot start a process. `Py_ssize_t` is `int` on
+    wasm32.
+  - `0002`: what would create, change or select a Python environment
+    (`py_install`, `virtualenv_*`, `conda_*`, uv / `py_require`'s
+    environments, `use_python` and relatives when required) stops with a
+    clear error. Nothing is removed.
+  - `0003`: a Python int that does not fit an R integer (2^31 or more)
+    becomes an R double. On wasm32 it left a Python exception set; on wasm64
+    it was cut off to 32 bit and arrived as NA. On wasm32 numpy's int32
+    arrays are R integers again.
+  `LICENSE` is the file of the repository's `v1.46.0` tag (the CRAN source
+  has none, R ships no Apache-2.0 text). The test starts Python through the
+  public API with nothing configured (conversions, callbacks both ways,
+  numpy, errors, sqlite3). 1.48.0 is out; `0002` and `0003` do not apply to
+  it. `r-testthat` and what it needs are not ported, so reticulate's own
+  test suite is not a recipe test.
+  Gone compared with the old repo (none of it was ported to this repo, so
+  nothing is deleted here): `python-dev` and `numpy` in host and a build per
+  Python version; the run requirements `r-py` and
+  `r-main-module-abi * *static_libpython*`; the constraint on `xeus-r`.
+  What the old repo had only for this and what need not be ported:
+  the `RPY` executable (r-base patch `0015` and output `r-py`), the
+  `static_libpython` variants of `r-main` and `xeus-r` (with xeus-r patch
+  `0001-Set-python-libs-from-env`), the marker package `r-main-module-abi`,
+  the variant key `r_main_module_static_libpython`, and `run_r_test --rpy`
+  (`USE_RPY` in `Rtester.js`, still there).
+
 ## Known, not fixed yet
 
 - **cross-r-base** (build 5): R packages compile Fortran through
@@ -1008,3 +1093,12 @@ per recipe: what was wrong, what the fix is.
   link fails in the threads flavor only; sympow works around it. Fix: drop
   the two redundant `__deps` entries from the patches and rebuild
   `emscripten-core`.
+
+- r-reticulate: R calling Python calling R ... about 50 levels deep overflows
+  the stack of the JavaScript engine (node) and ends R. Tested in node only,
+  not in a browser or in xeus-r. Its recipe test runs with one Python version
+  (the `libpython` the solver picks), not with each.
+- `libpython` with threads: a thread that already made a ctypes callback
+  before Python's first C call in it (or before the library was loaded) may
+  have taken the table slot of the call trampoline; Python then stops with
+  "the table slot of the call trampoline is taken in this thread".

@@ -1,0 +1,114 @@
+From: emscripten-forge
+Subject: [PATCH] wasm: the JS helper unbox_small_structs works in a side module
+
+ffi_call_js and ffi_prep_closure_loc_js (EM_JS) call unbox_small_structs,
+another EM_JS function, by its JS name. That name only exists when libffi is
+linked statically into the program. When libffi is part of an Emscripten side
+module (a shared library loaded with dlopen, here libpythonX.Y.so), the
+dynamic linker evaluates each EM_JS function on its own and the call fails
+with "ReferenceError: unbox_small_structs is not defined" (the first ctypes
+call).
+
+The helper is now a macro with a JS function expression, and both callers
+have it in their own body. Nothing changes for a static link.
+
+diff --git a/src/wasm/ffi.c b/src/wasm/ffi.c
+index b631b1b..6308b60 100644
+--- a/src/wasm/ffi.c
++++ b/src/wasm/ffi.c
+@@ -214,45 +214,54 @@ ffi_prep_cif_machdep_var(ffi_cif *cif, unsigned nfixedargs, unsigned ntotalargs)
+  *      the same logic again to that.
+  *
+  * By always unboxing structs up front, we can avoid messy casework later.
++ *
++ * Don't unbox single element structs if they are bigger than 16 bytes. This
++ * is a work around for the fact that Python will give incorrect values for
++ * the size of the field in these cases: it says that the struct has pointer
++ * size and alignment and are of type pointer, even though it is more
++ * accurately a struct and has a larger size. Keeping it as a struct here
++ * will let us get the ABI right (which is in fact that the true argument is
++ * a pointer to the stack... so maybe Python issn't so wrong??)
++ *
++ * See the Python comment here:
++ * https://github.com/python/cpython/blob/a16a9f978f42b8a09297c1efbf33877f6388c403/Modules/_ctypes/stgdict.c#L718-L779
++ *
++ * This is a macro (a JS function expression) and not an EM_JS function: the
++ * EM_JS functions below would call an EM_JS function by its JS name. That
++ * name only exists when libffi is linked statically into the program. In an
++ * Emscripten side module (a shared library loaded with dlopen) an EM_JS
++ * function is only an entry of the library's symbol table, and the call
++ * fails with "unbox_small_structs is not defined". Each EM_JS function that
++ * needs the helper has it in its own body:
++ *     var unbox_small_structs = UNBOX_SMALL_STRUCTS_JS;
+  */
+-EM_JS_MACROS(
+-void,
+-unbox_small_structs, (ffi_type type_ptr), {
+-  type_ptr = DEC_PTR(type_ptr);
+-  var type_id = FFI_TYPE__TYPEID(type_ptr);
+-  while (type_id === FFI_TYPE_STRUCT) {
+-    // Don't unbox single element structs if they are bigger than 16 bytes. This
+-    // is a work around for the fact that Python will give incorrect values for
+-    // the size of the field in these cases: it says that the struct has pointer
+-    // size and alignment and are of type pointer, even though it is more
+-    // accurately a struct and has a larger size. Keeping it as a struct here
+-    // will let us get the ABI right (which is in fact that the true argument is
+-    // a pointer to the stack... so maybe Python issn't so wrong??)
+-    //
+-    // See the Python comment here:
+-    // https://github.com/python/cpython/blob/a16a9f978f42b8a09297c1efbf33877f6388c403/Modules/_ctypes/stgdict.c#L718-L779
+-    if (DEC_PTR(FFI_TYPE__SIZE(type_ptr)) > 16) {
+-      break;
+-    }
+-    var elements = DEC_PTR(FFI_TYPE__ELEMENTS(type_ptr));
+-    var first_element = DEREF_PTR_NUMBER(elements, 0);
+-    if (first_element === 0) {
+-      type_id = FFI_TYPE_VOID;
+-      break;
+-    } else if (DEREF_PTR_NUMBER(elements, 1) === 0) {
+-      type_ptr = first_element;
+-      type_id = FFI_TYPE__TYPEID(first_element);
+-    } else {
+-      break;
+-    }
+-  }
+-  return [type_ptr, type_id];
+-})
++#define UNBOX_SMALL_STRUCTS_JS function (type_ptr) {                       \
++  type_ptr = DEC_PTR(type_ptr);                                            \
++  var type_id = FFI_TYPE__TYPEID(type_ptr);                                \
++  while (type_id === FFI_TYPE_STRUCT) {                                    \
++    if (DEC_PTR(FFI_TYPE__SIZE(type_ptr)) > 16) {                          \
++      break;                                                               \
++    }                                                                      \
++    var elements = DEC_PTR(FFI_TYPE__ELEMENTS(type_ptr));                  \
++    var first_element = DEREF_PTR_NUMBER(elements, 0);                     \
++    if (first_element === 0) {                                             \
++      type_id = FFI_TYPE_VOID;                                             \
++      break;                                                               \
++    } else if (DEREF_PTR_NUMBER(elements, 1) === 0) {                      \
++      type_ptr = first_element;                                            \
++      type_id = FFI_TYPE__TYPEID(first_element);                           \
++    } else {                                                               \
++      break;                                                               \
++    }                                                                      \
++  }                                                                        \
++  return [type_ptr, type_id];                                              \
++}
+ 
+ EM_JS_MACROS(
+ void,
+ ffi_call_js, (ffi_cif *cif, ffi_fp fn, void *rvalue, void **avalue),
+ {
++  var unbox_small_structs = UNBOX_SMALL_STRUCTS_JS;
+   cif = DEC_PTR(cif);
+   fn = DEC_PTR(fn);
+   rvalue = DEC_PTR(rvalue);
+@@ -595,6 +604,7 @@ ffi_status,
+ ffi_prep_closure_loc_js,
+ (ffi_closure *closure, ffi_cif *cif, void *fun, void *user_data, void *codeloc),
+ {
++  var unbox_small_structs = UNBOX_SMALL_STRUCTS_JS;
+   closure = DEC_PTR(closure);
+   cif = DEC_PTR(cif);
+   fun = DEC_PTR(fun);

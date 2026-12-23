@@ -3,6 +3,14 @@ const nodeFs = require("node:fs");
 
 const useRpy = !!process.env.USE_RPY;
 const mountFonts = !!process.env.RTESTER_MOUNT_FONTS;
+// Python for reticulate: the stdlib and lib/libpythonX.Y.so (the package
+// `libpython`), which R loads with dlopen.
+const mountPython = !!process.env.RTESTER_MOUNT_PYTHON;
+// In node, system() of the wasm R starts real programs of this machine; in a
+// browser nothing can run. With this, none is found.
+if (process.env.RTESTER_NO_HOST_COMMANDS) {
+  process.env.PATH = "/nonexistent";
+}
 
 const wasmRHome = "/R";
 const hostRHome = path.join(process.env.PREFIX, "lib", "R");
@@ -89,10 +97,13 @@ var Module = {
     }
 
     // For RPY: mount Python stdlib so PYTHONHOME="/" resolves correctly.
-    if (useRpy) {
+    // RTESTER_MOUNT_PYTHON: the same, and the shared libpython next to it.
+    if (useRpy || mountPython) {
       for (const entry of nodeFs.readdirSync(prefixLibDir, { withFileTypes: true })) {
         if (entry.isDirectory() && /^python\d/.test(entry.name)) {
           copyTree(path.join(prefixLibDir, entry.name), `/lib/${entry.name}`);
+        } else if (mountPython && /^libpython.*\.so$/.test(entry.name)) {
+          Module.FS.writeFile(`/lib/${entry.name}`, nodeFs.readFileSync(path.join(prefixLibDir, entry.name)));
         }
       }
     }
