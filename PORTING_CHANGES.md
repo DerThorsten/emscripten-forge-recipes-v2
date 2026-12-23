@@ -909,6 +909,12 @@ per recipe: what was wrong, what the fix is.
   imported). **passagemath-categories**: `python-sqlite3` in run
   (`sage.all__sagemath_categories` imports `sage.databases.sql_db`:
   "No module named '_sqlite3'"); the test also computes in ZZ and QQ.
+  **passagemath-graphs**: `python-ssl` in run (`sage.graphs.isgci` imports
+  `ssl`: "No module named '_ssl'"); the test also builds the Petersen graph.
+- **pynormaliz**: `flint` was twice in the libraries the build script adds
+  to `setup.py` (wasm-ld: "duplicate symbol: flint_malloc", ...: a side
+  module takes the whole archive each time). The test computes a Hilbert
+  basis (it only imported).
 - **cocoalib**: compiled with `-include iterator` (`std::back_inserter` in
   `SparsePolyOps-vector.C` without `<iterator>`; the missing-header cause
   above). The Makefiles called the `ar` of the build machine; now `emar`
