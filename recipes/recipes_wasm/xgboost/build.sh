@@ -5,7 +5,9 @@ set -eux
 # Flags follow the Pyodide recipe: no pthreads, no stack traces, no fopen64, plus wasm exceptions.
 export FLAGS="-DNDEBUG -fPIC -fwasm-exceptions -DDMLC_USE_FOPEN64=0 -DDMLC_ENABLE_STD_THREAD=0 -DDMLC_LOG_STACK_TRACE=0"
 export CFLAGS="${CFLAGS:-} ${FLAGS}"
-export CXXFLAGS="${CXXFLAGS:-} ${FLAGS}"
+# -include exception: xgboost/span.h calls std::terminate without <exception>,
+# which the libc++ of emscripten 7 no longer brings in through other headers.
+export CXXFLAGS="${CXXFLAGS:-} ${FLAGS} -include exception"
 export LDFLAGS="${LDFLAGS:-} -shared -fwasm-exceptions"
 
 # The patched packager reads the compiler-provided CMake arguments and these

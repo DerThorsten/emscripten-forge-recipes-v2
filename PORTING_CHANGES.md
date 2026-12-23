@@ -1137,6 +1137,8 @@ per recipe: what was wrong, what the fix is.
   `MATURIN_PYTHON_SYSCONFIGDATA_DIR`).
 - **rasterio**: `python` in host and run, C++ compiler.
 - **pyogrio, casa-formats-io**: `${PIP_ARGS}` (pip looked at PyPI).
+- **xgboost**: `-include exception` (`xgboost/span.h` calls
+  `std::terminate` without the header).
 - **tokenizers-cpp**: `python` in build is a tool only (`python >=3.12`),
   so the library is not built once per Python.
 - **scip** (second try): `-include cstdlib -include cerrno` (the bundled
