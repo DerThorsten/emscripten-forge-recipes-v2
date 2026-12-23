@@ -14,7 +14,10 @@ build:
   # (cross-python cannot be activated for target_platform=noarch)
   script: python -m pip install . --no-deps --no-build-isolation --prefix=${PREFIX} -vv
   noarch: python
-  number: 0
+  number: 1
+  # noarch: one package for both wasm platforms, built in the wasm32 pass
+  skip:
+  - host_platform == "emscripten-wasm64"
 
 requirements:
   build:

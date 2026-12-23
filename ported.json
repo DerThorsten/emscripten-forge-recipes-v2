@@ -1263,17 +1263,9 @@
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/pari"
   },
-  "recipes/recipes_wasm/passagemath-categories": {
-    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
-    "source": "recipes/recipes_wasm/passagemath-categories"
-  },
   "recipes/recipes_wasm/passagemath-environment": {
     "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
     "source": "recipes/recipes_wasm/passagemath-environment"
-  },
-  "recipes/recipes_wasm/passagemath-objects": {
-    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
-    "source": "recipes/recipes_wasm/passagemath-objects"
   },
   "recipes/recipes_wasm/passagemath-ppl": {
     "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
@@ -1282,14 +1274,6 @@
   "recipes/recipes_wasm/passagemath-primesieve-primecount": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/passagemath-primesieve-primecount"
-  },
-  "recipes/recipes_wasm/passagemath-repl": {
-    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
-    "source": "recipes/recipes_wasm/passagemath-repl"
-  },
-  "recipes/recipes_wasm/passagemath-setup": {
-    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
-    "source": "recipes/recipes_wasm/passagemath-setup"
   },
   "recipes/recipes_wasm/patsy": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
