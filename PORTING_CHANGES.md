@@ -1139,6 +1139,8 @@ per recipe: what was wrong, what the fix is.
 - **pyogrio, casa-formats-io**: `${PIP_ARGS}` (pip looked at PyPI).
 - **tokenizers-cpp**: `python` in build is a tool only (`python >=3.12`),
   so the library is not built once per Python.
+- **geogram**: `-include alloca.h` (nanobind's `nb_call.h` calls `alloca`
+  without the header).
 - **scip** (second try): `-include cstdlib -include cerrno` (the bundled
   amplmp headers call `exit` and use `errno` without the headers).
 - **tokenizers-cpp** (second, third try): the test's downloads fail loudly
