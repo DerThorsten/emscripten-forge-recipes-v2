@@ -917,9 +917,10 @@ per recipe: what was wrong, what the fix is.
     (`py_install`, `virtualenv_*`, `conda_*`, uv / `py_require`'s
     environments, `use_python` and relatives when required) stops with a
     clear error. Nothing is removed.
-  - `0003`: where a C `long` has 32 bit (wasm32), a Python int of 2^31 or
-    more becomes an R double (it left a Python exception set), and numpy's
-    int32 arrays are R integers again.
+  - `0003`: a Python int that does not fit an R integer (2^31 or more)
+    becomes an R double. On wasm32 it left a Python exception set; on wasm64
+    it was cut off to 32 bit and arrived as NA. On wasm32 numpy's int32
+    arrays are R integers again.
   `LICENSE` is the file of the repository's `v1.46.0` tag (the CRAN source
   has none, R ships no Apache-2.0 text). The test starts Python through the
   public API with nothing configured (conversions, callbacks both ways,

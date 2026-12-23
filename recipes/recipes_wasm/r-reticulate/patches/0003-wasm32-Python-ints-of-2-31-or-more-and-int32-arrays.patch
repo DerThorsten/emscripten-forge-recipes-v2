@@ -1,12 +1,12 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: DerThorsten <derthorstenbeier@gmail.com>
 Date: Tue, 22 Dec 2026 22:21:22 +0100
-Subject: [PATCH 3/3] wasm32: Python ints of 2^31 or more, and int32 arrays
+Subject: [PATCH 3/3] Python ints that do not fit an R integer, and int32 arrays on wasm32
 
-Where a C long has 32 bit: a Python int that does not fit made PyLong_AsLong fail and leave a Python exception set (py_eval('2**31') was -1, and the next call into Python reported the OverflowError); it becomes an R double. numpy's int32 is NPY_LONG there and came back as double; it is an R integer again.
+A Python int that does not fit an R integer becomes an R double. Where a C long has 32 bit (wasm32) it made PyLong_AsLong fail and leave a Python exception set (py_eval('2**31') was -1, and the next call into Python reported the OverflowError); where it has 64 bit (wasm64) it was cut off to 32 bit (NA). numpy's int32 is NPY_LONG there and came back as double; it is an R integer again.
 ---
- src/python.cpp | 16 ++++++++++++++--
- 1 file changed, 14 insertions(+), 2 deletions(-)
+ src/python.cpp | 20 ++++++++++++++++++--
+ 1 file changed, 18 insertions(+), 2 deletions(-)
 
 diff --git a/src/python.cpp b/src/python.cpp
 index a0adbe7..24bb0af 100644
@@ -29,19 +29,23 @@ index a0adbe7..24bb0af 100644
    case NPY_LONGLONG:
    case NPY_HALF:
    case NPY_FLOAT:
-@@ -1209,8 +1213,16 @@ int r_scalar_type(PyObject* x) {
+@@ -1209,8 +1213,20 @@ int r_scalar_type(PyObject* x) {
      return LGLSXP;
  
    // integer
 -  else if (PyInt_Check(x) || PyLong_Check(x))
 +  else if (PyInt_Check(x) || PyLong_Check(x)) {
-+    // Where a C long has 32 bit (wasm32), a Python int of 2^31 or more makes
-+    // PyLong_AsLong fail and leave a Python exception set, which the next
-+    // call into Python then reports. Such an int becomes an R double.
-+    if (sizeof(long) == 4 && PyInt_AsLong(x) == -1 && PyErr_Occurred()) {
++    // An R integer has 32 bit: a Python int that does not fit becomes an R
++    // double. Where a C long has 32 bit (wasm32), PyLong_AsLong fails for
++    // such an int and leaves a Python exception set, which the next call
++    // into Python would report; where it has 64 bit, the value was cut off.
++    long value = PyInt_AsLong(x);
++    if (value == -1 && PyErr_Occurred()) {
 +      PyErr_Clear();
 +      return REALSXP;
 +    }
++    if (value <= INT_MIN || value > INT_MAX)
++      return REALSXP;
      return INTSXP;
 +  }
  
