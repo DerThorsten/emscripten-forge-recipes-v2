@@ -1123,6 +1123,14 @@ per recipe: what was wrong, what the fix is.
 - **scikit-plots**: built without OpenMP: meson found it (emcc takes
   `-fopenmp`), and with it every module imports a shared memory, which the
   no-threads Python cannot load.
+- **sparrow**: new patch `0001`: `float16_t.hpp` includes `<exception>` (it
+  calls `std::terminate`; the header is installed, so users had the same
+  error). The test's cmake call passes `${CMAKE_ARGS}` (wasm64).
+- **sparrow-ipc**: new patch `0003`: `any_output_stream.hpp` includes
+  `<ios>` (`std::streamsize`; installed header as well).
+  `flatbuffers 25.9.23.*` in build, the version of our `flatbuffers-static`
+  (`flatc` from conda-forge is 26, and the generated headers refuse another
+  version).
 - **pygame-ce**: emscripten 7 names the SDL2_image port `...-legacysjlj`
   (was `...-wasm-sjlj`), and the ports of the threads flavor `...-mt...`;
   the names in pygame's `meson.build` are changed to the ones that were

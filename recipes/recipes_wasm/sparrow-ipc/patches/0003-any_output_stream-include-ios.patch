@@ -1,0 +1,13 @@
+any_output_stream.hpp uses std::streamsize without <ios>; the libc++ of
+emscripten 7 no longer brings it in through other headers.
+
+--- a/include/sparrow_ipc/any_output_stream.hpp
++++ b/include/sparrow_ipc/any_output_stream.hpp
+@@ -4,6 +4,7 @@
+ #include <cstddef>
+ #include <cstdint>
+ #include <functional>
++#include <ios>
+ #include <memory>
+ #include <span>
+

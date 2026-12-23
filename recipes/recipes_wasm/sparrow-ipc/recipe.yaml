@@ -8,6 +8,7 @@ source:
   patches:
   - patches/0001-use-host-flatc.patch
   - patches/0002-add-lz4-zstd-dependencies-to-config.patch
+  - patches/0003-any_output_stream-include-ios.patch
 
 build:
   number: 0
@@ -24,7 +25,9 @@ outputs:
     - ${{ compiler("cxx") }}
     - cmake
     - make
-    - flatbuffers
+    # flatc: the version of our flatbuffers-static (the generated headers
+    # refuse another one)
+    - flatbuffers 25.9.23.*
     host:
     - flatbuffers-static
     - sparrow-static
@@ -42,7 +45,7 @@ outputs:
     - ${{ compiler("cxx") }}
     - cmake
     - make
-    - flatbuffers
+    - flatbuffers 25.9.23.*
     host:
     - flatbuffers-static
     - sparrow

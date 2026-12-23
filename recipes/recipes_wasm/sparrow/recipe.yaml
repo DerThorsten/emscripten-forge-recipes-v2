@@ -5,6 +5,8 @@ context:
 source:
   url: https://github.com/sparrow-org/sparrow/archive/${{ version }}.tar.gz
   sha256: 17015808d6292dfa133cbe18f07ec10723ba79efde2ae26911033ed3480b7bfe
+  patches:
+  - patches/0001-float16_t-include-exception.patch
 
 build:
   number: 0
