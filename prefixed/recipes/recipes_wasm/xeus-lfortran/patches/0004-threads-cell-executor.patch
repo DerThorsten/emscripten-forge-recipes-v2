@@ -1,0 +1,38 @@
+In a kernel built with threads the memory is shared: a cell's side module
+that is not compiled and linked for shared memory cannot be loaded
+("mismatch in shared state of memory").
+
+diff -ru a/src/libasr/codegen/evaluator.cpp b/src/libasr/codegen/evaluator.cpp
+--- a/src/libasr/codegen/evaluator.cpp	2026-12-23 14:29:57
++++ b/src/libasr/codegen/evaluator.cpp	2026-12-23 14:30:09
+@@ -1374,12 +1374,18 @@
+     if (!Target)
+         throw LCompilersException("WasmLFortranExecutor: failed to find wasm32 target: " + err);
+
++#if defined(__EMSCRIPTEN_PTHREADS__)
++    // the kernel has shared memory: the cell's module must be threaded too
++    const char *features = "+atomics,+bulk-memory";
++#else
++    const char *features = "";
++#endif
+     llvm::TargetOptions TO;
+     std::unique_ptr<llvm::TargetMachine> TM(
+ #if LLVM_VERSION_MAJOR >= 21
+-        Target->createTargetMachine(llvm::Triple(triple), "", "", TO, llvm::Reloc::Model::PIC_)
++        Target->createTargetMachine(llvm::Triple(triple), "", features, TO, llvm::Reloc::Model::PIC_)
+ #else
+-        Target->createTargetMachine(triple, "", "", TO, llvm::Reloc::Model::PIC_)
++        Target->createTargetMachine(triple, "", features, TO, llvm::Reloc::Model::PIC_)
+ #endif
+     );
+     mod->setTargetTriple(llvm::Triple(triple));
+@@ -1407,6 +1413,9 @@
+ #if defined(__wasm64__)
+         "-mwasm64",
+ #endif
++#if defined(__EMSCRIPTEN_PTHREADS__)
++        "--shared-memory",
++#endif
+         "--import-memory", "--experimental-pic", "--stack-first", "--allow-undefined",
+         objFile.c_str(), "-o", wasmFile.c_str()
+     };

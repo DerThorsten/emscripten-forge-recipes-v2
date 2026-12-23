@@ -1,0 +1,62 @@
+context:
+  name: main
+  version: 0.1.0
+  r_build_string: ${{ "r" ~ (r_base | version_to_buildstring) }}
+
+package:
+  name: r-${{ name }}
+  version: ${{ version }}
+
+source:
+  url: https://github.com/IsabelParedes/r-main/archive/refs/tags/${{ version }}.tar.gz
+  sha256: 5f5dfdf9ebac93b9e43341392513976b541d01e732f7f436cab0055cf5c8eaf7
+
+build:
+  number: 0
+  # Explicit build string so downstream recipes can require the R version,
+  # e.g. `r-main * *r45*`.
+  string: ${{ r_build_string ~ "h" ~ hash ~ "_" ~ build_number }}
+  script: build.sh
+
+requirements:
+  build:
+  - ${{ compiler('c') }}
+  - make
+  host:
+  - r-base ==${{ r_base }}
+  - libflang-rt-static
+  - libiconv-static
+  - libzlib-static
+  - libbzip2-static
+  - liblzma-static
+  - pcre2-static
+  - libpng-static
+  - libtiff-static
+  - cairo-static
+  - fontconfig-static
+  - pixman-static
+  - libexpat-static
+  - freetype-static
+  - zstd-static
+  - libarchive-static
+
+tests:
+- package_contents:
+    files:
+    - bin/Rmain.js
+    - bin/Rmain.wasm
+- script: generic-testing
+  requirements:
+    build:
+    - generic-testing
+
+about:
+  repository: https://github.com/IsabelParedes/r-main
+  license: BSD-3-Clause
+  license_family: BSD
+  license_file: ${{ PREFIX }}/lib/R/share/licenses/BSD_3_clause
+  summary: Embedded R MAIN_MODULE Front-End for WebAssembly
+
+extra:
+  recipe-maintainers:
+  - IsabelParedes

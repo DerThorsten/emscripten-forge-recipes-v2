@@ -1020,6 +1020,44 @@ per recipe: what was wrong, what the fix is.
   `0001-Set-python-libs-from-env`), the marker package `r-main-module-abi`,
   the variant key `r_main_module_static_libpython`, and `run_r_test --rpy`
   (`USE_RPY` in `Rtester.js`, still there).
+- **fps-kernel-web-worker, spatialgeometry**: were `noarch: python` (no
+  `python_abi` pin, which generic-testing refuses); built once per Python
+  with `cross-python`, as keyring is.
+- **endf**: `cross-python_${{ target_platform }}` (was `_emscripten-wasm32`),
+  C compiler, `python` and `pip` in build, `python` in host ("Version
+  mismatch: host=3.14, build=3.15"); `build.sh` no longer turns threads off
+  (`-s USE_PTHREADS=0`).
+- **bcrypt, rustworkx**: as rpds-py and tiktoken (`${{ compiler("c") }}`,
+  `python` in build and host, `setuptools`,
+  `PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1`, no
+  `MATURIN_PYTHON_SYSCONFIGDATA_DIR`); bcrypt's module had no
+  `PyInit__bcrypt`. **rustworkx**: `numpy` in host.
+- **r-quanteda, r-sweater**: C and C++ compiler both listed;
+  **r-sweater**: `cross-r-base ==${{ r_base }}`.
+- **r-main**: only the plain R front-end: no `static_libpython` variant, no
+  variant key `r_main_module_static_libpython`, no dependency on the marker
+  package `r-main-module-abi` (see r-reticulate above; without the key the
+  old recipe does not render). `make` in build; generic-testing as a test.
+  **r-main-module-abi** is not ported: nothing here needs it.
+- **v86, xeus-haskell-ghc-runtime**: `${{ compiler('c') }}` in build, only
+  for the `emscripten-abi` pin that a package with `.wasm` files must have
+  (`emforge verify`, generic-testing). Their `.wasm` files are not built
+  with emscripten (rust for `wasm32-unknown-unknown`; GHC's WASI tools), so
+  both flavors hold the same files.
+- **x11-wasm**: compiled with `-pthread` and told its users to link with
+  `-pthread -sPROXY_TO_PTHREAD` in every build. Now only the threaded
+  flavor does (the compiler adds `-pthread` there by itself);
+  `share/x11-wasm/link-flags.txt` of the normal flavor has the
+  single-threaded flags. The test links the threaded program in the
+  threaded flavor only, and one with the flags of `link-flags.txt`.
+- **libghostty-vt**: in the threaded flavor zig compiles with
+  `-Dcpu=baseline+atomics+bulk_memory` (wasm-ld: "--shared-memory is
+  disallowed by ... ghostty-vt-static_zcu.o because it was not compiled with
+  'atomics' or 'bulk-memory' features").
+- **xeus-lfortran**: patch `0004`: in the threaded flavor the module
+  compiled for each cell is built for shared memory too (`+atomics`,
+  `+bulk-memory`, `wasm-ld --shared-memory`); loading it failed with
+  "mismatch in shared state of memory" (109 of 112 test cases).
 
 ## Known, not fixed yet
 
