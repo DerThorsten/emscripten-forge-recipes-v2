@@ -448,7 +448,7 @@
     "source": "recipes/recipes_wasm/findutils"
   },
   "recipes/recipes_wasm/fiona": {
-    "commit": "a1f3a926105cba70ad542152c742aac58ae66d34",
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
     "source": "recipes/recipes_wasm/fiona"
   },
   "recipes/recipes_wasm/flatbuffers": {
@@ -1272,7 +1272,7 @@
     "source": "recipes/recipes_wasm/pari"
   },
   "recipes/recipes_wasm/passagemath-environment": {
-    "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
     "source": "recipes/recipes_wasm/passagemath-environment"
   },
   "recipes/recipes_wasm/passagemath-ppl": {
@@ -1460,7 +1460,7 @@
     "source": "recipes/recipes_wasm/pynormaliz"
   },
   "recipes/recipes_wasm/pyogrio": {
-    "commit": "a1f3a926105cba70ad542152c742aac58ae66d34",
+    "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
     "source": "recipes/recipes_wasm/pyogrio"
   },
   "recipes/recipes_wasm/pyopengl": {
