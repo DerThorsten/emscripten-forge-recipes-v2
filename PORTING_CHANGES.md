@@ -1117,6 +1117,13 @@ per recipe: what was wrong, what the fix is.
 - **pyogrio, casa-formats-io**: `${PIP_ARGS}` (pip looked at PyPI).
 - **tokenizers-cpp**: `python` in build is a tool only (`python >=3.12`),
   so the library is not built once per Python.
+- **scip** (second try): `-include cstdlib -include cerrno` (the bundled
+  amplmp headers call `exit` and use `errno` without the headers).
+- **tokenizers-cpp** (second, third try): the test's downloads fail loudly
+  and retry (an error page saved as the model showed as "Model is not
+  initialized"); its cmake call passes `${CMAKE_ARGS}` (wasm64).
+- **opencv**: `python` in build and host of the staging output
+  (cross-python: "Version mismatch: host=3.14, build=3.15").
 - **astropy-healpix, photutils, regions, reproject, healpy, pillow-heif**:
   `python` in host, `${PYTHON}` / `${PIP_ARGS}` as shell variables.
 
