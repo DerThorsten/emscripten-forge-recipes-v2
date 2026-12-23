@@ -7,7 +7,12 @@ mkdir -p src/bin/asset_dir
 cp src/runtime/*.py src/bin/asset_dir
 cp -r src/runtime/lpython src/bin/asset_dir
 
-emcmake cmake \
+# -include type_traits: libasr/containers.h uses std::is_trivial without
+# <type_traits>, which the libc++ of emscripten 7 no longer brings in through
+# other headers.
+export CXXFLAGS="${CXXFLAGS} -include type_traits"
+
+emcmake cmake ${CMAKE_ARGS} \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_CXX_FLAGS_RELEASE="-Wall -Wextra -fexceptions" \
     -DWITH_LLVM=no \

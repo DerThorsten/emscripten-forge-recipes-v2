@@ -1276,6 +1276,9 @@ per recipe: what was wrong, what the fix is.
 - **tokenizers-cpp** (second, third try): the test's downloads fail loudly
   and retry (an error page saved as the model showed as "Model is not
   initialized"); its cmake call passes `${CMAKE_ARGS}` (wasm64).
+- **lpython**: `-include type_traits` (`libasr/containers.h` uses
+  `std::is_trivial` without the header); the cmake call passes
+  `${CMAKE_ARGS}`.
 - **opencv**: `python` in build and host of the staging output
   (cross-python: "Version mismatch: host=3.14, build=3.15").
 - **astropy-healpix, photutils, regions, reproject, healpy, pillow-heif**:
