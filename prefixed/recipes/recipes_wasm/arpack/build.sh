@@ -2,10 +2,8 @@
 
 set -eux
 
-# arpack has COMMON blocks (debug, timing), which LLVM cannot write into a
-# wasm object; the wrapper makes weak definitions of them (see the file).
-cp "$RECIPE_DIR/flang-weak-common" "$BUILD_PREFIX/bin/flang-weak-common"
-chmod +x "$BUILD_PREFIX/bin/flang-weak-common"
+# Does not build until flang can compile COMMON blocks for wasm (arpack has
+# two: debug, timing): "common symbols are not yet implemented for Wasm".
 
 # Threaded flavor: flang has no -pthread, so ask for what -pthread means for
 # wasm. The library is Fortran only; without this nothing in it would be
@@ -21,7 +19,7 @@ emcmake cmake -S . -B _build \
     -DCMAKE_INSTALL_LIBDIR=lib \
     -DCMAKE_PREFIX_PATH=$PREFIX \
     -DCMAKE_FIND_ROOT_PATH=$PREFIX \
-    -DCMAKE_Fortran_COMPILER=$BUILD_PREFIX/bin/flang-weak-common \
+    -DCMAKE_Fortran_COMPILER=$FC \
     -DCMAKE_Fortran_FLAGS="$FFLAGS $FPICFLAGS $FINTRINSIC_MODS" \
     -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
     -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \

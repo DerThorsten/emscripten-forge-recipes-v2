@@ -785,13 +785,18 @@ per recipe: what was wrong, what the fix is.
   checks it with `dgemv` and `ddot`, in node.
 - **slicot**: the flang flags above.
 - **arpack**: `compiler('fortran')` instead of `llvm-toolchain_<platform>`
-  (not on our channel). Its COMMON blocks (debug, timing) are compiled
-  through `flang-weak-common`, a copy of the wrapper of cross-r-base (LLVM
-  cannot write common symbols into a wasm object; goes away with the fix in
-  flang). The flang flags above; cmake gets `${CMAKE_ARGS}`. `test.sh` (it
+  (not on our channel). Still does not build: it has COMMON blocks (debug,
+  timing), which our flang cannot compile for wasm ("common symbols are not
+  yet implemented"); waits for the fix in flang. Compiled through the
+  `flang-weak-common` wrapper of cross-r-base it built and passed its test
+  on wasm32 (tried locally, not in the recipe). The flang flags above; cmake
+  gets `${CMAKE_ARGS}`. `test.sh` (it
   only set the other toolchain up) is replaced by a C program that computes
   eigenvalues with `dsaupd_` / `dseupd_`, in node. Not through arpack's C
   interface (`arpack.h`): see "Known, not fixed yet".
+- **r-igraph**: no `llvm-toolchain_<platform>` (it has no Fortran of its own;
+  the other linker was only needed for the old arpack). New test:
+  `eigen_centrality`, which goes through arpack. Waits for arpack.
 - **petsc**: `python >=3.12` in build of `petsc-static` (only a build tool
   there; `petsc-static` was built once per Python, which `emforge verify`
   refuses). The automatic port fix does not see it because the recipe also
