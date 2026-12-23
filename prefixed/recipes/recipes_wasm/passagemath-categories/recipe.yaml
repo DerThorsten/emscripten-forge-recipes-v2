@@ -13,7 +13,7 @@ build:
   # passagemath 10.8 asks for Python < 3.15 (it uses PyWeakref_GET_OBJECT)
   skip: match(python, ">=3.15")
   script: ${{ PYTHON }} -m pip install .
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -44,6 +44,8 @@ requirements:
   - cysignals
   - memory-allocator
   - passagemath-objects
+  # sage.databases.sql_db (imported by sage.all__sagemath_categories)
+  - python-sqlite3
 
 tests:
 - script: pytester

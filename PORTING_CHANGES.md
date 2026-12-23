@@ -867,7 +867,9 @@ per recipe: what was wrong, what the fix is.
   `PyWeakref_GET_OBJECT`, which Python 3.15 no longer has. No release for
   3.15 yet (10.8.18rc1 still says `<3.15`; only the 11.0 alphas say `<3.16`).
   **passagemath-objects**: the test also compares two categories (it only
-  imported).
+  imported). **passagemath-categories**: `python-sqlite3` in run
+  (`sage.all__sagemath_categories` imports `sage.databases.sql_db`:
+  "No module named '_sqlite3'"); the test also computes in ZZ and QQ.
 - **cocoalib**: compiled with `-include iterator` (`std::back_inserter` in
   `SparsePolyOps-vector.C` without `<iterator>`; the missing-header cause
   above). The Makefiles called the `ar` of the build machine; now `emar`
