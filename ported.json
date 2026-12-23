@@ -1267,6 +1267,10 @@
     "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
     "source": "recipes/recipes_wasm/passagemath-categories"
   },
+  "recipes/recipes_wasm/passagemath-environment": {
+    "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
+    "source": "recipes/recipes_wasm/passagemath-environment"
+  },
   "recipes/recipes_wasm/passagemath-objects": {
     "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
     "source": "recipes/recipes_wasm/passagemath-objects"
@@ -1458,6 +1462,10 @@
   "recipes/recipes_wasm/pymongo": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/pymongo"
+  },
+  "recipes/recipes_wasm/pynormaliz": {
+    "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
+    "source": "recipes/recipes_wasm/pynormaliz"
   },
   "recipes/recipes_wasm/pyogrio": {
     "commit": "a1f3a926105cba70ad542152c742aac58ae66d34",
