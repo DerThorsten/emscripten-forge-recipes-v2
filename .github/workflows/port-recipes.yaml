@@ -97,9 +97,13 @@ jobs:
         # (wrapping around), so recipes that failed last time do not come
         # first again. With `recipes`: those, spread over the jobs (every
         # SLICES-th one each; a recipe that needs one in another job is not run).
+        # With `;` in `recipes`: one group per job, for recipes that need each other.
         continue-on-error: true
         run: |
-          if [ -n "$RECIPES" ]; then
+          if [[ "$RECIPES" == *";"* ]]; then  # groups: "a b; c": job 0 tries a and b, job 1 tries c
+            mine=$(echo "$RECIPES" | cut -d';' -f"$(( SLICE + 1 ))")
+            if [ -n "${mine// /}" ]; then pixi run emforge port try --config emforge.port-ci.toml $mine; fi
+          elif [ -n "$RECIPES" ]; then
             mine=$(echo $RECIPES | tr ' ' '\n' | awk -v n="$SLICES" -v k="$SLICE" '(NR - 1) % n == k')
             if [ -n "$mine" ]; then pixi run emforge port try --config emforge.port-ci.toml $mine; fi
           else
