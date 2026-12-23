@@ -17,6 +17,10 @@ source:
 
 build:
   number: 1
+  # only for programs without threads (JSPI green threads in place of
+  # pthreads; with -pthread the JSPI test fails, "trying to suspend JS
+  # frames"); libffi 3.5.1 has no wasm64 port
+  skip: ${{ c_compiler == "emscripten-mt" or target_platform != "emscripten-wasm32" }}
 
 requirements:
   build:
