@@ -17,7 +17,10 @@ emconfigure ./configure \
     --disable-shared \
     --prefix="${PREFIX}"
 
-emmake make -j8 
-emmake make install
+# Only the library and bin/ecm: the other programs are not installed, and
+# LucasChainGen does not link with threads (1.6 GB of static data, more than
+# the fixed initial memory).
+emmake make -j8 noinst_PROGRAMS=
+emmake make install noinst_PROGRAMS=
 
 cp ecm.wasm "${PREFIX}/bin"

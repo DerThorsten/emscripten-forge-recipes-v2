@@ -1,0 +1,10 @@
+--- a/fplll/io/thread_pool.hpp	2026-12-23 09:58:33
++++ b/fplll/io/thread_pool.hpp	2026-12-23 09:58:38
+@@ -36,6 +36,7 @@
+ #include <vector>
+ #include <queue>
+ #include <functional>
++#include <type_traits>
+ #include <thread>
+ #include <mutex>
+ #include <condition_variable>

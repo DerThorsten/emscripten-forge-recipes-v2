@@ -11,6 +11,7 @@ source:
   sha256: 2d470b0c262904f190a19eac57fb5c2387b1bfc3510de25a08f3c958df62fdf1
   patches:
   - patches/clang5-support.patch
+  - patches/include-functional.patch
 
 build:
   number: 0
@@ -25,12 +26,24 @@ requirements:
   host:
   - glpk-static
   - gmp-static
+  # ppl.hh includes gmpxx.h, and users link libgmpxx and libgmp
+  run:
+  - ${{ pin_compatible('gmp-static', lower_bound='x', upper_bound='x') }}
 tests:
 - package_contents:
     files:
     - include/ppl.hh
     - lib/libppl.a
-
+- script:
+  - em++ -std=c++11 -fwasm-exceptions test_ppl.cpp -o test_ppl.js -I${PREFIX}/include -L${PREFIX}/lib -lppl -lgmpxx -lgmp
+  - node test_ppl.js
+  requirements:
+    build:
+    - ${{ compiler('cxx') }}
+    - nodejs
+  files:
+    recipe:
+    - test_ppl.cpp
 - script: generic-testing
   requirements:
     build:

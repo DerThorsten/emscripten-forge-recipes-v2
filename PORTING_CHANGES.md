@@ -795,6 +795,44 @@ per recipe: what was wrong, what the fix is.
   there; `petsc-static` was built once per Python, which `emforge verify`
   refuses). The automatic port fix does not see it because the recipe also
   has `petsc4py`.
+- **fplll, ppl, linbox, eclib, fflas-ffpack**: a missing standard header.
+  The libc++ of emscripten 7 no longer brings in `<type_traits>`,
+  `<functional>` and `<exception>` through other headers, so
+  `std::result_of` (fplll `thread_pool.hpp`), `std::mem_fun_ref` (ppl
+  `Powerset_inlines.hh`, `Pointset_Powerset_inlines.hh`), `std::terminate`
+  (linbox `matpoly-mult-fft.h`, `order-basis.h`; fflas-ffpack
+  `rns-double-recint.inl`) and `std::function` (eclib `mat.cc`, through
+  `templates.h`) were not declared. One patch per recipe adds the include;
+  all but eclib's `mat.cc` are installed headers, so users of the packages
+  had the same error. **fflas-ffpack**: build 1 (linbox includes its
+  header). The same cause as boost-cpp above.
+- **gf2x**: no compiler of the build machine. `configure` wanted one
+  (`CC_FOR_BUILD=cc`) and checked it with a program that calls `exit()`
+  without a declaration, which gcc 14 and clang refuse. It is only used for
+  the tuning programs in `src/`; the two macros are taken out of
+  `configure.ac` and `src/` and `tests/` are not built (`SUBDIRS`). New
+  test: multiplies two polynomials.
+- **ecm**: only the library and `bin/ecm` are built (`noinst_PROGRAMS=`).
+  `LucasChainGen`, which is not installed, did not link with threads
+  ("initial memory too small, 1633125152 bytes needed": its static data
+  against the fixed initial memory of a threaded build). New test: P-1
+  factors a number with `bin/ecm` in node.
+- **msolve**: the source comes from the GitHub release
+  (`algebraic-solving/msolve`); `msolve.lip6.fr` does not answer. The file
+  there has another checksum than the one from lip6 had (both are release
+  tarballs of 0.11.0; the lip6 one could not be fetched to compare).
+- **passagemath-primesieve-primecount**: as the rule for every ported
+  Python package (`python` in build and run, `${PYTHON}`, `${PIP_ARGS}`).
+  The test computes `prime_pi` and `nth_prime` (it only imported).
+- **sympow**: the threads flavor is built with `-Wno-js-compiler`. Its
+  `Configure` tries every flag with `-Werror`, and each threaded link warns
+  (see "Known, not fixed yet"), so it found no usable flag ("moving to 21st
+  century and adding GNU feature are denied").
+- **ppl**: `gmp-static` is a run dependency (`ppl.hh` includes `gmpxx.h`;
+  found by the new test, which builds a polyhedron and maximizes over it).
+  `build.sh` stops at the first error (`set -e`).
+
+## Known, not fixed yet
 
 - **cross-r-base** (build 5): R packages compile Fortran through
   `bin/flang-weak-common` (`FC` in the `Makeconf` the activation writes).
@@ -897,3 +935,11 @@ per recipe: what was wrong, what the fix is.
   The recipe's test creates it; embedders (pyjs, xeus-python) must do the
   same, or the `python` package must ship a file there.
 - Nothing is built for `emscripten-wasm64` yet.
+- Every link with `-pthread` prints "warning: $PThread: redundant __deps
+  entry: $cleanupThread", "$invokeEntryPoint: redundant __deps entry:
+  $getWasmTableEntry" and "emcc: warning: warnings in JS library compilation
+  [-Wjs-compiler]". The entries come from the `emscripten-core` patches
+  `0010` and `0014`. With `-Werror` on the link line (configure checks) the
+  link fails in the threads flavor only; sympow works around it. Fix: drop
+  the two redundant `__deps` entries from the patches and rebuild
+  `emscripten-core`.

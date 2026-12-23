@@ -32,6 +32,14 @@ tests:
     - include/ecm.h
     - bin/ecm
     - bin/ecm.wasm
+# P-1 finds 65537 (65536 is smooth) and not the other factor
+- script:
+  - echo "65537*(2^89-1)" | node ${PREFIX}/bin/ecm -pm1 1000 > out.txt || true
+  - cat out.txt
+  - 'grep -q "Factor found in step 1: 65537" out.txt'
+  requirements:
+    build:
+    - nodejs
 - script: generic-testing
   requirements:
     build:

@@ -4,6 +4,13 @@ set -euxo pipefail
 # Strip architecture-specific flags that might clash with WebAssembly
 export CFLAGS="$(echo "${CFLAGS:-}" | sed -E 's/-march=[^ ]+//g; s/-mtune=[^ ]+//g')"
 
+# Configure tests every flag with -Werror. With threads each link warns
+# ("redundant __deps entry", from emscripten-core patches 0010 and 0014), so
+# every test failed. Remove this when emscripten-core no longer warns.
+if [[ -n "${EM_FORGE_THREADS:-}" ]]; then
+    export CFLAGS="${CFLAGS} -Wno-js-compiler"
+fi
+
 # Patch the Configure script to evaluate Emscripten's Wasm capabilities via Node.js
 sed -i 's|-o config/fpubits|-o config/fpubits.js|g' Configure
 sed -i 's|-o config/endiantuple|-o config/endiantuple.js|g' Configure
