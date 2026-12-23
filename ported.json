@@ -115,6 +115,10 @@
     "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
     "source": "recipes/recipes_wasm/arrow"
   },
+  "recipes/recipes_wasm/astropy": {
+    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "source": "recipes/recipes_wasm/astropy"
+  },
   "recipes/recipes_wasm/asyncpg": {
     "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
     "source": "recipes/recipes_wasm/asyncpg"
@@ -2306,6 +2310,10 @@
   "recipes/recipes_wasm/r-survival": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/r-survival"
+  },
+  "recipes/recipes_wasm/r-sweater": {
+    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "source": "recipes/recipes_wasm/r-sweater"
   },
   "recipes/recipes_wasm/r-sys": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
