@@ -341,3 +341,16 @@ test_14()
 
 print("Running test_15\n")
 test_15()
+
+# a result of the compiled code: the first robust component is the direction
+# with the large variance
+test_16 <- function() {
+    set.seed(1)
+    x <- cbind(rnorm(200, sd = 5), matrix(rnorm(200 * 3), 200))
+    pc <- PCAgrid(x, k = 2)
+    print(pc$sdev)
+    stopifnot(abs(pc$loadings[1, 1]) > 0.9, pc$sdev[1] > 3 * pc$sdev[2])
+}
+
+print("Running test_16\n")
+test_16()

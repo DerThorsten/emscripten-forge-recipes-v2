@@ -1891,6 +1891,15 @@ test_108 <- function() {
     map(emEst$z)
 }
 
+# the result of the Fortran code (EM): three well separated groups are found
+test_109 <- function() {
+    set.seed(1)
+    x <- c(rnorm(50, 0), rnorm(50, 10), rnorm(50, 20))
+    mod <- Mclust(x, G = 1:5)
+    print(summary(mod))
+    stopifnot(mod$G == 3, all(table(mod$classification) == 50))
+}
+
 test_names <- ls(pattern = "^test_[0-9]+$")
 test_names <- test_names[order(as.integer(sub("^test_", "", test_names)))]
 for (name in test_names) {

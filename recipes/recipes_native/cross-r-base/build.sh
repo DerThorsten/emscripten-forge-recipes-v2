@@ -9,3 +9,8 @@ do
     mkdir -p "${PREFIX}/etc/conda/${TASK}.d"
     cp "${RECIPE_DIR}/${TASK}.sh" "${PREFIX}/etc/conda/${TASK}.d/${TASK}_z-${PKG_NAME}.sh"
 done
+
+# The Fortran compiler of R packages (set in activate.sh)
+mkdir -p "${PREFIX}/bin"
+cp "${RECIPE_DIR}/flang-weak-common" "${PREFIX}/bin/flang-weak-common"
+chmod +x "${PREFIX}/bin/flang-weak-common"

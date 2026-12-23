@@ -1,0 +1,32 @@
+#!/bin/bash
+# flang for R packages. LLVM cannot write the common symbols flang makes of a
+# COMMON block into a wasm object ("common symbols are not yet implemented for
+# Wasm"). So a Fortran file is compiled to LLVM IR, the common symbols are made
+# weak definitions there (the linker merges them the same way), and the IR is
+# compiled. Any other call goes to flang unchanged.
+
+set -e
+
+src=""
+out=""
+compile=""
+flags=()
+args=("$@")
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -c) compile=1 ;;
+        -o) out="$2"; shift ;;
+        *.f|*.F|*.for|*.f77|*.f90|*.F90|*.f95|*.F95|*.f03|*.f08) src="$1" ;;
+        *) flags+=("$1") ;;
+    esac
+    shift
+done
+
+if [ -z "$compile" ] || [ -z "$src" ] || [ -z "$out" ]; then
+    exec flang "${args[@]}"
+fi
+
+flang "${flags[@]}" -S -emit-llvm "$src" -o "$out.common.ll"
+sed -e 's/^\(@[^ ]* = \)common /\1weak /' "$out.common.ll" > "$out.ll"
+flang "${flags[@]}" -c "$out.ll" -o "$out"
+rm -f "$out.common.ll" "$out.ll"
