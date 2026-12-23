@@ -8,7 +8,7 @@ export LDFLAGS="${LDFLAGS:-} $EM_FORGE_SIDE_MODULE_LDFLAGS"
 mkdir -p _build
 cd _build
 
-emcmake cmake \
+emcmake cmake ${CMAKE_ARGS} \
     -GNinja \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX="${PREFIX}" \
@@ -22,6 +22,7 @@ emcmake cmake \
     -DCONFIG_PIC=0 \
     -DCONFIG_WEBM_IO=0 \
     -DCONFIG_LIBYUV=0 \
+    -DENABLE_APPS=OFF \
     -DENABLE_EXAMPLES=OFF \
     -DENABLE_TESTS=OFF \
     -DENABLE_TOOLS=OFF \

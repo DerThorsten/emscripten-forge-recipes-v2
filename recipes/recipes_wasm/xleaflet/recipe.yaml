@@ -10,6 +10,7 @@ source:
   sha256: 043ecfb4286ae2c43f155fec24955fded7c1bbf0520e88d80b4259befd6a9434
   patches:
   - patches/shared.patch
+  - patches/xwidgets-1.patch
 
 build:
   number: 0
@@ -21,7 +22,7 @@ requirements:
   - make
   host:
   - xproperty >=0.13.1,<0.14
-  - xwidgets >=0.31.1,<0.32
+  - xwidgets >=1.0.0,<2
   - xtensor>=0.27,<0.28
 tests:
 - script:

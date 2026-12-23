@@ -10,11 +10,12 @@ rm -rf "$BUILD_DIR"
 export CFLAGS="${CFLAGS:-} $EM_FORGE_SIDE_MODULE_CFLAGS"
 export CXXFLAGS="${CXXFLAGS:-} $EM_FORGE_SIDE_MODULE_CFLAGS"
 
-emcmake cmake \
+emcmake cmake ${CMAKE_ARGS} \
     -S "$SCRIPT_DIR/tests" \
     -B "$BUILD_DIR" \
     -GNinja \
     -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_C_FLAGS="${CFLAGS}" \
     -DAOM_DIR="${PREFIX}/lib/cmake/AOM"
 
 ninja -C "$BUILD_DIR"
