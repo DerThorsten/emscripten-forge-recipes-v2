@@ -8,7 +8,10 @@ source:
   - patches/pkgconfig-static.patch
 
 build:
-  number: 0
+  number: 1
+  # noarch: one package for both wasm platforms, built in the wasm32 pass
+  skip:
+  - host_platform == "emscripten-wasm64"
 
 outputs:
 - package:

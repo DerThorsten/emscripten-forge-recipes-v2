@@ -855,7 +855,19 @@ per recipe: what was wrong, what the fix is.
   them in its build environment, on the build machine, so they cannot be
   emscripten packages; and generic-testing refuses a `noarch: python`
   package ("depends on python but not on python_abi"). They need an entry in
-  `noarch_allowed` (`emforge lint`).
+  `noarch_allowed` (`emforge lint`). They are skipped in the wasm64 pass
+  (`skip: host_platform == "emscripten-wasm64"`): `port try` builds a recipe
+  once per wasm platform, and the second build of the same noarch file
+  failed ("hash mismatch when extracting ... passagemath-abi": the package
+  cache had the first one under that name).
+- **passagemath-objects and every other compiled passagemath package**
+  (10.8.16): not built for Python 3.15 (`skip: match(python, ">=3.15")`).
+  The release says `python <3.15` ("requires a different Python: 3.15.3 not
+  in '<3.15,>=3.11'"), and it does not compile there: it calls
+  `PyWeakref_GET_OBJECT`, which Python 3.15 no longer has. No release for
+  3.15 yet (10.8.18rc1 still says `<3.15`; only the 11.0 alphas say `<3.16`).
+  **passagemath-objects**: the test also compares two categories (it only
+  imported).
 - **cocoalib**: compiled with `-include iterator` (`std::back_inserter` in
   `SparsePolyOps-vector.C` without `<iterator>`; the missing-header cause
   above). The Makefiles called the `ar` of the build machine; now `emar`
