@@ -14,6 +14,10 @@ def is_wasmish(file_path):
     output = run_llvm_readobj(file_path, "-h")
     return "Format: WASM" in output
 
+def is_archive(file_path):
+    with open(file_path, "rb") as f:
+        return f.read(8) == b"!<arch>\n"
+
 def per_file_test(file_path, arch, allow_pthread):
 
     if file_path.name.lower().endswith(("configversion.cmake", "config-version.cmake")):
@@ -25,7 +29,8 @@ def per_file_test(file_path, arch, allow_pthread):
 
     # do somewhat elaborate checks for libraries and 
     # shared libraries
-    if str(file_path).endswith((".a", ".so")):
+    if str(file_path).endswith(".so") or (
+            str(file_path).endswith(".a") and is_archive(file_path)):
         check_lib(file_path, arch, allow_pthread)
 
     # we disallow versioned shared libraries, e.g. libfoo.so.1.2.3, 
@@ -110,7 +115,9 @@ def check_python_abi_pin(pkg_meta):
 
 
 def is_compiled(file_path):
-    return str(file_path).endswith((".so", ".a", ".wasm", ".o"))
+    # (a file named *.a that is no archive is not a library: a text file)
+    return str(file_path).endswith((".so", ".wasm", ".o")) or (
+        str(file_path).endswith(".a") and is_archive(file_path))
 
 
 def check_abi_pin(pkg_meta, paths):
