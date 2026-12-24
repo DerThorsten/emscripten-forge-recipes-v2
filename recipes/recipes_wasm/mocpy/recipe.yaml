@@ -15,7 +15,7 @@ source:
   sha256: 4e89785c36aedd075fed2f5b909a26e0b72505603809eb56e654cbf1951191ed
 
 build:
-  number: 0
+  number: 2
 
   files:
     exclude:
@@ -57,6 +57,17 @@ tests:
   files:
     recipe:
     - test_import_mocpy.py
+# With 4 free threads, as in a kernel in the browser (the test keeps the
+# others of the runtime busy).
+- script: pytester --mode worker
+  requirements:
+    build:
+    - pytester
+    run:
+    - pytester-run
+  files:
+    recipe:
+    - test_mocpy_threads.py
 - script: generic-testing
   requirements:
     build:

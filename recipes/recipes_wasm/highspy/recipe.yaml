@@ -13,7 +13,7 @@ source:
   - 0001-clear-static-libpython.patch
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
   files:
@@ -52,6 +52,18 @@ tests:
   files:
     recipe:
     - test_highspy.py
+  requirements:
+    build:
+    - pytester
+    run:
+    - pytester-run
+
+# With 4 free threads, as in a kernel in the browser (the test keeps the
+# others of the runtime busy).
+- script: pytester --mode worker
+  files:
+    recipe:
+    - test_highspy_threads.py
   requirements:
     build:
     - pytester

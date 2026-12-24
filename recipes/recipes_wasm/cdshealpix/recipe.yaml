@@ -14,7 +14,7 @@ source:
   sha256: e305aa6e7f515bd743affdfe6f514741e60a873ffbfd2fa2949cbe3f72e6e371
 
 build:
-  number: 0
+  number: 2
 
   files:
     exclude:
@@ -55,6 +55,17 @@ tests:
   files:
     recipe:
     - test_import_cdshealpix.py
+# With 4 free threads, as in a kernel in the browser (the test keeps the
+# others of the runtime busy).
+- script: pytester --mode worker
+  requirements:
+    build:
+    - pytester
+    run:
+    - pytester-run
+  files:
+    recipe:
+    - test_cdshealpix_threads.py
 - script: generic-testing
   requirements:
     build:

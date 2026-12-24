@@ -29,6 +29,13 @@ EOF
 add_fallback moc-crate/src/deser/img.rs "fn"
 add_fallback cdshealpix-crate/src/nested/map/img.rs "pub fn"
 
+# The binding and both crates run on one thread, without rayon, where
+# target_arch is "wasm32". wasm64 is not: there they wanted pools of 8
+# threads or of one per core, more than the pthread pool of the runtime has
+# (or, without threads, none). The same code for both.
+find src moc-crate/src cdshealpix-crate/src -name '*.rs' -exec \
+  perl -pi -e 's/target_arch = "wasm32"/target_family = "wasm"/g' {} +
+
 # use the patched crates instead of crates.io
 cat >> Cargo.toml <<EOF
 
