@@ -22,9 +22,17 @@ source:
   - patches/0010-disable-parallel-pipeline-on-emscripten.patch
   # parallel=True / prange with threads (the pthreads flavor)
   - patches/0011-parallel-threading-layer-on-emscripten-with-threads.patch
+  # The runtime has a small, fixed pool of threads (4 in xeus-python): 2 by
+  # default; fewer than asked for if no more are left (the first parallel
+  # call waited forever); the threads are up before numba goes on (it waited
+  # forever with scipy installed)
+  - patches/0012-threads-fit-the-pool-of-the-runtime.patch
+  # a loop over an array inside prange ("Cannot cast range_iter_int64 to
+  # range_iter_int32")
+  - patches/0013-fix-wasm32-range-in-parallel-loops.patch
 
 build:
-  number: 1
+  number: 2
   script: bash $RECIPE_DIR/build.sh
   files:
     exclude:
@@ -70,6 +78,30 @@ tests:
     - pytester
     run:
     - pytester-run
+# With threads, as in a kernel in the browser: 4 free threads (the runtime of
+# pytester has 16, the tests keep the others busy) and scipy installed (numba
+# imports scipy.linalg if it is there). Each file needs a runtime of its own:
+# numba starts its threads once.
+- script: pytester --mode worker
+  files:
+    recipe:
+    - test_threads.py
+  requirements:
+    build:
+    - pytester
+    run:
+    - pytester-run
+    - scipy
+- script: pytester --mode worker
+  files:
+    recipe:
+    - test_threads_more_than_free.py
+  requirements:
+    build:
+    - pytester
+    run:
+    - pytester-run
+    - scipy
 - script: generic-testing
   requirements:
     build:

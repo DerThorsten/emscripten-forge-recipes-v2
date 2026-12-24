@@ -1148,6 +1148,43 @@ not listed.
   "playwright browser chromium is not installed" (2 of 24 test entries in
   one run).
 
+- **pytorch**, **libtorch** (build 4), threads flavor: torch fits into the
+  thread pool of the runtime (4 threads in a kernel in the browser, fixed).
+  Before, both of its pools wanted 4 threads: TorchScript's `fork` after a
+  parallel operation ended the kernel (`Aborted()`), as did
+  `torch.set_num_threads(8)`; the other way round the first operation raised
+  "thread constructor failed". The cause: `c10::ThreadPool` starts its
+  threads in its constructor; when one cannot be started the exception leaves
+  the threads that did start unjoined, which ends the program. Patch 0001
+  (replaces the old one): 2 intra-op threads by default (one thread of the
+  runtime plus the calling one) and 1 inter-op thread; a pool takes the
+  threads it gets and warns ("A thread pool of torch has 3 of 7 threads");
+  a pool without a thread runs its task in the calling thread (so
+  TorchScript's `fork` also works without threads). Patch 0003:
+  `torch.compile` writes no OpenMP loops on emscripten (for a big tensor it
+  did when torch had more than one thread: "use of undeclared identifier
+  'omp_get_thread_num'"). New tests `test_threads.py` and
+  `test_threads_more_than_free.py`: they keep all but 4 threads of the test
+  runtime (16) busy first, which is why the old test did not see any of this.
+- **numba** (build 2), threads flavor:
+  - 2 threads by default (was 4: the whole pool of a kernel).
+  - With scipy installed the first `parallel=True` call waited forever
+    (console: `could not load dynamic lib: .../scipy/linalg/_fblas...so`,
+    `undefined symbol 'srotg_'`). numba imports `scipy.linalg` while it
+    compiles and starts its threads in the middle of that; a new thread
+    first loads all libraries of the program and failed at `_fblas` when the
+    main thread went on meanwhile (with a pause after the start it works; a
+    bug of the runtime, see "Known, not fixed yet"). `launch_threads` now
+    waits until every thread ran a first, empty task.
+  - `NUMBA_NUM_THREADS` above what the runtime has left waited forever (work
+    was given to threads that did not exist): numba now uses the threads
+    that did start and warns; with none it raises `RuntimeError`.
+  - wasm32: a loop over an array inside `prange` (`out[i] = m[i].mean()`)
+    failed with "Cannot cast range_iter_int64 to range_iter_int32":
+    `ir_utils` used the 64 bit range types for intp (patch 0013).
+  - New tests `test_threads.py` and `test_threads_more_than_free.py`, with
+    scipy in the test environment and all but 4 threads kept busy.
+
 ## Fixed before porting
 
 Old recipes that do not pass unchanged get our fixed version in `prefixed/`
