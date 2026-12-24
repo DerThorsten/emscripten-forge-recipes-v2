@@ -1,0 +1,108 @@
+From: emscripten-forge
+Subject: [PATCH] pthreads: the number of cores follows the fixed worker pool
+
+emscripten_num_logical_cores (sysconf(_SC_NPROCESSORS_ONLN), and through it
+std::thread::hardware_concurrency, python's os.cpu_count, OpenMP, ...)
+reported navigator.hardwareConcurrency. Our main modules have a fixed pool of
+workers (-sPTHREAD_POOL_SIZE=Module.pthreadPoolSize??4 with
+-sPTHREAD_POOL_SIZE_STRICT=2): one thread more than the pool cannot start.
+Libraries that size their thread pool by the number of cores (numexpr,
+scipy.fft, HiGHS, torch) then fail or abort on any machine with more cores
+than the pool has workers.
+
+With a fixed pool (PTHREAD_POOL_SIZE set and PTHREAD_POOL_SIZE_STRICT=2) the
+function now reports half of the pool, at most the real number of cores and
+at least 1: 2 with a pool of 4. Half, because the program has threads of its
+own and several libraries each start a pool. The Module option
+`numLogicalCores` sets another number.
+
+The number is computed once in the main thread (PThread.initMainThread, which
+knows the pool size and the Module options) and sent to every worker with its
+load message: the function runs in the worker of the calling thread, which
+has neither. So every thread gets the same answer.
+
+Unchanged: builds without PTHREAD_POOL_SIZE or with
+PTHREAD_POOL_SIZE_STRICT below 2 (the pool can grow), node (workers are
+created when needed), builds without threads (the C stub returns 1).
+
+---
+ src/lib/libatomic.js   | 15 ++++++++++++++-
+ src/lib/libpthread.js  | 15 +++++++++++++++
+ src/runtime_pthread.js |  4 ++++
+ 3 files changed, 33 insertions(+), 1 deletion(-)
+
+diff --git a/src/lib/libatomic.js b/src/lib/libatomic.js
+--- a/src/lib/libatomic.js
++++ b/src/lib/libatomic.js
+@@ -168,11 +168,24 @@ addToLibrary({
+
+   emscripten_has_threading_support: () => !!globalThis.SharedArrayBuffer,
+
++  // emscripten-forge: with a fixed pool of workers (PTHREAD_POOL_SIZE and
++  // PTHREAD_POOL_SIZE_STRICT=2) the number of threads that can run does not
++  // depend on the machine.  Libraries that start one thread per core then
++  // fail, so the number reported is derived from the pool
++  // (PThread.numLogicalCores, set in initMainThread; the same in every
++  // thread).
+   emscripten_num_logical_cores: () =>
++#if PTHREADS && PTHREAD_POOL_SIZE && PTHREAD_POOL_SIZE_STRICT == 2
++    PThread.numLogicalCores || (
++#endif
+ #if ENVIRONMENT_MAY_BE_NODE
+     ENVIRONMENT_IS_NODE ? require('node:os').cpus().length :
+ #endif
+-    navigator['hardwareConcurrency'],
++    navigator['hardwareConcurrency']
++#if PTHREADS && PTHREAD_POOL_SIZE && PTHREAD_POOL_SIZE_STRICT == 2
++    )
++#endif
++    ,
+
+   emscripten_atomics_is_lock_free: (width) => Atomics.isLockFree(width),
+ });
+diff --git a/src/lib/libpthread.js b/src/lib/libpthread.js
+--- a/src/lib/libpthread.js
++++ b/src/lib/libpthread.js
+@@ -125,6 +125,18 @@ var LibraryPThread = {
+     initMainThread() {
+ #if PTHREAD_POOL_SIZE
+       var pthreadPoolSize = {{{ PTHREAD_POOL_SIZE }}};
++#if PTHREAD_POOL_SIZE_STRICT == 2
++      // emscripten-forge: what emscripten_num_logical_cores reports (see
++      // libatomic.js): half of the pool, at most the real number of cores,
++      // at least 1; Module['numLogicalCores'] overrides it.  The workers get
++      // it with their load message (they have neither the Module options nor
++      // the pool).  Not in node, where workers are created when needed.
++#if ENVIRONMENT_MAY_BE_NODE
++      if (!ENVIRONMENT_IS_NODE)
++#endif
++      PThread.numLogicalCores = Module['numLogicalCores'] ??
++        Math.max(1, Math.min(navigator['hardwareConcurrency'], pthreadPoolSize >> 1));
++#endif
+       // Start loading up the Worker pool, if requested.
+       while (pthreadPoolSize--) {
+         PThread.allocateUnusedWorker();
+@@ -443,6 +455,9 @@ var LibraryPThread = {
+         sharedModules,
+         mainModuleExportSlots,
+ #endif
++#if PTHREAD_POOL_SIZE && PTHREAD_POOL_SIZE_STRICT == 2
++        numLogicalCores: PThread.numLogicalCores,
++#endif
+ #if ASSERTIONS
+         workerID: worker.workerID,
+ #endif
+diff --git a/src/runtime_pthread.js b/src/runtime_pthread.js
+--- a/src/runtime_pthread.js
++++ b/src/runtime_pthread.js
+@@ -76,6 +76,10 @@ if (ENVIRONMENT_IS_PTHREAD) {
+ #if RUNTIME_DEBUG
+         dbg(`worker: received ${Object.keys(msgData.sharedModules).length} shared modules: ${Object.keys(msgData.sharedModules)}`);
+ #endif
++#endif
++#if PTHREAD_POOL_SIZE && PTHREAD_POOL_SIZE_STRICT == 2
++        // emscripten-forge: see emscripten_num_logical_cores
++        PThread.numLogicalCores = msgData.numLogicalCores;
+ #endif
+
+         // Use `const` here to ensure that the variable is scoped only to

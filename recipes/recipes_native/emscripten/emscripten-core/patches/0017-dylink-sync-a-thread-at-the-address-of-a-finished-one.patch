@@ -1,0 +1,94 @@
+From: emscripten-forge
+Subject: [PATCH] dylink: sync a thread at the address of a finished one
+
+When a library is loaded (dlopen) all running threads have to load it too
+(_emscripten_dlsync_threads). Threads that have finished but are not joined
+yet were left out: PThread.finishedThreads, a set of thread addresses. A
+thread is put into it by a message of its worker (CMD_MARK_AS_FINISHED,
+posted when a joinable thread ends) and taken out when it is cleaned up
+(cleanupThread).
+
+The message is only read in the event loop of the main thread. A main thread
+that joins the thread itself (pthread_join, python: Thread.join) cleans it up
+before it reads the message. The message then put the address of a thread
+that no longer exists into the set, and nothing ever took it out. The next
+thread is usually created at the same address (malloc gives the block that
+was just freed) and on the same worker: it was taken for finished and never
+got a library loaded after its start. Its table stayed short, and the first
+call into such a library trapped ("table index is out of bounds"; with
+python the thread holds the GIL then: everything hangs).
+
+Seen with python: a first thread runs and is joined, a second thread waits,
+the main thread imports an extension module, the second thread calls it.
+(The same trap was seen with numba's parallel mode and with jax; whether
+this is their cause is not checked.)
+
+The set is not needed: a thread that has finished refuses the proxied call
+at once, because its mailbox is closed (_emscripten_thread_mailbox_shutdown,
+the first thing _emscripten_thread_exit does; em_task_queue_send then
+returns false and _emscripten_proxy_dlsync returns 0). So every thread is
+asked, and the set is removed.
+
+---
+ src/lib/libpthread.js | 17 +++++++++++------
+ 1 file changed, 11 insertions(+), 6 deletions(-)
+
+diff --git a/src/lib/libpthread.js b/src/lib/libpthread.js
+--- a/src/lib/libpthread.js
++++ b/src/lib/libpthread.js
+@@ -105,9 +105,8 @@ var LibraryPThread = {
+     pthreads: {},
+ #if MAIN_MODULE
+     outstandingPromises: new Map(),
+-    // Finished threads are threads that have finished running but we are not yet
+-    // joined.
+-    finishedThreads: new Set(),
++    // emscripten-forge: no set of finished threads (finished, not joined yet)
++    // here any more, see _emscripten_dlsync_threads.
+ #endif
+ #if ASSERTIONS
+     nextWorkerID: 1,
+@@ -665,7 +664,6 @@ var LibraryPThread = {
+ #endif
+     var worker = PThread.pthreads[pthread_ptr];
+ #if MAIN_MODULE
+-    PThread.finishedThreads.delete(pthread_ptr);
+     PThread.outstandingPromises.get(pthread_ptr)?.resolve();
+ #endif
+ #if ASSERTIONS
+@@ -1250,7 +1248,6 @@ var LibraryPThread = {
+ #if PTHREADS_DEBUG
+     dbg(`markAsFinished: ${ptrToString(pthread_ptr)}`);
+ #endif
+-    PThread.finishedThreads.add(pthread_ptr);
+     PThread.outstandingPromises.get(pthread_ptr)?.resolve();
+   },
+
+@@ -1282,7 +1279,7 @@ var LibraryPThread = {
+     // invokeEntryPoint before the threads entry point is called.
+     for (const ptr of Object.keys(PThread.pthreads)) {
+       const pthread_ptr = Number(ptr);
+-      if (pthread_ptr !== caller && !PThread.finishedThreads.has(pthread_ptr)) {
++      if (pthread_ptr !== caller) {
+         info = makePromise();
+         __emscripten_proxy_dlsync_async(pthread_ptr, info.id);
+         PThread.outstandingPromises.set(pthread_ptr, info);
+@@ -1321,9 +1318,17 @@ var LibraryPThread = {
+ #endif
+       __emscripten_dlsync_self();
+     }
++    // emscripten-forge: every thread is asked, also one that has finished and
++    // is not joined yet. Such a thread refuses the call at once (its mailbox
++    // is closed, the first thing a thread does when it ends), so nothing
++    // waits for it. The set of finished threads that was consulted here was
++    // filled by a message of the thread's worker and keyed by the address of
++    // the thread: a message that arrived after the main thread had joined
++    // the thread stayed in the set for good, and the next thread at that
++    // address (usually the next one on that worker) never got a library.
+     for (const ptr of Object.keys(PThread.pthreads)) {
+       const pthread_ptr = Number(ptr);
+-      if (pthread_ptr !== callingThread && !PThread.finishedThreads.has(pthread_ptr)) {
++      if (pthread_ptr !== callingThread) {
+         __emscripten_proxy_dlsync(pthread_ptr);
+       }
+     }

@@ -940,6 +940,32 @@ not listed.
   JavaScript use in a thread, asyncio's default executor stays in the pool).
   The patch for libexpat / libmpdec in `lib/` is gone: pyjs looks there itself.
 
+- **emscripten-core** build 16, patch `0017`: a library loaded (dlopen) while
+  threads run did not reach a thread that was created at the address of an
+  earlier, joined thread (usually the next thread on that worker). The first
+  call into the library trapped there with "table index is out of bounds";
+  with python the thread holds the GIL then and everything hangs. Cause:
+  `PThread.finishedThreads`, the set of threads left out when a library is
+  loaded, kept the address of a thread that the main thread had joined before
+  it read the thread's "finished" message. The set is removed: a finished
+  thread refuses the request by itself. Found by the thread audit (a first
+  thread runs and is joined, a second waits, `import markupsafe`, the second
+  calls it). Only the JavaScript of a main module changes: packages need no
+  rebuild, main modules built with threads must be linked again.
+- **emscripten-core** build 16, patch `0018`: with a fixed pool of workers
+  (`-sPTHREAD_POOL_SIZE=...` and `-sPTHREAD_POOL_SIZE_STRICT=2`, as pyjs,
+  xeus-python, r-base and xeus-r are linked) the number of cores
+  (`sysconf(_SC_NPROCESSORS_ONLN)`: `os.cpu_count()`,
+  `std::thread::hardware_concurrency`, ...) is half of the pool, at most the
+  real number of cores and at least 1: 2 with the default pool of 4. Before,
+  it was the number of cores of the machine, and libraries that start one
+  thread per core (numexpr, scipy.fft, HiGHS, torch) asked for more threads
+  than the pool has. The Module option `numLogicalCores` sets another number.
+  Not covered: JavaScript that reads `navigator.hardwareConcurrency` itself,
+  and our `psutil` (`cpu_count()` is the smaller of the machine's cores and
+  the whole pool: 4 with the default pool; it should return `os.cpu_count()`
+  once the main modules are linked with this compiler).
+
 ## Fixed before porting
 
 Old recipes that do not pass unchanged get our fixed version in `prefixed/`
