@@ -847,6 +847,9 @@ not listed.
   error: -sPROXY_TO_PTHREAD requires -pthread to work!", shown by cmake as
   "libstdc++ version must be at least 7.4") and nothing was ever built.
 
+- **opencv**: `-Wl,--allow-multiple-definition` for the cv2 module
+  (`duplicate symbol: cv::integrateColorTsdfVolumeUnit`).
+
 ## Fixed before porting
 
 Old recipes that do not pass unchanged get our fixed version in `prefixed/`
