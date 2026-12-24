@@ -858,6 +858,10 @@ not listed.
 - **opencv**: `-Wl,--allow-multiple-definition` for the cv2 module
   (`duplicate symbol: cv::integrateColorTsdfVolumeUnit`).
 
+- **jax**: `--host_linkopt=-Wl,-rpath,$BUILD_PREFIX/lib`: on macOS the host
+  tools of the build did not find `libzstd`. Built on a Mac (the linux
+  runners need more than six hours).
+
 ## Fixed before porting
 
 Old recipes that do not pass unchanged get our fixed version in `prefixed/`

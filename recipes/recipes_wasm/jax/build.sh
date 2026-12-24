@@ -39,8 +39,11 @@ if [[ "$PKG_NAME" == jaxlib ]]; then
     # EM_FROZEN_CACHE=0: the emsdk Bazel toolchain forbids emcc to build
     # system libraries (FROZEN_CACHE), but our emscripten-core ships none
     # prebuilt; emcc builds the ones a link needs (libclang_rt.builtins).
+    # host_linkopt: on macOS the code generators bazel builds for the host
+    # (gen_hlo_op_writer) do not find libzstd of the build environment
     bazel --output_base="$task_build/bazel" build \
         --action_env=EM_FROZEN_CACHE=0 \
+        --host_linkopt="-Wl,-rpath,$BUILD_PREFIX/lib" \
         --override_module=xla="$SRC_DIR/xla" \
         --enable_platform_specific_config=false \
         --incompatible_enable_cc_toolchain_resolution \
