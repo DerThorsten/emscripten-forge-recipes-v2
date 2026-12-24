@@ -1,0 +1,78 @@
+From: emscripten-forge
+Subject: [PATCH] dylink: a thread catches up with the libraries once at a time
+
+A thread that starts loads every library the program has loaded
+(_emscripten_dlsync_self, called before its entry point). Loading a library
+there can wait for the main thread: the file of a library that another one
+needs (DT_NEEDED) is found and read with system calls, which run in the main
+thread. A thread that waits runs the requests of the main thread to catch up
+with the libraries (_emscripten_yield -> _emscripten_process_dlopen_queue),
+and the main thread sends one when it loads a library at that moment
+(dlopen -> _emscripten_dlsync_threads).
+
+So _emscripten_dlsync_self was entered a second time while it ran. The
+second call went through the same events again. The library the first call
+was just loading has an entry in JS already (LDSO.loadedLibsByName, exports
+still 'loading') and was taken for loaded; the next library, the one that
+needs it, then failed ("undefined symbol", "cannot resolve symbol") and its
+entry stayed unusable in that thread. The main thread's dlopen aborts or the
+thread traps on the first call into the library; with python everything
+hangs.
+
+Seen with numba: it starts its worker threads (pthread_create, without
+waiting for them) while the main thread goes on importing scipy.linalg.
+Minimal: load a library that needs another one, create a thread, load any
+other library right away.
+
+The second call now returns at once: the call that is running goes on to the
+end of the list of events, so nothing is left to do. It can only be the one
+at the start of a thread (requests from the queue are not run inside each
+other, and the main thread does not run the queue), where no code of the
+program has run yet.
+
+---
+ system/lib/libc/dynlink.c | 25 ++++++++++++++++++++++++-
+ 1 file changed, 24 insertions(+), 1 deletion(-)
+
+diff --git a/system/lib/libc/dynlink.c b/system/lib/libc/dynlink.c
+--- a/system/lib/libc/dynlink.c
++++ b/system/lib/libc/dynlink.c
+@@ -325,7 +325,7 @@ void _emscripten_dlsync_self_async(em_promise_t promise) {
+ // that are currently loaded.
+ // (emscripten-forge: also on the main thread, when another thread loaded a
+ // library or looked up a symbol, see _emscripten_dlsync_threads)
+-bool _emscripten_dlsync_self() {
++static bool dlsync_self() {
+   if (thread_local_tail == tail) {
+     dbg("_emscripten_dlsync_self: already in sync");
+     return true;
+@@ -368,6 +368,29 @@ bool _emscripten_dlsync_self() {
+   return true;
+ }
+
++// emscripten-forge: not a second time while it runs.  A thread that starts
++// catches up before its entry point runs.  Loading a library there waits for
++// the main thread (the file of a library that another one needs is found and
++// read through it), and a thread that waits runs the requests of the main
++// thread to catch up (_emscripten_process_dlopen_queue), which it sends when
++// it loads a library at that moment.  That second call went through the same
++// events: it took the library that was just being loaded for loaded (it has
++// an entry in JS, without exports yet), and the next library, which needs
++// it, failed with an undefined symbol and stayed unusable in the thread.
++// The call that is running goes on to the end of the list, so there is
++// nothing left to do for the second one.
++static thread_local bool dlsync_running = false;
++
++bool _emscripten_dlsync_self() {
++  if (dlsync_running) {
++    return true;
++  }
++  dlsync_running = true;
++  bool result = dlsync_self();
++  dlsync_running = false;
++  return result;
++}
++
+ struct promise_result {
+   em_promise_t promise;
+   bool result;
