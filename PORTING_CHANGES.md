@@ -1138,6 +1138,15 @@ not listed.
   a pthread pool of 16; a kernel has 4. `test_numexpr_threads.py` and
   `test_scipy_threads.py` first start threads that only wait until 4 are
   free (as `test_jax.py` does), then run.
+- **pytester** 1.7.0 build 1: installs the browsers with
+  `python -m playwright install` instead of `playwright install`. Two
+  packages install `bin/playwright` (`playwright`: a link to its node
+  `cli.js`; `playwright-python`: a Python entry point). On the linux runner
+  the file sometimes started the python of an earlier test env, which was
+  deleted by then (`exec: .../test_scipyMm9fJH/test_build_env/bin/python3.15:
+  not found`); pytester went on without a browser and the test failed with
+  "playwright browser chromium is not installed" (2 of 24 test entries in
+  one run).
 
 ## Fixed before porting
 
