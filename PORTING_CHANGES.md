@@ -1190,6 +1190,15 @@ per recipe: what was wrong, what the fix is.
 - **passagemath-symbolics**: C++ compiled with `-include ctime`
   (`sage/symbolic/ginac/sum.cpp`: "no member named 'time' in namespace
   'std'").
+- **xeus-r**: 0.11.2 to 1.0.0 (old repo 9346), for R 4.6 only (1.0.0 needs
+  it; the 0.11.2 builds for R 4.5 stay on the channel). `hera` is no longer
+  built from the kernel's source: it is the run dependency `r-hera` (noarch,
+  conda-forge), so the build requirements it needed are gone
+  (`cross-r-base`, `r-evaluate`, `r-glue`, `r-IRdisplay`, `r-repr`); new in
+  host `r-cpp11`, pins on `xeus` and `xeus-lite-static`. Not taken, as
+  before: the `static_libpython` variant with its build string prefix and
+  patch `0001-Set-python-libs-from-env` (`-DXEUS_R_LINK_LIBPYTHON=OFF`
+  stays). Kept: the worker pool and the worker start of the threaded flavor.
 
 ## Known, not fixed yet
 

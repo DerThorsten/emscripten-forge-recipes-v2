@@ -6,9 +6,6 @@ export CFLAGS="-fPIC"
 export CXXFLAGS="-fPIC"
 export LDFLAGS="-L$PREFIX/lib"
 
-# Install r-hera
-$R CMD INSTALL $R_ARGS hera
-
 # threaded flavor: workers that exist before the kernel starts (a new worker
 # only comes to life when its creator returns to the event loop; R waiting
 # for a thread pool never does). 8 of them, or as many as the module option
@@ -31,6 +28,7 @@ export CMAKE_SYSTEM_PREFIX_PATH=$PREFIX
 emcmake cmake ${CMAKE_ARGS} -S .. -B .                     \
     -DXEUS_R_LINK_LIBPYTHON=OFF                            \
     -DCMAKE_BUILD_TYPE=Release                             \
+    -DBUILD_TESTING=OFF                                    \
     -DCMAKE_PREFIX_PATH=$PREFIX                            \
     -DCMAKE_INSTALL_PREFIX=$PREFIX                         \
     -DXEUS_R_EMSCRIPTEN_WASM_BUILD=ON                      \
