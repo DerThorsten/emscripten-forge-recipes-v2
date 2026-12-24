@@ -1,10 +1,16 @@
 """numba's parallel mode with 4 free threads in the runtime, as a kernel in
 the browser has, and with scipy installed."""
+import os
 import sys
 import threading
 
 import numpy as np
 import pytest
+
+# numba takes the number of cores the runtime reports. A kernel with its 4
+# threads reports 2; the runtime of pytester has 16 threads and reports more,
+# so the test says 2 the way a user or a site would.
+os.environ["NUMBA_NUM_THREADS"] = "2"  # read when numba is imported
 
 # a Python with threads (the pthreads flavor)
 THREADS = bool(getattr(sys._emscripten_info, "pthreads", False))

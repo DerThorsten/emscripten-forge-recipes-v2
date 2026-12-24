@@ -266,8 +266,10 @@ def test_njit_parallel_uses_threads():
     if not THREADS:
         pytest.skip("no threads in this flavor")
 
-    # 2 by default, however many cores (see test_threads.py)
-    assert config.NUMBA_NUM_THREADS == 2
+    # by default the number of cores the runtime reports (half its threads)
+    import os
+
+    assert config.NUMBA_NUM_THREADS == os.cpu_count()
 
     @njit(parallel=True)
     def sum_squares(values):
