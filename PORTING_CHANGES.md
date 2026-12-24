@@ -1539,6 +1539,9 @@ per recipe: what was wrong, what the fix is.
 
 ## Known, not fixed yet
 
+The current list is `KNOWN_ISSUES.md`. The notes below are older; some are
+outdated (threads can call JavaScript now, wasm64 is built).
+
 - **arpack**: its C interface (`arpack.h`, `dsaupd_c` and the others with
   string arguments) cannot be called: our flang gives a `bind(c)` procedure
   one hidden length argument per `character` argument, which the C header

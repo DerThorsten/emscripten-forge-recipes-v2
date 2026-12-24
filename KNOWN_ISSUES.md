@@ -1,0 +1,199 @@
+# Known issues and limits
+
+State of 2026-12-24, channel `emscripten-forge/7x-experimental` (emscripten
+7.0.5). What was changed and why is in `PORTING_CHANGES.md`; what should go
+upstream is in `UPSTREAM.md`. This file only lists what does not work, works
+only within limits, or was never checked.
+
+Each item says where it stands: **open** (nobody works on it), **in a pull
+request** (fix written, not on the channel yet), **by design** (a limit we
+decided to keep), **not checked**.
+
+## Threads: how the runtime works
+
+- **Fixed pool of 4 thread workers** (by design). A kernel or pyjs runtime
+  creates its web workers at start; a thread cannot be started in a worker
+  that is created only then. More threads than free workers:
+  `RuntimeError: can't start new thread` in Python, `std::system_error` in
+  C++. The size is the Module option `pthreadPoolSize`. We do not raise the
+  default: packages have to fit into 4.
+- **`os.cpu_count()` is half the pool** (2 by default), capped by the real
+  cores, with compiler build 16 (by design). Module option `numLogicalCores`
+  overrides it; it is fixed at start. Not covered: JavaScript that reads
+  `navigator.hardwareConcurrency` itself.
+- **A JupyterLite site cannot set `pthreadPoolSize` or `numLogicalCores`**
+  (open): jupyterlite-xeus has no setting for Module options.
+- **The page must be cross-origin isolated** (COOP / COEP headers, or a
+  service worker such as coi-serviceworker on GitHub Pages).
+- **Libraries keep their workers.** A library that started 2 threads holds 2
+  of the 4 workers for the rest of the session. Two such libraries fill the
+  pool. jax keeps 3 (2 compute, 1 dispatch): one Python thread fits next to it.
+- **A thread starting a thread** needs the main thread in its event loop; it
+  does not work while the main thread blocks in `join()` of the starting
+  thread.
+- **Waiting for a JavaScript promise in a thread** (`pyjs.run_sync`, `await`
+  in `asyncio.run`) needs JSPI in the browser; without it both raise
+  `RuntimeError`.
+- **A JavaScript object belongs to the thread that made it**; used in another
+  thread it raises `RuntimeError`. `js.globalThis` in a thread is that
+  worker's scope (no `document`).
+- **A ctypes callback only works in the thread that made it** (open); called
+  in another thread it ends the kernel.
+- **A blocked page main thread blocks some browser APIs of the workers**
+  (seen: `navigator.gpu.requestAdapter()` in Chromium never settles while
+  the main thread waits in `join()`).
+- **JupyterLite "Run All Cells"** sometimes loses output of a cell that
+  started a thread (open, cause not found). Cell by cell everything is shown.
+- **Every link with `-pthread` prints three warnings** from our
+  `emscripten-core` patches 0010 and 0014 (open); with `-Werror` on the link
+  line the link fails in the threads flavor only.
+- **The dynamic linker relies on every thread adding table entries in the
+  same order** (emscripten's design). Four ways that broke are fixed in
+  compiler build 16 (stale finished-thread list, thread start while a library
+  loads, `dlsym` on wasm64, and patch 0011 before); others are not known.
+
+## Threads: what is relinked with compiler build 16
+
+The fixes of build 16 live in the main module, so only main modules need a
+relink; side-module packages do not.
+
+- **Relinked and on the channel:** pyjs 7.1.0 build 2, xeus-python build 15,
+  psutil build 2 for wasm32 / Python 3.14 only; xeus-cpp build 2 (all
+  variants).
+- **In a pull request (63):** the same for wasm64 and Python 3.15.
+- **Not relinked (open):** r-base (both versions), xeus-r, clangd, octave and
+  any other threaded program that loads libraries at run time. They still
+  have the three thread bugs and report the real core count.
+- **A kernel that is not relinked can trap** with `table index is out of
+  bounds` when a library is loaded after a thread was joined. It depends on
+  heap layout and was seen once on the jax demo, never reproduced by timing.
+
+## Threads: packages
+
+Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
+
+| Package | State in the threads flavor |
+|---|---|
+| numexpr | broken builds deleted from the channel; fix in pull request 59 (1 thread by default, max 4, no `exit`) |
+| scipy | on the channel: `scipy.fft` raises and HiGHS keeps 4 workers on a kernel that reports many cores; works on the relinked kernel (2 cores). Fix in pull request 59. With the fix `scipy.fft` never uses more than 1 thread, `mmread` / `mmwrite` 1 thread |
+| pytorch, libtorch | on the channel: `jit.fork` after parallel work and `set_num_threads(8)` abort, `torch.compile` fails on large tensors. Fix in pull request 60, not built yet (may not fit into the 6 hour CI limit) |
+| numba | on the channel: parallel mode hangs with scipy installed on a kernel that is not relinked; `prange` with an array method fails on wasm32 (`range_iter_int64`). Fix in pull request 60 |
+| highspy | takes one thread per core and keeps them; fix in pull request 62 |
+| cdshealpix, mocpy | wasm64 only: thread pool errors; fix in pull request 62 (serial on every wasm target) |
+| jax, jaxlib | build 3 works; one code path in XLA (`SchedClosure`) still starts a thread directly and would abort with no free worker (not reached by any test) |
+| numpy | no threads of its own; correct from Python threads |
+| openblas, scikit-learn, lightgbm, xgboost, python-duckdb, pyarrow, opencv | serial: threading is compiled out. They work but never use a thread. pyarrow still reports 8 CPU threads |
+| onetbb-static | not checked: nothing uses it |
+
+- **Not checked for any package:** wasm64 and Python 3.15 in a real kernel,
+  machines with other core counts, Firefox and WebKit.
+- **Not audited:** every other package with a threads build. The audit covered
+  the packages above only.
+- **An explicit HiGHS `threads` option above 1** still creates threads that
+  stay.
+
+## Tests do not see what a kernel sees
+
+- **The package test runtime has a pool of 16** (`pyjs_code_runner`), a kernel
+  has 4; with compiler build 16 tests see 8 cores, a kernel 2 (open). Tests
+  written on 2026-12-24 park threads until 4 are free; older tests do not.
+- **A `noarch` Python package is tested once**, against the no-threads build
+  of what it depends on (open). jax's recipe now pins the flavor per test;
+  other recipes do not.
+- **Recipe tests do not run in a JupyterLite kernel.** "All tests passed" for
+  a threads build says nothing about its threading unless the test uses it.
+- **pyjs's own suite preloads all shared libraries**, so an `import` there is
+  not a real library load; only the tests written for it are.
+
+## xeus-cpp
+
+- **A lambda written directly as a template argument in a top-level statement
+  of a cell can stop the kernel** ("memory access out of bounds"; both
+  flavors; open). The compiler in the kernel crashes in name mangling;
+  whether it does depends on unrelated text. Works: the lambda in a variable
+  first, or the code inside a function. The recipe's thread test still has
+  one such cell.
+- **Rebuild xeus-cpp when `emscripten-core` or `clangdev-static` changes**:
+  its headers are copied from both at build time.
+- **xeus links with `EXIT_RUNTIME=1`**; xeus-cpp keeps the runtime alive
+  itself. Not checked: whether other threaded xeus kernels need the same.
+- **Not checked:** the wasm64 threads kernel and the no-threads kernels in a
+  real JupyterLite site (recipe tests only).
+- **`bin/emnm` of the compiler package is a broken symlink** (open).
+
+## Packages
+
+- **onnxruntime: not on the channel** (4 of 4 variants; open). Its bundled
+  WebGPU code passes `-sMEMORY64=2`, which our compiler package refuses.
+- **passagemath on Python 3.15:** wasm32 uploaded; wasm64 building.
+  passagemath-qepcad and passagemath-symbolics exist for 3.14 only (not
+  looked at). The version is 10.8.16; 10.8.17 is not taken yet.
+- **pytensor-base: not for Python 3.15** (upstream asks for `<3.15`).
+- **numpy has no openblas:** `np.linalg` and `@` are slower than in the old
+  channel.
+- **opencv** (build 7 with our gdcm and openjpeg: pull request 58):
+  `imencode` / `imdecode` of JPEG 2000 and DICOM fail (no temporary files on
+  emscripten; files work); the DICOM reader fails for images that are not
+  square; OpenJPEG refuses very small images.
+- **arpack:** its C interface cannot be called (hidden string lengths of our
+  flang); call the Fortran routines.
+- **flang:** a COMMON block declared with different sizes in different files
+  is not safe (weak instead of common symbols). `flang-weak-common` and the
+  `FFLAGS` lines in lapack, slicot and arpack are no longer needed and still
+  there.
+- **xleaflet:** built against xwidgets 1.0 with a patched version check;
+  nothing runs it.
+- **pyyaml is built without libyaml** (`yaml.__with_libyaml__` is False).
+- **Python 3.15 warns at every start** when `lib/python3.15/lib-dynload` does
+  not exist; embedders must create it.
+- **`cross-python` has version 3.14.3** but serves every Python version.
+- **Rust:** a recipe that sets plain `RUSTFLAGS` loses the thread flags; use
+  `CARGO_TARGET_<TARGET>_RUSTFLAGS`.
+- **Users of anyio** (pycrdt) need `python-ssl` in run.
+- **Older notes not rechecked:** slicot test, r-ks (4 packages where 8 are
+  expected), boost cmake config, `-fopenmp` not stripped, `zstd-static`
+  without a version file, `lua-static` paths, variant pins of `fftw-static`
+  and `libgeogram`, r-base findings.
+- **reticulate with a shared libpython:** branches exist, not reviewed.
+
+## Terminal (cockle)
+
+- **Commands built with threads cannot print in a real cockle terminal** until
+  cockle is fixed (shared-memory buffer passed to `TextDecoder`); only our
+  tester has the fix.
+- **Not ported:** findutils (wasm32), grep, sed, tree, less, nano, vim, jq,
+  git2cpp.
+
+## Build, CI and tooling
+
+- **GitHub macOS runners get cancelled;** osx-arm64 packages are built on a
+  developer Mac. `generic-testing` for osx-arm64 is still missing.
+- **CI jobs end after 6 hours;** pytorch, clang and jax were built locally.
+- **The channel index lags behind uploads** (seen: 25 to 40 minutes). A build
+  or site started in between takes the old package.
+- **A local rebuild under the same file name** hits a stale package cache;
+  raise the build number.
+- **Test runner flake on linux:** `bin/playwright` belongs to two packages and
+  could point at a deleted environment ("chromium is not installed"). Fixed in
+  pytester build 1 for `pytester`; scipy-tests, numpy and openblas call
+  `playwright install` themselves and still have it.
+- **A pull request that changes only `prefixed/` builds nothing.**
+- **A pull request with a merge conflict runs no checks**, without a message.
+- **`emforge port`:** the self-restarting port runs are switched off (jobs
+  rebuilt the same recipes); `port try` stops at an unknown name; 12 recipes
+  name a source commit the old repo lacks.
+- **Version bump bot: not running.** Only a crash fix exists (tooling pull
+  request 1; its macOS check fails, not looked at).
+- **`emforge prune-channel` was never run for real;** old builds pile up on
+  the channel.
+- **`emforge status` on a Mac** does not see the linux-64 compilers.
+
+## Browsers and demos
+
+- **Everything with threads was tested in Chromium only.** Firefox and WebKit:
+  not checked. pyjs's CI job for threads has never run on GitHub.
+- **jax demo** (derthorsten.github.io/jax-threads-demo): live, on the
+  relinked kernel.
+- **xeus-cpp demo:** on a branch, not live yet.
+- **A check that runs all cells does not see a thread that dies:** the demo
+  check scripts now fail on a `RuntimeError` or abort in the console.
