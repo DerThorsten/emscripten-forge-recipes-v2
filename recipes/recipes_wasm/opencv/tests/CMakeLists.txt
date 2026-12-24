@@ -1,4 +1,7 @@
-cmake_minimum_required(VERSION 3.18)
+# 3.29: policy CMP0156, every static library once on the link line. The
+# opencv libraries need each other in a circle, cmake then repeats them, and
+# wasm-ld takes the same object from both ("duplicate symbol: cv::imread").
+cmake_minimum_required(VERSION 3.29)
 project(test_opencv CXX)
 
 find_package(OpenCV REQUIRED COMPONENTS
@@ -32,9 +35,9 @@ target_link_libraries(test_opencv PRIVATE
 target_link_options(test_opencv PRIVATE
     -sSUPPORT_LONGJMP=wasm
     -fwasm-exceptions
-    -Wl,--allow-multiple-definition
     -sMAIN_MODULE=1
-    -sINITIAL_MEMORY=33554432
+    -sINITIAL_MEMORY=67108864
+    -sALLOW_MEMORY_GROWTH=1
     -sEXIT_RUNTIME=1
     -sNO_INVOKE_RUN=0
     -sNODEJS_CATCH_EXIT=0

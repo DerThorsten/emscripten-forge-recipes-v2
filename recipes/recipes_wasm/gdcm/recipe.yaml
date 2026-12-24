@@ -10,7 +10,7 @@ source:
   - patches/0001-swig-python3-api.patch
 
 build:
-  number: 0
+  number: 1
 
 outputs:
 # the C++ library alone: no python here, so it is built once per flavor and
@@ -28,6 +28,16 @@ outputs:
     - ${{ compiler('cxx') }}
     - cmake
     - ninja
+    # (gdcm finds openjpeg with pkg-config only)
+    - pkg-config
+    # zlib, expat, openjpeg and uuid are ours, not gdcm's bundled copies
+    # (libgdcmzlib.a had the same symbols as libz.a). charls, the 8/12/16 bit
+    # libjpeg and socket++ stay bundled: we have no package for them.
+    host:
+    - zlib-static
+    - libexpat-static
+    - openjpeg-static
+    - libuuid-static
 
 # the same build with the python module (static libraries linked into it),
 # once per python
@@ -44,12 +54,17 @@ outputs:
     - ${{ compiler('cxx') }}
     - cmake
     - ninja
+    - pkg-config
     - swig
     - cross-python_${{ target_platform }}
     - python
     host:
     - python
     - python-dev
+    - zlib-static
+    - libexpat-static
+    - openjpeg-static
+    - libuuid-static
     ignore_run_exports:
       from_package:
       - python
@@ -70,6 +85,13 @@ outputs:
       - lib/*.a
       - lib/gdcm-*/**
       - include/gdcm-*/**
+  requirements:
+    # what a program that links the gdcm libraries has to link too
+    run:
+    - zlib-static
+    - libexpat-static
+    - openjpeg-static
+    - libuuid-static
   tests:
   - package_contents:
       lib:
@@ -82,11 +104,7 @@ outputs:
       - libgdcmjpeg8.a
       - libgdcmjpeg12.a
       - libgdcmjpeg16.a
-      - libgdcmopenjp2.a
       - libgdcmcharls.a
-      - libgdcmuuid.a
-      - libgdcmzlib.a
-      - libgdcmexpat.a
       - libsocketxx.a
       files:
         exists:
@@ -98,6 +116,10 @@ outputs:
         not_exists:
         - '**/*.so'
         - lib/python*/**
+        - lib/libgdcmzlib.a
+        - lib/libgdcmexpat.a
+        - lib/libgdcmopenjp2.a
+        - lib/libgdcmuuid.a
   - script: generic-testing
     requirements:
       build:

@@ -1,4 +1,5 @@
 import re
+import struct
 
 import cv2
 import numpy as np
@@ -13,9 +14,96 @@ def test_version():
 def test_build_configuration_includes_enabled_backends():
     info = cv2.getBuildInformation()
 
-    assert "GDAL" in info
-    assert "GDCM" in info
+    # gdal, gdcm and openjpeg are the packages of the channel ("build" would
+    # be opencv's bundled openjpeg)
+    assert re.search(r"GDAL:\s+\S*libgdal\.a", info)
+    assert re.search(r"GDCM:\s+YES", info)
+    assert re.search(r"JPEG 2000:\s+OpenJPEG", info)
     assert "Protobuf" in info
+
+
+def test_jpeg2000_roundtrip_with_openjpeg(tmp_path):
+    # through a file: imencode needs cv::tempfile, which opencv does not
+    # have on emscripten
+    img = (np.arange(64 * 64) % 251).astype(np.uint8).reshape(64, 64)
+    path = tmp_path / "image.jp2"
+
+    assert cv2.imwrite(str(path), img, [cv2.IMWRITE_JPEG2000_COMPRESSION_X1000, 1000])
+    assert path.read_bytes()[4:8] == b"jP  "
+
+    decoded = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
+    assert np.array_equal(decoded, img)
+
+
+def dicom_file(pixels):
+    """a minimal DICOM file (secondary capture, 8 bit grayscale, uncompressed)"""
+
+    def element(group, number, vr, value):
+        if len(value) % 2:
+            value += b" " if vr == b"CS" else b"\0"
+        if vr == b"OB":
+            head = struct.pack("<HH2sHI", group, number, vr, 0, len(value))
+        else:
+            head = struct.pack("<HH2sH", group, number, vr, len(value))
+        return head + value
+
+    def short(value):
+        return struct.pack("<H", value)
+
+    rows, columns = pixels.shape
+    sop_class = b"1.2.840.10008.5.1.4.1.1.7"
+    meta = (
+        element(2, 1, b"OB", b"\0\1")
+        + element(2, 2, b"UI", sop_class)
+        + element(2, 3, b"UI", b"1.2.3.4")
+        + element(2, 0x10, b"UI", b"1.2.840.10008.1.2.1")  # explicit VR, little endian
+        + element(2, 0x12, b"UI", b"1.2.3.5")
+    )
+    data = (
+        element(8, 0x16, b"UI", sop_class)
+        + element(8, 0x18, b"UI", b"1.2.3.4")
+        + element(0x28, 2, b"US", short(1))
+        + element(0x28, 4, b"CS", b"MONOCHROME2")
+        + element(0x28, 0x10, b"US", short(rows))
+        + element(0x28, 0x11, b"US", short(columns))
+        + element(0x28, 0x100, b"US", short(8))
+        + element(0x28, 0x101, b"US", short(8))
+        + element(0x28, 0x102, b"US", short(7))
+        + element(0x28, 0x103, b"US", short(0))
+        + element(0x7FE0, 0x10, b"OB", pixels.tobytes())
+    )
+    length = element(2, 0, b"UL", struct.pack("<I", len(meta)))
+    return b"\0" * 128 + b"DICM" + length + meta + data
+
+
+def test_dicom_read_with_gdcm(tmp_path):
+    # (square: opencv's DICOM decoder mixes up width and height)
+    img = np.arange(8 * 8, dtype=np.uint8).reshape(8, 8)
+    path = tmp_path / "image.dcm"
+    path.write_bytes(dicom_file(img))
+
+    decoded = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
+    assert decoded is not None, "imread returned None for a DICOM file"
+    assert np.array_equal(decoded, img)
+
+
+def test_read_with_gdal(tmp_path):
+    # an ESRI ASCII grid: only gdal can read it
+    values = np.arange(1, 13).reshape(3, 4) + 0.5
+    grid = tmp_path / "grid.asc"
+    header = "ncols 4\nnrows 3\nxllcorner 0\nyllcorner 0\ncellsize 1\nNODATA_value -9999\n"
+    grid.write_text(header + "\n".join(" ".join(map(str, row)) for row in values) + "\n")
+
+    decoded = cv2.imread(str(grid), cv2.IMREAD_LOAD_GDAL | cv2.IMREAD_ANYDEPTH)
+    assert decoded is not None, "imread returned None for an ESRI ASCII grid"
+    assert np.array_equal(decoded, values)
+
+    # a TIFF through gdal's GTiff driver
+    img = np.arange(6 * 8, dtype=np.uint8).reshape(6, 8)
+    tiff = str(tmp_path / "image.tif")
+    assert cv2.imwrite(tiff, img)
+    decoded = cv2.imread(tiff, cv2.IMREAD_LOAD_GDAL | cv2.IMREAD_GRAYSCALE)
+    assert np.array_equal(decoded, img)
 
 
 def test_parallel_for_is_serial():

@@ -877,10 +877,38 @@ not listed.
     side module imports and does not export; `llvm-nm -u` shows nothing).
   - New test: no parallel framework, `cv2.getNumThreads() == 1`
     (`WITH_PTHREADS_PF=OFF`, also in the threads flavor).
-  - Not changed: opencv does not find GDCM and OpenJPEG of the host env
-    (`GDCM: NO`, `JPEG 2000: build`): `build.sh` does not pass `CMAKE_ARGS`,
-    so cmake does not look for packages in `$PREFIX`. The tests only look
-    for the word "GDCM" in the build information.
+
+- **opencv** (build 7) uses our gdcm and openjpeg. It found neither (`GDCM:
+  NO`, `JPEG 2000: build`, its bundled openjpeg): `build.sh` set no
+  `CMAKE_FIND_ROOT_PATH`, so `find_package` did not look in `$PREFIX`.
+  - `-DCMAKE_FIND_ROOT_PATH=$PREFIX`. The configure summary then differs in
+    `GDCM: YES (3.2.11)`, `JPEG 2000: OpenJPEG (ver 2.5.4)`, no bundled
+    `libopenjp2`, and two things found as cmake targets now instead of as
+    paths: libtiff and `Eigen3::Eigen`. Nothing else changed.
+  - `OpenCVConfig.cmake` now looks for Eigen3, GDCM and OpenJPEG
+    (`find_dependency`): the installed opencv targets name `Eigen3::Eigen`,
+    `gdcmMSFF` and `openjp2`, and a program that links the static opencv
+    needs them with their own dependencies. `lib/liblibopenjp2.a` is gone.
+  - The C++ test passes `${CMAKE_ARGS}` (for the above), needs cmake 3.29
+    (policy CMP0156) in place of `-Wl,--allow-multiple-definition` (without
+    either: `duplicate symbol: cv::imread`, the same cause as for cv2), and
+    memory may grow (the 32 MB were too small).
+  - Tests, C++ and Python: the build information must say `GDCM: YES`,
+    `JPEG 2000: OpenJPEG` and name `libgdal.a` (it only had to contain the
+    words "GDAL" and "GDCM"); a DICOM file is read (gdcm), a JPEG 2000 file
+    written and read (openjpeg), an ESRI ASCII grid read (only gdal can).
+  - Seen while testing, not changed: `imencode` / `imdecode` of JPEG 2000
+    and DICOM fail ("File system support is disabled"; opencv has no
+    `cv::tempfile` on emscripten), files work. opencv's DICOM decoder mixes
+    up width and height: only square images load.
+- **gdcm** (build 1): zlib, expat, openjpeg and uuid are our packages
+  (`GDCM_USE_SYSTEM_*=ON`; `pkg-config` in build, gdcm finds openjpeg with it
+  only), not gdcm's bundled copies: `libgdcmzlib.a` defined the same symbols
+  as `libz.a` (`deflate`, ...), which is a problem for whoever links both
+  (opencv). `gdcm-static` no longer has `libgdcmzlib.a`, `libgdcmexpat.a`,
+  `libgdcmopenjp2.a`, `libgdcmuuid.a` and depends on the four static
+  packages. charls, the 8/12/16 bit libjpeg and socket++ stay bundled (no
+  package of ours; their symbols clash with nothing in opencv's host env).
 
 - **jax**: `--host_linkopt=-Wl,-rpath,$BUILD_PREFIX/lib`: on macOS the host
   tools of the build did not find `libzstd`. Built on a Mac (the linux

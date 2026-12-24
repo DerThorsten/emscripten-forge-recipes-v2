@@ -44,6 +44,9 @@ cmake_args=(
     -DCMAKE_INSTALL_PREFIX="${PREFIX}"
     -DCMAKE_INSTALL_LIBDIR=lib
     -DCMAKE_PREFIX_PATH="${PREFIX}"
+    # find_package looks below this only: without it opencv finds neither
+    # gdcm nor openjpeg and builds its bundled openjpeg
+    -DCMAKE_FIND_ROOT_PATH="${PREFIX}"
     -DCMAKE_C_FLAGS_RELEASE="$CFLAGS"
     -DCMAKE_CXX_FLAGS_RELEASE="$CXXFLAGS"
     -DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=BOTH
@@ -227,6 +230,16 @@ if [ -d "${PREFIX}/lib/cmake/opencv5" ]; then
     rewrite_cmake_exports 's|-sSIDE_MODULE||g'
     rewrite_cmake_exports 's|SIDE_MODULE=1||g'
     rewrite_cmake_exports 's|libz\.so|libz.a|g'
+    # the opencv libraries link the targets Eigen3::Eigen, gdcmMSFF and
+    # openjp2: a program that links the static opencv needs them, with what
+    # they link themselves
+    cat >> "${PREFIX}/lib/cmake/opencv5/OpenCVConfig.cmake" <<'EOF'
+
+include(CMakeFindDependencyMacro)
+find_dependency(Eigen3)
+find_dependency(GDCM)
+find_dependency(OpenJPEG)
+EOF
     rewrite_cmake_exports 's|lib/libavformat\.a|lib/libavformat.a;${_IMPORT_PREFIX}/lib/libavcodec.a;${_IMPORT_PREFIX}/lib/libavutil.a;${_IMPORT_PREFIX}/lib/libswscale.a;${_IMPORT_PREFIX}/lib/libswresample.a;${_IMPORT_PREFIX}/lib/libavfilter.a|g'
 fi
 
