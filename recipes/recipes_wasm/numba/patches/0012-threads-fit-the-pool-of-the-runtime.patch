@@ -1,0 +1,122 @@
+diff --git a/numba/core/config.py b/numba/core/config.py
+index 7cdaa6d..db2dd6e 100644
+--- a/numba/core/config.py
++++ b/numba/core/config.py
+@@ -509,13 +509,14 @@ class _EnvReloader(object):
+ 
+         # Emscripten: without threads there is one worker. With threads the
+         # workers come from the runtime's pool of web workers, which is
+-        # small (4 in xeus-python); more would wait forever for a worker.
++        # small (4 in xeus-python), cannot grow and is shared with Python
++        # and every other library: numba keeps 2 of them by default.
+         _serial = (sys.platform == 'emscripten' and
+                    not getattr(sys._emscripten_info, 'pthreads', False))
+         if _serial:
+             NUMBA_DEFAULT_NUM_THREADS = 1
+         elif sys.platform == 'emscripten':
+-            NUMBA_DEFAULT_NUM_THREADS = min(4, num_threads_default())
++            NUMBA_DEFAULT_NUM_THREADS = min(2, num_threads_default())
+         else:
+             NUMBA_DEFAULT_NUM_THREADS = num_threads_default()
+ 
+diff --git a/numba/np/ufunc/parallel.py b/numba/np/ufunc/parallel.py
+index 376d767..51cf148 100644
+--- a/numba/np/ufunc/parallel.py
++++ b/numba/np/ufunc/parallel.py
+@@ -535,6 +535,20 @@ def _launch_threads():
+ 
+             launch_threads = CFUNCTYPE(None, c_int)(lib.launch_threads)
+             launch_threads(NUM_THREADS)
++            if sys.platform == 'emscripten':
++                # The runtime has a fixed number of threads (web workers),
++                # shared with Python and every other library: fewer than
++                # NUM_THREADS may have been left (see workqueue.c).
++                started = CFUNCTYPE(c_int)(lib.get_num_threads)()
++                if started < 1:
++                    raise RuntimeError(
++                        "numba cannot run parallel code: the runtime has no "
++                        "thread left (the number of its threads is fixed)")
++                if started < NUM_THREADS:
++                    warnings.warn(
++                        "numba runs parallel code in %d threads, not in %d "
++                        "(NUMBA_NUM_THREADS): the runtime has no more left"
++                        % (started, NUM_THREADS), errors.NumbaWarning)
+ 
+             _load_threading_functions(lib)  # load late
+ 
+diff --git a/numba/np/ufunc/workqueue.c b/numba/np/ufunc/workqueue.c
+index 1fb864a..18bfcf7 100644
+--- a/numba/np/ufunc/workqueue.c
++++ b/numba/np/ufunc/workqueue.c
+@@ -342,6 +342,13 @@ set_num_threads(int count)
+     {
+         launch_threads(NUM_THREADS);
+     }
++#ifdef __EMSCRIPTEN__
++    /* fewer threads than asked for may have started (see launch_threads) */
++    if (count > _INIT_NUM_THREADS)
++    {
++        count = _INIT_NUM_THREADS;
++    }
++#endif
+     _TLS_num_threads = count;
+ }
+ 
+@@ -588,8 +595,20 @@ void thread_worker(void *arg)
+     }
+ }
+ 
++#ifdef __EMSCRIPTEN__
++static void nop_task(void *args, void *dims, void *steps, void *data) {}
++#endif
++
+ static void launch_threads(int count)
+ {
++#ifdef __EMSCRIPTEN__
++    /* no thread could be started the last time: try again */
++    if (queues && _INIT_NUM_THREADS == 0)
++    {
++        free(queues);
++        queues = NULL;
++    }
++#endif
+     if (!queues)
+     {
+         platform_launch();
+@@ -609,8 +628,36 @@ static void launch_threads(int count)
+         for (i = 0; i < count; ++i)
+         {
+             queue_condition_init(&queues[i].cond);
++#ifdef __EMSCRIPTEN__
++            /* The runtime has a fixed number of threads (web workers) and
++               fewer than `count` may be left: the threads that did start are
++               all there are. (A queue without a thread never finishes its
++               task: the caller would wait forever.) */
++            if (!numba_new_thread(thread_worker, &queues[i]))
++            {
++                NUM_THREADS = queue_count = count = i;
++            }
++#else
+             numba_new_thread(thread_worker, &queues[i]);
++#endif
+         }
++#ifdef __EMSCRIPTEN__
++        /* Wait until every thread is up (it ran a task). A new thread first
++           loads all libraries of the program and needs the calling thread
++           for that. If the calling thread goes on instead and loads another
++           library, the thread fails ("undefined symbol 'srotg_'" for
++           scipy/linalg/_fblas, which numba imports) and never takes a task:
++           the first parallel call waited forever. */
++        for (i = 0; i < count; ++i)
++        {
++            add_task_internal(nop_task, NULL, NULL, NULL, NULL, i);
++        }
++        if (count > 0)
++        {
++            ready();
++            synchronize();
++        }
++#endif
+ 
+         _INIT_NUM_THREADS = count;
+     }

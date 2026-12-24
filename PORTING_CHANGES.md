@@ -1154,6 +1154,25 @@ not listed.
   the C API that 3.15 removed; the patch is in passagemath-objects. Build
   numbers raised by one.
 
+- **numba** (build 2), threads flavor:
+  - 2 threads by default (was 4: the whole pool of a kernel).
+  - With scipy installed the first `parallel=True` call waited forever
+    (console: `could not load dynamic lib: .../scipy/linalg/_fblas...so`,
+    `undefined symbol 'srotg_'`). numba imports `scipy.linalg` while it
+    compiles and starts its threads in the middle of that; a new thread
+    first loads all libraries of the program and failed at `_fblas` when the
+    main thread went on meanwhile (with a pause after the start it works; a
+    bug of the runtime, see "Known, not fixed yet"). `launch_threads` now
+    waits until every thread ran a first, empty task.
+  - `NUMBA_NUM_THREADS` above what the runtime has left waited forever (work
+    was given to threads that did not exist): numba now uses the threads
+    that did start and warns; with none it raises `RuntimeError`.
+  - wasm32: a loop over an array inside `prange` (`out[i] = m[i].mean()`)
+    failed with "Cannot cast range_iter_int64 to range_iter_int32":
+    `ir_utils` used the 64 bit range types for intp (patch 0013).
+  - New tests `test_threads.py` and `test_threads_more_than_free.py`, with
+    scipy in the test environment and all but 4 threads kept busy.
+
 ## Fixed before porting
 
 Old recipes that do not pass unchanged get our fixed version in `prefixed/`
