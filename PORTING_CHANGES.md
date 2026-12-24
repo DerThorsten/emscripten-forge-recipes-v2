@@ -1155,7 +1155,9 @@ not listed.
   numbers raised by one.
 
 - **numba** (build 2), threads flavor:
-  - 2 threads by default (was 4: the whole pool of a kernel).
+  - By default as many threads as the runtime reports cores (2 in a kernel
+    with its 4 threads; was `min(4, cores)`: the whole pool). No number of
+    our own in numba: `NUMBA_NUM_THREADS` and the runtime's options decide.
   - With scipy installed the first `parallel=True` call waited forever
     (console: `could not load dynamic lib: .../scipy/linalg/_fblas...so`,
     `undefined symbol 'srotg_'`). numba imports `scipy.linalg` while it

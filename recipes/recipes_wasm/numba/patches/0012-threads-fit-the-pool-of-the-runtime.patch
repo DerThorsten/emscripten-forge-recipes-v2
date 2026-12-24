@@ -15,7 +15,7 @@ index 7cdaa6d..db2dd6e 100644
              NUMBA_DEFAULT_NUM_THREADS = 1
          elif sys.platform == 'emscripten':
 -            NUMBA_DEFAULT_NUM_THREADS = min(4, num_threads_default())
-+            NUMBA_DEFAULT_NUM_THREADS = min(2, num_threads_default())
++            NUMBA_DEFAULT_NUM_THREADS = num_threads_default()
          else:
              NUMBA_DEFAULT_NUM_THREADS = num_threads_default()
  
