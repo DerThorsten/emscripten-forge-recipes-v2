@@ -131,14 +131,13 @@ def _write_status_page():
         if (data / "list.json").is_file():
             lines += _gaps(json.loads((data / "list.json").read_text()), docs.parent)
         easy = port["easy"]
-        ready = sum(r["ready"] for r in easy)
         ported = port["up_to_date"] + len(port["changed"]) + len(port["unknown"])
         total = ported + len(port["unported"])
         lines += ["", "## Porting from the old repo", "",
                   f'<progress id="port-bar" value="{ported}" max="{total}" style="width: 100%"></progress>', "",
                   f'<p><b id="port-text">{ported} of {total} recipes ported ({100 * ported // total} %).</b> '
-                  f"Not ported yet: {len(port['unported'])}; {ready} of them are ready (everything they "
-                  "need is ported), the others wait for what is named. Easiest first:</p>", "",
+                  f"Not ported yet: <span id=\"port-left\">{len(port['unported'])}</span>. A recipe is ready "
+                  "when everything it needs is ported; the others wait for what is named. Easiest first:</p>", "",
                   "| recipe | ready | own tests | waits for |", "|---|---|---|---|"]
         for r in easy:
             waits = r["needs"] + [f"{n} (does not solve)" for n in r.get("unavailable", [])]
@@ -167,6 +166,7 @@ _LIVE = """<script>
     const p = Object.keys(ported).length;
     document.getElementById("port-bar").value = p;
     document.getElementById("port-text").textContent = `${p} of ${total} recipes ported (${pct(p, total)} %).`;
+    document.getElementById("port-left").textContent = total - p;
     // what was ported since: out of the list (it shows the old repo's folders)
     const sources = new Set(Object.values(ported).map(entry => entry.source));
     for (const code of document.querySelectorAll("td code"))
