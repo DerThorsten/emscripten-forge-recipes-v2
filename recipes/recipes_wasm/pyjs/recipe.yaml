@@ -1,13 +1,14 @@
 context:
   version: 7.1.0
   name: pyjs
-  build_number: 1
+  build_number: 2
 
 source:
-  # The branch threads2 (7.1.0 plus the thread support, which is not released
-  # yet), at a fixed commit: bump the build number with it.
+  # The branch threads-reused-worker (threads2: 7.1.0 plus the thread support,
+  # which is not released yet; plus tests for emscripten-core build 16), at a
+  # fixed commit: bump the build number with it.
   git: https://github.com/DerThorsten/pyjs.git
-  rev: 4ec48c79c7a6ccff26ab6b5590dc10c5f62e7a2a
+  rev: 21b5d9ae48ec2b75e5953528e821620497a834b1
 build:
   number: ${{ build_number }}
 

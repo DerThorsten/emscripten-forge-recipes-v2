@@ -20,6 +20,16 @@ def test_cpu():
     n = psutil.cpu_count()
     print("threads:", THREADS, "cpu_count:", n)
     assert n >= 1 if THREADS else n == 1
+    # with threads: what python itself says, and never more than python
+    import os
+
+    assert n <= os.cpu_count()
+    if THREADS:
+        import pyjs
+
+        # (a runtime linked with emscripten-core build 16 or newer says so)
+        if getattr(pyjs._module.PThread, "numLogicalCores", None) is not None:
+            assert n == os.cpu_count(), (n, os.cpu_count())
     assert psutil.cpu_count(logical=False) == n
     assert psutil.cpu_percent() == 0.0
     assert psutil.cpu_percent(percpu=True) == [0.0] * n
