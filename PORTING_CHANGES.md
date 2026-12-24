@@ -855,6 +855,8 @@ not listed.
   error: -sPROXY_TO_PTHREAD requires -pthread to work!", shown by cmake as
   "libstdc++ version must be at least 7.4") and nothing was ever built.
 
+- **opencv**: `libsqlite-static` in host (cv2 failed to load:
+  `undefined symbol 'sqlite3_bind_blob'`).
 - **opencv**: `-Wl,--allow-multiple-definition` for the cv2 module
   (`duplicate symbol: cv::integrateColorTsdfVolumeUnit`).
 

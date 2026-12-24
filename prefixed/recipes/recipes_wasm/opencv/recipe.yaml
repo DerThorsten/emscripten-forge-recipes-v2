@@ -44,6 +44,9 @@ outputs:
     - proj-static
     - libiconv-static
     - sqlitecpp-static
+    # libsqlite3.a for the cv2 module (gdal and proj need it; python no
+    # longer has sqlite inside: "undefined symbol 'sqlite3_bind_blob'")
+    - libsqlite-static
     - gdcm-static
     - ffmpeg-static
     ignore_run_exports:
