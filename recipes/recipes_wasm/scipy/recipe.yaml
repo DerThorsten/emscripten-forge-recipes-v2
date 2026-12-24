@@ -1,7 +1,7 @@
 context:
   name: scipy
   version: 1.18.1
-  build_number: 0
+  build_number: 1
 
 build:
   number: ${{ build_number }}
@@ -31,6 +31,15 @@ source:
   - patches/0016-Skip-wasm-unsupported-SciPy-tests-and-avoid-destruct.patch
   - patches/0017-Char-length-arg-in-odr.patch
   - patches/0018-Fix-ndimage-test-arg-type-for-wasm64.patch
+  # Threads flavor, in a runtime with a small pthread pool (pyjs: 4 threads).
+  # HiGHS started a thread per two cores at the first linprog / milp and
+  # kept them for good.
+  - patches/0019-HiGHS-one-thread-by-default-on-emscripten.patch
+  # scipy.fft (ducc) started a pool of one thread per core at the first
+  # call, with any `workers`: every call raised "thread constructor failed".
+  - patches/0020-fft-no-thread-pool-on-emscripten.patch
+  # mmread / mmwrite started one thread per core in each call.
+  - patches/0021-mmread-mmwrite-without-threads-on-emscripten.patch
 
 outputs:
 # One SciPy build; runtime files go to scipy, tests to scipy-tests.
@@ -106,6 +115,17 @@ outputs:
       - pytester
       run:
       - packaging
+      - pytester-run
+  # With 4 free threads, as in a kernel in the browser (the test keeps the
+  # others of the runtime busy): fft, HiGHS, mmread, Python threads.
+  - script: pytester --mode worker
+    files:
+      recipe:
+      - test_scipy_threads.py
+    requirements:
+      build:
+      - pytester
+      run:
       - pytester-run
 
 # Overlay of SciPy test modules onto site-packages/scipy. Other recipes

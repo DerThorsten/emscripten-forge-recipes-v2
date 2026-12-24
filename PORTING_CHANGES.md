@@ -986,6 +986,37 @@ not listed.
   the whole pool: 4 with the default pool; it should return `os.cpu_count()`
   once the main modules are linked with this compiler).
 
+- **numexpr** (build 1): in a threads kernel `import numexpr` (and with it
+  `import pandas`) ended the kernel: numexpr starts one thread per core at
+  import and calls `exit` when `pthread_create` fails, and the pthread pool
+  of pyjs has 4 threads. Patch: on emscripten one thread unless asked for
+  more (`set_num_threads`, `NUMEXPR_NUM_THREADS`), at most 4
+  (`NUMEXPR_MAX_THREADS`); a thread that cannot start is a `RuntimeError`
+  (the threads started so far are given back, numexpr goes on with one),
+  more than the maximum a `ValueError` (it was a line on stderr and a
+  return value of -1). No threads flavor: as before, but
+  `set_num_threads(2)` raises instead of ending the process. New test in the
+  threads flavor with 4 free threads (see below), with pandas.
+- **scipy** (build 1), threads flavor in a kernel with 4 pool threads:
+  - `scipy.fft`: every call raised `RuntimeError: thread constructor failed`
+    (also `scipy.signal.fftconvolve`): ducc creates a pool of cores - 1
+    threads at the first call, for any `workers`. `0006-Disable-threads`
+    only hides meson's thread dependency. Patch 0020: ducc sees one
+    hardware thread on emscripten, so its pool is empty and `workers` is
+    clamped to 1. Its mutexes stay (`DUCC0_NO_LOWLEVEL_THREADING` would
+    remove them, and Python threads share the plan cache).
+  - HiGHS (`linprog`, `milp`): the first call started (cores + 1) / 2 - 1
+    threads and kept them, so no Python thread could start afterwards.
+    Patch 0019: one thread by default on emscripten.
+  - `scipy.io.mmread` / `mmwrite`: one thread per core in each call (the
+    upstream tests are skipped on wasm for that). Patch 0021: no threads
+    on emscripten; they now work in both flavors.
+  - New test in the threads flavor with 4 free threads.
+- Why these got through: the recipe tests run in pytester, whose runtime has
+  a pthread pool of 16; a kernel has 4. `test_numexpr_threads.py` and
+  `test_scipy_threads.py` first start threads that only wait until 4 are
+  free (as `test_jax.py` does), then run.
+
 ## Fixed before porting
 
 Old recipes that do not pass unchanged get our fixed version in `prefixed/`

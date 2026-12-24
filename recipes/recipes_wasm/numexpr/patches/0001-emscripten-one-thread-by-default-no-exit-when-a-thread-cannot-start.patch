@@ -1,0 +1,219 @@
+diff --git a/numexpr/module.cpp b/numexpr/module.cpp
+index 3b8b617..9d6162b 100644
+--- a/numexpr/module.cpp
++++ b/numexpr/module.cpp
+@@ -193,7 +193,35 @@ void *th_worker(void *tidptr)
+     return(0);
+ }
+ 
+-/* Initialize threads */
++/* Tell the gs.nthreads threads of the pool to finish and wait for them */
++static void end_threads(void)
++{
++    int t;
++
++    gs.end_threads = 1;
++    pthread_mutex_lock(&gs.count_threads_mutex);
++    if (gs.count_threads < gs.nthreads) {
++        gs.count_threads++;
++        do {
++            pthread_cond_wait(&gs.count_threads_cv,
++                              &gs.count_threads_mutex);
++        } while (!gs.barrier_passed);
++    }
++    else {
++        gs.barrier_passed = 1;
++        pthread_cond_broadcast(&gs.count_threads_cv);
++    }
++    pthread_mutex_unlock(&gs.count_threads_mutex);
++
++    for (t=0; t<gs.nthreads; t++) {
++        pthread_join(gs.threads[t], NULL);
++    }
++    gs.init_threads_done = 0;
++    gs.end_threads = 0;
++}
++
++/* Initialize threads. Returns 0, or the error of pthread_create: then no
++   thread is left and gs.nthreads is 1. */
+ int init_threads(void)
+ {
+     int tid, rc;
+@@ -238,10 +266,19 @@ int init_threads(void)
+         rc = pthread_create(&gs.threads[tid], NULL, th_worker,
+                             (void *)&gs.tids[tid]);
+         if (rc) {
+-            fprintf(stderr,
+-                    "ERROR; return code from pthread_create() is %d\n", rc);
+-            fprintf(stderr, "\tError detail: %s\n", strerror(rc));
+-            exit(-1);
++            /* No thread left (emscripten: the pthread pool of the runtime
++               is used up, or the build has no threads). Not a reason to
++               end the process: stop the threads started so far and go on
++               with one thread; the caller raises. */
++            pthread_mutex_lock(&gs.count_threads_mutex);
++            gs.nthreads = tid;
++            pthread_mutex_unlock(&gs.count_threads_mutex);
++            if (tid > 0) {
++                end_threads();
++            }
++            gs.nthreads = 1;
++            pthread_sigmask(SIG_SETMASK, &sigset_restore, NULL);
++            return rc;
+         }
+     }
+ 
+@@ -263,27 +300,14 @@ int init_threads(void)
+     return(0);
+ }
+ 
+-/* Set the number of threads in numexpr's VM */
++/* Set the number of threads in numexpr's VM. Returns the old number, -1 if
++   the new one is not between 1 and the maximum, -2 if the threads could not
++   be started (one thread is used then). */
+ int numexpr_set_nthreads(int nthreads_new)
+ {
+     int nthreads_old = gs.nthreads;
+-    int t, rc;
+-    void *status;
+-
+-    // if (nthreads_new > MAX_THREADS) {
+-    //     fprintf(stderr,
+-    //             "Error.  nthreads cannot be larger than MAX_THREADS (%d)",
+-    //             MAX_THREADS);
+-    //     return -1;
+-    // }
+-    if (nthreads_new > global_max_threads) {
+-        fprintf(stderr,
+-                "Error.  nthreads cannot be larger than environment variable \"NUMEXPR_MAX_THREADS\" (%ld)",
+-                global_max_threads);
+-        return -1;
+-    }
+-    else if (nthreads_new <= 0) {
+-        fprintf(stderr, "Error.  nthreads must be a positive integer");
++
++    if (nthreads_new > global_max_threads || nthreads_new <= 0) {
+         return -1;
+     }
+ 
+@@ -291,40 +315,14 @@ int numexpr_set_nthreads(int nthreads_new)
+        different from that in pid var (probably means that we are a
+        subprocess, and thus threads are non-existent). */
+     if (gs.nthreads > 1 && gs.init_threads_done && gs.pid == getpid()) {
+-        /* Tell all existing threads to finish */
+-        gs.end_threads = 1;
+-        pthread_mutex_lock(&gs.count_threads_mutex);
+-        if (gs.count_threads < gs.nthreads) {
+-            gs.count_threads++;
+-            do {
+-                pthread_cond_wait(&gs.count_threads_cv,
+-                                  &gs.count_threads_mutex);
+-            } while (!gs.barrier_passed);
+-        }
+-        else {
+-            gs.barrier_passed = 1;
+-            pthread_cond_broadcast(&gs.count_threads_cv);
+-        }
+-        pthread_mutex_unlock(&gs.count_threads_mutex);
+-
+-        /* Join exiting threads */
+-        for (t=0; t<gs.nthreads; t++) {
+-            rc = pthread_join(gs.threads[t], &status);
+-            if (rc) {
+-                fprintf(stderr,
+-                        "ERROR; return code from pthread_join() is %d\n",
+-                        rc);
+-                fprintf(stderr, "\tError detail: %s\n", strerror(rc));
+-                exit(-1);
+-            }
+-        }
+-        gs.init_threads_done = 0;
+-        gs.end_threads = 0;
++        end_threads();
+     }
+ 
+     /* Launch a new pool of threads (if necessary) */
+     gs.nthreads = nthreads_new;
+-    init_threads();
++    if (init_threads() != 0) {
++        return -2;
++    }
+ 
+     return nthreads_old;
+ }
+@@ -378,6 +376,20 @@ Py_set_num_threads(PyObject *self, PyObject *args)
+     if (!PyArg_ParseTuple(args, "i", &num_threads))
+     return NULL;
+     nthreads_old = numexpr_set_nthreads(num_threads);
++    if (nthreads_old == -1) {
++        PyErr_Format(PyExc_ValueError,
++                     "nthreads must be between 1 and MAX_THREADS (%ld, "
++                     "set with the environment variable "
++                     "\"NUMEXPR_MAX_THREADS\" before the import)",
++                     global_max_threads);
++        return NULL;
++    }
++    if (nthreads_old == -2) {
++        PyErr_Format(PyExc_RuntimeError,
++                     "could not start %d threads; numexpr uses 1 thread now",
++                     num_threads);
++        return NULL;
++    }
+     return Py_BuildValue("i", nthreads_old);
+ }
+ 
+diff --git a/numexpr/numexpr_config.hpp b/numexpr/numexpr_config.hpp
+index 5df0c35..d516aa5 100644
+--- a/numexpr/numexpr_config.hpp
++++ b/numexpr/numexpr_config.hpp
+@@ -21,7 +21,12 @@
+ 
+ // The default threadpool size. It's prefer that the user set this via an
+ // environment variable, "NUMEXPR_MAX_THREADS"
++#ifdef __EMSCRIPTEN__
++// the default size of the pthread pool of the runtime
++#define DEFAULT_MAX_THREADS 4
++#else
+ #define DEFAULT_MAX_THREADS 64
++#endif
+ 
+ // Remove dependence on NPY_MAXARGS, which would be a runtime constant instead of compiletime
+ // constant. If numpy raises NPY_MAXARGS, we should notice and raise this as well
+diff --git a/numexpr/utils.py b/numexpr/utils.py
+index 2b11cff..64bf544 100644
+--- a/numexpr/utils.py
++++ b/numexpr/utils.py
+@@ -15,6 +15,7 @@ log = logging.getLogger(__name__)
+ import contextvars
+ import os
+ import subprocess
++import sys
+ 
+ from numexpr import use_vml
+ from numexpr.interpreter import MAX_THREADS, _get_num_threads, _set_num_threads
+@@ -164,7 +165,12 @@ def _init_num_threads():
+             log.info('NumExpr defaulting to %d threads.'%n_cores)
+ 
+     # The C-extension function performs its own checks against `MAX_THREADS`
+-    set_num_threads(requested_threads)
++    try:
++        set_num_threads(requested_threads)
++    except (RuntimeError, ValueError) as error:
++        # the import must not fail because of the environment variables
++        log.warning('NumExpr uses 1 thread: %s', error)
++        requested_threads = 1
+     return requested_threads
+ 
+ 
+@@ -172,6 +178,11 @@ def detect_number_of_cores():
+     """
+     Detects the number of cores on a system. Cribbed from pp.
+     """
++    # Emscripten: the threads come from the small, fixed pthread pool of the
++    # runtime, which other libraries and Python threads need too. One thread
++    # unless the user asks for more (set_num_threads, NUMEXPR_NUM_THREADS).
++    if sys.platform == "emscripten":
++        return 1
+     # Linux, Unix and MacOS:
+     if hasattr(os, "sysconf"):
+         if "SC_NPROCESSORS_ONLN" in os.sysconf_names:

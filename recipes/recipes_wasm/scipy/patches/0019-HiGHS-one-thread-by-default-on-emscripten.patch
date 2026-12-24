@@ -1,0 +1,15 @@
+diff --git a/subprojects/highs/highs/parallel/HighsParallel.h b/subprojects/highs/highs/parallel/HighsParallel.h
+index 3adb6da..bb095d0 100644
+--- a/subprojects/highs/highs/parallel/HighsParallel.h
++++ b/subprojects/highs/highs/parallel/HighsParallel.h
+@@ -19,7 +19,9 @@ using mutex = HighsMutex;
+ 
+ inline void initialize_scheduler(int numThreads = 0) {
+   if (numThreads == 0) {
+-#ifdef HIGHS_NO_DEFAULT_THREADS
++#if defined(HIGHS_NO_DEFAULT_THREADS) || defined(__EMSCRIPTEN__)
++    // Emscripten: the worker threads are never given back, and the pthread
++    // pool of the runtime is small and fixed.
+     numThreads = 1;
+ #else
+     numThreads = (std::thread::hardware_concurrency() + 1) / 2;

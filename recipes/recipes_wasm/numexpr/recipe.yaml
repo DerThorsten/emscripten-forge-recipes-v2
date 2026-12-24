@@ -9,9 +9,15 @@ package:
 source:
 - url: https://pypi.io/packages/source/${{ name[0] }}/${{ name }}/${{ name }}-${{ version }}.tar.gz
   sha256: e7144e83ea9e581f2273e0304f15836736c4e470e2bd2e378ce617662a1ca278
+  patches:
+  # Threads flavor: numexpr started one thread per core at import and ended
+  # the process when the pthread pool of the runtime (pyjs: 4 threads) had
+  # fewer. One thread unless asked for more, at most 4
+  # (NUMEXPR_MAX_THREADS); a thread that cannot start is a RuntimeError.
+  - patches/0001-emscripten-one-thread-by-default-no-exit-when-a-thread-cannot-start.patch
 
 build:
-  number: 0
+  number: 1
   script: ${PYTHON} -m pip install . ${PIP_ARGS}
 
 requirements:
@@ -43,6 +49,19 @@ tests:
     - pytester
     run:
     - pytester-run
+
+# With 4 free threads, as in a kernel in the browser (the test keeps the
+# others of the runtime busy), and with pandas, which imports numexpr.
+- script: pytester --mode worker
+  files:
+    recipe:
+    - test_numexpr_threads.py
+  requirements:
+    build:
+    - pytester
+    run:
+    - pytester-run
+    - pandas
 
 - script: generic-testing
   requirements:
