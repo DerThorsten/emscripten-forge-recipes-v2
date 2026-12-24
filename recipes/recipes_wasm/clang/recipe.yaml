@@ -10,9 +10,12 @@ source:
   - patches/support_wasm64.patch
   - patches/standalone-emscripten-lld.patch
   - patches/wasm-eh-personality-abi.patch
+  # With threads (nothing changes without): the interpreter links a cell for
+  # shared memory and runs its constructors after dlopen has returned.
+  - patches/wasm-interpreter-threads.patch
 
 build:
-  number: 6
+  number: 7
 
 outputs:
 - staging:
