@@ -11,7 +11,8 @@ export CXXFLAGS="${CXXFLAGS:-} $EM_FORGE_SIDE_MODULE_CFLAGS -sSUPPORT_LONGJMP=wa
 # Do not use EM_FORGE_SIDE_MODULE_LDFLAGS here: the test is an executable,
 # not a side module, so SIDE_MODULE=1 would conflict with MAIN_MODULE=1.
 
-emcmake cmake \
+# CMAKE_ARGS: OpenCVConfig.cmake looks for gdcm and openjpeg in $PREFIX
+emcmake cmake ${CMAKE_ARGS} \
     -S "$SCRIPT_DIR/tests" \
     -B "$BUILD_DIR" \
     -GNinja \

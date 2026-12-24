@@ -1,7 +1,7 @@
 context:
   version: 5.0.0
   name: opencv
-  build_number: 6
+  build_number: 7
 
 build:
   number: ${{ build_number }}
@@ -68,7 +68,6 @@ outputs:
       - lib/libopencv_*.a
       - lib/libade.a
       - lib/liblibprotobuf*.a
-      - lib/liblibopenjp2.a
       - lib/liblibclapack.a
       - lib/cmake/opencv5/
       - include/opencv2/**
@@ -121,7 +120,11 @@ outputs:
       - liblibprotobuf.a
       - liblibclapack.a
       files:
-      - lib/cmake/opencv5/OpenCVConfig.cmake
+        exists:
+        - lib/cmake/opencv5/OpenCVConfig.cmake
+        # opencv's bundled openjpeg: ours is used (openjpeg-static)
+        not_exists:
+        - lib/liblibopenjp2.a
   - script:
     - build_tests.sh
     requirements:
