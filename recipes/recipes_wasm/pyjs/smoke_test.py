@@ -75,6 +75,91 @@ if sys._emscripten_info.pthreads:
     assert tables[0] == tables[1], tables
     print("pyjs thread test passed")
 
+    # --- the runtime is linked with emscripten-core build 16 or newer ---
+    import os
+
+    def js_bool(code):
+        """a JavaScript expression about the runtime of the calling thread"""
+        return bool(js.Function("module", f"return !!({code});")(pyjs._module))
+
+    # patch 0017: no set of finished threads that are left out when a library
+    # is loaded
+    assert not js_bool("module.PThread.finishedThreads"), "emscripten-core without patch 0017"
+
+    # patch 0018: the number of cores is half of the pool of thread workers
+    # (at most the cores of the machine), the same in every thread
+    pool = int(js.Function("module", "return module.pthreadPoolSize ?? 4;")(pyjs._module))
+    cores = max(1, min(int(js.navigator.hardwareConcurrency), pool // 2))
+    counts = [os.cpu_count()]
+    thread = threading.Thread(target=lambda: counts.append(os.cpu_count()))
+    thread.start()
+    thread.join()
+    assert counts == [cores, cores], (counts, cores, pool)
+    print("pyjs cpu count test passed:", cores, "of a pool of", pool)
+
+    # patch 0019: the main thread loads a library while threads start that
+    # still have to load a library which needs another one. Two tiny wasm32
+    # libraries: libpyjs_test_needed.so (`int pyjs_test_needed_value(void)`,
+    # 42) and libpyjs_test_needs.so, which needs it
+    # (`int pyjs_test_needs_value(void)`, that value + 1); built with
+    # `emcc -pthread -fPIC -O1 -sSIDE_MODULE=1`.
+    if sys.maxsize < 2**32:
+        import _thread
+        import base64
+        import tempfile
+
+        needed_so = (
+            "AGFzbQEAAAAAGAhkeWxpbmsuMAEEAAAAAAYHBndhc20zMgEOA2AAAX9gAABgAn9/AX8CRwMDZW52"
+            "Bm1lbW9yeQIDAICABANlbnYMcHRocmVhZF9zZWxmAAADZW52G2Vtc2NyaXB0ZW5fYnVpbHRpbl9t"
+            "ZW1hbGlnbgACAwUEAQABAAYGAX8BQQALB1wEEV9fd2FzbV9jYWxsX2N0b3JzAAIWcHlqc190ZXN0"
+            "X25lZWRlZF92YWx1ZQADFF9lbXNjcmlwdGVuX3Rsc19mcmVlAAQUX2Vtc2NyaXB0ZW5fdGxzX2lu"
+            "aXQABQo9BAIACwQAQSoLAgALMAEDf0EAIQAQACIBKAJkIgIEQCABQQA2AmQgAg8LIwAEf0EBJABB"
+            "AEEAEAEFIAALCw=="
+        )
+        needs_so = (
+            "AGFzbQEAAAAAMghkeWxpbmsuMAEEAAAAAAIYARZsaWJweWpzX3Rlc3RfbmVlZGVkLnNvBgcGd2Fz"
+            "bTMyAQ4DYAABf2AAAGACf38BfwJkBANlbnYGbWVtb3J5AgMAgIAEA2VudhZweWpzX3Rlc3RfbmVl"
+            "ZGVkX3ZhbHVlAAADZW52DHB0aHJlYWRfc2VsZgAAA2VudhtlbXNjcmlwdGVuX2J1aWx0aW5fbWVt"
+            "YWxpZ24AAgMFBAEAAQAGBgF/AUEACwdbBBFfX3dhc21fY2FsbF9jdG9ycwADFXB5anNfdGVzdF9u"
+            "ZWVkc192YWx1ZQAEFF9lbXNjcmlwdGVuX3Rsc19mcmVlAAUUX2Vtc2NyaXB0ZW5fdGxzX2luaXQA"
+            "BgpABAIACwcAEABBAWoLAgALMAEDf0EAIQAQASIBKAJkIgIEQCABQQA2AmQgAg8LIwAEf0EBJABB"
+            "AEEAEAIFIAALCw=="
+        )
+
+        def write(name, content):
+            path = os.path.join(tempfile.mkdtemp(), name)
+            with open(path, "wb") as file:
+                file.write(base64.b64decode(content))
+            return path
+
+        needed = write("libpyjs_test_needed.so", needed_so)
+        os.environ["LD_LIBRARY_PATH"] = os.path.dirname(needed) + ":" + os.environ.get("LD_LIBRARY_PATH", "")
+        first = write("libpyjs_test_needs.so", needs_so)
+        second = write("libpyjs_test_needs.so", needs_so)
+        assert ctypes.CDLL(first).pyjs_test_needs_value() == 43
+
+        go = threading.Event()
+        answers = []
+
+        def started_while_a_library_loads():
+            go.wait(60)
+            # (emscripten's entry of a library in this thread's worker has
+            # the library's exports once it is loaded; a call into a library
+            # that is not would trap)
+            usable = js.Function(
+                "module", "path", "return typeof module.LDSO.loadedLibsByName[path]?.exports === 'object';"
+            )(pyjs._module, first)
+            answers.append(ctypes.CDLL(first).pyjs_test_needs_value() if usable else "not usable")
+
+        # (not threading.Thread: its start() waits until the thread runs)
+        handles = [_thread.start_joinable_thread(started_while_a_library_loads) for _ in range(3)]
+        assert ctypes.CDLL(second).pyjs_test_needs_value() == 43
+        go.set()
+        for handle in handles:
+            handle.join(60)
+        assert answers == [43, 43, 43], answers
+        print("pyjs library loaded while threads start test passed")
+
     # JavaScript in a thread. Each thread is a web worker with JavaScript
     # objects of its own.
     import asyncio

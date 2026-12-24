@@ -1009,6 +1009,20 @@ not listed.
   thread runs and is joined, a second waits, `import markupsafe`, the second
   calls it). Only the JavaScript of a main module changes: packages need no
   rebuild, main modules built with threads must be linked again.
+- **pyjs** 7.1.0 build 2, **xeus-python** build 15: linked again with
+  emscripten-core build 16 (needs that build on the channel). pyjs is at
+  21b5d9a of its branch `threads-reused-worker` (threads2 plus tests for the
+  compiler fixes). The smoke test of pyjs-dev now also checks, in the
+  threads flavor, that the runtime has the fixes: no `finishedThreads`
+  (0017), `os.cpu_count()` is half of the pool in the main thread and in a
+  thread (0018), and a library is loaded while threads start that still load
+  a library which needs another one (0019; two tiny wasm32 libraries inside
+  the test file).
+- **psutil** build 2: `cpu_count()` in the threads flavor is
+  `os.cpu_count()` (at most the pool), no longer the cores of the machine
+  capped by the whole pool: 2 instead of 4 with the default pool once the
+  runtime is linked with emscripten-core build 16; unchanged with an older
+  runtime.
 - **emscripten-core** build 16, patch `0019` (libc, `dynlink.c`): a thread
   that starts while the main thread loads a library could end up with a
   library it cannot use ("undefined symbol" / "cannot resolve symbol", then

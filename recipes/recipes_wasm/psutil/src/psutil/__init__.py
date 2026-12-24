@@ -6,10 +6,9 @@ offers psutil's API and answers with the best values possible in that world, so 
 libraries which import psutil (to log memory, size a pool, pick CPUs, ...) keep working:
 
 - cpu_count(): with a Python built with threads (the emscripten-mt flavor, seen at run
-  time in sys._emscripten_info.pthreads) the browser's number of cores
-  (navigator.hardwareConcurrency), but at most as many as threads can start (the
-  runtime's pool of workers), so thread pools use the cores and do not fail; without
-  threads always 1, so nobody sizes a pool above 1
+  time in sys._emscripten_info.pthreads) the same as os.cpu_count() (half of the
+  runtime's pool of thread workers), and never more than threads can start (the
+  pool); without threads always 1, so nobody sizes a pool above 1
 - num_threads() / threads(): the running Python threads (1 without threads)
 - memory: total = how far the wasm heap may grow, used = how far it has grown
 - the process list holds only this process
@@ -175,18 +174,13 @@ def _thread_pool():
 
 
 def cpu_count(logical=True):
-    """With threads: the cores of the machine, but no more than threads can start (the
-    pool), so a library that starts cpu_count() threads gets them. Without: 1."""
+    """With threads: what os.cpu_count() says. A runtime linked with emscripten-core
+    build 16 or newer reports half of its pool of thread workers there (2 with the
+    default pool of 4), an older one the cores of the machine: so never more than
+    the pool, which is how many threads can start. Without threads: 1."""
     if not _threads():
         return 1  # no threading: pools must not grow beyond 1
-    cores = 0
-    try:
-        import pyjs
-
-        cores = int(pyjs.js.navigator.hardwareConcurrency)
-    except Exception:
-        pass
-    return max(1, min(cores or os.cpu_count() or 1, _thread_pool()))
+    return max(1, min(os.cpu_count() or 1, _thread_pool()))
 
 
 def _cpu_times():
