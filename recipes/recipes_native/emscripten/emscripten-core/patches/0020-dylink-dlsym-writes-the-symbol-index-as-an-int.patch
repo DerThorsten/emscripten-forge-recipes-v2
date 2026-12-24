@@ -1,0 +1,37 @@
+From: emscripten-forge
+Subject: [PATCH] dylink: dlsym writes the symbol index as an int
+
+dlsym of a function that has no slot in the function table yet adds one in
+the calling thread and tells C which symbol it was (_dlsym_js writes its
+index to `symbolIndex`), so that an event is recorded and every other thread
+adds the same slot (_dlsym_catchup_js).
+
+`symbolIndex` points to an `int` (`int sym_index` in __dlsym, dynlink.c;
+`void* _dlsym_js(struct dso*, const char*, int* sym_index)`), but JS wrote it
+as a pointer. With 64 bit pointers (wasm64) that is a write of 8 bytes
+through HEAPU64 (`HEAPU64[address / 8]`): 4 bytes too many, and at an address
+that is not a multiple of 8 the index is not a whole number, so nothing is
+written at all. `sym_index` then stayed -1, no event was recorded, the
+tables of the other threads were one slot short and every function pointer
+made later was off by one there ("table index is out of bounds").
+
+Seen with jax on wasm64 with threads.
+
+---
+ src/lib/libdylink.js | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/src/lib/libdylink.js b/src/lib/libdylink.js
+--- a/src/lib/libdylink.js
++++ b/src/lib/libdylink.js
+@@ -1547,7 +1547,9 @@ var LibraryDylink = {
+         // (`_dlsym_catchup_js`).  Using `indexOf` here is O(N),
+         // so only do so when a slot was actually allocated.
+         var newSymIndex = Object.keys(lib.exports).indexOf(exportName);
+-        {{{ makeSetValue('symbolIndex', 0, 'newSymIndex', '*') }}};
++        // emscripten-forge: an `int` in C (`int* sym_index`), not a pointer:
++        // with wasm64 '*' is 8 bytes
++        {{{ makeSetValue('symbolIndex', 0, 'newSymIndex', 'i32') }}};
+       }
+     }
+ #if DYLINK_DEBUG
