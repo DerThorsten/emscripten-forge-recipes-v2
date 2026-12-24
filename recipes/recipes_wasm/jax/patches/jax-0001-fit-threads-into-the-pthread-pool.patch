@@ -1,0 +1,55 @@
+diff --git a/jax/_src/xla_bridge.py b/jax/_src/xla_bridge.py
+index 9b6d559..5c3b387 100644
+--- a/jax/_src/xla_bridge.py
++++ b/jax/_src/xla_bridge.py
+@@ -317,6 +317,41 @@ def register_backend_factory(name: str, factory: BackendFactory, *,
+     _topology_factories[name] = make_topology
+ 
+ 
++def _emscripten_fit_threads():
++  """Fits the threads of the CPU client into the pthread pool of the runtime.
++
++  With n = PJRT_NPROC the client starts n compute threads and one dispatch
++  thread and keeps them; with 0 it starts none and computes in the calling
++  thread. The runtime (pyjs) has a fixed pool of threads (4, or its option
++  `pthreadPoolSize`) and XLA aborts when it cannot start one. So the free
++  threads are counted here: without PJRT_NPROC, n is half of them, at most
++  one per core; a PJRT_NPROC that does not fit is lowered. A thread started
++  from another thread than the main one only starts when the main thread is
++  back in its event loop: when jax is first used in such a thread, n is 0.
++  """
++  cores = os.cpu_count() or 1
++  threads = []
++  if threading.current_thread() is threading.main_thread():
++    stop = threading.Event()
++    try:
++      for _ in range(2 * cores + 2):
++        thread = threading.Thread(target=stop.wait)
++        thread.start()
++        threads.append(thread)
++    except RuntimeError:  # can't start new thread: the pool is empty
++      pass
++    stop.set()
++    for thread in threads:
++      thread.join()
++  free = len(threads)
++  wanted = os.environ.get("PJRT_NPROC") or os.environ.get("NPROC")
++  if wanted is None:
++    nproc = min(cores, free // 2)
++  else:
++    nproc = max(0, min(int(wanted), free - 1))
++  os.environ["PJRT_NPROC"] = str(nproc)
++
++
+ def make_cpu_client(
+     collectives: _jax.CpuCollectives | None = None,
+ ) -> xla_client.Client:
+@@ -352,6 +387,8 @@ def make_cpu_client(
+       # Already validated by config module
+       assert collectives_impl is None
+ 
++  if sys.platform == "emscripten" and sys._emscripten_info.pthreads:
++    _emscripten_fit_threads()
+   num_devices = num_cpu_devices.value if num_cpu_devices.value >= 0 else None
+   return xla_client.make_cpu_client(
+       asynchronous=_CPU_ENABLE_ASYNC_DISPATCH.value,

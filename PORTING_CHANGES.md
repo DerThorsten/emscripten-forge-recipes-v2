@@ -885,6 +885,31 @@ not listed.
 - **jax**: `--host_linkopt=-Wl,-rpath,$BUILD_PREFIX/lib`: on macOS the host
   tools of the build did not find `libzstd`. Built on a Mac (the linux
   runners need more than six hours).
+  Build 2: the threads flavor of build 1 never ran. `jax` is noarch and
+  built once, so its test ran once, with the default flavor (no threads).
+  The threads flavor could not compute anything:
+  - XLA starts its threads when the CPU client is created (the first
+    computation): per core one compute and one dispatch thread, later one
+    per core for the compiler and one for a warning. The pthread pool of
+    pyjs is fixed (4) and the runtime aborted ("Thread tf_XLAEigen creation
+    via pthread_create() failed"). Patch `jax-0001`: jax counts the free
+    threads of the pool and sets `PJRT_NPROC`, the number of compute
+    threads, to half of them, at most one per core (a set `PJRT_NPROC` is
+    lowered if it does not fit). Patch `xla-0001`: one dispatch thread, the
+    compiler works in the calling thread, no thread for the warning, and
+    with `PJRT_NPROC=0` (no free thread, or jax first used outside the main
+    thread) no thread at all: XLA then computes in the calling thread, as in
+    the no threads flavor. Default pool of 4: 2 compute threads and the
+    dispatch thread, 1 thread stays free.
+  - Patch `xla-0001`: compiled functions are linked with `--shared-memory`
+    and the features `atomics`, `bulk-memory` (every jit failed: "mismatch
+    in shared state of memory") and define `_emscripten_tls_init`, which
+    the loader of a runtime with threads calls in every module.
+  - The tests are four runs in `jax`, one per python version and flavor of
+    `jaxlib`, with 4 free threads as in a kernel (the runtime of pytester
+    has 16). New tests: the threads XLA starts, async dispatch, a large
+    operation running on 2 compute threads (half the time per element of a
+    loop of small ones; no threads: the same time), jax from Python threads.
 - **pyjs** 7.1.0: built from `threads2` with 7.1.0 merged in (commit
   8f144a6). From 6x: `patch` in build (the WebGPU port is patched at
   configure time; configure downloads it), the port's files under
