@@ -1,9 +1,9 @@
 #!/bin/bash
 echo "Preparing tests:"
-playwright install 
-# echo " - playwright install (chromium) "
-# python -m playwright install chromium
-
-# playwright install     2>&1 > /dev/null
+# Not `playwright install`: two packages install bin/playwright (playwright:
+# a link to its node cli.js, playwright-python: a Python entry point) and
+# either may win. On Linux the loser's file could be left with the python
+# path of an earlier, deleted env; no browser was installed then.
+python -m playwright install
 echo "Run tests:"
 python -m pytester "$@"
