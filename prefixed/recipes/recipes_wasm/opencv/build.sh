@@ -32,12 +32,14 @@ TARGET_NUMPY_INCLUDE="${TARGET_PYTHON_SITE_PACKAGES}/numpy/_core/include"
 export CFLAGS="${CFLAGS:-} $EM_FORGE_SIDE_MODULE_CFLAGS -sSUPPORT_LONGJMP=wasm -fwasm-exceptions"
 # gapi uses std::atomic and std::back_inserter without their headers (emscripten 7 libc++)
 export CXXFLAGS="${CXXFLAGS:-} $EM_FORGE_SIDE_MODULE_CFLAGS -sSUPPORT_LONGJMP=wasm -fwasm-exceptions -include atomic -include iterator"
-# cv2 links whole static archives; two of them define the same 3d functions
-# ("duplicate symbol: cv::integrateColorTsdfVolumeUnit")
-export LDFLAGS="${LDFLAGS:-} $EM_FORGE_SIDE_MODULE_LDFLAGS -sSUPPORT_LONGJMP=wasm -fwasm-exceptions -Wl,--allow-multiple-definition"
+export LDFLAGS="${LDFLAGS:-} $EM_FORGE_SIDE_MODULE_LDFLAGS -sSUPPORT_LONGJMP=wasm -fwasm-exceptions"
 
 cmake_args=(
     -GNinja
+    # every static library once on a link line: cmake names
+    # libopencv_ptcloud.a twice for cv2, and wasm-ld then takes the same
+    # object from both ("duplicate symbol: cv::integrateColorTsdfVolumeUnit")
+    -DCMAKE_POLICY_DEFAULT_CMP0156=NEW
     -DCMAKE_BUILD_TYPE=Release
     -DCMAKE_INSTALL_PREFIX="${PREFIX}"
     -DCMAKE_INSTALL_LIBDIR=lib
@@ -109,6 +111,8 @@ cmake_args+=(
     -DWITH_OPENNI=OFF
     -DWITH_OPENNI2=OFF
     -DWITH_GDAL=ON
+    # opencv links only GDAL_LIBRARY: name what the static libgdal needs too
+    -DGDAL_LIBRARY="${PREFIX}/lib/libgdal.a;${PREFIX}/lib/libgeos_c.a;${PREFIX}/lib/libgeos.a;${PREFIX}/lib/libproj.a;${PREFIX}/lib/libiconv.a;${PREFIX}/lib/libsqlite3.a"
     -DWITH_GDCM=ON
     -DWITH_GPHOTO2=OFF
     -DWITH_XIMEA=OFF
@@ -147,6 +151,8 @@ cmake_args+=(
     -DWITH_TIFF=ON
     -DBUILD_TIFF=OFF
     -DWITH_WEBP=ON
+    # (libwebp.a needs libsharpyuv.a)
+    -DWEBP_LIBRARY="${PREFIX}/lib/libwebp.a;${PREFIX}/lib/libsharpyuv.a"
     -DBUILD_WEBP=OFF
     -DWITH_OPENJPEG=ON
     -DBUILD_OPENJPEG=OFF
@@ -221,8 +227,6 @@ if [ -d "${PREFIX}/lib/cmake/opencv5" ]; then
     rewrite_cmake_exports 's|-sSIDE_MODULE||g'
     rewrite_cmake_exports 's|SIDE_MODULE=1||g'
     rewrite_cmake_exports 's|libz\.so|libz.a|g'
-    rewrite_cmake_exports 's|lib/libgdal\.a|lib/libgdal.a;${_IMPORT_PREFIX}/lib/libgeos_c.a;${_IMPORT_PREFIX}/lib/libgeos.a;${_IMPORT_PREFIX}/lib/libproj.a;${_IMPORT_PREFIX}/lib/libiconv.a;${_IMPORT_PREFIX}/lib/libsqlite3.a|g'
-    rewrite_cmake_exports 's|lib/libwebp\.a|lib/libwebp.a;${_IMPORT_PREFIX}/lib/libsharpyuv.a|g'
     rewrite_cmake_exports 's|lib/libavformat\.a|lib/libavformat.a;${_IMPORT_PREFIX}/lib/libavcodec.a;${_IMPORT_PREFIX}/lib/libavutil.a;${_IMPORT_PREFIX}/lib/libswscale.a;${_IMPORT_PREFIX}/lib/libswresample.a;${_IMPORT_PREFIX}/lib/libavfilter.a|g'
 fi
 
@@ -230,90 +234,25 @@ if [ -d "${TARGET_PYTHON_SITE_PACKAGES}/cv2" ]; then
     find "${TARGET_PYTHON_SITE_PACKAGES}/cv2" -name '__pycache__' -prune -exec rm -rf {} + 2>/dev/null || true
 fi
 
-python_archive="${PWD}/lib/opencv_python3${TARGET_PYTHON_EXT_SUFFIX}"
-if [ -f "${python_archive}" ]; then
-    opencv_python_libs=()
-    while IFS= read -r -d '' lib; do
-        opencv_python_libs+=("${lib}")
-    done < <(find "${PWD}/lib" -maxdepth 1 -type f -name 'libopencv_*.a' -print0 | sort -z)
-
-    if [ -f "${PWD}/3rdparty/lib/liblibopenjp2.a" ]; then
-        opencv_python_libs+=("${PWD}/3rdparty/lib/liblibopenjp2.a")
-    fi
-
-    transitive_codec_libs=()
-    for candidate in \
-        "${PREFIX}/lib/libjpeg.a" \
-        "${PREFIX}/lib/libpng.a" \
-        "${PREFIX}/lib/libtiff.a" \
-        "${PREFIX}/lib/libwebp.a" \
-        "${PREFIX}/lib/libwebpmux.a" \
-        "${PREFIX}/lib/libwebpdemux.a" \
-        "${PREFIX}/lib/libsharpyuv.a" \
-        "${PREFIX}/lib/libz.a" \
-        "${PREFIX}/lib/libz.so"; do
-        if [ -f "${candidate}" ]; then
-            transitive_codec_libs+=("${candidate}")
-        fi
-    done
-
-    transitive_gdal_libs=()
-    for candidate in \
-        "${PREFIX}/lib/libade.a" \
-        "${PREFIX}/lib/libgdal.a" \
-        "${PREFIX}/lib/libgeos_c.a" \
-        "${PREFIX}/lib/libgeos.a" \
-        "${PREFIX}/lib/libproj.a" \
-        "${PREFIX}/lib/libiconv.a" \
-        "${PREFIX}/lib/libsqlite3.a"; do
-        if [ -f "${candidate}" ]; then
-            transitive_gdal_libs+=("${candidate}")
-        fi
-    done
-
-    transitive_dnn_libs=()
-    for candidate in \
-        "${PREFIX}/lib/liblibprotobuf.a" \
-        "${PREFIX}/lib/liblibprotobuf-lite.a"; do
-        if [ -f "${candidate}" ]; then
-            transitive_dnn_libs+=("${candidate}")
-        fi
-    done
-
-    transitive_ffmpeg_libs=()
-    for candidate in \
-        "${PREFIX}/lib/libavformat.a" \
-        "${PREFIX}/lib/libavcodec.a" \
-        "${PREFIX}/lib/libavutil.a" \
-        "${PREFIX}/lib/libswscale.a" \
-        "${PREFIX}/lib/libswresample.a" \
-        "${PREFIX}/lib/libavfilter.a" \
-        "${PREFIX}/lib/libavdevice.a"; do
-        if [ -f "${candidate}" ]; then
-            transitive_ffmpeg_libs+=("${candidate}")
-        fi
-    done
-
-    em++ \
-        ${EM_FORGE_SIDE_MODULE_LDFLAGS} \
-        -sSUPPORT_LONGJMP=wasm \
-        -fwasm-exceptions \
-        -Wl,--whole-archive "${python_archive}" -Wl,--no-whole-archive \
-        -Wl,--start-group \
-        "${opencv_python_libs[@]}" \
-        "${transitive_codec_libs[@]}" \
-        "${transitive_gdal_libs[@]}" \
-        "${transitive_dnn_libs[@]}" \
-        "${transitive_ffmpeg_libs[@]}" \
-        -Wl,--end-group \
-        -o "${TARGET_PYTHON_SITE_PACKAGES}/opencv_python3${TARGET_PYTHON_EXT_SUFFIX}"
-fi
-
-if [ -f "${TARGET_PYTHON_SITE_PACKAGES}/opencv_python3${TARGET_PYTHON_EXT_SUFFIX}" ]; then
-    mkdir -p "${TARGET_PYTHON_LOADER_DIR}"
-    mv \
-        "${TARGET_PYTHON_SITE_PACKAGES}/opencv_python3${TARGET_PYTHON_EXT_SUFFIX}" \
-        "${TARGET_PYTHON_LOADER_DIR}/cv2${TARGET_PYTHON_EXT_SUFFIX}"
-fi
-
 find "${PREFIX}" -name '*.la' -delete 2>/dev/null || true
+
+# The cv2 module is a side module: the linker leaves undefined what it does
+# not find, and the browser only complains when cv2 is imported. What it
+# leaves undefined must come from python or emscripten, so nothing of it may
+# be a symbol that a static library of the host env defines: that library is
+# then missing in the link of cv2.
+cv2_module="${TARGET_PYTHON_LOADER_DIR}/cv2${TARGET_PYTHON_EXT_SUFFIX}"
+export LC_ALL=C
+"${BUILD_PYTHON}" "${RECIPE_DIR}/wasm_imports.py" "${cv2_module}" | sort -u > cv2_undefined.txt
+host_archives=$(find "${PREFIX}/lib" -maxdepth 1 -name '*.a' ! -name 'libpython*')
+# (strong definitions only: T, D, B, R; an archive with a member that is no
+# object makes llvm-nm fail after it listed the others)
+{ llvm-nm -A -g --defined-only ${host_archives} 2>/dev/null || true; } \
+    | awk '$(NF-1) ~ /^[TDBR]$/ {print $NF, $1}' | sort -u > host_defined.txt
+join cv2_undefined.txt host_defined.txt > cv2_missing.txt
+echo "cv2: $(wc -l < cv2_undefined.txt) undefined symbols, $(cut -d' ' -f1 cv2_missing.txt | sort -u | wc -l) of them defined in a static library of the host env"
+if [ -s cv2_missing.txt ]; then
+    echo "cv2 is not linked against (symbol, where it is defined):"
+    head -n 100 cv2_missing.txt
+    exit 1
+fi

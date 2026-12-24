@@ -26,6 +26,8 @@ outputs:
     - ${{ compiler('cxx') }}
     - cmake
     - ninja
+    # opencv finds ffmpeg with pkg-config only
+    - pkg-config
     - cross-python_${{ target_platform }}
     - python
     host:
@@ -44,8 +46,7 @@ outputs:
     - proj-static
     - libiconv-static
     - sqlitecpp-static
-    # libsqlite3.a for the cv2 module (gdal and proj need it; python no
-    # longer has sqlite inside: "undefined symbol 'sqlite3_bind_blob'")
+    # libsqlite3.a: gdal and proj need it, build.sh names it in GDAL_LIBRARY
     - libsqlite-static
     - gdcm-static
     - ffmpeg-static
