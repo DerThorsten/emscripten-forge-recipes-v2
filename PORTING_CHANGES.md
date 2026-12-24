@@ -855,10 +855,32 @@ not listed.
   error: -sPROXY_TO_PTHREAD requires -pthread to work!", shown by cmake as
   "libstdc++ version must be at least 7.4") and nothing was ever built.
 
-- **opencv**: `libsqlite-static` in host (cv2 failed to load:
-  `undefined symbol 'sqlite3_bind_blob'`).
-- **opencv**: `-Wl,--allow-multiple-definition` for the cv2 module
-  (`duplicate symbol: cv::integrateColorTsdfVolumeUnit`).
+- **opencv**, the cv2 module (cmake links it; the `em++` relink at the end of
+  `build.sh` never ran and is removed):
+  - cv2 failed to load with `undefined symbol 'sqlite3_bind_blob'`: opencv
+    links only `GDAL_LIBRARY` (`libgdal.a`), not what the static gdal needs.
+    `GDAL_LIBRARY` now also names geos, proj, iconv and sqlite, and
+    `WEBP_LIBRARY` names `libsharpyuv.a` (undefined next: `SharpYuvInit`).
+    The `sed` lines that added these to the installed cmake files are gone.
+    (`libsqlite-static` in host changed nothing: it was there already, as a
+    dependency of `libgdal-core-static`.)
+  - `duplicate symbol: cv::integrateColorTsdfVolumeUnit`: one object, taken
+    twice. cmake names `libopencv_ptcloud.a` twice on the link line and
+    wasm-ld takes `color_tsdf_functions.cpp.o` from both. Fixed with cmake
+    policy CMP0156 (every static library once);
+    `-Wl,--allow-multiple-definition` is removed again.
+  - `pkg-config` in build: opencv finds ffmpeg with it only. The linux
+    runners have one outside the build env; on a Mac opencv was built
+    without ffmpeg.
+  - `build.sh` now fails when cv2 leaves a symbol undefined that a static
+    library of the host env defines (`wasm_imports.py` lists what a linked
+    side module imports and does not export; `llvm-nm -u` shows nothing).
+  - New test: no parallel framework, `cv2.getNumThreads() == 1`
+    (`WITH_PTHREADS_PF=OFF`, also in the threads flavor).
+  - Not changed: opencv does not find GDCM and OpenJPEG of the host env
+    (`GDCM: NO`, `JPEG 2000: build`): `build.sh` does not pass `CMAKE_ARGS`,
+    so cmake does not look for packages in `$PREFIX`. The tests only look
+    for the word "GDCM" in the build information.
 
 - **jax**: `--host_linkopt=-Wl,-rpath,$BUILD_PREFIX/lib`: on macOS the host
   tools of the build did not find `libzstd`. Built on a Mac (the linux

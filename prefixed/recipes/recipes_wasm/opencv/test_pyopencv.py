@@ -1,3 +1,5 @@
+import re
+
 import cv2
 import numpy as np
 import pytest
@@ -14,6 +16,14 @@ def test_build_configuration_includes_enabled_backends():
     assert "GDAL" in info
     assert "GDCM" in info
     assert "Protobuf" in info
+
+
+def test_parallel_for_is_serial():
+    # built without a parallel framework (WITH_PTHREADS_PF=OFF), also in the
+    # threads flavor: cv::parallel_for_ runs in the calling thread
+    info = cv2.getBuildInformation()
+    assert re.search(r"Parallel framework:\s+none", info)
+    assert cv2.getNumThreads() == 1
 
 
 def test_mat_creation():
