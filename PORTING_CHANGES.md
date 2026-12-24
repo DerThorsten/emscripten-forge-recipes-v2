@@ -910,6 +910,26 @@ not listed.
     has 16). New tests: the threads XLA starts, async dispatch, a large
     operation running on 2 compute threads (half the time per element of a
     loop of small ones; no threads: the same time), jax from Python threads.
+  Build 3 (build 2 was not uploaded): build 2 still aborted in a real kernel
+  and hung on wasm64.
+  - XLA has more pools than the two of the CPU client (`foreach` for large
+    constants, compiler, ...), each starts one thread per core at its first
+    use: "Thread tf_foreach creation via pthread_create() failed" in a
+    kernel with 1 free thread (the test had 13 by then). Patch `xla-0001`:
+    in the threads flavor only the two pools of the CPU client start
+    threads, every other pool works in the calling thread; no thread for
+    sorting a constant. The tests now keep all but 4 threads busy to the end
+    and run what the notebook ran (`test_no_other_threads`).
+  - wasm64, threads: a compiled function called from a thread of XLA
+    trapped ("table index is out of bounds"). `dlsym` gives a function that
+    is not in the function table a slot in the table of the calling thread
+    and has the other threads repeat that; emscripten 7 writes the symbol
+    index (an `int`) as a pointer, which on wasm64 is lost when the `int` is
+    not 8 byte aligned, so the other threads never get the slot. Patch
+    `xla-0001`: every compiled module has a table of its functions
+    (`__xla_functions`), so they are in the module's own function table,
+    which every thread fills when it loads the module. The emscripten bug is
+    still there for other callers of `dlsym` on wasm64 with threads.
 - **pyjs** 7.1.0: built from `threads2` with 7.1.0 merged in (commit
   8f144a6). From 6x: `patch` in build (the WebGPU port is patched at
   configure time; configure downloads it), the port's files under

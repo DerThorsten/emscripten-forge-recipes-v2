@@ -15,10 +15,10 @@ index a259bd1..37865c4 100644
    return result;
  }
 diff --git a/xla/backends/cpu/codegen/ir_compiler.cc b/xla/backends/cpu/codegen/ir_compiler.cc
-index ed29911..8590769 100644
+index ed29911..cdea6a2 100644
 --- a/xla/backends/cpu/codegen/ir_compiler.cc
 +++ b/xla/backends/cpu/codegen/ir_compiler.cc
-@@ -43,6 +43,11 @@ limitations under the License.
+@@ -43,6 +43,12 @@ limitations under the License.
  #include "llvm/Analysis/TargetLibraryInfo.h"
  #include "llvm/ExecutionEngine/ExecutionEngine.h"
  #include "llvm/ExecutionEngine/Orc/Mangling.h"
@@ -26,11 +26,12 @@ index ed29911..8590769 100644
 +#include "llvm/IR/Constants.h"
 +#include "llvm/IR/DerivedTypes.h"
 +#include "llvm/IR/Function.h"
++#include "llvm/IR/GlobalVariable.h"
 +#include "llvm/IR/Instructions.h"
  #include "llvm/IR/LegacyPassManager.h"
  #include "llvm/IR/Metadata.h"
  #include "llvm/IR/PassManager.h"
-@@ -333,6 +338,21 @@ llvm::Expected<std::unique_ptr<llvm::MemoryBuffer>> IrCompiler::operator()(
+@@ -333,6 +339,40 @@ llvm::Expected<std::unique_ptr<llvm::MemoryBuffer>> IrCompiler::operator()(
      }
    }
  
@@ -38,14 +39,33 @@ index ed29911..8590769 100644
 +  // The loader of a runtime with threads calls this function of every module
 +  // it loads (emcc links it into a side module). It returns the thread-local
 +  // data of the module: there is none.
++  llvm::LLVMContext& context = module.getContext();
++  llvm::PointerType* pointer = llvm::PointerType::getUnqual(context);
 +  if (!module.getFunction("_emscripten_tls_init")) {
-+    llvm::LLVMContext& context = module.getContext();
-+    llvm::PointerType* pointer = llvm::PointerType::getUnqual(context);
 +    llvm::Function* tls_init = llvm::Function::Create(
 +        llvm::FunctionType::get(pointer, false),
 +        llvm::Function::ExternalLinkage, "_emscripten_tls_init", module);
 +    llvm::ReturnInst::Create(context, llvm::ConstantPointerNull::get(pointer),
 +                             llvm::BasicBlock::Create(context, "", tls_init));
++  }
++  // A table of the functions of the module, so that each of them has a slot
++  // in the function table of the module, which every thread fills when it
++  // loads the module. dlsym gives a function without a slot one in the table
++  // of the calling thread and has the other threads repeat that; on wasm64
++  // emscripten 7 loses that (the symbol index, an int, is written as a
++  // pointer), and another thread that calls the function traps.
++  if (!module.getNamedGlobal("__xla_functions")) {
++    std::vector<llvm::Constant*> functions;
++    for (llvm::Function& function : module) {
++      if (!function.isDeclaration() && function.hasExternalLinkage()) {
++        functions.push_back(&function);
++      }
++    }
++    llvm::ArrayType* type = llvm::ArrayType::get(pointer, functions.size());
++    new llvm::GlobalVariable(module, type, /*isConstant=*/true,
++                             llvm::GlobalValue::ExternalLinkage,
++                             llvm::ConstantArray::get(type, functions),
++                             "__xla_functions");
 +  }
 +#endif
 +
@@ -67,6 +87,24 @@ index 6bf89be..e716dbf 100644
    args.insert(args.end(), {input_path.c_str(), "-o", output_path.c_str()});
    const lld::DriverDef drivers[] = {{lld::Wasm, &lld::wasm::link}};
    std::string diagnostics;
+diff --git a/xla/hlo/evaluator/hlo_evaluator.cc b/xla/hlo/evaluator/hlo_evaluator.cc
+index 333f3c3..a6605b2 100644
+--- a/xla/hlo/evaluator/hlo_evaluator.cc
++++ b/xla/hlo/evaluator/hlo_evaluator.cc
+@@ -4382,7 +4382,13 @@ absl::Status HloEvaluator::HandleSort(const HloInstruction* sort) {
+     return absl::OkStatus();
+   };
+   auto* env = tsl::Env::Default();
++#if defined(__EMSCRIPTEN__)
++  // No thread for a sort: the pthread pool of the runtime may have none left,
++  // and a thread that cannot start aborts.
++  const int max_parallelism = 1;
++#else
+   const int max_parallelism = tsl::port::MaxParallelism();
++#endif
+   constexpr size_t kMinElementsPerThread{1024};
+   const size_t useful_parallelism = std::min<size_t>(
+       sort_dim_elements / kMinElementsPerThread, max_parallelism);
 diff --git a/xla/pjrt/cpu/cpu_client.cc b/xla/pjrt/cpu/cpu_client.cc
 index ecbc733..fbce065 100644
 --- a/xla/pjrt/cpu/cpu_client.cc
@@ -85,39 +123,6 @@ index ecbc733..fbce065 100644
  
  PjRtCpuRawClient::~PjRtCpuRawClient() {}
  PjRtCpuClient::PjRtCpuClient(
-diff --git a/xla/service/cpu/cpu_compiler.cc b/xla/service/cpu/cpu_compiler.cc
-index d280e68..4866730 100644
---- a/xla/service/cpu/cpu_compiler.cc
-+++ b/xla/service/cpu/cpu_compiler.cc
-@@ -250,6 +250,7 @@ limitations under the License.
- #include "xla/tsl/platform/env.h"
- #include "xla/tsl/platform/errors.h"
- #include "xla/tsl/platform/threadpool.h"
-+#include "xla/tsl/platform/threadpool_interface.h"
- #include "xla/tsl/util/sorted_range.h"
- #include "xla/util.h"
- #include "xla/xla.pb.h"
-@@ -281,6 +282,20 @@ static constexpr absl::string_view kXlaModuleIdentifier = "__compute_module";
- 
- // Returns a global (per-process) thread pool for XLA CPU compilation tasks.
- static tsl::thread::ThreadPool* GetCompilationThreadPool() {
-+#if defined(__EMSCRIPTEN__)
-+  // Compile on the calling thread. With pthreads a thread would come out of the
-+  // small, fixed pthread pool of the runtime, and a thread that is not started
-+  // from the main thread only starts when the main thread is back in its event
-+  // loop: a compilation in another thread would wait forever.
-+  struct InlineThreadPool final : tsl::thread::ThreadPoolInterface {
-+    void Schedule(std::function<void()> fn) override { fn(); }
-+    int NumThreads() const override { return 1; }
-+    int CurrentThreadId() const override { return -1; }
-+  };
-+  static auto* const inline_pool =
-+      new tsl::thread::ThreadPool(new InlineThreadPool());
-+  return inline_pool;
-+#endif
-   // LLVM compilation has a lot of memory-bound pointer chasing and not
-   // so much CPU-bound work. Based on profiling a few examples, 32 threads seems
-   // to be enough to achieve maximum parallel compilation speedup.
 diff --git a/xla/service/slow_operation_alarm.cc b/xla/service/slow_operation_alarm.cc
 index b517f92..da233cd 100644
 --- a/xla/service/slow_operation_alarm.cc
@@ -143,7 +148,7 @@ index b517f92..da233cd 100644
  #endif
    absl::MutexLock lock(mu);
 diff --git a/xla/tsl/platform/threadpool.cc b/xla/tsl/platform/threadpool.cc
-index 71dda51..9c704bc 100644
+index 71dda51..e527204 100644
 --- a/xla/tsl/platform/threadpool.cc
 +++ b/xla/tsl/platform/threadpool.cc
 @@ -17,6 +17,7 @@ limitations under the License.
@@ -163,15 +168,18 @@ index 71dda51..9c704bc 100644
  namespace {
  
  class InlineThreadPool final : public ThreadPoolInterface {
-@@ -63,6 +64,18 @@ class InlineThreadPool final : public ThreadPoolInterface {
+@@ -63,6 +64,21 @@ class InlineThreadPool final : public ThreadPoolInterface {
    int CurrentThreadId() const override { return -1; }
  };
  
-+// Without threads always. With threads when PJRT_NPROC is 0: jax sets that
-+// when the pthread pool of the runtime has no free thread (starting one would
-+// fail and abort).
-+bool UseInlineThreadPool() {
++// Without threads always. With threads only the two pools of the CPU client
++// start threads: jax fits those into the pthread pool of the runtime. Any
++// other pool (compiler, constant folding, ...) would start one thread per
++// core at its first use and abort when the runtime has none left. With
++// PJRT_NPROC 0 (jax: no free thread at all) no pool starts a thread.
++bool UseInlineThreadPool(const std::string& name) {
 +#if defined(__EMSCRIPTEN_PTHREADS__)
++  if (name != "XLAEigen" && name != "XLAPjRtCpuClient") return true;
 +  const char* nproc = std::getenv("PJRT_NPROC");
 +  return nproc != nullptr && std::string(nproc) == "0";
 +#else
@@ -182,7 +190,7 @@ index 71dda51..9c704bc 100644
  }  // namespace
  #endif
  
-@@ -152,15 +165,18 @@ ThreadPool::ThreadPool(Env* env, const ThreadOptions& thread_options,
+@@ -152,15 +168,18 @@ ThreadPool::ThreadPool(Env* env, const ThreadOptions& thread_options,
    if (num_threads < 1) num_threads = 1;
  #endif  // TENSORFLOW_THREADSCALING_EXPERIMENTAL
  
@@ -195,7 +203,7 @@ index 71dda51..9c704bc 100644
 -          num_threads, low_latency_hint,
 -          EigenEnvironment(env, thread_options, "tf_" + name));
 +#if defined(__EMSCRIPTEN__)
-+  if (UseInlineThreadPool()) {
++  if (UseInlineThreadPool(name)) {
 +    eigen_threadpool_ = std::make_unique<InlineThreadPool>();
 +    num_threads = 1;
 +  }

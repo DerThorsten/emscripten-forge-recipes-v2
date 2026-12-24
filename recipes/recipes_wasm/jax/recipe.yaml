@@ -16,9 +16,10 @@ source:
   sha256: 67f41596e06f8bd906f21168f047270a5444a4847fbe4a92fe391d19cd3164e7
   target_directory: xla
   patches:
-  # threads flavor: compiled functions are linked against shared memory; one
-  # dispatch thread, none for the compiler and the slow operation warning,
-  # none at all with PJRT_NPROC=0
+  # threads flavor: compiled functions are linked against shared memory and
+  # are in the function table of their module (wasm64: dlsym does not get
+  # them to the other threads); only the two pools of the CPU client start
+  # threads (one dispatch thread), none at all with PJRT_NPROC=0
   - patches/xla-0001-threads-flavor.patch
 # Bazel overlay definitions and two small runtime sources; core libraries are installed.
 - url: https://github.com/llvm/llvm-project/archive/refs/tags/llvmorg-${{ llvm_version }}.tar.gz
@@ -26,7 +27,7 @@ source:
   target_directory: llvm-project
 
 build:
-  number: 2
+  number: 3
 
 outputs:
 - package:

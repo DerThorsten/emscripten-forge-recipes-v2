@@ -42,8 +42,8 @@ def free_threads():
 
 
 # A kernel in the browser has the default pthread pool of pyjs, 4 threads; the
-# runtime of this test has 16. All but 4 are kept busy until jax has created
-# its client (importing jax starts no thread).
+# runtime of this test has 16. All but 4 are kept busy (importing jax starts no
+# thread) until the last test, so that the tests run as code in a notebook does.
 BUSY = park(free_threads() - 4)
 SMALL = np.arange(1024, dtype=np.float32) / 1024
 LARGE = np.arange(1 << 24, dtype=np.float32) / (1 << 24)
@@ -88,20 +88,17 @@ def run_in_threads(function, count):
 
 
 def test_xla_starts_its_threads():
-    try:
-        assert free_threads() == (4 if THREADS else 0)
-        # the first computation creates the CPU client
-        np.testing.assert_allclose(jax.jit(jnp.sum)(SMALL), SMALL.sum())
-        if THREADS:
-            # jax (our patch) counted 4 free threads and took half of them as
-            # compute threads (needs 2 cores); XLA started these and one
-            # dispatch thread: 3 threads are gone from the pool of the runtime
-            assert os.environ["PJRT_NPROC"] == "2"
-            assert free_threads() == 1
-        else:
-            assert "PJRT_NPROC" not in os.environ
-    finally:
-        unpark(*BUSY)
+    assert free_threads() == (4 if THREADS else 0)
+    # the first computation creates the CPU client
+    np.testing.assert_allclose(jax.jit(jnp.sum)(SMALL), SMALL.sum())
+    if THREADS:
+        # jax (our patch) counted 4 free threads and took half of them as
+        # compute threads (needs 2 cores); XLA started these and one
+        # dispatch thread: 3 threads are gone from the pool of the runtime
+        assert os.environ["PJRT_NPROC"] == "2"
+        assert free_threads() == 1
+    else:
+        assert "PJRT_NPROC" not in os.environ
 
 
 def test_async_dispatch():
@@ -143,20 +140,21 @@ def test_large_operations():
     np.testing.assert_allclose(result[0], np.broadcast_to(expected, (8, 126, 126)), rtol=1e-4)
 
 
-def test_python_threads():
-    if not THREADS:
-        with pytest.raises(RuntimeError, match="can't start new thread"):
-            threading.Thread(target=print).start()
-        return
-    # each thread traces, compiles and runs its own function
-    results = run_in_threads(lambda i: float(jax.jit(lambda x: jnp.sum(x) * (i + 1))(SMALL)), 4)
-    np.testing.assert_allclose(results, [SMALL.sum() * (i + 1) for i in range(4)], rtol=1e-5)
-    # one function, first called by 4 threads at the same time, then again
-    function = jax.jit(jax.value_and_grad(lambda x: jnp.sum(jnp.sin(x) ** 2)))
-    for _ in range(2):
-        for value, gradient in run_in_threads(lambda i: function(SMALL), 4):
-            np.testing.assert_allclose(value, (np.sin(SMALL) ** 2).sum(), rtol=1e-4)
-            np.testing.assert_allclose(gradient, np.sin(2 * SMALL), rtol=1e-4, atol=1e-5)
+def test_no_other_threads():
+    # What a notebook did when XLA aborted in a kernel: one thread of the
+    # runtime is free, and a pool inside XLA (it has more than the two of the
+    # CPU client: constant folding, sorting, ...) wanted one thread per core.
+    a = jax.random.normal(jax.random.key(0), (1000, 1000))
+    product = jax.jit(lambda a: a @ a)(a)
+    b = np.asarray(a)
+    np.testing.assert_allclose(product, b @ b, atol=1e-2)
+    filled = [jnp.full(2_000_000, float(i)) for i in range(4)]
+    loop = jax.jit(lambda x: jax.lax.fori_loop(0, 60, lambda i, v: jnp.sqrt(v * v + 1.0), x).sum())
+    assert all(np.isfinite(float(loop(x))) for x in filled)
+    constant = np.random.default_rng(0).random(1 << 16, dtype=np.float32)
+    np.testing.assert_array_equal(jax.jit(lambda: jnp.sort(jnp.asarray(constant)))(), np.sort(constant))
+    if THREADS:
+        assert free_threads() == 1
 
 
 def test_cpu_jit_and_grad():
@@ -183,3 +181,20 @@ def test_stablehlo_export():
         jax.ShapeDtypeStruct((4,), jnp.float32)
     )
     assert "stablehlo.multiply" in exported.mlir_module()
+
+
+def test_python_threads():
+    if not THREADS:
+        with pytest.raises(RuntimeError, match="can't start new thread"):
+            threading.Thread(target=print).start()
+        return
+    unpark(*BUSY)  # this test needs 4 threads of its own
+    # each thread traces, compiles and runs its own function
+    results = run_in_threads(lambda i: float(jax.jit(lambda x: jnp.sum(x) * (i + 1))(SMALL)), 4)
+    np.testing.assert_allclose(results, [SMALL.sum() * (i + 1) for i in range(4)], rtol=1e-5)
+    # one function, first called by 4 threads at the same time, then again
+    function = jax.jit(jax.value_and_grad(lambda x: jnp.sum(jnp.sin(x) ** 2)))
+    for _ in range(2):
+        for value, gradient in run_in_threads(lambda i: function(SMALL), 4):
+            np.testing.assert_allclose(value, (np.sin(SMALL) ** 2).sum(), rtol=1e-4)
+            np.testing.assert_allclose(gradient, np.sin(2 * SMALL), rtol=1e-4, atol=1e-5)
