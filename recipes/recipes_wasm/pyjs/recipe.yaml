@@ -1,13 +1,13 @@
 context:
-  version: 7.0.0
+  version: 7.1.0
   name: pyjs
-  build_number: 15
+  build_number: 0
 
 source:
-  # The branch threads2 (7.0.0 plus the thread support, which is not released
+  # The branch threads2 (7.1.0 plus the thread support, which is not released
   # yet), at a fixed commit: bump the build number with it.
   git: https://github.com/DerThorsten/pyjs.git
-  rev: 4bed8914b2b7450506deca1dec49ffd7c6f296ff
+  rev: 8f144a6b5dc4376f43fa15319fd062b9b11007cf
   patches:
   - patches/0001-system-expat-and-mpdec.patch
 build:
@@ -27,6 +27,8 @@ outputs:
     - make
     # bundles src/js (TypeScript) into libpyjs
     - esbuild
+    # the WebGPU port (emdawnwebgpu) is patched at configure time
+    - patch
     host:
     # `python`: one build per Python version of variant.yaml; python-dev pins
     # libpython-static (and with it libexpat / libmpdec) to the same build
@@ -92,7 +94,10 @@ outputs:
     script: echo "nothing to do here, we take all content from the pyjs-build package"
     files:
       exclude:
-      - "**/*.py"
+      # the python module (package pyjs). Not "**/*.py": the patched WebGPU
+      # port in share/pyjs/emdawnwebgpu (emdawnwebgpu.port.py), which the
+      # cmake config of libpyjs links, belongs to this package
+      - lib/python*/**
       - lib_js/pyjs/pyjs_runtime_browser.*
   requirements:
     host:
@@ -110,6 +115,8 @@ outputs:
           - include/pyjs/pyjs.h
           - lib/cmake/pyjs/pyjsConfig.cmake
           - lib/cmake/pyjs/pyjsTargets.cmake
+          - share/pyjs/emdawnwebgpu/emdawnwebgpu.port.py
+          - share/pyjs/emdawnwebgpu/webgpu/src/webgpu.cpp
     - script: generic-testing
       requirements:
         build:
@@ -126,7 +133,7 @@ outputs:
     script: echo "nothing to do here, we take all content from the pyjs-build package"
     files:
       include:
-      - "**/*.py"
+      - lib/python*/**/*.py
 
   requirements:
     host:
