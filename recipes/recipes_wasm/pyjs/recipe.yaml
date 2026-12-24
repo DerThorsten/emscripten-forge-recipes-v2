@@ -1,15 +1,13 @@
 context:
   version: 7.1.0
   name: pyjs
-  build_number: 0
+  build_number: 1
 
 source:
   # The branch threads2 (7.1.0 plus the thread support, which is not released
   # yet), at a fixed commit: bump the build number with it.
   git: https://github.com/DerThorsten/pyjs.git
-  rev: 8f144a6b5dc4376f43fa15319fd062b9b11007cf
-  patches:
-  - patches/0001-system-expat-and-mpdec.patch
+  rev: 4ec48c79c7a6ccff26ab6b5590dc10c5f62e7a2a
 build:
   number: ${{ build_number }}
 
