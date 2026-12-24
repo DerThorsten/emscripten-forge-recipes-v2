@@ -8,8 +8,6 @@ source:
   # yet), at a fixed commit: bump the build number with it.
   git: https://github.com/DerThorsten/pyjs.git
   rev: 4ec48c79c7a6ccff26ab6b5590dc10c5f62e7a2a
-  patches:
-  - patches/0001-system-expat-and-mpdec.patch
 build:
   number: ${{ build_number }}
 

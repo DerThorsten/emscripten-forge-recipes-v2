@@ -871,6 +871,7 @@ not listed.
 - **pyjs** 7.1.0 build 1: `threads2` at 4ec48c7, with three fixes the new
   thread tests found (JSPI off reaches thread workers, WebGPU wait as first
   JavaScript use in a thread, asyncio's default executor stays in the pool).
+  The patch for libexpat / libmpdec in `lib/` is gone: pyjs looks there itself.
 
 ## Fixed before porting
 
