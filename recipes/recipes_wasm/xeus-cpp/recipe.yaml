@@ -9,13 +9,13 @@ package:
 source:
   url: https://github.com/compiler-research/xeus-cpp/archive/refs/tags/${{ version }}.tar.gz
   sha256: 520a49a594357fccb4a32183bcb62e405106990a22d48ff2739415c64cf3f397
+  patches:
+  # With threads (nothing changes without): what a thread writes to std::cout
+  # is shown, by the kernel's thread, instead of being lost.
+  - patches/thread-output.patch
 
 build:
-  number: 0
-  # Not with threads yet: clang's interpreter links every cell into a module
-  # without shared memory, which a threaded kernel cannot load ("mismatch in
-  # shared state of memory"). Needs a patch in the clang recipe first.
-  skip: cxx_compiler == "emscripten-mt"
+  number: 2
   script: build.sh
 
 requirements:
@@ -31,10 +31,11 @@ requirements:
   - xeus-lite-static
   - cpp-argparse
   - pugixml-static
-  - cppinterop >=2,<3
+  # (build 2: its clang interpreter links cells for a kernel with threads)
+  - cppinterop >=2,<3[build_number='>=2']
   - clangdev-static ==${{ llvm_version }}
   run:
-  - cppinterop >=2,<3
+  - cppinterop >=2,<3[build_number='>=2']
   - ${{ pin_compatible('nlohmann_json', upper_bound='x.x.x') }}
 
 tests:
@@ -53,13 +54,16 @@ tests:
   requirements:
     build:
     - generic-testing
-# The kernel starts and runs C++ cells, in node and in a browser.
+# The kernel starts and runs C++ cells, in node and in a browser. With
+# threads (browser only): cells also start threads.
 - script:
   - export XEUS_TESTER_TIMEOUT=120
   - xeus-tester --shim split-cells
   files:
     recipe:
     - xeus_test_xcpp.cpp
+    - if: cxx_compiler == "emscripten-mt"
+      then: xeus_test_threads.cpp
   requirements:
     build:
     - xeus-tester

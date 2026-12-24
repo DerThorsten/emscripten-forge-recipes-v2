@@ -11,7 +11,8 @@ source:
   sha256: 59c1118a02edd1b1a69b5ea2f223b849bc5f1cb51abec40930d33f432f7f1260
 
 build:
-  number: 0
+  # 2: rebuilt with clang-interpreter-static 7 (cells of a kernel with threads)
+  number: 2
   script: build.sh
 
 requirements:
@@ -24,7 +25,7 @@ requirements:
   host:
   - llvm-static ==${{ llvm_version }}[build_number='>=5']
   - clangdev-static ==${{ llvm_version }}[build_number='>=6']
-  - clang-interpreter-static ==${{ llvm_version }}[build_number='>=6']
+  - clang-interpreter-static ==${{ llvm_version }}[build_number='>=7']
   - lld-static ==${{ llvm_version }}
   run_exports:
   - ${{ pin_subpackage('cppinterop', upper_bound='x.x') }}

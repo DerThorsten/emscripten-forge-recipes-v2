@@ -36,6 +36,19 @@ std::string xeus_test_caught()
 if (xeus_test_caught() != "thrown in a cell") std::cerr << "exception: " << xeus_test_caught() << std::endl;
 
 // XEUS-TESTER NEW CELL
+// compiler-rt functions a cell takes from the kernel: 128-bit long double and
+// integers (sleep_for converts its time through long double)
+#include <chrono>
+#include <thread>
+long long xeus_test_seven = 7;
+long double xeus_test_long_double = xeus_test_seven;
+xeus_test_long_double = xeus_test_long_double * 3 / 2;
+__int128 xeus_test_wide = xeus_test_seven;
+xeus_test_wide = xeus_test_wide * xeus_test_wide / 5;
+if ((double)xeus_test_long_double != 10.5 || (long long)xeus_test_wide != 9) std::cerr << "long double " << (double)xeus_test_long_double << ", __int128 " << (long long)xeus_test_wide << std::endl;
+std::this_thread::sleep_for(std::chrono::milliseconds(10));
+
+// XEUS-TESTER NEW CELL
 // the pointer size of the platform the kernel was built for
 #ifdef __wasm64__
 if (sizeof(void*) != 8) std::cerr << "wasm64 with pointer size " << sizeof(void*) << std::endl;

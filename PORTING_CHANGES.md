@@ -934,6 +934,63 @@ not listed.
   8f144a6). From 6x: `patch` in build (the WebGPU port is patched at
   configure time; configure downloads it), the port's files under
   `share/pyjs/emdawnwebgpu` belong to libpyjs-static.
+- **clang** (build 7), new patch `wasm-interpreter-threads` (only compiled
+  in with threads, `__EMSCRIPTEN_SHARED_MEMORY__`; nothing changes without):
+  clang's interpreter (`clang/lib/Interpreter/Wasm.cpp`) compiles the module
+  of a cell with `+atomics,+bulk-memory` and links it with `--shared-memory`
+  and emscripten's start-up code for thread-local storage
+  (`/lib/wasm32-emscripten/pic/crtbegin-mt.o` or `wasm64-...` in the file
+  system of the program, as in emscripten's sysroot; whoever links the
+  interpreter in puts the file there). A threaded program refused the module
+  before ("mismatch in shared state of memory"). And the constructors of the
+  module (global initializers, top-level statements) are no longer run by
+  `dlopen`: they are moved into one function, which the interpreter calls
+  after `dlopen` has returned. `dlopen` runs constructors before the other
+  threads know the module, so a thread started by a top-level statement
+  (`std::thread t(f);`) ran in a worker whose function table did not have
+  `f` ("invalid address in funcref table"). A C++ exception that leaves a
+  top-level statement now arrives at the caller of the interpreter (xeus-cpp
+  reports it), where `dlopen` swallowed it before ("Failed to load
+  incremental module").
+- **cppinterop** (build 2): rebuilt with `clang-interpreter-static` 7 (it
+  contains the interpreter); nothing else changed. (There is no build 1 on
+  the channel: that number was used up by local builds.)
+- **xeus-cpp** (build 2), both flavors: the kernel exports the functions of
+  compiler-rt (`-Wl,--export-if-defined=` for every `__` function of
+  `libclang_rt.builtins.a`). A cell is linked without compiler-rt and
+  emscripten builds it with hidden visibility, so a cell that used a 128-bit
+  `long double` or `__int128` stopped the kernel ("cannot resolve symbol
+  __trunctfdf2", `__floatditf`): `std::this_thread::sleep_for` did.
+  `xeus_test_xcpp.cpp` has a cell for it.
+- **xeus-cpp** (build 2): built with threads too (`skip` removed). With
+  threads: clang gets `-pthread -D__EMSCRIPTEN_SHARED_MEMORY__=1` for every
+  cell (kernel.json), `crtbegin-mt.o` is in the kernel's file system
+  (`embuilder build crtbegin-mt --pic`, `--preload-file`), and there are 4
+  workers, or `pthreadPoolSize` of them, as in xeus-python
+  (`-sPTHREAD_POOL_SIZE_STRICT=2`: one thread more at the same time is a
+  `std::system_error`, not a deadlock). New test `xeus_test_threads.cpp`,
+  only run with threads: threads of a later cell run a function of an
+  earlier one, `std::async` on a value of an earlier cell, a mutex,
+  `thread_local`, a thread started by a top-level statement of the cell that
+  defines its function, five threads at once, a thread that writes to
+  `std::cout`, `std::thread::hardware_concurrency()` is 2 (half the workers,
+  **emscripten-core** build 16), a thread that sleeps. Three more things
+  only the kernel with threads gets:
+  the workers of threads are started from the kernel's own source (a kernel
+  is loaded from a blob and has no URL; the same replacement in `xcpp.js` as
+  in xeus-python); `keep_runtime.js` (`--post-js`) keeps emscripten's runtime
+  alive: xeus links kernels with `EXIT_RUNTIME=1`, and the first message of
+  a thread that reached the kernel's event loop (a detached thread that
+  ended, every `std::async`) ended the program, so the next cell crashed
+  ("function signature mismatch", "null function") or hung; new patch
+  `thread-output` (`xbuffer.hpp`): only the kernel's thread publishes
+  output, what another thread writes stays in the buffer until then (it was
+  lost before). Limits: the output of a thread appears when the kernel's
+  thread flushes, at the latest at the end of the running cell, for a thread
+  that outlives its cell with the next cell; a cell is compiled while all
+  running threads load its module, so a thread that never waits (a busy loop
+  without a lock, sleep or output) holds up the next cell until it ends;
+  values and functions of cells are shared by all threads like any global.
 
 - **pyjs** 7.1.0 build 1: `threads2` at 4ec48c7, with three fixes the new
   thread tests found (JSPI off reaches thread workers, WebGPU wait as first
@@ -1497,20 +1554,20 @@ per recipe: what was wrong, what the fix is.
 - Cockle commands not ported yet: findutils (built and passed on wasm64,
   wasm32 was cut off), grep, sed, tree, less, nano, vim, jq, git2cpp.
 
-- xeus-cpp with threads needs a patch in the **clang** recipe
-  (`clang/lib/Interpreter/Wasm.cpp`): each cell is linked into a module
-  without shared memory, and the threaded kernel cannot load it
-  (`LinkError: ... mismatch in shared state of memory, declared = 0,
-  imported = 1`). A patch is drafted (wasm-ld gets `--shared-memory`, plus
-  `crtbegin-mt.o` and a worker pool in the kernel; the threaded kernel then
-  passes `xeus_test_xcpp.cpp` in the browser) but is not in the repo. Still
-  failing there: a thread started by a top-level statement of a cell
-  (`std::thread t(f);`), because clang runs it while the module is being
-  loaded and the worker does not have the module yet. The kernel's headers
-  (`xcpp.data`) are copied from the emscripten sysroot (`emscripten-core`) and
-  clang's resource folder (`clangdev-static`) at build time: rebuild xeus-cpp
-  when either changes. The test of **xtl** in the kernel can be switched on
-  once xeus-cpp is on the channel.
+- xeus-cpp (see **clang** build 7, **cppinterop** build 2 and **xeus-cpp**
+  build 2 above): the kernel's headers (`xcpp.data`) are copied from the
+  emscripten sysroot (`emscripten-core`) and clang's resource folder
+  (`clangdev-static`) at build time: rebuild xeus-cpp when either changes.
+  The test of **xtl** in the kernel can be switched on once xeus-cpp is on
+  the channel.
+- xeus-cpp, both flavors: a lambda written directly as the argument of a
+  function template, in a top-level statement of a cell
+  (`timed("x", [] { return 1.5; });`), can stop the kernel ("memory access out
+  of bounds"). The compiler in the kernel crashes while it mangles a name
+  (`clang::MangleContext::mangleName`); whether it does depends on the body
+  of the template. With the lambda in a variable first
+  (`auto f = [] { ... }; timed("x", f);`) it works. Not fixed: it needs a
+  clang with debug information to find.
 - A recipe that sets plain `RUSTFLAGS` loses the thread flags of rust-nightly
   (cargo then ignores the per-target ones); set
   `CARGO_TARGET_<TARGET>_RUSTFLAGS` instead, as ripgrep does.
