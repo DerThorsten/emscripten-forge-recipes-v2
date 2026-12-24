@@ -1,0 +1,25 @@
+diff --git a/numba/core/ir_utils.py b/numba/core/ir_utils.py
+index a6b845a..71bed3f 100644
+--- a/numba/core/ir_utils.py
++++ b/numba/core/ir_utils.py
+@@ -107,7 +107,10 @@ def mk_range_block(typemap, start, stop, step, calltypes, scope, loc):
+     range_call_assign = ir.Assign(range_call, range_call_var, loc)
+     # iter_var = getiter(range_call_var)
+     iter_call = ir.Expr.getiter(range_call_var, loc)
+-    calltype_sig = signature(types.range_iter64_type, types.range_state64_type)
++    # (intp, as the variables: with range_iter64_type a 32 bit platform
++    # could not cast "range_iter_int64 to range_iter_int32")
++    calltype_sig = signature(types.iterators.RangeIteratorType(types.intp),
++                             types.iterators.RangeType(types.intp))
+     calltypes[iter_call] = calltype_sig
+     iter_var = ir.Var(scope, mk_unique_var("$iter_var"), loc)
+     typemap[iter_var.name] = types.iterators.RangeIteratorType(types.intp)
+@@ -180,7 +183,7 @@ def mk_loop_header(typemap, phi_var, calltypes, scope, loc):
+     typemap[iternext_var.name] = types.containers.Pair(
+         types.intp, types.boolean)
+     iternext_call = ir.Expr.iternext(phi_var, loc)
+-    range_iter_type = types.range_iter64_type
++    range_iter_type = types.iterators.RangeIteratorType(types.intp)
+     calltypes[iternext_call] = signature(
+         types.containers.Pair(
+             types.intp,
