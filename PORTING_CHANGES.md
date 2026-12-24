@@ -861,6 +861,10 @@ not listed.
 - **jax**: `--host_linkopt=-Wl,-rpath,$BUILD_PREFIX/lib`: on macOS the host
   tools of the build did not find `libzstd`. Built on a Mac (the linux
   runners need more than six hours).
+- **pyjs** 7.1.0: built from `threads2` with 7.1.0 merged in (commit
+  8f144a6). From 6x: `patch` in build (the WebGPU port is patched at
+  configure time; configure downloads it), the port's files under
+  `share/pyjs/emdawnwebgpu` belong to libpyjs-static.
 
 ## Fixed before porting
 
