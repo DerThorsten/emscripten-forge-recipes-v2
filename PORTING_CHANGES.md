@@ -910,6 +910,29 @@ not listed.
   packages. charls, the 8/12/16 bit libjpeg and socket++ stay bundled (no
   package of ours; their symbols clash with nothing in opencv's host env).
 
+- **highspy** (build 1): its HiGHS is built with
+  `-DHIGHS_NO_DEFAULT_THREADS=ON`, as the `highs` recipe is. In the threads
+  flavor the first solve started a thread per two cores and kept them for
+  good (`initialize_scheduler` with `available_core_count()`,
+  `HighsTaskExecutor` never joins), so no Python thread could start in a
+  kernel afterwards. One thread now unless the `threads` option asks for
+  more. New test with 4 free threads (LP, MIP, then 4 Python threads).
+- **cdshealpix**, **mocpy** (build 2 each; 1 was a local build): the
+  bindings and the Rust crates `cdshealpix` and `moc` use rayon, except where
+  `target_arch = "wasm32"`: there the same loops run on the calling thread.
+  wasm32 was therefore fine in both flavors, wasm64 was not. cdshealpix
+  built a new pool in every call (`num_threads=0`: one thread per core) and
+  unwrapped the result: `pyo3_runtime.PanicException ... ThreadPoolBuildError
+  ... Resource temporarily unavailable` when the pthread pool of the runtime
+  had fewer threads (seen with 4 free threads and 10 cores, wasm64 threads;
+  without threads no thread can start at all). mocpy asks for 8 threads by
+  default (`num_threads` knows no emscripten), and `moc` also uses rayon's
+  global pool. `build.sh` now replaces `target_arch = "wasm32"` by
+  `target_family = "wasm"` in the binding and the vendored crates, so wasm64
+  runs the code wasm32 always ran; `num_threads` / `n_threads` are accepted
+  and ignored, as on wasm32. New tests with 4 free threads (the old ones only
+  imported the package).
+
 - **jax**: `--host_linkopt=-Wl,-rpath,$BUILD_PREFIX/lib`: on macOS the host
   tools of the build did not find `libzstd`. Built on a Mac (the linux
   runners need more than six hours).

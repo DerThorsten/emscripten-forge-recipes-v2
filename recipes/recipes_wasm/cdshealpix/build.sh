@@ -25,6 +25,13 @@ pub fn show_with_default_app(path: &str) -> Result<(), io::Error> {
 }
 EOF
 
+# The binding and the crate run on one thread, without rayon, where
+# target_arch is "wasm32". wasm64 is not: there every call wanted a new pool
+# with one thread per core and panicked when the pthread pool of the runtime
+# had fewer (or, without threads, none). The same code for both.
+find src cdshealpix-crate/src -name '*.rs' -exec \
+  perl -pi -e 's/target_arch = "wasm32"/target_family = "wasm"/g' {} +
+
 # use the patched cdshealpix crate instead of crates.io
 cat >> Cargo.toml <<EOF
 
