@@ -952,6 +952,18 @@ not listed.
   thread runs and is joined, a second waits, `import markupsafe`, the second
   calls it). Only the JavaScript of a main module changes: packages need no
   rebuild, main modules built with threads must be linked again.
+- **emscripten-core** build 16, patch `0019` (libc, `dynlink.c`): a thread
+  that starts while the main thread loads a library could end up with a
+  library it cannot use ("undefined symbol" / "cannot resolve symbol", then
+  a hang). A starting thread loads all libraries of the program; while it
+  waited for the main thread to read the file of a library that another one
+  needs, it also ran the main thread's request to load the new library, which
+  went through the same list a second time and took the half loaded library
+  for loaded. The second call now returns at once. Found with numba (it
+  starts its threads without waiting for them while scipy.linalg is being
+  imported) and reproduced with two small libraries in pyjs's tests; not
+  checked with numba itself, whose recipe keeps its workaround
+  (`launch_threads` waits for every thread) until that is done.
 - **emscripten-core** build 16, patch `0018`: with a fixed pool of workers
   (`-sPTHREAD_POOL_SIZE=...` and `-sPTHREAD_POOL_SIZE_STRICT=2`, as pyjs,
   xeus-python, r-base and xeus-r are linked) the number of cores
