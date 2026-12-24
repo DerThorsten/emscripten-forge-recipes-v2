@@ -1295,6 +1295,10 @@
     "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
     "source": "recipes/recipes_wasm/openblas"
   },
+  "recipes/recipes_wasm/opencv": {
+    "commit": "3edcb1b0a4fab8144e36862b6c945214a085514c",
+    "source": "recipes/recipes_wasm/opencv"
+  },
   "recipes/recipes_wasm/openexr": {
     "commit": "a1f3a926105cba70ad542152c742aac58ae66d34",
     "source": "recipes/recipes_wasm/openexr"
