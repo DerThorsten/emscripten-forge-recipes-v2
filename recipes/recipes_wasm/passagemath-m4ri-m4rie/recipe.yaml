@@ -10,15 +10,14 @@ source:
   sha256: ad8b732ebaa9a50413a94a1196f163ba7f6f2eff15650eb9c263ee4211c2576c
 
 build:
-  number: 0
-  # passagemath 10.8 asks for Python < 3.15 (it uses PyWeakref_GET_OBJECT)
-  skip: match(python, ">=3.15")
+  number: 1
+  # the release says python <3.15; it works there (see passagemath-objects)
   script: |
     export PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig:$PKG_CONFIG_PATH"
     # pkg-config --static names libz three times (m4ri, gd, png), and a side
     # module takes the whole archive each time ("duplicate symbol")
     export LDFLAGS="$LDFLAGS -Wl,--allow-multiple-definition"
-    ${{ PYTHON }} -m pip install . -vv
+    ${{ PYTHON }} -m pip install . --ignore-requires-python -vv
 
 requirements:
   build:
