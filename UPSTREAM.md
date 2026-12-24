@@ -27,7 +27,10 @@ reported.
   0017, 0019).
 - [ ] **xeus-python**: release the GIL when back in the event loop (wasm).
 - [ ] **pytorch**: default number of threads on emscripten; inductor modules
-  for a Python with threads.
+  for a Python with threads. `c10::ThreadPool` ends the program when a
+  thread cannot be started in its constructor (the started ones are not
+  joined); inductor writes OpenMP loops although `cpp_builder` passes no
+  `-fopenmp` on emscripten.
 - [ ] **numba**: parallel threading layer on emscripten with threads.
   `workqueue.c` ignores a failed `pthread_create` (the first parallel call
   then waits forever). `ir_utils.mk_range_block` / `mk_loop_header` use the
