@@ -919,6 +919,14 @@ not listed.
   imported) and reproduced with two small libraries in pyjs's tests; not
   checked with numba itself, whose recipe keeps its workaround
   (`launch_threads` waits for every thread) until that is done.
+- **emscripten-core** build 16, patch `0020`: `dlsym` of a function that has
+  no slot in the function table yet adds one and records which symbol it
+  was, so that the other threads add the same slot. The index is an `int` in
+  C, but JavaScript wrote it as a pointer; with wasm64 that write is 8 bytes
+  wide and is dropped when the address is not a multiple of 8. Nothing was
+  recorded then, the tables of the other threads were one slot short and a
+  call through such a pointer trapped there ("table index is out of bounds").
+  Found with jax (wasm64, threads). Written as `i32` now. wasm64 only.
 - **emscripten-core** build 16, patch `0018`: with a fixed pool of workers
   (`-sPTHREAD_POOL_SIZE=...` and `-sPTHREAD_POOL_SIZE_STRICT=2`, as pyjs,
   xeus-python, r-base and xeus-r are linked) the number of cores
