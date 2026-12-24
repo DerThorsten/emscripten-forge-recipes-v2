@@ -868,6 +868,10 @@ not listed.
   configure time; configure downloads it), the port's files under
   `share/pyjs/emdawnwebgpu` belong to libpyjs-static.
 
+- **pyjs** 7.1.0 build 1: `threads2` at 4ec48c7, with three fixes the new
+  thread tests found (JSPI off reaches thread workers, WebGPU wait as first
+  JavaScript use in a thread, asyncio's default executor stays in the pool).
+
 ## Fixed before porting
 
 Old recipes that do not pass unchanged get our fixed version in `prefixed/`
