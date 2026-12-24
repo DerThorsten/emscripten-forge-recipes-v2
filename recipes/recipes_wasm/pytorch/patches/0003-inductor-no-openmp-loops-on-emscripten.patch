@@ -1,0 +1,15 @@
+diff --git a/torch/_inductor/utils.py b/torch/_inductor/utils.py
+index ba259f5..d27384c 100644
+--- a/torch/_inductor/utils.py
++++ b/torch/_inductor/utils.py
+@@ -3288,6 +3288,10 @@ def maybe_profile(should_profile: bool, *args: Any, **kwargs: Any) -> Iterator[A
+ 
+ 
+ def parallel_num_threads() -> int:
++    if sys.platform == "emscripten":
++        # More than one thread makes OpenMP loops, and there is no OpenMP
++        # (cpp_builder passes no -fopenmp, the code would not compile).
++        return 1
+     threads = config.cpp.threads
+     if threads < 1:
+         threads = torch.get_num_threads()

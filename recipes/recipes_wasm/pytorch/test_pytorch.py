@@ -37,12 +37,9 @@ def test_threads():
 
 
 def test_cpu_configuration_and_numpy():
-    if THREADS:
-        assert 1 <= torch.get_num_threads() <= 4
-        assert 1 <= torch.get_num_interop_threads() <= 4
-    else:
-        assert torch.get_num_threads() == 1
-        assert torch.get_num_interop_threads() == 1
+    # with threads: 2 by default, however many cores (see test_threads.py)
+    assert torch.get_num_threads() == (2 if THREADS else 1)
+    assert torch.get_num_interop_threads() == 1
     assert not torch.cuda.is_available()
     values = np.arange(12, dtype=np.float32).reshape(3, 4)
     tensor = torch.from_numpy(values)
@@ -104,6 +101,19 @@ def test_convolution_and_func():
         torch.func.jacrev(lambda value: value.square())(sample),
         torch.diag(2 * sample),
     )
+
+
+def test_jit_fork():
+    # TorchScript's fork: runs in the one thread of the inter-op pool, without
+    # threads in the calling thread
+    @torch.jit.script
+    def forked(x: torch.Tensor) -> torch.Tensor:
+        futures = [torch.jit.fork(torch.sin, x) for _ in range(6)]
+        return torch.stack([torch.jit.wait(f) for f in futures]).sum()
+
+    x = torch.arange(1000.0)
+    torch.testing.assert_close(forked(x), 6 * torch.sin(x).sum())
+    assert torch.get_num_interop_threads() == 1
 
 
 @pytest.mark.skipif(

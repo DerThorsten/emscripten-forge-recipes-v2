@@ -7,13 +7,18 @@ source:
 - git: https://github.com/anutosh491/pytorch.git
   rev: ${{ commit }}
   patches:
-  # at most 4 threads by default (the pool of web workers is small)
-  - patches/0001-emscripten-default-number-of-threads.patch
+  # The runtime has a small, fixed pool of threads (4 in xeus-python): 2
+  # intra-op threads and 1 inter-op thread by default, a pool takes the
+  # threads it gets when fewer are left (it ended the program), without
+  # threads a task runs in the calling thread.
+  - patches/0001-emscripten-threads-fit-the-pool-of-the-runtime.patch
   # torch.compile in a Python with threads: build its modules for shared memory
   - patches/0002-inductor-modules-for-a-python-with-threads.patch
+  # torch.compile: no OpenMP loops (there is no OpenMP; did not compile)
+  - patches/0003-inductor-no-openmp-loops-on-emscripten.patch
 
 build:
-  number: 3
+  number: 4
 
 outputs:
 - staging:
@@ -168,6 +173,27 @@ outputs:
     files:
       recipe:
       - test_serial_autograd.py
+    requirements:
+      build:
+      - pytester
+      run:
+      - pytester-run
+  # With threads, as in a kernel in the browser: 4 free threads (the runtime
+  # of pytester has 16, the tests keep the others busy). Each file needs a
+  # runtime of its own: the pools of torch are made once.
+  - script: pytester --mode worker
+    files:
+      recipe:
+      - test_threads.py
+    requirements:
+      build:
+      - pytester
+      run:
+      - pytester-run
+  - script: pytester --mode worker
+    files:
+      recipe:
+      - test_threads_more_than_free.py
     requirements:
       build:
       - pytester

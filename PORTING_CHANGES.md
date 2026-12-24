@@ -1175,6 +1175,25 @@ not listed.
   - New tests `test_threads.py` and `test_threads_more_than_free.py`, with
     scipy in the test environment and all but 4 threads kept busy.
 
+- **pytorch**, **libtorch** (build 4), threads flavor: torch fits into the
+  thread pool of the runtime (4 threads in a kernel in the browser, fixed).
+  Before, both of its pools wanted 4 threads: TorchScript's `fork` after a
+  parallel operation ended the kernel (`Aborted()`), as did
+  `torch.set_num_threads(8)`; the other way round the first operation raised
+  "thread constructor failed". The cause: `c10::ThreadPool` starts its
+  threads in its constructor; when one cannot be started the exception leaves
+  the threads that did start unjoined, which ends the program. Patch 0001
+  (replaces the old one): 2 intra-op threads by default (one thread of the
+  runtime plus the calling one) and 1 inter-op thread; a pool takes the
+  threads it gets and warns ("A thread pool of torch has 3 of 7 threads");
+  a pool without a thread runs its task in the calling thread (so
+  TorchScript's `fork` also works without threads). Patch 0003:
+  `torch.compile` writes no OpenMP loops on emscripten (for a big tensor it
+  did when torch had more than one thread: "use of undeclared identifier
+  'omp_get_thread_num'"). New tests `test_threads.py` and
+  `test_threads_more_than_free.py`: they keep all but 4 threads of the test
+  runtime (16) busy first, which is why the old test did not see any of this.
+
 ## Fixed before porting
 
 Old recipes that do not pass unchanged get our fixed version in `prefixed/`
