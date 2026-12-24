@@ -1,0 +1,115 @@
+diff --git a/clang/lib/Interpreter/Wasm.cpp b/clang/lib/Interpreter/Wasm.cpp
+index 69db294..77edc95 100644
+--- a/clang/lib/Interpreter/Wasm.cpp
++++ b/clang/lib/Interpreter/Wasm.cpp
+@@ -15,6 +15,8 @@
+ #include "llvm/Support/CommandLine.h"
+ #include "llvm/Support/FileSystem.h"
+ #include "llvm/Support/Path.h"
++#include <llvm/IR/Constants.h>
++#include <llvm/IR/IRBuilder.h>
+ #include <llvm/IR/LegacyPassManager.h>
+ #include <llvm/IR/Module.h>
+ #include <llvm/MC/TargetRegistry.h>
+@@ -79,6 +81,44 @@ WasmIncrementalExecutor::WasmIncrementalExecutor(
+ 
+ WasmIncrementalExecutor::~WasmIncrementalExecutor() = default;
+ 
++#ifdef __EMSCRIPTEN_SHARED_MEMORY__
++// Replaces the constructors of M (global initializers and top-level
++// statements) by one exported function that runs them and returns its name
++// ("" if M has none).
++//
++// dlopen runs the constructors of a module while it loads it, before the
++// other threads know the module. A thread that a top-level statement starts
++// (`std::thread t(f);`) would run in a worker whose function table does not
++// have `f` yet. addModule calls the function after dlopen has returned.
++static std::string moveCtorsToFunction(llvm::Module &M) {
++  llvm::GlobalVariable *GV = M.getGlobalVariable("llvm.global_ctors");
++  if (!GV)
++    return "";
++  std::vector<std::pair<uint64_t, llvm::Constant *>> Ctors;
++  if (auto *Init = llvm::dyn_cast<llvm::ConstantArray>(GV->getInitializer()))
++    for (llvm::Use &Op : Init->operands()) {
++      auto *Entry = llvm::cast<llvm::ConstantStruct>(Op);
++      Ctors.emplace_back(
++          llvm::cast<llvm::ConstantInt>(Entry->getOperand(0))->getZExtValue(),
++          Entry->getOperand(1));
++    }
++  GV->eraseFromParent();
++  if (Ctors.empty())
++    return "";
++  llvm::stable_sort(Ctors, llvm::less_first());
++
++  std::string Name = "__clang_repl_ctors_" + M.getName().str();
++  auto *Ty = llvm::FunctionType::get(llvm::Type::getVoidTy(M.getContext()),
++                                     /*isVarArg=*/false);
++  auto *F = llvm::Function::Create(Ty, llvm::Function::ExternalLinkage, Name, M);
++  llvm::IRBuilder<> Builder(llvm::BasicBlock::Create(M.getContext(), "", F));
++  for (auto &Ctor : Ctors)
++    Builder.CreateCall(Ty, Ctor.second);
++  Builder.CreateRetVoid();
++  return Name;
++}
++#endif
++
+ llvm::Error WasmIncrementalExecutor::addModule(PartialTranslationUnit &PTU) {
+   std::string ErrorString;
+ 
+@@ -89,9 +129,18 @@ llvm::Error WasmIncrementalExecutor::addModule(PartialTranslationUnit &PTU) {
+                                                llvm::inconvertibleErrorCode());
+   }
+ 
++#ifdef __EMSCRIPTEN_SHARED_MEMORY__
++  // A process with threads has a shared memory: the module must use it.
++  const char *Features = "+atomics,+bulk-memory";
++  std::string CtorsName = moveCtorsToFunction(*PTU.TheModule);
++#else
++  const char *Features = "";
++#endif
++
+   llvm::TargetOptions TO = llvm::TargetOptions();
+   llvm::TargetMachine *TargetMachine = Target->createTargetMachine(
+-      PTU.TheModule->getTargetTriple(), "", "", TO, llvm::Reloc::Model::PIC_);
++      PTU.TheModule->getTargetTriple(), "", Features, TO,
++      llvm::Reloc::Model::PIC_);
+   PTU.TheModule->setDataLayout(TargetMachine->createDataLayout());
+ 
+   llvm::SmallString<256> ObjectFileName(TempDir);
+@@ -133,6 +182,16 @@ llvm::Error WasmIncrementalExecutor::addModule(PartialTranslationUnit &PTU) {
+                                           ObjectFileName.c_str(),
+                                           "-o",
+                                           BinaryFileName.c_str()};
++#ifdef __EMSCRIPTEN_SHARED_MEMORY__
++  // With threads: shared memory, and Emscripten's start-up code for
++  // thread-local storage, which every thread runs when it loads the module.
++  // It is looked up where Emscripten's sysroot has it, with / as the sysroot.
++  std::string CrtBegin =
++      "/lib/" + Emulation.substr(2) + "-emscripten/pic/crtbegin-mt.o";
++  LinkerArgs.insert(LinkerArgs.end() - 3,
++                    {"--shared-memory", "--export=_emscripten_tls_init",
++                     "--export=_emscripten_tls_free", CrtBegin.c_str()});
++#endif
+ 
+   const lld::DriverDef WasmDriver = {lld::Flavor::Wasm, &lld::wasm::link};
+   std::vector<lld::DriverDef> WasmDriverArgs;
+@@ -164,6 +223,19 @@ llvm::Error WasmIncrementalExecutor::addModule(PartialTranslationUnit &PTU) {
+         "Failed to load incremental module", llvm::inconvertibleErrorCode());
+   }
+ 
++#ifdef __EMSCRIPTEN_SHARED_MEMORY__
++  // dlopen has returned: every running thread has the module, and a new one
++  // loads it before it starts.
++  if (!CtorsName.empty()) {
++    void *Ctors = dlsym(LoadedLibModule, CtorsName.c_str());
++    if (!Ctors)
++      return llvm::make_error<llvm::StringError>(
++          "Failed to find the constructors of the incremental module",
++          llvm::inconvertibleErrorCode());
++    reinterpret_cast<void (*)()>(Ctors)();
++  }
++#endif
++
+   return llvm::Error::success();
+ }
+ 
