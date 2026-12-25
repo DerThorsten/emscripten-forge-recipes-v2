@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>onnxruntime test</title>
+  </head>
+  <body>
+    <!-- runs main() of test_ort_web, which sets ortTestResult to its result;
+         browser_test.py waits for it (a text when main did not get that far) -->
+    <script src="test_ort_web.js"></script>
+    <script>
+      createOrtTest({
+        onAbort: (what) => { window.ortTestResult = "abort: " + what; },
+      }).catch((err) => { window.ortTestResult = "error: " + err; });
+    </script>
+  </body>
+</html>

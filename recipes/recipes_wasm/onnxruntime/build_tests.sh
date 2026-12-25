@@ -25,7 +25,6 @@ download_if_missing() {
 }
 
 download_if_missing "model.onnx"
-download_if_missing "model_fp16.onnx"
 
 emcmake cmake ../tests \
     -DCMAKE_BUILD_TYPE=Release \
@@ -34,8 +33,13 @@ emcmake cmake ../tests \
 
 emmake make
 
-echo "Running test for onnxruntime-wasm..."
+echo "Running test for onnxruntime-wasm in node (CPU provider)..."
 node test_ort.js
+
+echo "Running test for onnxruntime-wasm in Chromium (CPU and WebGPU provider)..."
+cp ../tests/browser_test.html .
+python -m playwright install chromium
+python ../tests/browser_test.py "$PWD"
 
 cd ..
 

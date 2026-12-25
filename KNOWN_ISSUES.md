@@ -122,11 +122,16 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
 ## Packages
 
 - **onnxruntime: not on the channel** (4 of 4 variants; fix in the pull
-  request of branch `fix-onnxruntime`). The WebGPU provider is built but not
-  tested (the test runs a model on the CPU provider in node, which has no
-  WebGPU). The threads flavor is compiled with `-pthread` but onnxruntime's
-  own thread pool is off in both flavors
-  (`onnxruntime_ENABLE_WEBASSEMBLY_THREADS=OFF`).
+  request of branch `fix-onnxruntime`). What a user must know:
+  - The threads flavor is onnxruntime's threads build: the env must be
+    created with `CreateEnvWithGlobalThreadPools`; with a plain `CreateEnv`,
+    `CreateSession` fails ("the env must be created with ...").
+  - A program that uses the WebGPU provider must be linked with `-sJSPI=1`
+    or `-sASYNCIFY=1`. Only JSPI is tested (headless Chromium, software GPU;
+    the test model runs 582 of its nodes on WebGPU, 318 stay on the CPU
+    provider). Not tested: ASYNCIFY, a real GPU, WebGPU in a worker.
+  - The runtime does not exit when `main` returns after a WebGPU session
+    (the device keeps it alive).
 - **passagemath on Python 3.15:** on the channel (28 recipes).
   passagemath-qepcad and passagemath-symbolics exist for 3.14 only (not
   looked at). The version is 10.8.16; 10.8.17 is not taken yet.

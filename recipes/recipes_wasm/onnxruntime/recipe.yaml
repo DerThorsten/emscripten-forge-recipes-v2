@@ -32,6 +32,8 @@ tests:
     - onnxruntime/**
   files:
   - share/emdawnwebgpu/emdawnwebgpu.port.py
+# Runs a model: in node on the CPU provider, in headless Chromium (software
+# GPU) on the CPU and the WebGPU provider, whose results must agree.
 - script:
   - bash build_tests.sh
   requirements:
@@ -41,15 +43,23 @@ tests:
     - make
     - curl
     - nodejs
+    - python
+    # the node driver and its python API with the same version, as in pytester
+    - playwright 1.62.*
+    - playwright-python 1.62.*
   files:
     recipe:
     - build_tests.sh
     - tests/
-# Built with onnxruntime_ENABLE_WEBASSEMBLY_THREADS=OFF and nothing compiled with
-# -pthread: the vendored abseil only uses the mutex/condvar/TLS-key API
-# (single-threaded stubs in emscripten's libc), and ORT's Env::CreateThread
-# (pthread_create) is only reached when a session asks for more than one
-# intra/inter-op thread.
+# The no-threads flavor is built with onnxruntime_ENABLE_WEBASSEMBLY_THREADS=OFF
+# and nothing compiled with -pthread: the vendored abseil only uses the
+# mutex/condvar/TLS-key API (single-threaded stubs in emscripten's libc), and
+# ORT's Env::CreateThread (pthread_create) is only reached when a session asks
+# for more than one intra/inter-op thread.
+# The threads flavor is onnxruntime's threads build (=ON, see build.sh). Its
+# sessions use the thread pools of the env, so the env must be created with
+# CreateEnvWithGlobalThreadPools (tests/test_ort.cpp); CreateSession fails
+# with a plain CreateEnv.
 - script: generic-testing --allow-pthread
   requirements:
     build:
@@ -63,8 +73,11 @@ about:
   description: |
     ONNX Runtime is a cross-platform inference and training machine-learning
     accelerator. This package provides the WebAssembly static library
-    (libonnxruntime_webassembly.a) built with SIMD support (no threads),
-    suitable for linking into Emscripten-compiled C/C++ applications.
+    (libonnxruntime_webassembly.a) built with SIMD support and the CPU and
+    WebGPU execution providers, suitable for linking into Emscripten-compiled
+    C/C++ applications. The threads flavor has onnxruntime's thread pools:
+    create the env with CreateEnvWithGlobalThreadPools there. A program that
+    uses the WebGPU provider must be linked with -sJSPI=1 or -sASYNCIFY=1.
   documentation: https://onnxruntime.ai/docs/build/web.html
   repository: https://github.com/microsoft/onnxruntime
 

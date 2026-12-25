@@ -45,3 +45,7 @@ reported.
 - [ ] **LLVM MLIR**: the wasm execution engine with threads (patch 0018).
 - [ ] **onnxruntime-web**: WebGPU Softmax gives slightly wrong numbers for a
   tensor above 128 MiB (`maxStorageBufferBindingSize`). No fix; report it.
+- [ ] **onnxruntime**: `mlas/lib/qlutgemm.cpp` uses `std::vector` without
+  `<vector>`. **Dawn** (emdawnwebgpu): `webgpu.cpp` uses `std::string`
+  without `<string>`; the struct layouts are generated for both pointer sizes
+  whatever the target is. Our patch: `onnxruntime/patches/dawn-emscripten-forge.patch`.
