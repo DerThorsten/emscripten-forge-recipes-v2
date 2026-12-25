@@ -2603,6 +2603,10 @@
     "commit": "4d6047ed2b62140ed379e24146a2eedf9605909e",
     "source": "recipes/recipes_wasm/sirocco"
   },
+  "recipes/recipes_wasm/skia-pathops": {
+    "commit": "d3082fa44e26e7693590ba7f1d1b78e1bf9b2a51",
+    "source": "recipes/recipes_wasm/skia-pathops"
+  },
   "recipes/recipes_wasm/slicot": {
     "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
     "source": "recipes/recipes_wasm/slicot"
