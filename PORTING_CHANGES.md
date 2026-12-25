@@ -1594,6 +1594,9 @@ per recipe: what was wrong, what the fix is.
   stays). Kept: the worker pool and the worker start of the threaded flavor.
 - **skia-pathops** (new in the old repo, 9348): `python` in host (added by
   `port add`), nothing else.
+- **openexr** (`openexr-static`) 3.4.18 -> 3.4.19 from the old repo (9357,
+  `emforge port update`): version and checksum only. Threading stays off
+  (`OPENEXR_ENABLE_THREADING=OFF`) in both flavors. Nothing depends on it.
 
 ## Known, not fixed yet
 
