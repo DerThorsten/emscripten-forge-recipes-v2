@@ -58,9 +58,7 @@ The fixes of build 16 live in the main module, so only main modules need a
 relink; side-module packages do not.
 
 - **Relinked and on the channel:** pyjs 7.1.0 build 2, xeus-python build 15,
-  psutil build 2 for wasm32 / Python 3.14 only; xeus-cpp build 2 (all
-  variants).
-- **In a pull request (63):** the same for wasm64 and Python 3.15.
+  psutil build 2, xeus-cpp build 2 (all variants).
 - **Not relinked (open):** r-base (both versions), xeus-r, clangd, octave and
   any other threaded program that loads libraries at run time. They still
   have the three thread bugs and report the real core count.
@@ -74,12 +72,12 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
 
 | Package | State in the threads flavor |
 |---|---|
-| numexpr | broken builds deleted from the channel; fix in pull request 59 (1 thread by default, max 4, no `exit`) |
-| scipy | on the channel: `scipy.fft` raises and HiGHS keeps 4 workers on a kernel that reports many cores; works on the relinked kernel (2 cores). Fix in pull request 59. With the fix `scipy.fft` never uses more than 1 thread, `mmread` / `mmwrite` 1 thread |
-| pytorch, libtorch | on the channel: `jit.fork` after parallel work and `set_num_threads(8)` abort, `torch.compile` fails on large tensors. Fix in pull request 60, not built yet (may not fit into the 6 hour CI limit) |
-| numba | on the channel: parallel mode hangs with scipy installed on a kernel that is not relinked; `prange` with an array method fails on wasm32 (`range_iter_int64`). Fix in pull request 60 |
-| highspy | takes one thread per core and keeps them; fix in pull request 62 |
-| cdshealpix, mocpy | wasm64 only: thread pool errors; fix in pull request 62 (serial on every wasm target) |
+| numexpr | build 1: 1 thread by default, max 4, no `exit` when a thread cannot start |
+| scipy | build 1: `scipy.fft` never uses more than 1 thread, HiGHS and `mmread` / `mmwrite` 1 thread (fixed numbers, they do not follow the core count; open) |
+| pytorch, libtorch | on the channel: `jit.fork` after parallel work and `set_num_threads(8)` abort, `torch.compile` fails on large tensors. Fix in pull request 65: on CI all wasm32 variants built and passed the thread tests; wasm64 not built yet (the job ran out of disk) |
+| numba | on the channel: parallel mode hangs with scipy installed on a kernel that is not relinked; `prange` with an array method fails on wasm32 (`range_iter_int64`). Fix in pull request 64 |
+| highspy | build 1: multithreading off by default |
+| cdshealpix, mocpy | build 2: serial on every wasm target (wasm64 had thread pool errors) |
 | jax, jaxlib | build 3 works; one code path in XLA (`SchedClosure`) still starts a thread directly and would abort with no free worker (not reached by any test) |
 | numpy | no threads of its own; correct from Python threads |
 | openblas, scikit-learn, lightgbm, xgboost, python-duckdb, pyarrow, opencv | serial: threading is compiled out. They work but never use a thread. pyarrow still reports 8 CPU threads |
@@ -124,14 +122,17 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
 ## Packages
 
 - **onnxruntime: not on the channel** (4 of 4 variants; open). Its bundled
-  WebGPU code passes `-sMEMORY64=2`, which our compiler package refuses.
-- **passagemath on Python 3.15:** wasm32 uploaded; wasm64 building.
+  WebGPU code (Dawn) passes `-sMEMORY64=2` on wasm32, which our compiler
+  package refuses; on wasm64 its `webgpu.cpp` does not compile
+  (`std::basic_string` undefined). The daily run for missing packages fails
+  on it.
+- **passagemath on Python 3.15:** on the channel (28 recipes).
   passagemath-qepcad and passagemath-symbolics exist for 3.14 only (not
   looked at). The version is 10.8.16; 10.8.17 is not taken yet.
 - **pytensor-base: not for Python 3.15** (upstream asks for `<3.15`).
 - **numpy has no openblas:** `np.linalg` and `@` are slower than in the old
   channel.
-- **opencv** (build 7 with our gdcm and openjpeg: pull request 58):
+- **opencv** (build 7 with our gdcm and openjpeg):
   `imencode` / `imdecode` of JPEG 2000 and DICOM fail (no temporary files on
   emscripten; files work); the DICOM reader fails for images that are not
   square; OpenJPEG refuses very small images.
@@ -168,7 +169,11 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
 
 - **GitHub macOS runners get cancelled;** osx-arm64 packages are built on a
   developer Mac. `generic-testing` for osx-arm64 is still missing.
-- **CI jobs end after 6 hours;** pytorch, clang and jax were built locally.
+- **CI jobs end after 6 hours** and a runner's disk is full after about
+  five pytorch builds. Pull request checks run one job per wasm platform;
+  the publish job on main still builds both in one (open; what it does not
+  finish is built by the daily run for missing packages). clang and jax were
+  built locally.
 - **The channel index lags behind uploads** (seen: 25 to 40 minutes). A build
   or site started in between takes the old package.
 - **A local rebuild under the same file name** hits a stale package cache;
