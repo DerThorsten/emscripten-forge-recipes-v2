@@ -1213,6 +1213,12 @@ per recipe: what was wrong, what the fix is.
   the same until it does.
 - **cadabra2**: `python` in host.
 - **arrow**: `python` in host of `pyarrow`; the `cmake --version` warm-up.
+- **duckdb** (`python-duckdb`) 1.5.2 -> 1.5.3, from the old repo with
+  `emforge port update`, nothing of ours on top. The old repo dropped
+  `emscripten-scheduler.patch` (1.5.3 checks `__EMSCRIPTEN__` itself) and
+  the last hunk of `emscripten-python-target.patch`. Both flavors still
+  build with `DISABLE_THREADS=ON`: the threads flavor starts no threads.
+  Nothing depends on it.
 - **keyring, requireit, pysoundfile, zarr**: were `noarch: python` (so no
   `python_abi` pin, which generic-testing refuses); built once per Python
   with `cross-python`, as `ipython` is. **keyring**: no `entry_points` (the
