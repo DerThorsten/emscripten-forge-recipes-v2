@@ -47,6 +47,29 @@ Run from the repo root; `pixi run emforge --help` is the reference.
   `pixi run -e docs docs-watch` serves it and rebuilds on changes. Blog posts
   are kept as they were written. It is only built in CI, not published yet.
 
+## Fixing a failed build
+
+Do not start a long build from scratch for every try. A new `emforge build`
+makes new environments, unpacks the sources again and compiles everything.
+
+- A failed (or stopped) local build keeps its folder:
+  `output/bld/rattler-build_<name>_<number>/` with `work/` (the sources as
+  patched, the build tree), `build_env/` and the host environment.
+- Continue there: `cd` into `work/`, `source build_env.sh`, then run the
+  command that failed (`ninja`, `make`, one compiler call), or
+  `bash conda_build.sh` for the whole script. Only what changed is compiled
+  again.
+- Fix the source in `work/` until it builds and its test passes, then carry
+  the fix into the recipe (a patch, `build.sh`, `recipe.yaml`).
+- Finish with one clean `emforge build` of the final recipe. A build continued
+  by hand shows that the fix works, not that the recipe does (a patch may not
+  apply to fresh sources). Only packages of a clean build are uploaded.
+- For a recipe that builds in a few minutes a restart is fine.
+- CI cannot continue a build: every push builds from scratch. So find the
+  errors of a long build locally (one variant), or make one CI run show as
+  many as it can (`ninja -k 0`), and download the packages and logs of a
+  pull request check (`gh run download <run id>`) instead of building again.
+
 ## Rules
 
 - Emscripten ABI: packages with compiled code are pinned through the
