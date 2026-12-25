@@ -1,0 +1,17 @@
+diff --git a/torch/_inductor/config.py b/torch/_inductor/config.py
+index 2298761..acc5d5c 100644
+--- a/torch/_inductor/config.py
++++ b/torch/_inductor/config.py
+@@ -1487,6 +1487,12 @@ def decide_compile_threads() -> int:
+     elif getattr(sys.thread_info, "name", None) == "pthread-stubs":
+         compile_threads = 1
+         log.info("compile_threads set to 1 without Python thread support")
++    elif sys.platform == "emscripten":
++        # The compiler is a library in this process (wasm_compiler), not a
++        # program: it is not made for two calls at once, and a thread for
++        # it is a thread of the runtime's small pool, kept for good.
++        compile_threads = 1
++        log.info("compile_threads set to 1 for emscripten")
+     elif sys.platform == "win32":
+         compile_threads = 1
+         log.info("compile_threads set to 1 for win32")

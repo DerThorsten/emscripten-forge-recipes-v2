@@ -1193,6 +1193,22 @@ not listed.
   'omp_get_thread_num'"). New tests `test_threads.py` and
   `test_threads_more_than_free.py`: they keep all but 4 threads of the test
   runtime (16) busy first, which is why the old test did not see any of this.
+  Build 5, no thread numbers of our own: both pools have upstream's default,
+  the number of cores the runtime reports (was 2 and 1). Counted for the 2
+  cores of a kernel with 4 threads: the intra-op pool keeps 1 thread (the
+  calling thread is the second), the inter-op pool 2 (its caller only
+  waits), together cores * 2 - 1 = 3, always one less than the pool, so one
+  Python thread still starts. The inter-op pool is only made by the first
+  `torch.jit.fork` (or `at::launch`); without it torch keeps 1 thread.
+  `OMP_NUM_THREADS`, `set_num_threads` and `set_num_interop_threads` work as
+  upstream. New patch 0004: `torch.compile` compiles in the calling thread
+  (`compile_threads` 1, as upstream has it for win32). It started a Python
+  thread pool with one thread per core, and each compile thread stayed for
+  good: that was the third thread torch held in a kernel after
+  `torch.compile`, next to the two pools. The compiler is also a library
+  in the process here, not made for two calls at once. The tests say 2
+  threads per pool themselves (their runtime reports up to 8 cores);
+  `test_threads_more_than_free.py` runs with the defaults.
 
 ## Fixed before porting
 

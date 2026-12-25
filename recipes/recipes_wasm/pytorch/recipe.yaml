@@ -7,8 +7,9 @@ source:
 - git: https://github.com/anutosh491/pytorch.git
   rev: ${{ commit }}
   patches:
-  # The runtime has a small, fixed pool of threads (4 in xeus-python): 2
-  # intra-op threads and 1 inter-op thread by default, a pool takes the
+  # The runtime has a small, fixed pool of threads (4 in xeus-python). Both
+  # pools of torch have as many threads as the runtime reports cores (2 with
+  # a pool of 4), as upstream: no number of our own. A pool takes the
   # threads it gets when fewer are left (it ended the program), without
   # threads a task runs in the calling thread.
   - patches/0001-emscripten-threads-fit-the-pool-of-the-runtime.patch
@@ -16,9 +17,12 @@ source:
   - patches/0002-inductor-modules-for-a-python-with-threads.patch
   # torch.compile: no OpenMP loops (there is no OpenMP; did not compile)
   - patches/0003-inductor-no-openmp-loops-on-emscripten.patch
+  # torch.compile: no threads for compiling (the compiler is a library in
+  # the process; each thread kept a thread of the runtime)
+  - patches/0004-inductor-compile-in-the-calling-thread-on-emscripten.patch
 
 build:
-  number: 4
+  number: 5
 
 outputs:
 - staging:

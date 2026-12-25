@@ -1,4 +1,5 @@
 """torch with 4 free threads in the runtime, as a kernel in the browser has."""
+import os
 import sys
 import threading
 
@@ -58,9 +59,15 @@ def jit_fork(x):
 
 
 def test_defaults():
+    # both pools: the number of cores the runtime reports
     assert free_threads() == 4
-    assert torch.get_num_threads() == 2
-    assert torch.get_num_interop_threads() == 1
+    assert torch.get_num_threads() == os.cpu_count()
+    assert torch.get_num_interop_threads() == os.cpu_count()
+    # A kernel with its 4 threads reports 2 cores; the runtime of pytester
+    # has 16 threads and reports more. The test says 2 the way a user would
+    # (a site: the option numLogicalCores of the runtime).
+    torch.set_num_threads(2)
+    torch.set_num_interop_threads(2)
 
 
 def test_parallel_operation():
@@ -73,8 +80,9 @@ def test_parallel_operation():
 def test_jit_fork_after_parallel_operation():
     # (aborted the runtime: both pools wanted 4 threads)
     assert jit_fork(BIG[:1000]) == pytest.approx(6 * torch.sin(BIG[:1000]).sum().item())
-    assert torch.get_num_interop_threads() == 1
-    assert free_threads() == 2
+    # the inter-op pool: 2 threads of the runtime (the calling one waits)
+    assert torch.get_num_interop_threads() == 2
+    assert free_threads() == 1
 
 
 def test_set_num_threads_after_work_started():
@@ -83,7 +91,7 @@ def test_set_num_threads_after_work_started():
         torch.set_num_threads(8)
     assert torch.get_num_threads() == 2
     assert torch.sin(BIG).sum().item() == BIG_SUM
-    assert free_threads() == 2
+    assert free_threads() == 1
 
 
 @pytest.mark.skipif(
@@ -95,10 +103,16 @@ def test_compile_big_tensor():
     def function(x):
         return torch.sin(x) * 3 + torch.cos(x)
 
+    python_threads = threading.active_count()
     torch.testing.assert_close(torch.compile(function)(BIG), function(BIG))
+    # (the compiler ran in a thread of its own, which stayed)
+    assert threading.active_count() == python_threads
+    assert free_threads() == 1
 
 
 def test_python_thread_afterwards():
+    # both pools of torch exist: one thread of the 4 is left
+    assert free_threads() == 1
     results = []
     thread = threading.Thread(target=lambda: results.append(torch.sin(BIG).sum().item()))
     thread.start()
