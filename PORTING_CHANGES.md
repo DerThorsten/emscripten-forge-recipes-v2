@@ -1226,6 +1226,9 @@ not listed.
     for. (On wasm64 both were already 64-bit: `EMCC_CFLAGS` has `-m64`.)
   - `webgpu.cpp` (emdawnwebgpu) uses `std::string` without `<string>`; the
     libc++ of emscripten 7 no longer brings it in through other headers.
+  C++ is compiled with `-include vector` (`mlas/lib/qlutgemm.cpp` uses
+  `std::vector` without the header). `ninja -k 0`, so a failed build shows
+  every error.
   The test fails when the model is missing or the session cannot be created
   (it printed "passed" before), and it runs the model (it stopped before
   `Run()` for models with `past_key_values` inputs, which this one has).
