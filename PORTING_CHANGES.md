@@ -1554,6 +1554,8 @@ per recipe: what was wrong, what the fix is.
   before: the `static_libpython` variant with its build string prefix and
   patch `0001-Set-python-libs-from-env` (`-DXEUS_R_LINK_LIBPYTHON=OFF`
   stays). Kept: the worker pool and the worker start of the threaded flavor.
+- **skia-pathops** (new in the old repo, 9348): `python` in host (added by
+  `port add`), nothing else.
 
 ## Known, not fixed yet
 
