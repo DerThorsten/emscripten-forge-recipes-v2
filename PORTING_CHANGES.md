@@ -278,6 +278,14 @@ not listed.
   `PThread.finishedThreads.add` and has `PThread.numLogicalCores`. No other
   package needs a rebuild: R packages pin the version of r-base (`x.x`), not
   its build, and xeus-r and r-main link their own main module.
+- **r-base** (both versions): builds on Linux again. The R that runs during
+  the build is compiled with gfortran there too, as on macOS. The recipe
+  asked for gcc and the Linux runtime of flang with `if: linux`, which is
+  about the target (wasm): a Linux machine got gfortran, `build.sh` still
+  called flang (ours, for wasm, without a Linux runtime), and configure
+  stopped with "linking to Fortran libraries from C fails". Not seen before
+  because the r-base packages on the channel were built on a Mac. The
+  selector is gone, so the build string does not depend on the machine.
 - **xeus-r**: no Python (patch, `r-main-module-abi`, variant prefix removed);
   the same worker pool as R in the threaded flavor. Not built for R 4.6:
   conda-forge has no `r-irdisplay` for it.
