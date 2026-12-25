@@ -21,7 +21,7 @@ source:
   - patches/0007-Set-Fortran-char-len-to-size_t.patch
 
 build:
-  number: 3
+  number: 4
   string: h${{ hash }}_${{ build_number }}
   files:
     exclude:
@@ -69,6 +69,13 @@ tests:
     - bin/octave-cli.wasm
     - bin/wasm*-unknown-emscripten-mkoctfile
     - bin/wasm*-unknown-emscripten-octave-config
+# With threads: octave-cli is linked with emscripten-core build 16 or newer
+# (an older one still fills PThread.finishedThreads, see KNOWN_ISSUES.md).
+- script: |
+    if grep -q "PThread" "${PREFIX}/bin/octave-cli" && grep -q "finishedThreads.add" "${PREFIX}/bin/octave-cli"; then
+      echo "bin/octave-cli is linked with an emscripten-core older than build 16"
+      exit 1
+    fi
 - script:
   - node ${PREFIX}/bin/octave-cli --version
   - node ${PREFIX}/bin/octave-cli --help
