@@ -32,7 +32,14 @@ jobs:
           pixi run emforge build --since "$SINCE" --platform native --dry-run --json > plan.json
           echo "macos=$(jq '.platforms - ["noarch"] != []' plan.json)" >> "$GITHUB_OUTPUT"
 
+  # One job per wasm platform: pytorch for both in one job takes more than the
+  # 6 hours and the disk a runner has. Changed native recipes are built in
+  # each (--platform only selects among the wasm packages).
   linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [emscripten-wasm32, emscripten-wasm64]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -44,7 +51,7 @@ jobs:
       # No --skip-existing: a changed recipe is built even if its build
       # number was not raised.
       - name: Build changed recipes
-        run: pixi run emforge build --since "$SINCE" --keep-going
+        run: pixi run emforge build --since "$SINCE" --platform ${{ matrix.platform }} --keep-going
       - name: Verify the built packages
         if: ${{ !cancelled() }}
         run: pixi run emforge verify
