@@ -332,7 +332,7 @@
     "source": "recipes/recipes_wasm/contourpy"
   },
   "recipes/recipes_wasm/coreutils": {
-    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "commit": "d3082fa44e26e7693590ba7f1d1b78e1bf9b2a51",
     "source": "recipes/recipes_wasm/coreutils"
   },
   "recipes/recipes_wasm/cpp-expected": {
