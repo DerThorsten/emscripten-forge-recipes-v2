@@ -74,7 +74,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/rich-rst-2.2.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/typing_extensions-4.16.0-pyhcf101f3_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda
-      - pypi: git+https://github.com/DerThorsten/emscripten-forge-tooling-v2.git?rev=509bde22c898a488a66089a44d6c77dda2d7ac75#509bde22c898a488a66089a44d6c77dda2d7ac75
+      - pypi: git+https://github.com/DerThorsten/emscripten-forge-tooling-v2.git?rev=e58d038d0887128e3749bfe0976d8b2e0986f6d2#e58d038d0887128e3749bfe0976d8b2e0986f6d2
       - pypi: https://files.pythonhosted.org/packages/5c/b2/907f75794194fd36ebde995c92d0fe5c3a037da231610a8d30f35d4d2b75/py_rattler-0.30.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
       osx-64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/attrs-26.1.0-pyhcf101f3_0.conda
@@ -120,7 +120,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/readline-8.3-h79c474b_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/tk-8.6.13-ha6c374e_4.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/zstd-1.6.0-h7710f1d_0.conda
-      - pypi: git+https://github.com/DerThorsten/emscripten-forge-tooling-v2.git?rev=509bde22c898a488a66089a44d6c77dda2d7ac75#509bde22c898a488a66089a44d6c77dda2d7ac75
+      - pypi: git+https://github.com/DerThorsten/emscripten-forge-tooling-v2.git?rev=e58d038d0887128e3749bfe0976d8b2e0986f6d2#e58d038d0887128e3749bfe0976d8b2e0986f6d2
       - pypi: https://files.pythonhosted.org/packages/f5/12/3cd399a65eaaeb3cf0ddf22ed26616627bfa2c75e86a62282d879f9e15d2/py_rattler-0.30.2-cp310-abi3-macosx_10_12_universal2.macosx_10_12_x86_64.macosx_11_0_arm64.whl
       osx-arm64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/attrs-26.1.0-pyhcf101f3_0.conda
@@ -166,7 +166,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/readline-8.3-hf868849_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/tk-8.6.13-hbeba79b_4.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstd-1.6.0-hc9dc16f_0.conda
-      - pypi: git+https://github.com/DerThorsten/emscripten-forge-tooling-v2.git?rev=509bde22c898a488a66089a44d6c77dda2d7ac75#509bde22c898a488a66089a44d6c77dda2d7ac75
+      - pypi: git+https://github.com/DerThorsten/emscripten-forge-tooling-v2.git?rev=e58d038d0887128e3749bfe0976d8b2e0986f6d2#e58d038d0887128e3749bfe0976d8b2e0986f6d2
       - pypi: https://files.pythonhosted.org/packages/f5/12/3cd399a65eaaeb3cf0ddf22ed26616627bfa2c75e86a62282d879f9e15d2/py_rattler-0.30.2-cp310-abi3-macosx_10_12_universal2.macosx_10_12_x86_64.macosx_11_0_arm64.whl
   docs:
     channels:
@@ -361,7 +361,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/urllib3-2.8.1-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/uvicorn-0.58.0-pyh53cf698_0.conda
-      - pypi: git+https://github.com/DerThorsten/emscripten-forge-tooling-v2.git?rev=509bde22c898a488a66089a44d6c77dda2d7ac75#509bde22c898a488a66089a44d6c77dda2d7ac75
+      - pypi: git+https://github.com/DerThorsten/emscripten-forge-tooling-v2.git?rev=e58d038d0887128e3749bfe0976d8b2e0986f6d2#e58d038d0887128e3749bfe0976d8b2e0986f6d2
       - pypi: https://files.pythonhosted.org/packages/5c/b2/907f75794194fd36ebde995c92d0fe5c3a037da231610a8d30f35d4d2b75/py_rattler-0.30.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
       osx-64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
@@ -541,7 +541,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/zeromq-4.3.5-h5dbc3f3_12.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/zlib-ng-2.3.3-h646e873_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/zstd-1.6.0-h7710f1d_0.conda
-      - pypi: git+https://github.com/DerThorsten/emscripten-forge-tooling-v2.git?rev=509bde22c898a488a66089a44d6c77dda2d7ac75#509bde22c898a488a66089a44d6c77dda2d7ac75
+      - pypi: git+https://github.com/DerThorsten/emscripten-forge-tooling-v2.git?rev=e58d038d0887128e3749bfe0976d8b2e0986f6d2#e58d038d0887128e3749bfe0976d8b2e0986f6d2
       - pypi: https://files.pythonhosted.org/packages/f5/12/3cd399a65eaaeb3cf0ddf22ed26616627bfa2c75e86a62282d879f9e15d2/py_rattler-0.30.2-cp310-abi3-macosx_10_12_universal2.macosx_10_12_x86_64.macosx_11_0_arm64.whl
       osx-arm64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
@@ -721,7 +721,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zeromq-4.3.5-h6eb0046_12.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zlib-ng-2.3.3-h31dac16_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstd-1.6.0-hc9dc16f_0.conda
-      - pypi: git+https://github.com/DerThorsten/emscripten-forge-tooling-v2.git?rev=509bde22c898a488a66089a44d6c77dda2d7ac75#509bde22c898a488a66089a44d6c77dda2d7ac75
+      - pypi: git+https://github.com/DerThorsten/emscripten-forge-tooling-v2.git?rev=e58d038d0887128e3749bfe0976d8b2e0986f6d2#e58d038d0887128e3749bfe0976d8b2e0986f6d2
       - pypi: https://files.pythonhosted.org/packages/f5/12/3cd399a65eaaeb3cf0ddf22ed26616627bfa2c75e86a62282d879f9e15d2/py_rattler-0.30.2-cp310-abi3-macosx_10_12_universal2.macosx_10_12_x86_64.macosx_11_0_arm64.whl
 packages:
 - conda: https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
@@ -6451,7 +6451,7 @@ packages:
     - zstd >=1.6.0,<1.7.0a0
   size: 388749
   timestamp: 1795494333013
-- pypi: git+https://github.com/DerThorsten/emscripten-forge-tooling-v2.git?rev=509bde22c898a488a66089a44d6c77dda2d7ac75#509bde22c898a488a66089a44d6c77dda2d7ac75
+- pypi: git+https://github.com/DerThorsten/emscripten-forge-tooling-v2.git?rev=e58d038d0887128e3749bfe0976d8b2e0986f6d2#e58d038d0887128e3749bfe0976d8b2e0986f6d2
   name: emforge
   version: 0.1.0
   requires_dist:

@@ -1,0 +1,60 @@
+name: Bump recipes
+
+# Opens one pull request per recipe with a newer upstream release (version,
+# checksums, build number 0), at most `limit` per run, once a day or by hand.
+# A version that has a pull request already is not proposed again, also if that
+# one was closed: closing it declines the version. What a recipe allows is in
+# its `extra: version-updates` section. Nothing is merged or uploaded.
+# Not done: rebuilding dependents, the pins in variant.yaml, several recipes
+# in one pull request.
+# All logic is in emforge (`emforge bump --pull-requests`); this file calls it
+# and starts "Test recipes" on the new branches: GitHub does not start
+# `pull_request` workflows for a pull request opened with the workflow's token.
+# Needs the repo setting Actions > General > "Allow GitHub Actions to create
+# and approve pull requests".
+
+on:
+  schedule:
+    - cron: "40 4 * * *"
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Open at most this many pull requests"
+        default: "5"
+      dry-run:
+        description: "Only print what would be done"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write  # (to start "Test recipes")
+
+concurrency: bump-recipes
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LIMIT: ${{ inputs.limit || '5' }}
+      DRY_RUN: ${{ inputs.dry-run && '--dry-run' || '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: prefix-dev/setup-pixi@v0.11.3
+      - name: Open pull requests
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          pixi run emforge bump --pull-requests --limit "$LIMIT" $DRY_RUN --json > bump.json
+      - name: Result
+        if: ${{ !cancelled() }}
+        run: |
+          jq -r '.[] | select(.version) | "\(.status): \(.recipe) \(.current) -> \(.version) \(.reason // "")"' bump.json
+      # (also if the step above failed on a later recipe; none in a dry run)
+      - name: Test the new branches
+        if: ${{ !cancelled() }}
+        run: |
+          jq -r '.[] | select(.status == "opened") | .branch' bump.json > branches.txt
+          while read -r branch; do gh workflow run test-recipes.yaml --ref "$branch"; done < branches.txt
