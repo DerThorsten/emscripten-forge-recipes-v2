@@ -1088,6 +1088,13 @@ not listed.
   `PThread.numLogicalCores` (patch 0018). xeus-r and xeus-octave link their
   own main module against `libR.so` / `liboctave.so`: they do not need a new
   r-base or octave for this.
+- **xeus-lfortran** build 1: patch `0004` (the module of a cell is built for
+  shared memory in the threads flavor) is applied again. The file was there,
+  but its line in `recipe.yaml` was taken out by a commit of the port
+  workflow that wrote an older state of some recipes over newer ones
+  (c941028, "run 46", after "run 55"). Build 0 on the channel was built with
+  the patch; a rebuild from `main` failed 109 of 112 test cases in the
+  threads flavor ("mismatch in shared state of memory").
 - **emscripten-core** build 16, patch `0019` (libc, `dynlink.c`): a thread
   that starts while the main thread loads a library could end up with a
   library it cannot use ("undefined symbol" / "cannot resolve symbol", then
