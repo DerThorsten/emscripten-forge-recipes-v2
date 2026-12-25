@@ -27,6 +27,10 @@ Run from the repo root; `pixi run emforge --help` is the reference.
 - `pixi run emforge port status`: ported recipes that changed in the old repo,
   and old recipes not ported yet. Needs a checkout of the old
   `emscripten-forge/recipes` repo at `../recipes` with the `upstream` remote fetched.
+- `pixi run emforge bump <name>`: update a recipe to the newest upstream
+  release. `bump-recipes.yaml` opens a pull request for each such update (a few
+  per day); close one to decline that version, or limit the recipe with
+  `extra: version-updates`. Dependents and pins in `variant.yaml` are not updated.
 - `pixi run emforge port add <old folder> --to <new folder>` and
   `pixi run emforge port update --all`: copy a recipe, merge later old-repo fixes.
 

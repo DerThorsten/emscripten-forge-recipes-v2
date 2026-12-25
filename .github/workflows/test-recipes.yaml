@@ -4,14 +4,18 @@ name: Test recipes
 # Never uploads. All logic is in emforge; this file only calls it.
 # The macOS job only starts if a native package changed.
 
+# Started by hand (or by bump-recipes.yaml) on a branch it builds what that
+# branch changes compared with main.
+
 on:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 env:
-  SINCE: origin/${{ github.base_ref }}
+  SINCE: origin/${{ github.base_ref || 'main' }}
 
 jobs:
   plan:
@@ -84,3 +88,17 @@ jobs:
       - name: Verify the built packages
         if: ${{ !cancelled() }}
         run: pixi run emforge verify
+
+  # GitHub does not list the jobs of a run started by workflow_dispatch among
+  # the checks of a pull request, but it does list a commit status.
+  report:
+    needs: [plan, linux, macos]
+    if: ${{ always() && github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      STATE: ${{ (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) && 'failure' || 'success' }}
+    steps:
+      - run: gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$STATE" -f context="Test recipes" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
