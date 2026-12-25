@@ -72,9 +72,9 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
 
 | Package | State in the threads flavor |
 |---|---|
-| numexpr | build 1: 1 thread by default, max 4, no `exit` when a thread cannot start |
-| scipy | build 1: `scipy.fft` never uses more than 1 thread, HiGHS and `mmread` / `mmwrite` 1 thread (fixed numbers, they do not follow the core count; open) |
-| pytorch, libtorch | on the channel: `jit.fork` after parallel work and `set_num_threads(8)` abort, `torch.compile` fails on large tensors. Fix in pull request 65: on CI all wasm32 variants built and passed the thread tests; wasm64 not built yet (the job ran out of disk) |
+| numexpr | on the channel, build 1: 1 thread by default, max 4. Pull request 77 (build 2): one thread per reported core, started at import and kept (`import numexpr`, or `import pandas` with numexpr installed, takes 2 of the 4 threads of a kernel); no `exit` when a thread cannot start |
+| scipy | on the channel, build 1: `scipy.fft`, HiGHS and `mmread` / `mmwrite` 1 thread. Pull request 82 (build 2): `scipy.fft` keeps (reported cores - 1) threads from its first transform on (1 in a kernel) and takes what it gets; HiGHS and `mmread` / `mmwrite` stay at 1 thread, because a thread that cannot start ends the kernel there (open; seen with HiGHS `threads` 8) |
+| pytorch, libtorch | on the channel, build 4 (wasm32; wasm64 not looked at): 2 intra-op threads, 1 inter-op thread, `torch.compile` keeps one more thread. Pull request 86 (build 5): both pools sized by the reported cores; in a kernel 1 thread kept after the first parallel operation, 2 more after the first `jit.fork`, none by `torch.compile`; one Python thread fits next to it |
 | numba | on the channel: parallel mode hangs with scipy installed on a kernel that is not relinked; `prange` with an array method fails on wasm32 (`range_iter_int64`). Fix in pull request 64 |
 | highspy | build 1: multithreading off by default |
 | cdshealpix, mocpy | build 2: serial on every wasm target (wasm64 had thread pool errors) |
@@ -93,8 +93,10 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
 ## Tests do not see what a kernel sees
 
 - **The package test runtime has a pool of 16** (`pyjs_code_runner`), a kernel
-  has 4; with compiler build 16 tests see 8 cores, a kernel 2 (open). Tests
-  written on 2026-12-24 park threads until 4 are free; older tests do not.
+  has 4; with compiler build 16 tests see 8 cores (4 on a CI runner, which
+  has 4), a kernel 2 (open). Tests written on 2026-12-24 park threads until
+  4 are free, and say themselves how many threads a library gets where its
+  default is the number of cores; older tests do not.
 - **A `noarch` Python package is tested once**, against the no-threads build
   of what it depends on (open). jax's recipe now pins the flavor per test;
   other recipes do not.
