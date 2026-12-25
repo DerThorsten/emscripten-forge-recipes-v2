@@ -1213,6 +1213,22 @@ not listed.
   reports the cores of the machine under node). Nothing depends on it. What
   oneTBB does when a worker thread cannot start is still not checked
   (KNOWN_ISSUES.md).
+- **onnxruntime** (`onnxruntime-cpp-static`): new file
+  `patches/dawn-emscripten-forge.patch`, a patch for Dawn (onnxruntime
+  downloads it for the WebGPU provider while configuring). `build.sh` adds
+  it to the last of onnxruntime's own Dawn patches, so it is applied with
+  them. Two changes:
+  - Dawn generated the WebGPU struct layouts for both pointer sizes
+    (`gen_struct_info.py`, once with `--wasm64`), and the wasm32 compiler
+    package refuses `-sMEMORY64=2`. Now only the layout for the target is
+    generated; the JS library gets it in both slots. The other slot is only
+    read when linking for the other pointer size, which this package is not
+    for. (On wasm64 both were already 64-bit: `EMCC_CFLAGS` has `-m64`.)
+  - `webgpu.cpp` (emdawnwebgpu) uses `std::string` without `<string>`; the
+    libc++ of emscripten 7 no longer brings it in through other headers.
+  The test fails when the model is missing or the session cannot be created
+  (it printed "passed" before), and it runs the model (it stopped before
+  `Run()` for models with `past_key_values` inputs, which this one has).
 
 ## Fixed before porting
 
