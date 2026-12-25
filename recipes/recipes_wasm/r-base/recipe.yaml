@@ -49,17 +49,10 @@ outputs:
     - cmake
     - make
     # Dependencies to build R in the build environment
-    # (the compilers of the R that runs during the build. Linux: gcc, and
-    # our flang with conda-forge's native runtime for it. macOS, where
-    # conda-forge has neither gcc nor that runtime: the clang of the system
-    # and gfortran)
-    - if: linux
-      then:
-      - libflang-rt
-      - gcc
-      - gxx
-      else:
-      - gfortran
+    # (the compilers of the R that runs during the build: gfortran, with the
+    # gcc it brings along on Linux and the clang of the system on macOS. No
+    # `if: linux` here: that asks about the target, which is wasm)
+    - gfortran
     - libiconv =1.18
     - zlib
     - bzip2

@@ -69,10 +69,12 @@ pushd _build_linux
         # (no macOS graphics device in this R: it only runs during the build)
         NATIVE_CONFIG_ARGS="--without-aqua"
     else
+        # (gfortran as on macOS: the flang in the build environment is ours,
+        # for wasm, and has no runtime library for Linux)
         export CC=gcc
         export CXX=g++
-        export FC=flang
-        export FCLIBS="-lflang_rt.runtime"
+        export FC=gfortran
+        unset FCLIBS
     fi
     export CPPFLAGS="-I$BUILD_PREFIX/include"
     # (rpath: so that what is built here finds libgfortran etc. when it runs)
