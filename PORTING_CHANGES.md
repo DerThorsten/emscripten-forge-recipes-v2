@@ -270,6 +270,14 @@ not listed.
   the file, and replacing it broke the file. Threaded R has a pool of 4
   workers (`PTHREAD_POOL_SIZE`): without it R hangs as soon as a package
   starts a thread pool.
+- **r-base** 4.6.2 build 3, 4.5.3 build 8: linked again with emscripten-core
+  build 16, nothing else changed (the build number is raised by hand: there
+  are no migrations yet). The main module is `lib/R/bin/exec/R`, the R that
+  runs the tests of the R packages in node; `Rscript` is not a main module.
+  A test checks, in the threads flavor, that it no longer has
+  `PThread.finishedThreads.add` and has `PThread.numLogicalCores`. No other
+  package needs a rebuild: R packages pin the version of r-base (`x.x`), not
+  its build, and xeus-r and r-main link their own main module.
 - **xeus-r**: no Python (patch, `r-main-module-abi`, variant prefix removed);
   the same worker pool as R in the threaded flavor. Not built for R 4.6:
   conda-forge has no `r-irdisplay` for it.
