@@ -10,14 +10,15 @@ source:
 - url: https://pypi.io/packages/source/${{ name[0] }}/${{ name }}/${{ name }}-${{ version }}.tar.gz
   sha256: e7144e83ea9e581f2273e0304f15836736c4e470e2bd2e378ce617662a1ca278
   patches:
-  # Threads flavor: numexpr started one thread per core at import and ended
-  # the process when the pthread pool of the runtime (pyjs: 4 threads) had
-  # fewer. One thread unless asked for more, at most 4
-  # (NUMEXPR_MAX_THREADS); a thread that cannot start is a RuntimeError.
-  - patches/0001-emscripten-one-thread-by-default-no-exit-when-a-thread-cannot-start.patch
+  # Threads flavor: numexpr starts one thread per core at import and ended
+  # the process when the pthread pool of the runtime had fewer. A thread
+  # that cannot start is a RuntimeError now (at import: a warning and one
+  # thread). The number of threads is numexpr's own: the cores the runtime
+  # reports, or NUMEXPR_NUM_THREADS / OMP_NUM_THREADS.
+  - patches/0001-no-exit-when-a-thread-cannot-start.patch
 
 build:
-  number: 1
+  number: 2
   script: ${PYTHON} -m pip install . ${PIP_ARGS}
 
 requirements:
