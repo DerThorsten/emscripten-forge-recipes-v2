@@ -2,16 +2,23 @@
 #include <tbb/concurrent_vector.h>
 #include <tbb/parallel_for.h>
 #include <tbb/task_arena.h>
+// the test is a Release build: without this every assert below is empty
+#undef NDEBUG
 #include <cassert>
 #include <iostream>
 #include <vector>
 
 int main() {
     // 1. Without pthreads Emscripten reports 1 CPU, so oneTBB runs
-    //    everything on the calling thread.
+    //    everything on the calling thread. With pthreads it is the number
+    //    of cores the runtime reports.
     int max_concurrency = tbb::this_task_arena::max_concurrency();
     std::cout << "max_concurrency: " << max_concurrency << std::endl;
+#ifdef __EMSCRIPTEN_PTHREADS__
+    assert(max_concurrency >= 1);
+#else
     assert(max_concurrency == 1);
+#endif
 
     // 2. Test concurrent_vector basic operations
     tbb::concurrent_vector<int> cv;
@@ -45,6 +52,6 @@ int main() {
         }
     });
 
-    std::cout << "All tests passed!" << std::endl;
+    std::cout << "All tests passed (asserts on)!" << std::endl;
     return 0;
 }
