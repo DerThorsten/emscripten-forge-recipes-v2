@@ -1658,7 +1658,11 @@ per recipe: what was wrong, what the fix is.
 - **rasterio**: `python` in host and run, C++ compiler.
 - **pyogrio, casa-formats-io**: `${PIP_ARGS}` (pip looked at PyPI).
 - **xgboost**: `-include exception` (`xgboost/span.h` calls
-  `std::terminate` without the header).
+  `std::terminate` without the header). 3.0.2 -> 3.0.3 from the old repo
+  (9354, `emforge port update`): version and checksum only; still serial
+  (`use_openmp=false`, `DMLC_ENABLE_STD_THREAD=0`) in both flavors. The
+  metapackage `xgboost` pins `py-xgboost` exactly and is an output of the
+  same recipe; nothing else depends on it.
 - **tokenizers-cpp**: `python` in build is a tool only (`python >=3.12`),
   so the library is not built once per Python.
 - **geogram**: `-include alloca.h -include cstdlib` (nanobind calls

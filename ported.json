@@ -2940,7 +2940,7 @@
     "source": "recipes/recipes_wasm/xeus-sqlite"
   },
   "recipes/recipes_wasm/xgboost": {
-    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "commit": "d3082fa44e26e7693590ba7f1d1b78e1bf9b2a51",
     "source": "recipes/recipes_wasm/xgboost"
   },
   "recipes/recipes_wasm/xleaflet": {
