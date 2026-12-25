@@ -1232,6 +1232,31 @@ not listed.
   The test fails when the model is missing or the session cannot be created
   (it printed "passed" before), and it runs the model (it stopped before
   `Run()` for models with `past_key_values` inputs, which this one has).
+  More changes:
+  - The threads flavor is built with
+    `onnxruntime_ENABLE_WEBASSEMBLY_THREADS=ON` (it was `OFF` in both
+    flavors). The flavor's `-pthread` alone already switched onnxruntime to
+    its threads behaviour (sessions use the thread pools of the env, so
+    `CreateSession` failed after a plain `CreateEnv`: "the env must be
+    created with the CreateEnvWithGlobalThreadPools API"), but MLAS was
+    compiled without the pools. The test creates the env with global thread
+    pools (4 threads) in that flavor, as onnxruntime's own web build does,
+    and checks that the pool's threads run.
+  - `onnxruntime-wasmConfig.cmake`: `-sSTACK_SIZE=5MB` in the link options
+    of the target (`Run()` overflows emscripten's 64 KB: "memory access out
+    of bounds"; onnxruntime's own web build uses 5 MB), and
+    `-sDEFAULT_PTHREAD_STACK_SIZE=131072` in the threads flavor (also from
+    onnxruntime's web build). The file was in the recipe twice (unused file
+    and a heredoc in `build.sh`); `build.sh` now installs the file.
+  - The test also runs in headless Chromium with the software GPU
+    (`tests/browser_test.py`, playwright; linked with `-sJSPI=1`): the model
+    on the CPU provider, then on the WebGPU provider, and the logits must
+    agree (largest difference seen: 2e-5). It fails when there is no WebGPU
+    adapter or when the WebGPU provider gets no node of the model (read
+    from onnxruntime's "Node placements" log). It checks the values (finite,
+    not constant), not only the shape.
+  - The test no longer downloads `model_fp16.onnx` (never used: the fp32
+    model is always there).
 
 ## Fixed before porting
 
