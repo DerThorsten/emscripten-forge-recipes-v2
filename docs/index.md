@@ -25,6 +25,7 @@ Emscripten-forge strives to be a community project, shaped by its active individ
 :maxdepth: 1
 development/adding_packages
 development/building_packages
+development/ci
 development/variant_config
 development/threads
 development/migrating_4x_to_6x

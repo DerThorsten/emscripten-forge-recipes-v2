@@ -17,6 +17,30 @@ A page that loads threaded packages must be cross-origin isolated (the
 `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy` headers),
 because threads need `SharedArrayBuffer`.
 
+### How many threads there are
+
+A program in the browser cannot start a web worker while it is running, so
+the threads come from a pool that is made when the runtime starts and never
+grows:
+
+- The pool has 4 threads by default. The page that starts the runtime can
+  choose another size with the option `pthreadPoolSize`.
+- A thread asked for when the pool is empty fails with an error (in Python:
+  `RuntimeError: can't start new thread`). Nothing waits and nothing aborts.
+- The number of cores a program sees (`os.cpu_count()`,
+  `std::thread::hardware_concurrency()`) is half the pool, at most the cores
+  of the machine and at least 1: 2 with the default pool. The option
+  `numLogicalCores` sets it directly; keep it at or below the pool size.
+- Libraries size themselves by that number. Two libraries with 2 threads each
+  fill a pool of 4: a page that uses several threaded libraries needs a
+  bigger pool.
+
+Both options are options of the runtime (pyjs, and every kernel linked with
+our compiler package). A JupyterLite site cannot pass them to a kernel yet.
+
+Known problems of single packages are in
+[KNOWN_ISSUES.md](https://github.com/DerThorsten/emscripten-forge-recipes-v2/blob/main/KNOWN_ISSUES.md).
+
 ## For recipe authors
 
 There is nothing to do in most recipes. The flavor comes from the compiler:
@@ -47,3 +71,13 @@ build:
 ```
 
 Say why in a comment next to it.
+
+### A package with threads of its own
+
+- Its default number of threads is the number of cores the runtime reports.
+  Do not put a number of your own into a patch.
+- It must not end the program when a thread cannot be started: take the
+  threads that did start, or raise an error.
+- Its test must use the threads, with as few free threads as a kernel has.
+  The test runtime has a pool of 16: a test first starts threads that only
+  wait until 4 are left (see `recipes/recipes_wasm/numba/test_threads.py`).

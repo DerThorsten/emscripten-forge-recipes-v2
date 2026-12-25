@@ -1,0 +1,105 @@
+# Pull requests, CI and version updates
+
+All logic is in `emforge`; the workflows only call it.
+
+## What runs when
+
+| Workflow | When | What it does |
+|---|---|---|
+| Test recipes | on every pull request | builds and tests the recipes the pull request changes; uploads nothing to the channel |
+| Publish packages | on every push to `main` | builds the changed recipes again, tests them and uploads them to the channel |
+| Port recipes | once a day | builds what the recipes define and the channel does not have, per platform |
+| Bump recipes | once a day | opens pull requests for newer upstream versions |
+| Build website | on a schedule | this documentation and the status page |
+
+## A pull request
+
+- One linux job per wasm platform (`emscripten-wasm32`, `emscripten-wasm64`);
+  a macOS job only if a native package changed.
+- A changed recipe is built even if its build number was not raised. Raise
+  the build number when the channel already has that build.
+- A pull request with a merge conflict runs no checks, without a message.
+- The packages are never uploaded from a pull request. A merge builds them
+  again on `main` and uploads those.
+
+### Try the packages of a pull request
+
+Each linux job keeps its packages, their index and the build logs as an
+artifact for 5 days (`packages-emscripten-wasm32`,
+`packages-emscripten-wasm64`), also when a build failed:
+
+```bash
+gh run download <run id> --name packages-emscripten-wasm32 --dir /tmp/pr-channel
+```
+
+The folder works as a local channel, for example in the `environment.yml` of
+a JupyterLite site. Serve it over HTTP for that
+(`python -m http.server --directory /tmp/pr-channel`) and put
+`http://127.0.0.1:8000` first in `channels`.
+
+## Native packages for macOS
+
+GitHub's macOS runners are not reliable for us: the macOS job is often
+cancelled. Until that changes, osx-arm64 packages are built on a developer
+Mac from the pull request's branch and uploaded by hand after the merge:
+
+```bash
+pixi run emforge build <recipe folder> --platform native
+pixi run emforge verify
+pixi run emforge upload osx-arm64 --dry-run   # look at the list first
+pixi run emforge upload osx-arm64
+```
+
+A pull request with a native recipe therefore shows a failed check when only
+the macOS job was cancelled; look at the linux jobs.
+
+## Version updates
+
+The workflow "Bump recipes" runs `emforge bump --pull-requests` once a day
+(and by hand, with a `limit` and a `dry-run` input). For each recipe with a
+newer upstream release it opens one pull request, at most 15 per run:
+
+- branch `bump/<name>-<version>`, one commit: version, checksums, build
+  number 0;
+- "Test recipes" is started for the branch; its result shows on the pull
+  request as the status "Test recipes" when the run has ended;
+- a version that already has a pull request is not proposed again, also when
+  that pull request was closed. Closing it declines the version.
+
+A failed check usually means a patch of the recipe no longer applies. Fix it
+on the bot's branch.
+
+A recipe says what it allows:
+
+```yaml
+extra:
+  version-updates:
+    allow: "<5"     # major (default), minor, patch, none, or a limit
+    reason: why
+    repo: https://github.com/owner/project   # where the tags are, if the
+                                             # source url does not say
+```
+
+Not done by the bot: recipes that must be updated together (the LLVM
+packages, passagemath: `allow: none`, updated by hand in one pull request),
+rebuilding what depends on an updated package, and the pins in
+`variant.yaml`. It cannot update a recipe whose version is computed.
+
+`pixi run emforge bump --dry-run` lists what is out of date, what is skipped
+and what it cannot tell, with the reason.
+
+## Fixing a failed build
+
+Do not start a long build from scratch for every try. A failed local build
+keeps its folder `output/bld/rattler-build_<name>_<number>/`:
+
+```bash
+cd output/bld/rattler-build_<name>_<number>/work
+source build_env.sh
+ninja -C build        # or the command that failed; bash conda_build.sh for all
+```
+
+Fix the source there until it builds, carry the fix into the recipe (a
+patch, `build.sh`), then run one clean `emforge build`. Only packages of a
+clean build are uploaded. CI cannot continue a build: every push builds from
+scratch.
