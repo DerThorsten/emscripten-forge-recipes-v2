@@ -1545,6 +1545,18 @@ per recipe: what was wrong, what the fix is.
 - **passagemath-symbolics**: C++ compiled with `-include ctime`
   (`sage/symbolic/ginac/sum.cpp`: "no member named 'time' in namespace
   'std'").
+- **passagemath-homfly** (new in the old repo, 9341): 10.8.16, the version
+  of the other passagemath packages here (the old repo has 10.8.17, and
+  `passagemath-abi` must match). `--ignore-requires-python` and no version
+  updates by the bot, as passagemath-nauty. No run dependency on
+  `libhomfly-static`: the library is linked into the module.
+- **grobx** (new in the old repo, 9333): as the Rust packages above
+  (`${{ compiler("c") }}`, no `MATURIN_PYTHON_SYSCONFIGDATA_DIR`). Both
+  flavors are built without the engine's `threads` feature, as in the old
+  repo. **grobx-sage** was `noarch: python`: it needs grobx and passagemath,
+  which only exist for wasm, so it is built once per Python with
+  `cross-python`, as keyring is; generic-testing runs without the
+  `target_platform` override.
 - **xeus-r**: 0.11.2 to 1.0.0 (old repo 9346), for R 4.6 only (1.0.0 needs
   it; the 0.11.2 builds for R 4.5 stay on the channel). `hera` is no longer
   built from the kernel's source: it is the run dependency `r-hera` (noarch,
