@@ -1206,10 +1206,13 @@ not listed.
   runtime (16) busy first, which is why the old test did not see any of this.
 
 - **onetbb** (`onetbb-static`) 2023.2.0 -> 2023.3.0 from the old repo
-  (`emforge port update`): version and checksum only. Nothing depends on
-  it, and its test runs oneTBB with one thread only (`max_concurrency == 1`)
-  in both flavors: what it does when a worker thread cannot start is still
-  not checked (KNOWN_ISSUES.md).
+  (`emforge port update`): version and checksum only. Ours on top: the test
+  program was a Release build, so every `assert` in it was empty and it
+  could not fail; it now undefines `NDEBUG`. With the asserts on,
+  `max_concurrency == 1` holds only without threads (the threads flavor
+  reports the cores of the machine under node). Nothing depends on it. What
+  oneTBB does when a worker thread cannot start is still not checked
+  (KNOWN_ISSUES.md).
 
 ## Fixed before porting
 
