@@ -1304,7 +1304,7 @@
     "source": "recipes/recipes_wasm/opencv"
   },
   "recipes/recipes_wasm/openexr": {
-    "commit": "a1f3a926105cba70ad542152c742aac58ae66d34",
+    "commit": "d3082fa44e26e7693590ba7f1d1b78e1bf9b2a51",
     "source": "recipes/recipes_wasm/openexr"
   },
   "recipes/recipes_wasm/openjpeg": {
