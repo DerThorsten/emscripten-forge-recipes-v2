@@ -1119,6 +1119,16 @@ not listed.
   return value of -1). No threads flavor: as before, but
   `set_num_threads(2)` raises instead of ending the process. New test in the
   threads flavor with 4 free threads (see below), with pandas.
+- **numexpr** (build 2): no thread numbers of our own any more. The default
+  is numexpr's: one thread per core the runtime reports (2 in a kernel with
+  its 4 threads), or `NUMEXPR_NUM_THREADS` / `OMP_NUM_THREADS`; the maximum
+  is upstream's 64 (`NUMEXPR_MAX_THREADS`). What stays of the patch
+  (renamed `0001-no-exit-when-a-thread-cannot-start`): a thread that cannot
+  start is a `RuntimeError`; at import it is a warning and numexpr goes on
+  with one thread. numexpr starts its threads at import and keeps them, so
+  `import numexpr` (and `import pandas` when numexpr is installed) takes 2
+  of the 4 threads of a kernel. The test says `NUMEXPR_NUM_THREADS=2` (its
+  runtime reports 8 cores) and checks the default with the whole pool free.
 - **scipy** (build 1), threads flavor in a kernel with 4 pool threads:
   - `scipy.fft`: every call raised `RuntimeError: thread constructor failed`
     (also `scipy.signal.fftconvolve`): ducc creates a pool of cores - 1

@@ -162,36 +162,11 @@ index 3b8b617..9d6162b 100644
      return Py_BuildValue("i", nthreads_old);
  }
  
-diff --git a/numexpr/numexpr_config.hpp b/numexpr/numexpr_config.hpp
-index 5df0c35..d516aa5 100644
---- a/numexpr/numexpr_config.hpp
-+++ b/numexpr/numexpr_config.hpp
-@@ -21,7 +21,12 @@
- 
- // The default threadpool size. It's prefer that the user set this via an
- // environment variable, "NUMEXPR_MAX_THREADS"
-+#ifdef __EMSCRIPTEN__
-+// the default size of the pthread pool of the runtime
-+#define DEFAULT_MAX_THREADS 4
-+#else
- #define DEFAULT_MAX_THREADS 64
-+#endif
- 
- // Remove dependence on NPY_MAXARGS, which would be a runtime constant instead of compiletime
- // constant. If numpy raises NPY_MAXARGS, we should notice and raise this as well
 diff --git a/numexpr/utils.py b/numexpr/utils.py
-index 2b11cff..64bf544 100644
+index 2b11cff..91ec5e7 100644
 --- a/numexpr/utils.py
 +++ b/numexpr/utils.py
-@@ -15,6 +15,7 @@ log = logging.getLogger(__name__)
- import contextvars
- import os
- import subprocess
-+import sys
- 
- from numexpr import use_vml
- from numexpr.interpreter import MAX_THREADS, _get_num_threads, _set_num_threads
-@@ -164,7 +165,12 @@ def _init_num_threads():
+@@ -164,7 +164,12 @@ def _init_num_threads():
              log.info('NumExpr defaulting to %d threads.'%n_cores)
  
      # The C-extension function performs its own checks against `MAX_THREADS`
@@ -205,15 +180,3 @@ index 2b11cff..64bf544 100644
      return requested_threads
  
  
-@@ -172,6 +178,11 @@ def detect_number_of_cores():
-     """
-     Detects the number of cores on a system. Cribbed from pp.
-     """
-+    # Emscripten: the threads come from the small, fixed pthread pool of the
-+    # runtime, which other libraries and Python threads need too. One thread
-+    # unless the user asks for more (set_num_threads, NUMEXPR_NUM_THREADS).
-+    if sys.platform == "emscripten":
-+        return 1
-     # Linux, Unix and MacOS:
-     if hasattr(os, "sysconf"):
-         if "SC_NPROCESSORS_ONLN" in os.sysconf_names:
