@@ -1,15 +1,18 @@
 diff --git a/subprojects/highs/highs/parallel/HighsParallel.h b/subprojects/highs/highs/parallel/HighsParallel.h
-index 3adb6da..bb095d0 100644
+index 3adb6da..d425776 100644
 --- a/subprojects/highs/highs/parallel/HighsParallel.h
 +++ b/subprojects/highs/highs/parallel/HighsParallel.h
-@@ -19,7 +19,9 @@ using mutex = HighsMutex;
+@@ -19,7 +19,12 @@ using mutex = HighsMutex;
  
  inline void initialize_scheduler(int numThreads = 0) {
    if (numThreads == 0) {
 -#ifdef HIGHS_NO_DEFAULT_THREADS
 +#if defined(HIGHS_NO_DEFAULT_THREADS) || defined(__EMSCRIPTEN__)
-+    // Emscripten: the worker threads are never given back, and the pthread
-+    // pool of the runtime is small and fixed.
++    // Emscripten: the threads come from the fixed pthread pool of the
++    // runtime, and a thread that cannot start there ends the program (the
++    // constructor of HighsTaskExecutor leaves the started ones unjoined).
++    // The threads are also never given back. For the 2 cores that a
++    // runtime with 4 threads reports the rule below gives 1 as well.
      numThreads = 1;
  #else
      numThreads = (std::thread::hardware_concurrency() + 1) / 2;

@@ -1,4 +1,5 @@
 import io
+import os
 import sys
 import threading
 
@@ -9,6 +10,12 @@ from numpy.testing import assert_allclose
 # The ABI flavor of the runtime and of scipy: with or without threads.
 THREADS = sys._emscripten_info.pthreads
 TIMEOUT = 120  # seconds; a deadlock fails a test instead of hanging
+
+# scipy.fft (ducc) sizes its thread pool by the cores the runtime reports. A
+# kernel with its 4 threads reports 2; the runtime of pytester has 16 threads
+# and reports more, so the test says 2 the way a user or a site would. (Read
+# by ducc at the first transform.)
+os.environ["DUCC0_NUM_THREADS"] = "2"
 
 
 def park(limit):
@@ -45,6 +52,8 @@ def free_threads():
 # raised "thread constructor failed" there, and HiGHS kept 4 threads.)
 BUSY = park(free_threads() - 4)
 FREE = 4 if THREADS else 0
+# scipy.fft keeps cores - 1 threads from its first transform on: one here
+FFT = 1 if THREADS else 0
 
 import scipy.fft  # noqa: E402
 import scipy.io  # noqa: E402
@@ -93,25 +102,38 @@ def check_fft(**workers):
     assert_allclose(scipy.fft.idct(scipy.fft.dct(IMAGE, **workers), **workers), IMAGE)
 
 
+def test_fft_pool():
+    assert free_threads() == FREE
+    check_fft()
+    # the pool of ducc is made at the first transform, also for one worker
+    assert free_threads() == FREE - FFT
+
+
 @pytest.mark.parametrize("workers", [None, 1, 2, 8, -1])
 def test_fft(workers):
-    assert free_threads() == FREE
     check_fft(**({} if workers is None else {"workers": workers}))
-    # more workers than there are threads is not an error, and scipy.fft
-    # keeps no thread
-    assert free_threads() == FREE
+    # more workers than the pool has is not an error; the pool does not grow
+    assert free_threads() == FREE - FFT
+
+
+def test_fft_two_workers_large():
+    # enough rows for ducc to give half of them to its thread
+    image = RNG.random((512, 2048))
+    assert_allclose(scipy.fft.fft(image, axis=1, workers=2), np.fft.fft(image, axis=1))
+    assert_allclose(scipy.fft.fft2(image, workers=2), np.fft.fft2(image))
+    assert free_threads() == FREE - FFT
 
 
 def test_fft_set_workers():
     with scipy.fft.set_workers(8):
         check_fft()
-    assert free_threads() == FREE
+    assert free_threads() == FREE - FFT
 
 
 def test_fftconvolve():
     a, b = SIGNAL[:1000], SIGNAL[1000:1300]
     assert_allclose(scipy.signal.fftconvolve(a, b), np.convolve(a, b))
-    assert free_threads() == FREE
+    assert free_threads() == FREE - FFT
 
 
 def solve_lp(i=0):
@@ -135,11 +157,11 @@ def solve_mip():
 
 def test_highs_keeps_no_thread():
     assert_allclose(solve_lp(), [2, 2])
-    assert free_threads() == FREE
+    assert free_threads() == FREE - FFT
     result = solve_mip()
     assert_allclose(result.fun, -6)
     assert_allclose(result.x, [0, 3])
-    assert free_threads() == FREE
+    assert free_threads() == FREE - FFT
 
 
 def test_mmwrite_mmread():
@@ -153,7 +175,7 @@ def test_mmwrite_mmread():
     scipy.io.mmwrite(target, dense)
     target.seek(0)
     assert_allclose(scipy.io.mmread(target), dense)
-    assert free_threads() == FREE
+    assert free_threads() == FREE - FFT
 
 
 def test_python_threads_after_all_that():
@@ -161,16 +183,17 @@ def test_python_threads_after_all_that():
         with pytest.raises(RuntimeError, match="can't start new thread"):
             threading.Thread(target=print).start()
         return
-    # the 4 threads of a kernel are all still there; each computes transforms
-    # of its own sizes (scipy.fft shares its plans between threads) and
-    # solves a linear program
+    # 3 of the 4 threads of a kernel are still there (scipy.fft has one);
+    # each computes transforms of its own sizes (scipy.fft shares its plans
+    # and its thread between them) and solves a linear program
     def work(i):
         for n in range(100 + i, 400, 4):
             x = SIGNAL[:n]
             assert_allclose(scipy.fft.fft(x, workers=2), np.fft.fft(x))
+        assert_allclose(scipy.fft.fft(IMAGE, axis=1, workers=2), np.fft.fft(IMAGE, axis=1))
         return solve_lp(i)
 
     for _ in range(2):
-        results = run_in_threads(work, 4)
-        assert_allclose(results, [[2, 2], [3, 2], [3, 2], [3, 2]])
-    assert free_threads() == FREE
+        results = run_in_threads(work, 3)
+        assert_allclose(results, [[2, 2], [3, 2], [3, 2]])
+    assert free_threads() == FREE - FFT

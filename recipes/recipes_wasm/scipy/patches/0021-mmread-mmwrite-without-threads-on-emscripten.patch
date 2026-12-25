@@ -1,5 +1,5 @@
 diff --git a/scipy/io/_fast_matrix_market/__init__.py b/scipy/io/_fast_matrix_market/__init__.py
-index 10d67d4..289fc6a 100644
+index 10d67d4..5b014de 100644
 --- a/scipy/io/_fast_matrix_market/__init__.py
 +++ b/scipy/io/_fast_matrix_market/__init__.py
 @@ -11,6 +11,7 @@ for information about the Matrix Market format.
@@ -10,15 +10,17 @@ index 10d67d4..289fc6a 100644
  
  from warnings import warn
  
-@@ -21,8 +22,10 @@ from scipy._lib.deprecation import _NoValue
+@@ -21,8 +22,12 @@ from scipy._lib.deprecation import _NoValue
  
  __all__ = ['mminfo', 'mmread', 'mmwrite']
  
 -PARALLELISM = 0
 +PARALLELISM = 1 if sys.platform == "emscripten" else 0
  """
-+Emscripten: 1, no threads (each call started one thread per CPU, more than
-+the pthread pool of the runtime has).
++Emscripten: 1, no threads. Each call makes a pool of one thread per CPU
++out of the fixed pthread pool of the runtime; a thread that cannot start
++there ends the program (the constructor of task_thread_pool leaves the
++started ones unjoined).
  Number of threads that `mmread()` and `mmwrite()` use.
  0 means number of CPUs in the system.
  Use `threadpoolctl` to set this value.

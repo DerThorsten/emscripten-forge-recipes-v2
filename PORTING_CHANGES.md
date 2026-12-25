@@ -1134,6 +1134,29 @@ not listed.
     upstream tests are skipped on wasm for that). Patch 0021: no threads
     on emscripten; they now work in both flavors.
   - New test in the threads flavor with 4 free threads.
+  - Build 2, no fixed number where the library can live with a thread that
+    does not start:
+    - `scipy.fft`: the pool has ducc's own size again, the cores the runtime
+      reports less one (`DUCC0_NUM_THREADS` / `OMP_NUM_THREADS` lower it): 1
+      thread in a kernel with its 4 threads, made at the first transform and
+      kept; `workers=2` or `-1` then uses 2 threads. Patch 0020 (replaces
+      the old one): the pool takes the threads it gets, down to none
+      (transforms then run on the calling thread). ducc's constructor
+      throws and joins what it started, so trying again with fewer is safe.
+    - HiGHS stays at one thread by default (patch 0019, reason rewritten):
+      a thread that cannot start ends the program (the constructor of
+      `HighsTaskExecutor` leaves the started `std::thread`s unjoined:
+      `std::terminate`), and the threads are never given back. Upstream's
+      rule, (cores + 1) / 2, is 1 as well for the 2 cores of a default
+      kernel; the option `threads` still asks for more.
+    - `mmread` / `mmwrite` stay without threads (patch 0021, reason
+      rewritten): each call makes a pool of one thread per core, and its
+      constructor (`task_thread_pool`) ends the program the same way when a
+      thread does not start.
+    - Tests: `test_scipy_threads.py` says `DUCC0_NUM_THREADS=2` (its runtime
+      reports up to 8 cores) and expects one thread kept by `scipy.fft`;
+      new `test_scipy_fft_no_thread.py` (every thread of the runtime busy
+      at the first transform).
 - Why these got through: the recipe tests run in pytester, whose runtime has
   a pthread pool of 16; a kernel has 4. `test_numexpr_threads.py` and
   `test_scipy_threads.py` first start threads that only wait until 4 are
