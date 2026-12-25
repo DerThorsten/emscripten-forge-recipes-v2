@@ -116,15 +116,16 @@ def test_no_thread_left():
 def test_default_is_the_number_of_cores(monkeypatch):
     """What the import does without NUMEXPR_NUM_THREADS."""
     global BUSY
-    monkeypatch.delenv("NUMEXPR_NUM_THREADS", raising=False)
     cores = os.cpu_count()
     if THREADS:
-        # more cores than free threads (not so in a kernel: the cores are
-        # half of its threads): the import goes on with one thread
-        assert cores > 4
+        # more threads than are free: the import goes on with one thread
+        monkeypatch.setenv("NUMEXPR_NUM_THREADS", "8")
         assert numexpr.utils._init_num_threads() == 1
         assert numexpr.get_num_threads() == 1
-        # with the whole pool of the runtime, as at a real start
+    monkeypatch.delenv("NUMEXPR_NUM_THREADS", raising=False)
+    if THREADS:
+        # with the whole pool of the runtime, as at a real start: the cores
+        # are half of the pool, or fewer on a machine with fewer
         unpark(*BUSY)
         try:
             assert numexpr.utils._init_num_threads() == cores
