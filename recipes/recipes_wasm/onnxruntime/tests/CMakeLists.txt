@@ -15,5 +15,9 @@ if(EMSCRIPTEN)
     target_link_options(test_ort PRIVATE
         -sENVIRONMENT=node
         -sNODERAWFS=1   # Allow direct host-filesystem access from Node.js
+        # emscripten's default stack is 64 KB; onnxruntime's own web build
+        # links with 5 MB
+        -sSTACK_SIZE=5MB
+        --profiling-funcs  # function names in a stack trace
     )
 endif()
