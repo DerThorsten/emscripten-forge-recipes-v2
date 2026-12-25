@@ -1,0 +1,28 @@
+diff --git a/subprojects/duccfft/ducc0/infra/threading.cc b/subprojects/duccfft/ducc0/infra/threading.cc
+index 05cd465..3a3a8be 100644
+--- a/subprojects/duccfft/ducc0/infra/threading.cc
++++ b/subprojects/duccfft/ducc0/infra/threading.cc
+@@ -395,7 +395,23 @@ class ducc_thread_pool: public thread_pool
+ // return a pointer to a singleton thread_pool, which is always available
+ inline ducc_thread_pool *get_master_pool()
+   {
++#ifdef __EMSCRIPTEN__
++  // The threads come from the fixed pthread pool of the runtime, which may
++  // have fewer left than cores - 1, or none (and none at all without
++  // threads). The pool takes what it gets; without a thread the transforms
++  // run on the calling thread. (The constructor throws when a thread does
++  // not start: every call failed with "thread constructor failed".)
++  static auto *master_pool = []()
++    {
++    for (size_t n=ducc0_default_num_threads()-1; n>0; --n)
++      try
++        { return new ducc_thread_pool(n); }
++      catch (...) {}
++    return new ducc_thread_pool(0);
++    }();
++#else
+   static auto *master_pool = new ducc_thread_pool(ducc0_default_num_threads()-1);
++#endif
+ #if __has_include(<pthread.h>)
+   static std::once_flag f;
+   call_once(f,

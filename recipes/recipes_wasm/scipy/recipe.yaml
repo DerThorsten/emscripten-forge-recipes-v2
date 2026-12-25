@@ -1,7 +1,7 @@
 context:
   name: scipy
   version: 1.18.1
-  build_number: 1
+  build_number: 2
 
 build:
   number: ${{ build_number }}
@@ -32,13 +32,17 @@ source:
   - patches/0017-Char-length-arg-in-odr.patch
   - patches/0018-Fix-ndimage-test-arg-type-for-wasm64.patch
   # Threads flavor, in a runtime with a small pthread pool (pyjs: 4 threads).
-  # HiGHS started a thread per two cores at the first linprog / milp and
-  # kept them for good.
+  # HiGHS starts a thread per two cores at the first linprog / milp and
+  # keeps them. One thread unless the `threads` option says more: a thread
+  # that cannot start ends the program.
   - patches/0019-HiGHS-one-thread-by-default-on-emscripten.patch
-  # scipy.fft (ducc) started a pool of one thread per core at the first
-  # call, with any `workers`: every call raised "thread constructor failed".
-  - patches/0020-fft-no-thread-pool-on-emscripten.patch
-  # mmread / mmwrite started one thread per core in each call.
+  # scipy.fft (ducc) makes a pool of cores - 1 threads at the first call,
+  # with any `workers`: its size is ducc's own (the cores the runtime
+  # reports), but it takes the threads it gets, down to none (every call
+  # raised "thread constructor failed").
+  - patches/0020-fft-thread-pool-takes-the-threads-it-gets-on-emscripten.patch
+  # mmread / mmwrite start one thread per core in each call. No threads: a
+  # thread that cannot start ends the program.
   - patches/0021-mmread-mmwrite-without-threads-on-emscripten.patch
 
 outputs:
@@ -122,6 +126,16 @@ outputs:
     files:
       recipe:
       - test_scipy_threads.py
+    requirements:
+      build:
+      - pytester
+      run:
+      - pytester-run
+  # The pool of scipy.fft is made once: its own runtime for "no thread left".
+  - script: pytester --mode worker
+    files:
+      recipe:
+      - test_scipy_fft_no_thread.py
     requirements:
       build:
       - pytester
