@@ -1,41 +1,9 @@
 diff --git a/aten/src/ATen/ParallelThreadPoolNative.cpp b/aten/src/ATen/ParallelThreadPoolNative.cpp
-index 95897c1..90d9247 100644
+index 95897c1..a1a09ad 100644
 --- a/aten/src/ATen/ParallelThreadPoolNative.cpp
 +++ b/aten/src/ATen/ParallelThreadPoolNative.cpp
-@@ -19,6 +19,17 @@ constexpr int CONSUMED = -2;
- // NOT_SET -> CONSUMED
- std::atomic<int> num_interop_threads{NOT_SET};
- 
-+int interop_pool_size(int nthreads) {
-+#ifdef __EMSCRIPTEN__
-+  // One thread unless the user set a number: the runtime has few threads
-+  // (see c10/core/thread_pool.cpp) and the intra-op pool keeps one too.
-+  if (nthreads == NOT_SET) {
-+    return 1;
-+  }
-+#endif
-+  return nthreads;
-+}
-+
- // thread pool global instance is hidden,
- // users should use at::launch and get/set_num_interop_threads interface
- TaskThreadPoolBase& get_pool() {
-@@ -26,7 +37,7 @@ TaskThreadPoolBase& get_pool() {
-       ThreadPoolRegistry()->Create(
-           "C10",
-           /* device_id */ 0,
--          /* pool_size */ num_interop_threads.exchange(CONSUMED),
-+          /* pool_size */ interop_pool_size(num_interop_threads.exchange(CONSUMED)),
-           /* create_new */ true);
-   return *pool;
- }
-@@ -63,8 +74,15 @@ size_t get_num_interop_threads() {
-     return nthreads;
-   } else if (nthreads == NOT_SET) {
+@@ -65,6 +65,10 @@ size_t get_num_interop_threads() {
      // return default value
-+#ifdef __EMSCRIPTEN__
-+    return interop_pool_size(NOT_SET);
-+#endif
      return TaskThreadPoolBase::defaultNumThreads();
    } else {
 +#ifdef __EMSCRIPTEN__
@@ -46,7 +14,7 @@ index 95897c1..90d9247 100644
    }
  }
 diff --git a/c10/core/thread_pool.cpp b/c10/core/thread_pool.cpp
-index 5987d35..2fd01f0 100644
+index 5987d35..f1bc228 100644
 --- a/c10/core/thread_pool.cpp
 +++ b/c10/core/thread_pool.cpp
 @@ -1,6 +1,7 @@
@@ -57,21 +25,22 @@ index 5987d35..2fd01f0 100644
  #include <utility>
  #if !defined(__powerpc__) && !defined(__s390x__)
  #include <cpuinfo.h>
-@@ -30,6 +31,13 @@ size_t get_cpuset_num_threads() {
+@@ -30,6 +31,14 @@ size_t get_cpuset_num_threads() {
  } // namespace
  
  size_t TaskThreadPoolBase::defaultNumThreads() {
 +#ifdef __EMSCRIPTEN__
-+  // Threads are web workers out of a small pool that cannot grow (4 in
-+  // xeus-python) and that Python and every other library use too. So 2 by
-+  // default: the intra-op pool keeps one thread, next to the calling one.
-+  // Without threads (the default flavor) hardware_concurrency() is 1.
-+  return std::thread::hardware_concurrency() > 1 ? 2 : 1;
++  // The number of cores the runtime reports: it is derived from its pool of
++  // threads (web workers, a fixed number), not from the machine, and the
++  // page can set it. No guesses about hyperthreads (cpuinfo) on top.
++  // Without threads (the default flavor) it is 1.
++  size_t cores = std::thread::hardware_concurrency();
++  return cores > 0 ? cores : 1;
 +#endif
    size_t num_threads = 0;
  #if !defined(__powerpc__) && !defined(__s390x__)
    if (cpuinfo_initialize()) {
-@@ -74,7 +82,19 @@ ThreadPool::ThreadPool(
+@@ -74,7 +83,19 @@ ThreadPool::ThreadPool(
        available_(threads_.size()),
        total_(threads_.size()),
        numa_node_id_(numa_node_id) {
@@ -91,7 +60,7 @@ index 5987d35..2fd01f0 100644
      thread = std::thread([this, init_thread]() {
        c10::setThreadName("pt_thread_pool");
        if (init_thread) {
-@@ -82,6 +102,27 @@ ThreadPool::ThreadPool(
+@@ -82,6 +103,27 @@ ThreadPool::ThreadPool(
        }
        this->main_loop();
      });
@@ -119,7 +88,7 @@ index 5987d35..2fd01f0 100644
    }
  }
  
-@@ -121,6 +162,19 @@ bool ThreadPool::inThreadPool() const {
+@@ -121,6 +163,19 @@ bool ThreadPool::inThreadPool() const {
  }
  
  void ThreadPool::run(std::function<void()> func) {
