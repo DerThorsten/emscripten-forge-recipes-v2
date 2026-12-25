@@ -1665,6 +1665,19 @@ per recipe: what was wrong, what the fix is.
   (cross-python: "Version mismatch: host=3.14, build=3.15").
 - **astropy-healpix, photutils, regions, reproject, healpy, pillow-heif**:
   `python` in host, `${PYTHON}` / `${PIP_ARGS}` as shell variables.
+- Version updates of the old repo, taken with `emforge port update`
+  (2026-12-25): cohomcalg 0.33, flex 2.7.13, highspy 1.16.1, hypothesis
+  6.170.26, mathilda 0.7026, numcodecs 0.18.0, peewee 4.5.4, photutils
+  3.2.0, r-clue 0.3-69, r-gdtools 0.6.1, r-jsonlite 2.1.0, utfcpp 4.1.0,
+  xtensor-blas 0.24.0, zarr 3.5.0. Ours on top:
+  - **highspy**: build number back to 0 (the merge kept our 1).
+  - **mathilda**: `BUILD_PLATFORM=Linux` for make and `set -e`: 0.7026
+    takes the platform from `uname`, and on a Mac it compiled the wasm
+    build against Homebrew and Apple's Accelerate
+    (`'Accelerate/Accelerate.h' file not found`).
+  Not taken yet: duckdb 1.5.3, xgboost 3.0.3, onetbb 2023.3.0, openexr
+  3.4.19 (merge cleanly; long builds), coreutils 9.13 and rapidfuzz 4.0.0
+  (conflicts in `recipe.yaml`).
 
 - **flang_emscripten-wasm** (build 1), the two Fortran problems above fixed
   in the compiler:
