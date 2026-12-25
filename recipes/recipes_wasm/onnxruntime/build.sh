@@ -2,7 +2,8 @@
 set -euo pipefail
 
 export CFLAGS="${CFLAGS:-} ${EMCC_CFLAGS:-} -Wno-pass-failed"
-export CXXFLAGS="${CXXFLAGS:-} ${EMCC_CFLAGS:-} -Wno-pass-failed"
+# -include vector: mlas/lib/qlutgemm.cpp uses std::vector without <vector>
+export CXXFLAGS="${CXXFLAGS:-} ${EMCC_CFLAGS:-} -Wno-pass-failed -include vector"
 
 # ORT downloads Dawn (for the WebGPU provider) while configuring and applies
 # its own patches from cmake/patches/dawn. Ours is added to the last of them.
@@ -31,7 +32,8 @@ emcmake cmake --compile-no-warning-as-error -S cmake -B build \
     -DCMAKE_INSTALL_PREFIX=${PREFIX} \
     -DFETCHCONTENT_QUIET=OFF
 
-emmake ninja -C build -j"${CPU_COUNT}"
+# -k 0: a failed build shows every error, not only the first
+emmake ninja -C build -j"${CPU_COUNT}" -k 0
 
 # cd build
 # ninja install
