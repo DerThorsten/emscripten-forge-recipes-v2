@@ -324,7 +324,7 @@
     "source": "recipes/recipes_wasm/cocoalib"
   },
   "recipes/recipes_wasm/cohomcalg": {
-    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "commit": "d3082fa44e26e7693590ba7f1d1b78e1bf9b2a51",
     "source": "recipes/recipes_wasm/cohomcalg"
   },
   "recipes/recipes_wasm/contourpy": {
@@ -480,7 +480,7 @@
     "source": "recipes/recipes_wasm/flatcc"
   },
   "recipes/recipes_wasm/flex": {
-    "commit": "a1f3a926105cba70ad542152c742aac58ae66d34",
+    "commit": "d3082fa44e26e7693590ba7f1d1b78e1bf9b2a51",
     "source": "recipes/recipes_wasm/flex"
   },
   "recipes/recipes_wasm/fmt": {
@@ -672,7 +672,7 @@
     "source": "recipes/recipes_wasm/highs"
   },
   "recipes/recipes_wasm/highspy": {
-    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "commit": "d3082fa44e26e7693590ba7f1d1b78e1bf9b2a51",
     "source": "recipes/recipes_wasm/highspy"
   },
   "recipes/recipes_wasm/howardhinnant_date": {
@@ -688,7 +688,7 @@
     "source": "recipes/recipes_wasm/huggingface_hub"
   },
   "recipes/recipes_wasm/hypothesis": {
-    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "commit": "d3082fa44e26e7693590ba7f1d1b78e1bf9b2a51",
     "source": "recipes/recipes_wasm/hypothesis"
   },
   "recipes/recipes_wasm/iceberg-cpp": {
@@ -1120,7 +1120,7 @@
     "source": "recipes/recipes_wasm/mathicgb"
   },
   "recipes/recipes_wasm/mathilda": {
-    "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
+    "commit": "d3082fa44e26e7693590ba7f1d1b78e1bf9b2a51",
     "source": "recipes/recipes_wasm/mathilda"
   },
   "recipes/recipes_wasm/matio": {
@@ -1252,7 +1252,7 @@
     "source": "recipes/recipes_wasm/numba"
   },
   "recipes/recipes_wasm/numcodecs": {
-    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "commit": "d3082fa44e26e7693590ba7f1d1b78e1bf9b2a51",
     "source": "recipes/recipes_wasm/numcodecs"
   },
   "recipes/recipes_wasm/numexpr": {
@@ -1508,7 +1508,7 @@
     "source": "recipes/recipes_wasm/pcre2"
   },
   "recipes/recipes_wasm/peewee": {
-    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "commit": "d3082fa44e26e7693590ba7f1d1b78e1bf9b2a51",
     "source": "recipes/recipes_wasm/peewee"
   },
   "recipes/recipes_wasm/perl": {
@@ -1524,7 +1524,7 @@
     "source": "recipes/recipes_wasm/phispy"
   },
   "recipes/recipes_wasm/photutils": {
-    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "commit": "d3082fa44e26e7693590ba7f1d1b78e1bf9b2a51",
     "source": "recipes/recipes_wasm/photutils"
   },
   "recipes/recipes_wasm/pillow": {
@@ -1836,7 +1836,7 @@
     "source": "recipes/recipes_wasm/r-clock"
   },
   "recipes/recipes_wasm/r-clue": {
-    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "commit": "d3082fa44e26e7693590ba7f1d1b78e1bf9b2a51",
     "source": "recipes/recipes_wasm/r-clue"
   },
   "recipes/recipes_wasm/r-cluster": {
@@ -1948,7 +1948,7 @@
     "source": "recipes/recipes_wasm/r-future.callr"
   },
   "recipes/recipes_wasm/r-gdtools": {
-    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "commit": "d3082fa44e26e7693590ba7f1d1b78e1bf9b2a51",
     "source": "recipes/recipes_wasm/r-gdtools"
   },
   "recipes/recipes_wasm/r-gert": {
@@ -2020,7 +2020,7 @@
     "source": "recipes/recipes_wasm/r-isoband"
   },
   "recipes/recipes_wasm/r-jsonlite": {
-    "commit": "b09faea1b0497170eb8b53b76fd009673023a870",
+    "commit": "d3082fa44e26e7693590ba7f1d1b78e1bf9b2a51",
     "source": "recipes/recipes_wasm/r-jsonlite"
   },
   "recipes/recipes_wasm/r-kde1d": {
@@ -2824,7 +2824,7 @@
     "source": "recipes/recipes_wasm/unicodedata2"
   },
   "recipes/recipes_wasm/utfcpp": {
-    "commit": "a1f3a926105cba70ad542152c742aac58ae66d34",
+    "commit": "d3082fa44e26e7693590ba7f1d1b78e1bf9b2a51",
     "source": "recipes/recipes_wasm/utfcpp"
   },
   "recipes/recipes_wasm/uuid-utils": {
@@ -2968,7 +2968,7 @@
     "source": "recipes/recipes_wasm/xtensor"
   },
   "recipes/recipes_wasm/xtensor-blas": {
-    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "commit": "d3082fa44e26e7693590ba7f1d1b78e1bf9b2a51",
     "source": "recipes/recipes_wasm/xtensor-blas"
   },
   "recipes/recipes_wasm/xtensor-r": {
@@ -3004,7 +3004,7 @@
     "source": "recipes/recipes_wasm/yarl"
   },
   "recipes/recipes_wasm/zarr": {
-    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "commit": "d3082fa44e26e7693590ba7f1d1b78e1bf9b2a51",
     "source": "recipes/recipes_wasm/zarr"
   },
   "recipes/recipes_wasm/zengl": {
