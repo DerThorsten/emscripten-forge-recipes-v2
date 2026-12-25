@@ -74,6 +74,12 @@ about:
     linear optimization (in floating point arithmetic).
 
 extra:
+  version-updates:
+    allow: none
+    reason: >-
+      All passagemath packages are released together and need each other in
+      the same version: update them in one pull request by hand (the bump
+      bot opens one per recipe).
   emscripten_tests:
     python:
       pytest_files:

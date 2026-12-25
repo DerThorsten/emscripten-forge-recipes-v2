@@ -78,6 +78,12 @@ about:
     for dense matrices over GF(2) and GF(2**e) for e from 2 to 16.
 
 extra:
+  version-updates:
+    allow: none
+    reason: >-
+      All passagemath packages are released together and need each other in
+      the same version: update them in one pull request by hand (the bump
+      bot opens one per recipe).
   emscripten_tests:
     python:
       pytest_files:

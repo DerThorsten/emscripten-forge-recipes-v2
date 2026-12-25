@@ -228,6 +228,12 @@ about:
   repository: https://github.com/llvm/llvm-project
 
 extra:
+  version-updates:
+    allow: none
+    reason: >-
+      The LLVM packages (llvm, clang, clangd, lld, mlir, flang, llvm-tblgen)
+      are built from one release and pinned to each other: update them in
+      one pull request by hand (the bump bot opens one per recipe).
   ci:
     platforms:
       emscripten-wasm32: true

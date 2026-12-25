@@ -39,6 +39,11 @@ about:
   summary: Traitlets-like C++ properties and implementation of the observer pattern
   homepage: https://github.com/jupyter-xeus/xproperty
 extra:
+  version-updates:
+    allow: "<0.13"
+    reason: >-
+      This recipe exists to keep the 0.12 series; the recipe xproperty has
+      the newest.
   recipe-maintainers:
   - DerThorsten
   - JohanMabille

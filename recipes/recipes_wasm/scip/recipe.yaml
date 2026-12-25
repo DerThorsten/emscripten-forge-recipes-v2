@@ -51,5 +51,10 @@ about:
   homepage: https://github.com/scipopt/scip
 
 extra:
+  version-updates:
+    allow: "<20"
+    reason: >-
+      The repository also has tags without dots (v3201, v11010) that are
+      not releases and would be read as versions.
   recipe-maintainers:
   - mkoeppe
