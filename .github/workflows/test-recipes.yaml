@@ -55,6 +55,20 @@ jobs:
       - name: Verify the built packages
         if: ${{ !cancelled() }}
         run: pixi run emforge verify
+      # The packages (never uploaded to the channel from here) and the build
+      # logs, to download and try: `gh run download <run id>` gives a folder
+      # that works as a local channel.
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: packages-${{ matrix.platform }}
+          path: |
+            output/*/*.conda
+            output/*/repodata.json
+            output/logs
+          if-no-files-found: ignore
+          retention-days: 5
+          compression-level: 0
 
   macos:
     needs: plan
