@@ -1194,6 +1194,12 @@ not listed.
   `test_threads_more_than_free.py`: they keep all but 4 threads of the test
   runtime (16) busy first, which is why the old test did not see any of this.
 
+- **onetbb** (`onetbb-static`) 2023.2.0 -> 2023.3.0 from the old repo
+  (`emforge port update`): version and checksum only. Nothing depends on
+  it, and its test runs oneTBB with one thread only (`max_concurrency == 1`)
+  in both flavors: what it does when a worker thread cannot start is still
+  not checked (KNOWN_ISSUES.md).
+
 ## Fixed before porting
 
 Old recipes that do not pass unchanged get our fixed version in `prefixed/`
