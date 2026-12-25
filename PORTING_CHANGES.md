@@ -731,6 +731,9 @@ not listed.
 
 - **coreutils** (build 5), **awk**: ported unchanged; the threads variants
   pass with the patched tester.
+  9.12 -> 9.13 from the old repo (`emforge port update`): the touch patch
+  `0004` was refreshed there; build number back to 0 (the merge had our 5
+  against the old repo's 0). Nothing depends on it.
 
 - **jax** (`jaxlib`): bazel runs emcc with `EM_FROZEN_CACHE=0`. The emsdk
   Bazel toolchain sets `FROZEN_CACHE`, which forbids emcc to build a system
