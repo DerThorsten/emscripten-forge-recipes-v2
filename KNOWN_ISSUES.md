@@ -121,11 +121,12 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
 
 ## Packages
 
-- **onnxruntime: not on the channel** (4 of 4 variants; open). Its bundled
-  WebGPU code (Dawn) passes `-sMEMORY64=2` on wasm32, which our compiler
-  package refuses; on wasm64 its `webgpu.cpp` does not compile
-  (`std::basic_string` undefined). The daily run for missing packages fails
-  on it.
+- **onnxruntime: not on the channel** (4 of 4 variants; fix in the pull
+  request of branch `fix-onnxruntime`). The WebGPU provider is built but not
+  tested (the test runs a model on the CPU provider in node, which has no
+  WebGPU). The threads flavor is compiled with `-pthread` but onnxruntime's
+  own thread pool is off in both flavors
+  (`onnxruntime_ENABLE_WEBASSEMBLY_THREADS=OFF`).
 - **passagemath on Python 3.15:** on the channel (28 recipes).
   passagemath-qepcad and passagemath-symbolics exist for 3.14 only (not
   looked at). The version is 10.8.16; 10.8.17 is not taken yet.

@@ -95,8 +95,8 @@ int main() {
     }
 
     if (selected_model.empty()) {
-        printf("No model file found. Looked for ../tests/model.onnx and ../tests/model_fp16.onnx. Skipping inference test.\n");
-        return 0;
+        fprintf(stderr, "No model file found. Looked for ../tests/model.onnx and ../tests/model_fp16.onnx.\n");
+        return 1;
     }
 
     const char* model_path = selected_model.c_str();
@@ -142,12 +142,11 @@ int main() {
     OrtStatus* create_session_status = api->CreateSession(env.get(), model_path, opts.get(), &raw_session);
     if (create_session_status != nullptr) {
         fprintf(stderr,
-                "CreateSession failed for %s. Skipping inference test.\nReason: %s\n",
+                "CreateSession failed for %s.\nReason: %s\n",
                 model_path,
                 api->GetErrorMessage(create_session_status));
         api->ReleaseStatus(create_session_status);
-        printf("All ONNX Runtime WebAssembly tests passed!\n");
-        return 0;
+        return 1;
     }
     auto session = make_ort_ptr(api, raw_session);
 
@@ -298,12 +297,7 @@ int main() {
     // ------------------------------------------------------------------ //
     // 6. Run inference.
     // ------------------------------------------------------------------ //
-    if (has_past_key_values) {
-        printf("Model uses past_key_values cache inputs. Skipping Run() in this smoke test.\n");
-        printf("All ONNX Runtime WebAssembly tests passed!\n");
-        return 0;
-    }
-
+    // (past_key_values inputs, if any, are empty: no cached tokens yet)
     {
         throw_on_error(api, api->CreateRunOptions(&raw_run_opts));
         auto run_opts = make_ort_ptr(api, raw_run_opts);
