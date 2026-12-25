@@ -10,7 +10,7 @@ source:
   sha256: 9e1f2e6e5d562caba65475a9dc031536f52e65ecf3b32075030a6ec363de87e7
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -31,6 +31,13 @@ tests:
     - share/jupyter/kernels/xlua/kernel.json
     - share/jupyter/kernels/xlua/logo-32x32.png
     - share/jupyter/kernels/xlua/logo-64x64.png
+# With threads: linked with emscripten-core build 16 or newer (an older one
+# still fills PThread.finishedThreads, see KNOWN_ISSUES.md).
+- script: |
+    if grep -q "PThread" "${PREFIX}/bin/xlua.js" && grep -q "finishedThreads.add" "${PREFIX}/bin/xlua.js"; then
+      echo "bin/xlua.js is linked with an emscripten-core older than build 16"
+      exit 1
+    fi
 - script: generic-testing
   requirements:
     build:

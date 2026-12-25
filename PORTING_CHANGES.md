@@ -1074,6 +1074,20 @@ not listed.
   capped by the whole pool: 2 instead of 4 with the default pool once the
   runtime is linked with emscripten-core build 16; unchanged with an older
   runtime.
+- **xeus-r** 1.0.0 build 1, **xeus-octave** build 5, **xeus-lua** build 1,
+  **xeus-sqlite** build 1, **xeus-nelson** build 2, **xeus-ocaml** build 2,
+  **xeus-singular** build 2, **xeus-lfortran** build 1, **xeus-haskell-mhs**
+  build 1, **xeus-pywrap** build 1, **r-main** build 1: linked again with
+  emscripten-core build 16, nothing else changed (the build number is raised
+  by hand: there are no migrations yet). These are the main modules (programs
+  that load libraries, `-sMAIN_MODULE`) with a threads build from before
+  build 16, found by looking into the threads packages on the channel: an old
+  one has `PThread.finishedThreads.add` in its JavaScript. Each recipe has a
+  test for that, which only says something in the threads flavor; xeus-r,
+  the only one with a fixed pool of workers, is also checked for
+  `PThread.numLogicalCores` (patch 0018). xeus-r and xeus-octave link their
+  own main module against `libR.so` / `liboctave.so`: they do not need a new
+  r-base or octave for this.
 - **emscripten-core** build 16, patch `0019` (libc, `dynlink.c`): a thread
   that starts while the main thread loads a library could end up with a
   library it cannot use ("undefined symbol" / "cannot resolve symbol", then

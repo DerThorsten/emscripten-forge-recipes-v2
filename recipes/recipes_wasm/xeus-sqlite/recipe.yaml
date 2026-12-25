@@ -10,7 +10,7 @@ source:
   sha256: 08c77315ffbb80724ee7b24ce2ffef29dc2f5dc91dde917a6942a58fecf8c59c
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -36,6 +36,13 @@ tests:
   requirements:
     build:
     - generic-testing
+# With threads: linked with emscripten-core build 16 or newer (an older one
+# still fills PThread.finishedThreads, see KNOWN_ISSUES.md).
+- script: |
+    if grep -q "PThread" "${PREFIX}/bin/xsqlite.js" && grep -q "finishedThreads.add" "${PREFIX}/bin/xsqlite.js"; then
+      echo "bin/xsqlite.js is linked with an emscripten-core older than build 16"
+      exit 1
+    fi
 - script: xeus-tester --shim sqlite
   files:
     recipe:

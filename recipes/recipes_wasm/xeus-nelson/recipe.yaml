@@ -13,7 +13,7 @@ source:
   - patches/0002-port-to-xeus-6.patch
 
 build:
-  number: 1
+  number: 2
 
 requirements:
   build:
@@ -34,6 +34,13 @@ tests:
     - bin/xnelson.wasm
     - bin/xnelson.js
     - share/jupyter/kernels/xnelson/kernel.json
+# With threads: linked with emscripten-core build 16 or newer (an older one
+# still fills PThread.finishedThreads, see KNOWN_ISSUES.md).
+- script: |
+    if grep -q "PThread" "${PREFIX}/bin/xnelson.js" && grep -q "finishedThreads.add" "${PREFIX}/bin/xnelson.js"; then
+      echo "bin/xnelson.js is linked with an emscripten-core older than build 16"
+      exit 1
+    fi
 - script: generic-testing
   requirements:
     build:
