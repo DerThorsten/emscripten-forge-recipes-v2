@@ -121,7 +121,7 @@ check("c15", "dates, raw/bytes, complex, big ints, factors, NA", {
   identical(d, as.Date("2026-12-22")) && inherits(b, "python.builtin.bytearray") &&
     identical(py_to_r(b), as.raw(c(1, 2, 255))) && identical(py_eval("1+2j"), 1 + 2i) &&
     identical(py_eval("2**31 - 1"), .Machine$integer.max) && py_eval("2**31") == 2^31 &&
-    py_eval("2**40") == 2^40 && identical(py_eval("[1, 2**40]"), list(1L, 2^40)) && py_eval("-2**35") == -2^35 && py_str(py_eval("2**100", convert = FALSE)) == "1267650600228229401496703205376" &&
+    py_eval("2**40") == 2^40 && identical(py_eval("[1, 2**40]"), c(1, 2^40)) && py_eval("-2**35") == -2^35 && py_str(py_eval("2**100", convert = FALSE)) == "1267650600228229401496703205376" &&
     identical(py_to_r(r_to_py(factor(c("a", "b")))), c("a", "b")) && is.na(py_to_r(r_to_py(NA_real_))) })
 check("c16", "operators and comparisons on Python objects, py_len, py_bool, [ ] indexing", {
   a <- r_to_py(3L); l <- r_to_py(list(1L, 2L, 3L)); dd <- py_eval("{'k': [1, 2]}", convert = FALSE)
