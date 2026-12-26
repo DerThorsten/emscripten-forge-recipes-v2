@@ -1,0 +1,211 @@
+diff --git a/src/wasm/ffi.c b/src/wasm/ffi.c
+index e91e9ed..56e2e06 100644
+--- a/src/wasm/ffi.c
++++ b/src/wasm/ffi.c
+@@ -231,54 +231,66 @@ ffi_prep_cif_machdep_var(ffi_cif *cif, unsigned nfixedargs, unsigned ntotalargs)
+  *      passed by pointer, with its own size and alignment.
+  *
+  * By always unboxing structs up front, we can avoid messy casework later.
++ *
++ * Don't unbox single element structs if they are bigger than 16 bytes. This
++ * is a work around for the fact that Python will give incorrect values for
++ * the size of the field in these cases: it says that the struct has pointer
++ * size and alignment and are of type pointer, even though it is more
++ * accurately a struct and has a larger size. Keeping it as a struct here
++ * will let us get the ABI right (which is in fact that the true argument is
++ * a pointer to the stack... so maybe Python issn't so wrong??)
++ *
++ * See the Python comment here:
++ * https://github.com/python/cpython/blob/a16a9f978f42b8a09297c1efbf33877f6388c403/Modules/_ctypes/stgdict.c#L718-L779
++ *
++ * Like clang, don't unbox a struct that has padding beyond its single
++ * element. A struct laid out by libffi never has any, but a union does
++ * when it is described as a struct with the union's size and alignment
++ * and its largest member as the only element.
++ *
++ * Anything that is still a struct is passed by pointer as a whole, so the
++ * callers need the size and alignment of the struct they were given, not of
++ * a struct nested in it.
++ *
++ * This is a macro (a JS function expression) and not an EM_JS function: the
++ * EM_JS functions below would call an EM_JS function by its JS name. That
++ * name only exists when libffi is linked statically into the program. In an
++ * Emscripten side module (a shared library loaded with dlopen) an EM_JS
++ * function is only an entry of the library's symbol table, and the call
++ * fails with "unbox_small_structs is not defined". Each EM_JS function that
++ * needs the helper has it in its own body:
++ *     var unbox_small_structs = UNBOX_SMALL_STRUCTS_JS;
++ * The same holds for vararg_slot_info below.
+  */
+-EM_JS_MACROS(
+-void,
+-unbox_small_structs, (ffi_type type_ptr), {
+-  type_ptr = DEC_PTR(type_ptr);
+-  var type_id = FFI_TYPE__TYPEID(type_ptr);
+-  var orig_type_ptr = type_ptr;
+-  while (type_id === FFI_TYPE_STRUCT) {
+-    // Don't unbox single element structs if they are bigger than 16 bytes. This
+-    // is a work around for the fact that Python will give incorrect values for
+-    // the size of the field in these cases: it says that the struct has pointer
+-    // size and alignment and are of type pointer, even though it is more
+-    // accurately a struct and has a larger size. Keeping it as a struct here
+-    // will let us get the ABI right (which is in fact that the true argument is
+-    // a pointer to the stack... so maybe Python issn't so wrong??)
+-    //
+-    // See the Python comment here:
+-    // https://github.com/python/cpython/blob/a16a9f978f42b8a09297c1efbf33877f6388c403/Modules/_ctypes/stgdict.c#L718-L779
+-    if (DEC_PTR(FFI_TYPE__SIZE(type_ptr)) > 16) {
+-      break;
+-    }
+-    var elements = DEC_PTR(FFI_TYPE__ELEMENTS(type_ptr));
+-    var first_element = DEREF_PTR_NUMBER(elements, 0);
+-    if (first_element === 0) {
+-      type_id = FFI_TYPE_VOID;
+-      break;
+-    } else if (DEREF_PTR_NUMBER(elements, 1) === 0) {
+-      // Like clang, don't unbox a struct that has padding beyond its single
+-      // element. A struct laid out by libffi never has any, but a union does
+-      // when it is described as a struct with the union's size and alignment
+-      // and its largest member as the only element.
+-      if (DEC_PTR(FFI_TYPE__SIZE(first_element)) !== DEC_PTR(FFI_TYPE__SIZE(type_ptr))) {
+-        break;
+-      }
+-      type_ptr = first_element;
+-      type_id = FFI_TYPE__TYPEID(first_element);
+-    } else {
+-      break;
+-    }
+-  }
+-  // Anything that is still a struct is passed by pointer as a whole, so the
+-  // callers need the size and alignment of the struct they were given, not of
+-  // a struct nested in it.
+-  if (type_id === FFI_TYPE_STRUCT) {
+-    type_ptr = orig_type_ptr;
+-  }
+-  return [type_ptr, type_id];
+-})
++#define UNBOX_SMALL_STRUCTS_JS function (type_ptr) {                       \
++  type_ptr = DEC_PTR(type_ptr);                                            \
++  var type_id = FFI_TYPE__TYPEID(type_ptr);                                \
++  var orig_type_ptr = type_ptr;                                            \
++  while (type_id === FFI_TYPE_STRUCT) {                                    \
++    if (DEC_PTR(FFI_TYPE__SIZE(type_ptr)) > 16) {                          \
++      break;                                                               \
++    }                                                                      \
++    var elements = DEC_PTR(FFI_TYPE__ELEMENTS(type_ptr));                  \
++    var first_element = DEREF_PTR_NUMBER(elements, 0);                     \
++    if (first_element === 0) {                                             \
++      type_id = FFI_TYPE_VOID;                                             \
++      break;                                                               \
++    } else if (DEREF_PTR_NUMBER(elements, 1) === 0) {                      \
++      if (DEC_PTR(FFI_TYPE__SIZE(first_element)) !==                       \
++          DEC_PTR(FFI_TYPE__SIZE(type_ptr))) {                             \
++        break;                                                             \
++      }                                                                    \
++      type_ptr = first_element;                                            \
++      type_id = FFI_TYPE__TYPEID(first_element);                           \
++    } else {                                                               \
++      break;                                                               \
++    }                                                                      \
++  }                                                                        \
++  if (type_id === FFI_TYPE_STRUCT) {                                       \
++    type_ptr = orig_type_ptr;                                              \
++  }                                                                        \
++  return [type_ptr, type_id];                                              \
++}
+ 
+ /**
+  * A Javascript helper function. This takes the (unboxed) type id of a varargs
+@@ -294,28 +306,28 @@ unbox_small_structs, (ffi_type type_ptr), {
+  * long double takes 16 bytes but is only 8-byte aligned on Emscripten
+  * (unlike on other wasm targets), and va_arg aligns to that.
+  */
+-EM_JS_MACROS(
+-void,
+-vararg_slot_info, (int type_id), {
+-  switch (type_id) {
+-  case FFI_TYPE_DOUBLE:
+-  case FFI_TYPE_UINT64:
+-  case FFI_TYPE_SINT64:
+-    return [8, 8];
+-  case FFI_TYPE_LONGDOUBLE:
+-    return [16, 8];
+-  case FFI_TYPE_STRUCT:
+-  case FFI_TYPE_POINTER:
+-    return [__SIZEOF_POINTER__, __SIZEOF_POINTER__];
+-  default:
+-    return [4, 4];
+-  }
+-})
++#define VARARG_SLOT_INFO_JS function (type_id) {                           \
++  switch (type_id) {                                                       \
++  case FFI_TYPE_DOUBLE:                                                    \
++  case FFI_TYPE_UINT64:                                                    \
++  case FFI_TYPE_SINT64:                                                    \
++    return [8, 8];                                                         \
++  case FFI_TYPE_LONGDOUBLE:                                                \
++    return [16, 8];                                                        \
++  case FFI_TYPE_STRUCT:                                                    \
++  case FFI_TYPE_POINTER:                                                   \
++    return [__SIZEOF_POINTER__, __SIZEOF_POINTER__];                       \
++  default:                                                                 \
++    return [4, 4];                                                         \
++  }                                                                        \
++}
+ 
+ EM_JS_MACROS(
+ void,
+ ffi_call_js, (ffi_cif *cif, ffi_fp fn, void *rvalue, void **avalue),
+ {
++  var unbox_small_structs = UNBOX_SMALL_STRUCTS_JS;
++  var vararg_slot_info = VARARG_SLOT_INFO_JS;
+   cif = DEC_PTR(cif);
+   fn = DEC_PTR(fn);
+   rvalue = DEC_PTR(rvalue);
+@@ -691,6 +703,8 @@ ffi_status,
+ ffi_prep_closure_loc_js,
+ (ffi_closure *closure, ffi_cif *cif, void *fun, void *user_data, void *codeloc),
+ {
++  var unbox_small_structs = UNBOX_SMALL_STRUCTS_JS;
++  var vararg_slot_info = VARARG_SLOT_INFO_JS;
+   closure = DEC_PTR(closure);
+   cif = DEC_PTR(cif);
+   fun = DEC_PTR(fun);
+@@ -720,7 +734,11 @@ ffi_prep_closure_loc_js,
+   CLOSURE__fun(closure) = ENC_PTR(fun);
+   CLOSURE__user_data(closure) = ENC_PTR(user_data);
+   return FFI_OK_MACRO;
+-}
++
++// The helper functions below are inside the body of ffi_prep_closure_loc_js
++// (hoisted function declarations): the dynamic linker evaluates an EM_JS
++// function of a side module as `(args) => BODY`, so JS after the body cannot
++// be loaded.
+ 
+ // Walk the CIF and compute the metadata we need for ffi_closure_prelude
+ // and ffi_closure_trampoline_module.
+@@ -1006,9 +1024,14 @@ function ffi_closure_epilogue(sig) {
+   };
+ }
+ 
+-var ffi_closure_trampoline_module_cache = new Map();
++// The cache is kept on the function table: a variable of this body would be
++// a new one in every call, and the table is the one object every copy of
++// this code in a program shares.
+ function ffi_closure_trampoline_module(sig) {
+-  var cache = ffi_closure_trampoline_module_cache;
++  if (!wasmTable.ffi_closure_trampoline_module_cache) {
++    wasmTable.ffi_closure_trampoline_module_cache = new Map();
++  }
++  var cache = wasmTable.ffi_closure_trampoline_module_cache;
+   var module = cache.get(sig);
+   if (module) {
+     return module;
+@@ -1101,6 +1124,7 @@ function ffi_closure_trampoline_module(sig) {
+   cache.set(sig, module);
+   return module;
+ }
++}
+ )
+ 
+ // EM_JS does not correctly handle function pointer arguments, so we need a
