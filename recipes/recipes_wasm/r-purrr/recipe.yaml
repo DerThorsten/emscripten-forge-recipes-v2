@@ -63,6 +63,14 @@ about:
   summary: A complete and consistent functional programming toolkit for R.
 
 extra:
+  version-updates:
+    allow: "<1.3"
+    reason: >-
+      purrr 1.3.0 imports mirai (>= 2.7.4) and carrier (>= 0.4.0), which
+      1.2.2 was built without. Neither is in the channel ("dependencies 'carrier',
+      'mirai' are not available for package 'purrr'"), and mirai needs
+      nanonext (NNG sockets, background processes), which has no port.
+      Raise it when r-carrier and r-mirai exist here.
   recipe-maintainers:
   - IsabelParedes
   - anutosh491

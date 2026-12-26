@@ -62,5 +62,13 @@ about:
   license_file: LICENSE
 
 extra:
+  version-updates:
+    allow: "<2"
+    reason: >-
+      fs 2 no longer has the libuv sources in its tree: it links the libuv of
+      the system (pkg-config) or builds tools/libuv-v1.52.0.tar.gz. The three
+      patches here change the vendored libuv 1.44.2 of fs 1.6 for emscripten
+      and do not apply. fs 2 needs a libuv for emscripten first (a recipe, or
+      the patches redone for the 1.52.0 tarball).
   recipe-maintainers:
     - rgaiacs
