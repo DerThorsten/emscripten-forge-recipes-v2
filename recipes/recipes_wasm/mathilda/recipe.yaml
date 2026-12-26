@@ -1,6 +1,6 @@
 context:
   name: mathilda
-  version: '0.7026'
+  version: '0.7449'
 
 package:
   name: ${{ name }}-static
@@ -8,7 +8,7 @@ package:
 
 source:
   url: https://github.com/stblake/mathilda/archive/refs/tags/v${{ version }}.tar.gz
-  sha256: 8b893483ccb37fd6098936113216fd3859d99fcb2aafb171f0cb8bb5f056e92b
+  sha256: ec8bdc3ebf36bae403df2602d10bddaab429811988e8995714340892bfc723f5
   patches:
   - patches/001-fix-build-with-clang.patch
 
