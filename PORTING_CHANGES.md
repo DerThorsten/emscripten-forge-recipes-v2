@@ -1369,6 +1369,15 @@ per recipe: what was wrong, what the fix is.
   the last hunk of `emscripten-python-target.patch`. Both flavors still
   build with `DISABLE_THREADS=ON`: the threads flavor starts no threads.
   Nothing depends on it.
+  1.5.3 -> 2.0.1 (version update, 2026-12-26): 2.0 has another build
+  (nanobind instead of pybind11, the numpy headers, its own build backend).
+  Both patches are gone (`emscripten-python-target.patch` was for pybind11,
+  the thrift `operator==` is upstream). `nanobind >=3.0` and `numpy` in
+  build, `numpy` in host (so numpy is a run requirement now, from its run
+  export); `nanobind_DIR` is passed to cmake (it only looks in the host
+  prefix); `wheel.py-api=""`: the full Python API, one build per Python
+  version as before (upstream's default is one stable ABI wheel). Threads
+  as before (`DISABLE_THREADS=ON` in both flavors).
 - **keyring, requireit, pysoundfile, zarr**: were `noarch: python` (so no
   `python_abi` pin, which generic-testing refuses); built once per Python
   with `cross-python`, as `ipython` is. **keyring**: no `entry_points` (the
