@@ -9,9 +9,6 @@ package:
 source:
   url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/${{ name }}-${{ version }}.tar.gz
   sha256: 5b3f493140e35b75298ee0fc606d98e3065e8601e64fe81b09326de7a6fd68e0
-  patches:
-  - patches/emscripten-python-target.patch
-  - patches/0002-thrift-TEnumIterator-operator-eq.patch
 
 build:
   number: 0
@@ -33,16 +30,16 @@ requirements:
   - cross-python_${{ target_platform }}
   - ${{ compiler('cxx') }}
   - pip
-  - setuptools
-  - setuptools-scm
-  - pybind11
-  - scikit-build-core
-  - cmake
+  # 2.0 is built with nanobind (pybind11 before) and against the numpy headers
+  - nanobind >=3.0
+  - numpy
+  - scikit-build-core >=0.11.4
+  - cmake >=3.29
   - ninja
   host:
   - python
   - python-dev
-  - pybind11
+  - numpy
   run:
   - python
 

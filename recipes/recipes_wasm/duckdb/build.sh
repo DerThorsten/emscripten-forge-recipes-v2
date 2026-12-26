@@ -5,11 +5,17 @@ set -euo pipefail
 emscripten_root=$(em-config EMSCRIPTEN_ROOT)
 toolchain_path="${emscripten_root}/cmake/Modules/Platform/Emscripten.cmake"
 
-export CMAKE_ARGS="${CMAKE_ARGS} -DCMAKE_TOOLCHAIN_FILE=${toolchain_path} -DCMAKE_PROJECT_INCLUDE=${RECIPE_DIR}/overwriteProp.cmake"
+# nanobind is in the build environment; cmake only looks in the host prefix
+nanobind_cmake_dir=$(python -m nanobind --cmake_dir)
+
+export CMAKE_ARGS="${CMAKE_ARGS} -DCMAKE_TOOLCHAIN_FILE=${toolchain_path} -DCMAKE_PROJECT_INCLUDE=${RECIPE_DIR}/overwriteProp.cmake -Dnanobind_DIR=${nanobind_cmake_dir}"
 
 # DuckDB-specific CMake flags for wasm passed via scikit-build-core config settings
+# wheel.py-api="": the full Python API, one build per Python version as before
+# (upstream's default since 2.0 is one stable ABI wheel for Python >= 3.12)
 ${PYTHON} -m pip install . ${PIP_ARGS} \
   -Cbuild-dir="_build" \
+  -Cwheel.py-api="" \
   -Ccmake.define.BUILD_EXTENSIONS="core_functions;parquet;json;autocomplete" \
   -Ccmake.define.BUILD_SHELL=OFF \
   -Ccmake.define.BUILD_UNITTESTS=OFF \
