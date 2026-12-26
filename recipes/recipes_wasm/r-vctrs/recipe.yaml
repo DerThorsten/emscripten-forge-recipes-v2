@@ -1,6 +1,6 @@
 context:
   name: vctrs
-  version: 0.7.3
+  version: 0.7.4
 
 package:
   name: r-${{ name }}
@@ -11,7 +11,7 @@ source:
   - https://cran.r-project.org/src/contrib/${{ name }}_${{ version }}.tar.gz
   - https://cloud.r-project.org/src/contrib/${{ name }}_${{ version }}.tar.gz
   - https://cran.r-project.org/src/contrib/Archive/${{ name }}/${{ name }}_${{ version }}.tar.gz
-  sha256: b45078413e06ac624dddb7221a3a43908b405c8abec09822cb86638d30b0435b
+  sha256: 823f3c0f903b03643aef6fa1d9dcc9f4f9257a205b6c77082eb73b56a2eadea1
 
 build:
   number: 0
@@ -66,13 +66,13 @@ about:
 
 extra:
   version-updates:
-    allow: "<0.7.4"
+    allow: "<0.7.5"
     reason: >-
-      The same version as conda-forge's native r-vctrs: R packages built with
-      vctrs load the native one on the build machine, and R refuses a DLL whose
-      version differs from the package ("DLL version (0.7.3) does not
-      correspond to the package version (0.7.4)"). Raise it together with
-      conda-forge.
+      The same version as conda-forge's native r-vctrs (0.7.4 since December
+      2026): R packages built with vctrs load the native one on the build
+      machine, and R refuses a DLL whose version differs from the package
+      ("DLL version (0.7.4) does not correspond to the package version
+      (0.7.3)"). Raise it together with conda-forge.
   recipe-maintainers:
   - IsabelParedes
   - anutosh491
