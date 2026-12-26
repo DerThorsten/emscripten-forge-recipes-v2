@@ -1781,6 +1781,10 @@ per recipe: what was wrong, what the fix is.
 - **huggingface_hub** 2.8.0 (version update, 2026-12-26): the patch
   `0001-ask-hub-for-xet-file-info.patch` is gone, 2.8.0 has it (the `Accept`
   header for Xet file info in `get_hf_file_metadata`).
+- **iminuit** 2.34.0 (version update, 2026-12-26): the patch
+  `fix-hessian-shape.patch` is gone. 2.34.0 compares the two sides of the
+  Hessian as `py::ssize_t` (`flatten_hessian` in `src/fcn.cpp`), which is
+  what the patch was for (a signed with an unsigned size).
 
 ## Known, not fixed yet
 

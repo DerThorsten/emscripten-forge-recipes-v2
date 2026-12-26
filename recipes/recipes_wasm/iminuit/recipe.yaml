@@ -9,8 +9,6 @@ package:
 source:
   url: https://pypi.io/packages/source/${{ name[0] }}/${{ name }}/${{ name }}-${{ version }}.tar.gz
   sha256: bfd6b5164244ed836c6971e885dae63407e318a539dbf39918443d450a303a91
-  patches:
-  - fix-hessian-shape.patch
 
 build:
   number: 0
