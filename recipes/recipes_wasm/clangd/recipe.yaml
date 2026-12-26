@@ -49,11 +49,12 @@ about:
 
 extra:
   version-updates:
+    group: llvm
     allow: none
     reason: >-
       The LLVM packages (llvm, clang, clangd, lld, mlir, flang, llvm-tblgen)
       are built from one release and pinned to each other: update them in
-      one pull request by hand (the bump bot opens one per recipe).
+      one pull request by hand (they take too long to build on CI).
   ci:
     platforms:
       emscripten-wasm32: true
