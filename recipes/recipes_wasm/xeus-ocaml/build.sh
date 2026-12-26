@@ -12,11 +12,13 @@ set -ex
   opam init --disable-sandboxing --no --compiler=5.5.0
   opam install dune
   opam exec -- dune pkg lock
-  # dune downloads each archive from the host its author chose. Those not on
-  # GitHub are taken from the archive cache of opam (named by checksum, the
-  # one opam itself uses): gitlab.inria.fr (menhir) answers a script with an
-  # html page. The checksum in the lock file is still checked.
-  perl -0pi -e 's{\(url\s+https://(?!github\.com/|raw\.githubusercontent\.com/)\S+?\)(\s*\(checksum\s+(\w+)=((..)\w+)\))}{(url https://opam.ocaml.org/cache/$2/$4/$3)$1}g' dune.lock/*.pkg
+  # dune downloads each file from the host its author chose. Those not on
+  # github.com are taken from the archive cache of opam (named by checksum,
+  # the one opam itself uses): gitlab.inria.fr (menhir) answers a script with
+  # an html page. The checksum in the lock file is still checked. Not those
+  # on github.com: the cache does not have dune's own variants of packages
+  # (ocamlbuild.0.16.1+dune).
+  perl -0pi -e 's{\(url\s+https://(?!github\.com/)\S+?\)(\s*\(checksum\s+(\w+)=((..)\w+)\))}{(url https://opam.ocaml.org/cache/$2/$4/$3)$1}g' dune.lock/*.pkg
   grep -h -A1 "(url" dune.lock/*.pkg
   opam exec -- dune build --profile release
 )
