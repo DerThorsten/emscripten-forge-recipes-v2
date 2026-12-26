@@ -1,0 +1,13 @@
+diff --git a/xmlwf/Makefile.in b/xmlwf/Makefile.in
+index 89f8a20..90e1e48 100644
+--- a/xmlwf/Makefile.in
++++ b/xmlwf/Makefile.in
+@@ -392,7 +392,7 @@ xmlwf_SOURCES = \
+     @FILEMAP@.c
+ 
+ xmlwf_CPPFLAGS = @AM_CPPFLAGS@ -I$(srcdir)/../lib $(am__append_1)
+-xmlwf_LDFLAGS = @AM_LDFLAGS@ $(am__append_2)
++xmlwf_LDFLAGS = @AM_LDFLAGS@ $(am__append_2) -static
+ EXTRA_DIST = \
+     codepage.h \
+     ct.c \

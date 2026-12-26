@@ -7,9 +7,12 @@ source:
   url: https://github.com/libexpat/libexpat/releases/download/R_${{ ver }}/expat-${{ version }}.tar.bz2
   sha256: e4fad0deffe151dbb4ba23226211a4c607765bebfbe02772db3644a928482777
   patches:
-  - patches/0001-Enable-shared-libs.patch
-  - patches/0002-Enable-wasm-exceptions.patch
-  - patches/0003-Link-xmlwf-with-static-libs.patch
+  # The libtool in expat 2.11.0 knows emscripten (an unversioned libexpat.so).
+  # Still wrong there: it drops the dependency on -lm and then builds no
+  # shared library (deplibs check), and it links with -sSIDE_MODULE=2, which
+  # gives a libexpat.so that exports no function (1 instead of 2).
+  - patches/0001-Enable-shared-libs-and-wasm-exceptions.patch
+  - patches/0002-Link-xmlwf-with-static-libs.patch
 
 build:
   number: 0
@@ -94,7 +97,10 @@ outputs:
   - package_contents:
       files:
       - lib/libexpat.so
-  - script: generic-testing --allow-pthread # No pthread actually used
+  - script:
+    - generic-testing --allow-pthread # No pthread actually used
+    # the library must export its functions (a side module can export none)
+    - grep -q XML_ParserCreate $PREFIX/lib/libexpat.so
     requirements:
       build:
       - generic-testing
