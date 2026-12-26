@@ -1,6 +1,19 @@
+// Runs a small text-generation model with onnxruntime's C API.
+//
+// test_ort (node): the CPU provider.
+// test_ort_web (browser, compiled with ORT_TEST_WEBGPU): the CPU provider,
+// then the WebGPU provider; the two results must agree. No WebGPU adapter is
+// a failure, not a skip.
+//
+// In the threads flavor the env is created with global thread pools (4
+// threads), as onnxruntime's own web build does: sessions of a threads build
+// use the pools of the env by default (session_options.h), and CreateSession
+// fails with a plain CreateEnv.
 #include <cassert>
+#include <cmath>
 #include <cstdio>
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 #include <exception>
 #include <iostream>
@@ -10,6 +23,8 @@
 #include <string>
 #include <type_traits>
 #include <vector>
+
+#include <emscripten.h>
 
 #include "onnxruntime/core/session/onnxruntime_c_api.h"
 
@@ -66,6 +81,8 @@ struct OrtDeleter {
             api->ReleaseTensorTypeAndShapeInfo(ptr);
         } else if constexpr (std::is_same_v<T, OrtTypeInfo>) {
             api->ReleaseTypeInfo(ptr);
+        } else if constexpr (std::is_same_v<T, OrtThreadingOptions>) {
+            api->ReleaseThreadingOptions(ptr);
         }
     }
 };
@@ -78,44 +95,66 @@ static OrtPtr<T> make_ort_ptr(const OrtApi* api, T* ptr = nullptr) {
     return OrtPtr<T>(ptr, OrtDeleter<T>{api});
 }
 
-int main() {
-    try {
-    // Prefer fp32 model first, then fallback to fp16.
-    const std::vector<std::string> model_candidates = {
-        "../tests/model.onnx",
-        "../tests/model_fp16.onnx"
-    };
-    std::string selected_model;
-    for (const auto& candidate : model_candidates) {
-        std::ifstream model_file(candidate, std::ios::binary);
-        if (model_file.good()) {
-            selected_model = candidate;
-            break;
-        }
-    }
+// ---------------------------------------------------------------------- //
+// Logging: the env logs at VERBOSE level into this function. It prints
+// warnings and errors only, and reads from the "Node placements" messages of
+// session creation how many nodes each execution provider got (the only way
+// to know that the WebGPU provider really runs the model: nodes it does not
+// take silently fall back to the CPU provider).
+// ---------------------------------------------------------------------- //
+static long g_nodes_webgpu = 0;
+static long g_nodes_cpu = 0;
 
-    if (selected_model.empty()) {
-        printf("No model file found. Looked for ../tests/model.onnx and ../tests/model_fp16.onnx. Skipping inference test.\n");
+static void ORT_API_CALL log_message(void*, OrtLoggingLevel severity, const char*, const char*,
+                                     const char* code_location, const char* message) {
+    if (severity >= ORT_LOGGING_LEVEL_WARNING) {
+        fprintf(stderr, "[ort %d] %s %s\n", static_cast<int>(severity), code_location, message);
+    }
+    // " All nodes placed on [<provider>]. Number of nodes: <n>"
+    // " Node(s) placed on [<provider>]. Number of nodes: <n>"
+    const char* placed = std::strstr(message, "placed on [");
+    const char* count = std::strstr(message, "Number of nodes: ");
+    if (placed && count) {
+        printf("%s\n", message);
+        const long n = std::atol(count + std::strlen("Number of nodes: "));
+        if (std::strstr(placed, "[WebGpuExecutionProvider]")) g_nodes_webgpu = n;
+        if (std::strstr(placed, "[CPUExecutionProvider]")) g_nodes_cpu = n;
+    }
+}
+
+#ifdef __EMSCRIPTEN_PTHREADS__
+static const int NUM_THREADS = 4;
+#endif
+
+#ifdef ORT_TEST_WEBGPU
+// (needs -sJSPI=1 or -sASYNCIFY=1, as the WebGPU provider itself)
+EM_ASYNC_JS(int, has_webgpu_adapter, (), {
+    if (!navigator.gpu) {
+        console.error("navigator.gpu is undefined");
         return 0;
     }
+    const adapter = await navigator.gpu.requestAdapter();
+    if (!adapter) {
+        console.error("navigator.gpu.requestAdapter() returned null");
+        return 0;
+    }
+    const info = adapter.info || {};
+    console.log("WebGPU adapter: vendor=" + info.vendor + " architecture=" + info.architecture +
+                " device=" + info.device + " description=" + info.description);
+    return 1;
+});
+#endif
 
-    const char* model_path = selected_model.c_str();
-    printf("Testing ONNX Runtime WebAssembly with model: %s\n", model_path);
+struct Result {
+    std::vector<int64_t> shape;
+    std::vector<float> values;
+};
 
-    // ------------------------------------------------------------------ //
-    // 1. Initialise the ORT API.
-    // ------------------------------------------------------------------ //
-    const OrtApiBase* base = OrtGetApiBase();
-    assert(base != nullptr && "OrtGetApiBase() returned nullptr");
-    printf("ONNX Runtime version: %s\n", base->GetVersionString());
+// Creates a session for the model on the CPU or the WebGPU provider, runs it
+// on dummy inputs and returns output 0 (the logits).
+static Result run_model(const OrtApi* api, OrtEnv* env, const char* model_path, bool webgpu) {
+    printf("---- %s provider\n", webgpu ? "WebGPU" : "CPU");
 
-    const OrtApi* api = base->GetApi(ORT_API_VERSION);
-    assert(api != nullptr && "OrtApi pointer is nullptr");
-
-    // ------------------------------------------------------------------ //
-    // 2. Create environment, session options, and session.
-    // ------------------------------------------------------------------ //
-    OrtEnv* raw_env = nullptr;
     OrtSessionOptions* raw_opts = nullptr;
     OrtSession* raw_session = nullptr;
     OrtMemoryInfo* raw_mem_info = nullptr;
@@ -127,44 +166,38 @@ int main() {
     std::vector<std::vector<uint8_t>> input_buffers;
     std::vector<std::string> input_names;
     std::vector<std::string> output_names;
-    bool has_past_key_values = false;
     size_t num_inputs = 0;
     size_t num_outputs = 0;
-
-    throw_on_error(api, api->CreateEnv(ORT_LOGGING_LEVEL_WARNING, "ort_test", &raw_env));
-    auto env = make_ort_ptr(api, raw_env);
 
     throw_on_error(api, api->CreateSessionOptions(&raw_opts));
     auto opts = make_ort_ptr(api, raw_opts);
 
     throw_on_error(api, api->SetSessionGraphOptimizationLevel(opts.get(), ORT_DISABLE_ALL));
+    if (webgpu) {
+        throw_on_error(api, api->SessionOptionsAppendExecutionProvider(opts.get(), "WebGPU", nullptr, nullptr, 0));
+    }
 
-    OrtStatus* create_session_status = api->CreateSession(env.get(), model_path, opts.get(), &raw_session);
+    g_nodes_webgpu = 0;
+    g_nodes_cpu = 0;
+    OrtStatus* create_session_status = api->CreateSession(env, model_path, opts.get(), &raw_session);
     if (create_session_status != nullptr) {
-        fprintf(stderr,
-                "CreateSession failed for %s. Skipping inference test.\nReason: %s\n",
-                model_path,
-                api->GetErrorMessage(create_session_status));
-        api->ReleaseStatus(create_session_status);
-        printf("All ONNX Runtime WebAssembly tests passed!\n");
-        return 0;
+        throw std::runtime_error("CreateSession failed for " + std::string(model_path) + ": " +
+                                 ort_error_to_string(api, create_session_status));
     }
     auto session = make_ort_ptr(api, raw_session);
 
-    // ------------------------------------------------------------------ //
-    // 3. Inspect model inputs.
-    // ------------------------------------------------------------------ //
-    throw_on_error(api, api->GetAllocatorWithDefaultOptions(&allocator));
+    printf("Nodes on the WebGPU provider: %ld, on the CPU provider: %ld\n", g_nodes_webgpu, g_nodes_cpu);
+    if (webgpu && g_nodes_webgpu == 0) {
+        throw std::runtime_error("the WebGPU provider got no node of the model");
+    }
+    if (!webgpu && (g_nodes_webgpu != 0 || g_nodes_cpu == 0)) {
+        throw std::runtime_error("the CPU session does not run on the CPU provider");
+    }
 
     // ------------------------------------------------------------------ //
-    // 3a. Report active execution provider(s).
+    // Inspect model inputs and outputs.
     // ------------------------------------------------------------------ //
-    // The base C API does not expose SessionGetExecutionProviderCount /
-    // SessionGetExecutionProviderName in this build configuration.
-    // Log the available providers from known build-time configuration.
-    printf("Build includes providers: CPU, WebGPU\n");
-    printf("Note: WebGPU availability depends on runtime environment (Node.js + GPU).\n");
-    printf("      The session will use CPU provider if WebGPU is unavailable.\n");
+    throw_on_error(api, api->GetAllocatorWithDefaultOptions(&allocator));
 
     throw_on_error(api, api->SessionGetInputCount(session.get(), &num_inputs));
     printf("Number of inputs : %zu\n", num_inputs);
@@ -172,34 +205,31 @@ int main() {
     for (size_t i = 0; i < num_inputs; ++i) {
         char* name = nullptr;
         throw_on_error(api, api->SessionGetInputName(session.get(), i, allocator, &name));
-        printf("  input[%zu] = \"%s\"\n", i, name);
         input_names.push_back(name);
-        if (input_names.back().find("past_key_values") != std::string::npos)
-            has_past_key_values = true;
         allocator->Free(allocator, name);
     }
 
-    // ------------------------------------------------------------------ //
-    // 4. Inspect model outputs.
-    // ------------------------------------------------------------------ //
     throw_on_error(api, api->SessionGetOutputCount(session.get(), &num_outputs));
     printf("Number of outputs: %zu\n", num_outputs);
 
     for (size_t i = 0; i < num_outputs; ++i) {
         char* name = nullptr;
         throw_on_error(api, api->SessionGetOutputName(session.get(), i, allocator, &name));
-        printf("  output[%zu] = \"%s\"\n", i, name);
         output_names.push_back(name);
         allocator->Free(allocator, name);
     }
+    if (num_outputs == 0) {
+        throw std::runtime_error("the model has no outputs");
+    }
 
     // ------------------------------------------------------------------ //
-    // 5. Build dummy input tensors.
+    // Build dummy input tensors.
     //
     //    Text-generation models (e.g. GPT-2) typically expect:
     //      input_ids      : int64 [batch=1, seq=6]
     //      attention_mask : int64 [batch=1, seq=6]   (optional)
     //    Any other int64 input receives the same token-id buffer.
+    //    past_key_values inputs are empty: no cached tokens yet.
     // ------------------------------------------------------------------ //
     {
         static const int64_t token_ids[] = {101, 7592, 1010, 2129, 2024, 102};
@@ -291,19 +321,11 @@ int main() {
                 &raw_value));
             input_tensors[i] = make_ort_ptr(api, raw_value);
         }
-
-        raw_mem_info = nullptr;
     }
 
     // ------------------------------------------------------------------ //
-    // 6. Run inference.
+    // Run inference.
     // ------------------------------------------------------------------ //
-    if (has_past_key_values) {
-        printf("Model uses past_key_values cache inputs. Skipping Run() in this smoke test.\n");
-        printf("All ONNX Runtime WebAssembly tests passed!\n");
-        return 0;
-    }
-
     {
         throw_on_error(api, api->CreateRunOptions(&raw_run_opts));
         auto run_opts = make_ort_ptr(api, raw_run_opts);
@@ -326,30 +348,143 @@ int main() {
         }
 
         printf("Inference succeeded.\n");
-
-        raw_run_opts = nullptr;
     }
 
-    // ------------------------------------------------------------------ //
-    // 7. Print the shape of each output tensor.
-    // ------------------------------------------------------------------ //
-    for (size_t i = 0; i < num_outputs; ++i) {
-        if (!output_tensors[i].get()) continue;
+#ifdef __EMSCRIPTEN_PTHREADS__
+    // The threads of the env's pool (the calling thread is one of the
+    // NUM_THREADS) are running now.
+    {
+        const int workers = EM_ASM_INT({ return Object.keys(PThread.pthreads).length; });
+        printf("Running pthreads: %d\n", workers);
+        if (workers < NUM_THREADS - 1) {
+            throw std::runtime_error("onnxruntime's thread pool did not start its threads");
+        }
+    }
+#endif
 
+    // ------------------------------------------------------------------ //
+    // Output 0 (the logits): shape and values.
+    // ------------------------------------------------------------------ //
+    Result result;
+    {
         OrtTensorTypeAndShapeInfo* raw_shape_info = nullptr;
-        throw_on_error(api, api->GetTensorTypeAndShape(output_tensors[i].get(), &raw_shape_info));
+        throw_on_error(api, api->GetTensorTypeAndShape(output_tensors[0].get(), &raw_shape_info));
         auto shape_info = make_ort_ptr(api, raw_shape_info);
 
         size_t ndim = 0;
         throw_on_error(api, api->GetDimensionsCount(shape_info.get(), &ndim));
-        std::vector<int64_t> dims(ndim);
-        throw_on_error(api, api->GetDimensions(shape_info.get(), dims.data(), ndim));
+        result.shape.resize(ndim);
+        throw_on_error(api, api->GetDimensions(shape_info.get(), result.shape.data(), ndim));
 
-        printf("  output[%zu] (\"%s\") shape: [", i, output_names[i].c_str());
+        printf("  output[0] (\"%s\") shape: [", output_names[0].c_str());
         for (size_t d = 0; d < ndim; ++d)
-            printf("%lld%s", (long long)dims[d], d + 1 < ndim ? ", " : "");
+            printf("%lld%s", (long long)result.shape[d], d + 1 < ndim ? ", " : "");
         printf("]\n");
+
+        ONNXTensorElementDataType elem_type = ONNX_TENSOR_ELEMENT_DATA_TYPE_UNDEFINED;
+        throw_on_error(api, api->GetTensorElementType(shape_info.get(), &elem_type));
+        if (elem_type != ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT) {
+            throw std::runtime_error("output 0 is not a float tensor");
+        }
+        size_t count = 0;
+        throw_on_error(api, api->GetTensorShapeElementCount(shape_info.get(), &count));
+        void* data = nullptr;
+        throw_on_error(api, api->GetTensorMutableData(output_tensors[0].get(), &data));
+        result.values.assign(static_cast<const float*>(data), static_cast<const float*>(data) + count);
     }
+
+    if (result.values.empty()) {
+        throw std::runtime_error("output 0 is empty");
+    }
+    float lo = result.values[0], hi = result.values[0];
+    for (float v : result.values) {
+        if (!std::isfinite(v)) {
+            throw std::runtime_error("output 0 has a value that is not finite");
+        }
+        lo = v < lo ? v : lo;
+        hi = v > hi ? v : hi;
+    }
+    printf("  output[0]: %zu values in [%g, %g]\n", result.values.size(), lo, hi);
+    if (lo == hi) {
+        throw std::runtime_error("output 0 is constant");
+    }
+    return result;
+}
+
+static int run_tests() {
+    try {
+    // Prefer fp32 model first, then fallback to fp16.
+    const std::vector<std::string> model_candidates = {
+        "../tests/model.onnx",
+        "../tests/model_fp16.onnx"
+    };
+    std::string selected_model;
+    for (const auto& candidate : model_candidates) {
+        std::ifstream model_file(candidate, std::ios::binary);
+        if (model_file.good()) {
+            selected_model = candidate;
+            break;
+        }
+    }
+
+    if (selected_model.empty()) {
+        fprintf(stderr, "No model file found. Looked for ../tests/model.onnx and ../tests/model_fp16.onnx.\n");
+        return 1;
+    }
+
+    const char* model_path = selected_model.c_str();
+    printf("Testing ONNX Runtime WebAssembly with model: %s\n", model_path);
+
+    const OrtApiBase* base = OrtGetApiBase();
+    assert(base != nullptr && "OrtGetApiBase() returned nullptr");
+    printf("ONNX Runtime version: %s\n", base->GetVersionString());
+
+    const OrtApi* api = base->GetApi(ORT_API_VERSION);
+    assert(api != nullptr && "OrtApi pointer is nullptr");
+
+    OrtEnv* raw_env = nullptr;
+#ifdef __EMSCRIPTEN_PTHREADS__
+    printf("Threads flavor: env with global thread pools, %d intra-op threads\n", NUM_THREADS);
+    OrtThreadingOptions* raw_tp = nullptr;
+    throw_on_error(api, api->CreateThreadingOptions(&raw_tp));
+    auto tp = make_ort_ptr(api, raw_tp);
+    throw_on_error(api, api->SetGlobalIntraOpNumThreads(tp.get(), NUM_THREADS));
+    throw_on_error(api, api->SetGlobalInterOpNumThreads(tp.get(), 1));
+    throw_on_error(api, api->CreateEnvWithCustomLoggerAndGlobalThreadPools(
+        log_message, nullptr, ORT_LOGGING_LEVEL_VERBOSE, "ort_test", tp.get(), &raw_env));
+#else
+    printf("No-threads flavor\n");
+    throw_on_error(api, api->CreateEnvWithCustomLogger(
+        log_message, nullptr, ORT_LOGGING_LEVEL_VERBOSE, "ort_test", &raw_env));
+#endif
+    auto env = make_ort_ptr(api, raw_env);
+
+    const Result cpu = run_model(api, env.get(), model_path, false);
+
+#ifdef ORT_TEST_WEBGPU
+    if (!has_webgpu_adapter()) {
+        fprintf(stderr, "ORT test failed: no WebGPU adapter\n");
+        return 1;
+    }
+    const Result gpu = run_model(api, env.get(), model_path, true);
+
+    if (gpu.shape != cpu.shape) {
+        throw std::runtime_error("the WebGPU and the CPU provider give different output shapes");
+    }
+    double max_diff = 0, max_abs = 0;
+    for (size_t i = 0; i < cpu.values.size(); ++i) {
+        const double diff = std::fabs(static_cast<double>(cpu.values[i]) - gpu.values[i]);
+        max_diff = diff > max_diff ? diff : max_diff;
+        const double a = std::fabs(static_cast<double>(cpu.values[i]));
+        max_abs = a > max_abs ? a : max_abs;
+    }
+    printf("WebGPU against CPU: largest difference %g (largest value %g)\n", max_diff, max_abs);
+    if (max_diff > 1e-3 * max_abs) {
+        throw std::runtime_error("the WebGPU and the CPU provider give different results");
+    }
+#else
+    printf("The WebGPU provider is not tested here (see test_ort_web)\n");
+#endif
 
     printf("All ONNX Runtime WebAssembly tests passed!\n");
     return 0;
@@ -357,4 +492,14 @@ int main() {
         fprintf(stderr, "ORT test failed: %s\n", ex.what());
         return 1;
     }
+}
+
+int main() {
+    const int result = run_tests();
+#ifdef ORT_TEST_WEBGPU
+    // For browser_test.py. Not Module.onExit: the runtime does not exit
+    // when main returns, the WebGPU device keeps it alive.
+    EM_ASM({ globalThis.ortTestResult = $0; }, result);
+#endif
+    return result;
 }

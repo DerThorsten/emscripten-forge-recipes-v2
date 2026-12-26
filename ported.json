@@ -332,7 +332,7 @@
     "source": "recipes/recipes_wasm/contourpy"
   },
   "recipes/recipes_wasm/coreutils": {
-    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "commit": "d3082fa44e26e7693590ba7f1d1b78e1bf9b2a51",
     "source": "recipes/recipes_wasm/coreutils"
   },
   "recipes/recipes_wasm/cpp-expected": {
@@ -400,7 +400,7 @@
     "source": "recipes/recipes_wasm/dtks"
   },
   "recipes/recipes_wasm/duckdb": {
-    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "commit": "d3082fa44e26e7693590ba7f1d1b78e1bf9b2a51",
     "source": "recipes/recipes_wasm/duckdb"
   },
   "recipes/recipes_wasm/dynare-preprocessor-pylib": {
@@ -1288,7 +1288,7 @@
     "source": "recipes/recipes_wasm/octave-statistics"
   },
   "recipes/recipes_wasm/onetbb": {
-    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "commit": "d3082fa44e26e7693590ba7f1d1b78e1bf9b2a51",
     "source": "recipes/recipes_wasm/onetbb"
   },
   "recipes/recipes_wasm/onnxruntime": {
@@ -1304,7 +1304,7 @@
     "source": "recipes/recipes_wasm/opencv"
   },
   "recipes/recipes_wasm/openexr": {
-    "commit": "a1f3a926105cba70ad542152c742aac58ae66d34",
+    "commit": "d3082fa44e26e7693590ba7f1d1b78e1bf9b2a51",
     "source": "recipes/recipes_wasm/openexr"
   },
   "recipes/recipes_wasm/openjpeg": {
@@ -2448,7 +2448,7 @@
     "source": "recipes/recipes_wasm/r-zoo"
   },
   "recipes/recipes_wasm/rapidfuzz": {
-    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "commit": "d3082fa44e26e7693590ba7f1d1b78e1bf9b2a51",
     "source": "recipes/recipes_wasm/rapidfuzz"
   },
   "recipes/recipes_wasm/rapidjson": {
@@ -2940,7 +2940,7 @@
     "source": "recipes/recipes_wasm/xeus-sqlite"
   },
   "recipes/recipes_wasm/xgboost": {
-    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "commit": "d3082fa44e26e7693590ba7f1d1b78e1bf9b2a51",
     "source": "recipes/recipes_wasm/xgboost"
   },
   "recipes/recipes_wasm/xleaflet": {

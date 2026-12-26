@@ -3,7 +3,7 @@ context:
   version: 4.6.2
 
 build:
-  number: 2
+  number: 3
 
 source:
   url: https://cran.r-project.org/src/base/R-4/R-${{ version }}.tar.gz
@@ -49,17 +49,10 @@ outputs:
     - cmake
     - make
     # Dependencies to build R in the build environment
-    # (the compilers of the R that runs during the build. Linux: gcc, and
-    # our flang with conda-forge's native runtime for it. macOS, where
-    # conda-forge has neither gcc nor that runtime: the clang of the system
-    # and gfortran)
-    - if: linux
-      then:
-      - libflang-rt
-      - gcc
-      - gxx
-      else:
-      - gfortran
+    # (the compilers of the R that runs during the build: gfortran, with the
+    # gcc it brings along on Linux and the clang of the system on macOS. No
+    # `if: linux` here: that asks about the target, which is wasm)
+    - gfortran
     - libiconv =1.18
     - zlib
     - bzip2
@@ -136,6 +129,16 @@ outputs:
       build:
       - nodejs
       - r-wasm-tester
+  # With threads: R is linked with emscripten-core build 16 or newer. An
+  # older one still fills PThread.finishedThreads (see KNOWN_ISSUES.md) and
+  # does not derive the number of cores from the pool of thread workers.
+  - script: |
+      if grep -q "PThread" "${PREFIX}/lib/R/bin/exec/R"; then
+        if grep -q "finishedThreads.add" "${PREFIX}/lib/R/bin/exec/R" || ! grep -q "PThread.numLogicalCores" "${PREFIX}/lib/R/bin/exec/R"; then
+          echo "lib/R/bin/exec/R is linked with an emscripten-core older than build 16"
+          exit 1
+        fi
+      fi
   - script: generic-testing
     requirements:
       build:

@@ -1,0 +1,46 @@
+diff --git a/src/emdawnwebgpu/CMakeLists.txt b/src/emdawnwebgpu/CMakeLists.txt
+--- a/src/emdawnwebgpu/CMakeLists.txt
++++ b/src/emdawnwebgpu/CMakeLists.txt
+@@ -135,14 +135,23 @@ if (EMSCRIPTEN)
+ 
+     message(STATUS "Dawn: Configuring Emscripten gen_struct_info for WebGPU.")
+ 
+-    webgpu_gen_struct_info(
+-        OUTPUT_JSON WEBGPU_STRUCT_INFO_GEN32
+-        WASM64 OFF
+-    )
+-    webgpu_gen_struct_info(
+-        OUTPUT_JSON WEBGPU_STRUCT_INFO_GEN64
+-        WASM64 ON
+-    )
++    # emscripten-forge: only the struct info for the pointer size of the
++    # target is generated; it also fills the slot of the other size, which
++    # is never read (the package is built per platform). The compiler
++    # package refuses to compile for the other pointer size.
++    if (CMAKE_SIZEOF_VOID_P EQUAL 8)
++        webgpu_gen_struct_info(
++            OUTPUT_JSON WEBGPU_STRUCT_INFO_GEN64
++            WASM64 ON
++        )
++        set(WEBGPU_STRUCT_INFO_GEN32 "${WEBGPU_STRUCT_INFO_GEN64}")
++    else()
++        webgpu_gen_struct_info(
++            OUTPUT_JSON WEBGPU_STRUCT_INFO_GEN32
++            WASM64 OFF
++        )
++        set(WEBGPU_STRUCT_INFO_GEN64 "${WEBGPU_STRUCT_INFO_GEN32}")
++    endif()
+ 
+     # TODO(crbug.com/346806934): Consider using CMake builtin `cat` as per https://stackoverflow.com/a/62362885,
+     # especially if we are to remove the GN build where concat.py is needed.
+diff --git a/third_party/emdawnwebgpu/pkg/webgpu/src/webgpu.cpp b/third_party/emdawnwebgpu/pkg/webgpu/src/webgpu.cpp
+--- a/third_party/emdawnwebgpu/pkg/webgpu/src/webgpu.cpp
++++ b/third_party/emdawnwebgpu/pkg/webgpu/src/webgpu.cpp
+@@ -20,6 +20,7 @@
+ #include <mutex>
+ #include <set>
+ #include <span>
++#include <string>
+ #include <tuple>
+ #include <unordered_map>
+ #include <utility>

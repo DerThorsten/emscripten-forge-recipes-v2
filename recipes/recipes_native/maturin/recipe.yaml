@@ -1,6 +1,6 @@
 context:
   name: maturin
-  version: 1.17.0
+  version: 1.15.0
 
 package:
   name: ${{ name }}
@@ -8,7 +8,7 @@ package:
 
 source:
   url: https://pypi.org/packages/source/m/maturin/maturin-${{ version }}.tar.gz
-  sha256: 6e87a58a05273777d737c76bf2a49af8fb7cfb9520b86f65cefc1791aea01279
+  sha256: 94b26cc8e8aba61a5f2099715fe640e18c5f678e9a500408b38761263954228a
   patches:
   - patches/0001-support-wasm64-unknown-emscripten.patch
 
@@ -62,6 +62,13 @@ about:
     Build and publish crates with pyo3, rust-cpython and cffi bindings as well as
     rust binaries as python packages.
 extra:
+  version-updates:
+    allow: none
+    reason: >-
+      1.17.0 passed its own test but broke every maturin package built through
+      pip (hypothesis, grobx): "venv/cross/bin/python is not a valid python
+      interpreter". An update needs a test that builds a wheel through pip with
+      the cross python.
   recipe-maintainers:
     - IsabelParedes
     - Alex-PLACET

@@ -8,6 +8,8 @@
 #
 # This will automatically bring in the include directories and the Emscripten
 # link options needed to build a working WASM binary.
+#
+# build.sh installs this file and fills in the version and the flavor (threads or not).
 
 cmake_minimum_required(VERSION 3.20)
 
@@ -54,14 +56,27 @@ if(NOT TARGET onnxruntime::onnxruntime_webassembly)
             set(_ORT_WEBGPU_LINK_OPTION --use-port=emdawnwebgpu)
         endif()
 
+        # STACK_SIZE: emscripten's default is 64 KB, which Run() overflows
+        # ("memory access out of bounds"); onnxruntime's own web build links
+        # with 5 MB.
         set_property(TARGET onnxruntime::onnxruntime_webassembly APPEND PROPERTY
             INTERFACE_LINK_OPTIONS
                 -msimd128
                 ${_ORT_WEBGPU_LINK_OPTION}
                 -sALLOW_MEMORY_GROWTH=1
                 -sINITIAL_MEMORY=64MB
+                -sSTACK_SIZE=5MB
                 -sEXIT_RUNTIME=1
         )
+        # The threads flavor: the stack of onnxruntime's pool threads, as in
+        # onnxruntime's own web build (emscripten's default is 64 KB).
+        if(@THREADS@)
+            set_property(TARGET onnxruntime::onnxruntime_webassembly APPEND PROPERTY
+                INTERFACE_LINK_OPTIONS -sDEFAULT_PTHREAD_STACK_SIZE=131072)
+        endif()
+        # Not set here, the consumer chooses: the WebGPU provider waits for
+        # the browser (adapter, device, reading a buffer back), so a program
+        # that uses it must be linked with -sJSPI=1 or -sASYNCIFY=1.
     endif()
 endif()
 

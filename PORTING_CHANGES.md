@@ -270,6 +270,22 @@ not listed.
   the file, and replacing it broke the file. Threaded R has a pool of 4
   workers (`PTHREAD_POOL_SIZE`): without it R hangs as soon as a package
   starts a thread pool.
+- **r-base** 4.6.2 build 3, 4.5.3 build 8: linked again with emscripten-core
+  build 16, nothing else changed (the build number is raised by hand: there
+  are no migrations yet). The main module is `lib/R/bin/exec/R`, the R that
+  runs the tests of the R packages in node; `Rscript` is not a main module.
+  A test checks, in the threads flavor, that it no longer has
+  `PThread.finishedThreads.add` and has `PThread.numLogicalCores`. No other
+  package needs a rebuild: R packages pin the version of r-base (`x.x`), not
+  its build, and xeus-r and r-main link their own main module.
+- **r-base** (both versions): builds on Linux again. The R that runs during
+  the build is compiled with gfortran there too, as on macOS. The recipe
+  asked for gcc and the Linux runtime of flang with `if: linux`, which is
+  about the target (wasm): a Linux machine got gfortran, `build.sh` still
+  called flang (ours, for wasm, without a Linux runtime), and configure
+  stopped with "linking to Fortran libraries from C fails". Not seen before
+  because the r-base packages on the channel were built on a Mac. The
+  selector is gone, so the build string does not depend on the machine.
 - **xeus-r**: no Python (patch, `r-main-module-abi`, variant prefix removed);
   the same worker pool as R in the threaded flavor. Not built for R 4.6:
   conda-forge has no `r-irdisplay` for it.
@@ -352,6 +368,14 @@ not listed.
 - **rapidfuzz**: `CMAKE_ARGS` was set but not exported, so the toolchain
   flags never reached scikit-build-core; on macOS it then passed `-arch`.
   **rapidfuzz**, **soxr-python**: the `cmake --version` warm-up.
+  **rapidfuzz** 3.14.7 -> 4.0.0 (old repo, `emforge port update`): the
+  build requirements are those of its `pyproject.toml`
+  (`scikit-build-core >=0.11`, `hatch-fancy-pypi-readme`,
+  `cython >=3.1.6,<3.4.0`; the old repo dropped cython, we had no bounds).
+  4.0.0 has a thread pool of its own in place of taskflow; it takes the
+  threads it gets and never more workers than cores. The test now checks
+  that the compiled extension is used (the build can fall back to pure
+  Python) and runs `process.cdist` with more workers than free threads.
 - **r-wasm-tester** (build 2): runs R built with threads. A thread's worker
   is started from the tester's file; there it now loads only R's JavaScript
   and how to find R's libraries.
@@ -731,6 +755,9 @@ not listed.
 
 - **coreutils** (build 5), **awk**: ported unchanged; the threads variants
   pass with the patched tester.
+  9.12 -> 9.13 from the old repo (`emforge port update`): the touch patch
+  `0004` was refreshed there; build number back to 0 (the merge had our 5
+  against the old repo's 0). Nothing depends on it.
 
 - **jax** (`jaxlib`): bazel runs emcc with `EM_FROZEN_CACHE=0`. The emsdk
   Bazel toolchain sets `FROZEN_CACHE`, which forbids emcc to build a system
@@ -1215,6 +1242,59 @@ not listed.
   `test_threads_more_than_free.py`: they keep all but 4 threads of the test
   runtime (16) busy first, which is why the old test did not see any of this.
 
+- **onetbb** (`onetbb-static`) 2023.2.0 -> 2023.3.0 from the old repo
+  (`emforge port update`): version and checksum only. Ours on top: the test
+  program was a Release build, so every `assert` in it was empty and it
+  could not fail; it now undefines `NDEBUG`. With the asserts on,
+  `max_concurrency == 1` holds only without threads (the threads flavor
+  reports the cores of the machine under node). Nothing depends on it. What
+  oneTBB does when a worker thread cannot start is still not checked
+  (KNOWN_ISSUES.md).
+- **onnxruntime** (`onnxruntime-cpp-static`): new file
+  `patches/dawn-emscripten-forge.patch`, a patch for Dawn (onnxruntime
+  downloads it for the WebGPU provider while configuring). `build.sh` adds
+  it to the last of onnxruntime's own Dawn patches, so it is applied with
+  them. Two changes:
+  - Dawn generated the WebGPU struct layouts for both pointer sizes
+    (`gen_struct_info.py`, once with `--wasm64`), and the wasm32 compiler
+    package refuses `-sMEMORY64=2`. Now only the layout for the target is
+    generated; the JS library gets it in both slots. The other slot is only
+    read when linking for the other pointer size, which this package is not
+    for. (On wasm64 both were already 64-bit: `EMCC_CFLAGS` has `-m64`.)
+  - `webgpu.cpp` (emdawnwebgpu) uses `std::string` without `<string>`; the
+    libc++ of emscripten 7 no longer brings it in through other headers.
+  C++ is compiled with `-include vector` (`mlas/lib/qlutgemm.cpp` uses
+  `std::vector` without the header). `ninja -k 0`, so a failed build shows
+  every error.
+  The test fails when the model is missing or the session cannot be created
+  (it printed "passed" before), and it runs the model (it stopped before
+  `Run()` for models with `past_key_values` inputs, which this one has).
+  More changes:
+  - The threads flavor is built with
+    `onnxruntime_ENABLE_WEBASSEMBLY_THREADS=ON` (it was `OFF` in both
+    flavors). The flavor's `-pthread` alone already switched onnxruntime to
+    its threads behaviour (sessions use the thread pools of the env, so
+    `CreateSession` failed after a plain `CreateEnv`: "the env must be
+    created with the CreateEnvWithGlobalThreadPools API"), but MLAS was
+    compiled without the pools. The test creates the env with global thread
+    pools (4 threads) in that flavor, as onnxruntime's own web build does,
+    and checks that the pool's threads run.
+  - `onnxruntime-wasmConfig.cmake`: `-sSTACK_SIZE=5MB` in the link options
+    of the target (`Run()` overflows emscripten's 64 KB: "memory access out
+    of bounds"; onnxruntime's own web build uses 5 MB), and
+    `-sDEFAULT_PTHREAD_STACK_SIZE=131072` in the threads flavor (also from
+    onnxruntime's web build). The file was in the recipe twice (unused file
+    and a heredoc in `build.sh`); `build.sh` now installs the file.
+  - The test also runs in headless Chromium with the software GPU
+    (`tests/browser_test.py`, playwright; linked with `-sJSPI=1`): the model
+    on the CPU provider, then on the WebGPU provider, and the logits must
+    agree (largest difference seen: 2e-5). It fails when there is no WebGPU
+    adapter or when the WebGPU provider gets no node of the model (read
+    from onnxruntime's "Node placements" log). It checks the values (finite,
+    not constant), not only the shape.
+  - The test no longer downloads `model_fp16.onnx` (never used: the fp32
+    model is always there).
+
 ## Fixed before porting
 
 Old recipes that do not pass unchanged get our fixed version in `prefixed/`
@@ -1234,6 +1314,12 @@ per recipe: what was wrong, what the fix is.
   the same until it does.
 - **cadabra2**: `python` in host.
 - **arrow**: `python` in host of `pyarrow`; the `cmake --version` warm-up.
+- **duckdb** (`python-duckdb`) 1.5.2 -> 1.5.3, from the old repo with
+  `emforge port update`, nothing of ours on top. The old repo dropped
+  `emscripten-scheduler.patch` (1.5.3 checks `__EMSCRIPTEN__` itself) and
+  the last hunk of `emscripten-python-target.patch`. Both flavors still
+  build with `DISABLE_THREADS=ON`: the threads flavor starts no threads.
+  Nothing depends on it.
 - **keyring, requireit, pysoundfile, zarr**: were `noarch: python` (so no
   `python_abi` pin, which generic-testing refuses); built once per Python
   with `cross-python`, as `ipython` is. **keyring**: no `entry_points` (the
@@ -1287,6 +1373,14 @@ per recipe: what was wrong, what the fix is.
 - **octave**: `compiler('fortran')` instead of `llvm-toolchain_<platform>`;
   `flang.sh` calls our flang, and the linker and `llvm-ar` of emscripten are
   used. Not built yet.
+- **octave** build 4: linked again with emscripten-core build 16, nothing
+  else changed (the build number is raised by hand: there are no migrations
+  yet). `octave-cli` is a main module with a threads build from before
+  build 16; a test checks, in the threads flavor, that it no longer has
+  `PThread.finishedThreads.add`. It has no fixed pool of workers, so the
+  core count of build 16 does not apply. No other package needs a rebuild:
+  the octave packages pin the version of octave (`x.x`), not its build, and
+  xeus-octave links its own main module.
 - **suitesparse**: with threads its one program (`suitesparse_mongoose`) is
   linked with `INITIAL_MEMORY` instead of `INITIAL_HEAP` (emcc: "INITIAL_HEAP
   is currently not compatible with IMPORTED_MEMORY").
@@ -1589,6 +1683,9 @@ per recipe: what was wrong, what the fix is.
   stays). Kept: the worker pool and the worker start of the threaded flavor.
 - **skia-pathops** (new in the old repo, 9348): `python` in host (added by
   `port add`), nothing else.
+- **openexr** (`openexr-static`) 3.4.18 -> 3.4.19 from the old repo (9357,
+  `emforge port update`): version and checksum only. Threading stays off
+  (`OPENEXR_ENABLE_THREADING=OFF`) in both flavors. Nothing depends on it.
 
 ## Known, not fixed yet
 
@@ -1679,7 +1776,11 @@ per recipe: what was wrong, what the fix is.
 - **rasterio**: `python` in host and run, C++ compiler.
 - **pyogrio, casa-formats-io**: `${PIP_ARGS}` (pip looked at PyPI).
 - **xgboost**: `-include exception` (`xgboost/span.h` calls
-  `std::terminate` without the header).
+  `std::terminate` without the header). 3.0.2 -> 3.0.3 from the old repo
+  (9354, `emforge port update`): version and checksum only; still serial
+  (`use_openmp=false`, `DMLC_ENABLE_STD_THREAD=0`) in both flavors. The
+  metapackage `xgboost` pins `py-xgboost` exactly and is an output of the
+  same recipe; nothing else depends on it.
 - **tokenizers-cpp**: `python` in build is a tool only (`python >=3.12`),
   so the library is not built once per Python.
 - **geogram**: `-include alloca.h -include cstdlib` (nanobind calls
