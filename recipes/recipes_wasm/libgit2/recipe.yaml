@@ -41,5 +41,11 @@ about:
   license_file: COPYING
 
 extra:
+  version-updates:
+    allow: "<2"
+    reason: >-
+      libgit2 2.0 breaks the API (object ids for SHA256, callbacks, option
+      structures). git2cpp and r-gert are linked against this library: take
+      2.x together with versions of both that are made for it.
   recipe-maintainers:
   - ianthomas23

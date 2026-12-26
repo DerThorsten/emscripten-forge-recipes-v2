@@ -55,5 +55,14 @@ about:
   homepage: https://github.com/stblake/mathilda
 
 extra:
+  version-updates:
+    allow: none
+    reason: >-
+      Upstream tags every commit (v0.NNNN), so there is a new "version" each
+      day. Only passagemath-mathilda uses this library, and each passagemath
+      release names the Mathilda version it is made for
+      (build/pkgs/mathilda/package-version.txt in passagemath: 0.7018 for
+      10.8.16, 0.7293 for 10.8.17). Update it by hand, to that version, with
+      passagemath.
   recipe-maintainers:
   - mkoeppe

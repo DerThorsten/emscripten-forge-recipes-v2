@@ -66,6 +66,15 @@ about:
   repository: https://github.com/abseil/abseil-cpp
 
 extra:
+  version-updates:
+    allow: minor
+    reason: >-
+      A new LTS release (the first number) is a new ABI: the libraries are in
+      a namespace named after it, and libprotobuf-static, re2-static,
+      sentencepiece-static, tokenizers-cpp-static and arrow-cpp-static pin the
+      one they were built with. Take it by hand, together with a rebuild of
+      all of them (and of what is linked against them). Patch releases of the
+      same LTS (20260526.1) are fine.
   recipe-maintainers:
   - KGB99
   - Alex-PLACET
