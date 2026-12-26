@@ -38,10 +38,10 @@ requirements:
   host:
   - python
   - python-dev
-  - symengine-dev >=0.15.0,<0.16
+  - symengine-dev >=0.16.0,<0.17
   run:
   - python
-  - symengine >=0.15.0,<0.16
+  - symengine >=0.16.0,<0.17
   - setuptools
   - numpy
 

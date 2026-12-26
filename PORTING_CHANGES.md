@@ -1942,6 +1942,12 @@ per recipe: what was wrong, what the fix is.
   `MATURIN_PYTHON_SYSCONFIGDATA_DIR`).
 - **tarski**: `-include iterator` (`onecell/opennucad.cpp` uses
   `std::inserter` without the header).
+- **symengine** 0.16.1 together with **python-symengine** 0.16.0 (version
+  update, 2026-12-26): symengine.py 0.16.0 asks cmake for SymEngine 0.16.0
+  or newer ("Could not find a configuration file for package SymEngine that
+  is compatible with requested version 0.16.0", found 0.15.0), so the
+  library is updated in the same pull request; python-symengine's pins are
+  `symengine-dev` / `symengine` `>=0.16.0,<0.17`.
 - **libaom**: `-DENABLE_APPS=OFF`: 3.15 builds `aomdec` / `aomenc` under
   that option, no longer under `ENABLE_EXAMPLES`, and they do not link as
   side modules (duplicate symbols). The cmake calls pass `${CMAKE_ARGS}`.
