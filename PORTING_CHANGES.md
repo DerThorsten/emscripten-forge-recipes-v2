@@ -1800,6 +1800,19 @@ per recipe: what was wrong, what the fix is.
   which is node here ("Could NOT find Python (missing: Interpreter)"). Other
   cmake packages that find Python will need the same once they ask for
   policies of cmake >= 4.1.
+- **libffi** (`libffi-static`) 3.8.3 (version update, 2026-12-26): patch
+  `0001` made again and renamed
+  (`0001-wasm-EM_JS-functions-work-in-a-side-module.patch`). 3.8.3 has a
+  second JS helper that EM_JS functions call by name (`vararg_slot_info`):
+  a macro now, like `unbox_small_structs`. New in 3.8.3: closures are wasm
+  trampolines, and their JS (four functions and a cache) stands after the
+  body of the EM_JS function `ffi_prep_closure_loc_js`. The dynamic linker
+  evaluates an EM_JS function of a side module as `(args) => BODY`, so that
+  cannot be loaded; the functions are inside the body now and the cache of
+  compiled trampoline modules is a property of the function table. New test
+  `link_test/`: a call with structs, a variadic call and two closures, in
+  node, linked statically and as a side module loaded with `dlopen`.
+  Nothing uses the new library before `python` is built again.
 
 ## Known, not fixed yet
 
