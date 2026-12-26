@@ -1139,12 +1139,13 @@ not listed.
   Busy server", status 200) instead of the menhir archive; its sha512 is the
   one in the error. The archive itself and its checksum in opam-repository
   did not change. `build.sh` now rewrites the lock file after `dune pkg
-  lock`: an archive that is not on GitHub is taken from the archive cache of
+  lock`: a file that is not on `github.com` is taken from the archive cache of
   opam (`https://opam.ocaml.org/cache/<kind>/<first two>/<checksum>`, the
   place opam itself downloads from, already used by `opam init` in this
-  build). dune still checks the checksum. Archives on GitHub keep their url:
-  the packages of dune's overlay repository (`ocamlbuild.0.16.1+dune`) are
-  not in the cache. The versions are still chosen at build time (`dune pkg
+  build). dune still checks the checksum. Files on `github.com` keep their
+  url: the packages of dune's overlay repository (`ocamlbuild.0.16.1+dune`)
+  are not in the cache. `raw.githubusercontent.com` goes to the cache too: it
+  answered 503 once in the first run of the fix. The versions are still chosen at build time (`dune pkg
   lock` with the opam-repository of that moment): not changed here.
 - **xeus-lfortran** build 1: patch `0004` (the module of a cell is built for
   shared memory in the threads flavor) is applied again. The file was there,
