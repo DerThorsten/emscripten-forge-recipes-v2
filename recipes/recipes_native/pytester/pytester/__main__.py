@@ -34,9 +34,8 @@ def pool_options(text):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--mode", choices=("worker", "worker-preloaded", "main", "thread"),
-        help="Run one mode instead of all of them (worker disables preloading; thread: as worker, "
-        "with all of pytest in a Python thread, threads flavor only).",
+        "--mode", choices=("worker", "worker-preloaded", "main"),
+        help="Run one mode instead of all three (worker disables preloading).",
     )
     parser.add_argument(
         "--pool", nargs="+", type=pool_options, default=[pool_options("4")], metavar="SIZE[/CORES]",
@@ -49,7 +48,7 @@ def main():
     print("Running the main function")
     # get the conda env from the env var "PREFIX"
     prefix = os.environ["PREFIX"]
-    # the flavor without threads: no pool, no thread to run in
+    # (the flavor without threads has no pool)
     threads = any(Path(prefix, "conda-meta").glob("emscripten-abi-*-pthreads_*.json"))
 
     print(f"load file filter from  {EMPACK_CONFIG}")
@@ -104,12 +103,9 @@ def main():
             lambda: dict(port=find_free_port(), slow_mo=1, headless=True),
         )
     }
-    backends["thread"] = backends["worker"]
     modes = [args.mode] if args.mode else list(backends)
-    if threads:
-        runs = [(mode, args.pool[0]) for mode in modes] + [(modes[0], pool) for pool in args.pool[1:]]
-    else:
-        runs = [(mode, {}) for mode in modes if mode != "thread"]
+    pools = args.pool if threads else [{}]
+    runs = [(mode, pools[0]) for mode in modes] + [(modes[0], pool) for pool in pools[1:]]
     print(
         "================================================================================"
     )
@@ -132,8 +128,8 @@ def main():
                 conda_env=prefix,
                 relocate_prefix="/",
                 backend_type=backend_type,
-                script="main_in_thread.py" if mode == "thread" else "main.py",
-                async_main=mode == "thread",
+                script="main.py",
+                async_main=False,
                 mounts=[
                     (MAIN_MOUNT_DIR, virtual_work_dir),
                     (Path(tests_dir).resolve(), virtual_work_dir),

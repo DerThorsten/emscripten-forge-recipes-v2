@@ -83,17 +83,19 @@ Say why in a comment next to it.
 ### Testing with threads
 
 `pytester` starts the threads flavor as a kernel in the browser does: a pool
-of 4 threads, 2 reported cores. A recipe that writes nothing special gets one
-run more in this flavor, with all of pytest in a Python thread: every first
-import and every test then happens in a thread.
-
-Tests with and without threads are in the same file. There are three markers
-and one fixture:
+of 4 threads, 2 reported cores. Tests with and without threads are in the
+same file. There are three markers and one fixture:
 
 ```python
-@pytest.mark.threads        # only in the threads flavor
-@pytest.mark.no_threads     # only in the flavor without threads
-@pytest.mark.main_thread    # not in the run in a thread
+@pytest.mark.threads      # only in the threads flavor
+@pytest.mark.no_threads   # only in the flavor without threads
+@pytest.mark.in_thread    # runs in a new Python thread, which is joined
+                          # afterwards; only in the threads flavor
+
+@pytest.mark.in_thread
+def test_first_import_in_a_thread():
+    import library
+    library.compute(large_input)
 
 @pytest.mark.threads
 def test_keeps_one_thread_per_core(thread_pool):
@@ -102,8 +104,8 @@ def test_keeps_one_thread_per_core(thread_pool):
 ```
 
 `thread_pool` has the `size` of the pool, the reported `cores` and `free()`,
-the number of threads that can still be started. A test that uses it only
-runs on the main thread. Compare with `==`: a library that did not start its
+the number of threads that can still be started. A test of the first import has to be the first of
+the file, and the file must not import the library at its top. Compare with `==`: a library that did not start its
 threads must fail too. A small input is often computed without threads.
 
 `pytester --pool 4 8/4` runs the tests once more with a pool of 8 and 4
