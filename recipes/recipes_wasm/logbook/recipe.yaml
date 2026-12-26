@@ -9,12 +9,15 @@ package:
 source:
   url: https://pypi.io/packages/source/L/Logbook/logbook-${{ version }}.tar.gz
   sha256: 7fdf8d09d60c9eaa4d8d27b37363b4ce277d019f4cae5c259ea03040f7b634b7
-  patches:
-  - patches/0001-cache-size-of-a-dict.patch
 
 build:
   number: 0
-  script: ${PYTHON} -m pip install . ${PIP_ARGS} --no-build-isolation
+  # since 1.9 the compiled part (logbook._speedups) is Rust (pyo3), not Cython
+  script:
+  - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
+  # pyo3 knows the Python versions it was released for; 3.15 may be newer.
+  - export PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1
+  - ${PYTHON} -m pip install . ${PIP_ARGS} --no-build-isolation
   files:
     exclude:
     - '**/__pycache__/**'
@@ -27,16 +30,20 @@ build:
 requirements:
   build:
   - cross-python_${{ target_platform }}
+  # emcc links the Rust objects; it also gives the emscripten-abi pin
   - ${{ compiler('c') }}
   - python
-  - cython
   - pip
   - setuptools
+  - setuptools-rust
+  - rust-nightly
+  - cargo-bundle-licenses
   host:
   - python
   - python-dev
   run:
   - python
+  - typing_extensions >=4.14.0
   # logbook.handlers (imported by `import logbook`) imports ssl
   - python-ssl
 
@@ -57,7 +64,9 @@ tests:
 about:
   license: BSD-3-Clause
   license_family: BSD
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - THIRDPARTY.yml
   summary: Logbook is a nice logging replacement
 
   description: |
