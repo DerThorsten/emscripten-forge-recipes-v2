@@ -1,14 +1,14 @@
 context:
   name: pyyaml
-  version: 6.0
+  version: 6.0.5
 
 package:
   name: ${{ name }}
   version: ${{ version }}
 
 source:
-  url: https://pypi.io/packages/source/P/PyYAML/PyYAML-${{ version }}.tar.gz
-  sha256: 68fb519c14306fec9720a2a5b45bc9f0c8d1b9c72adf45c37baedfcd949c35a2
+  url: https://pypi.io/packages/source/P/PyYAML/pyyaml-${{ version }}.tar.gz
+  sha256: 0a4ff1cc504d5eb9d6b29df2b701379809d9a98a6d30c09a0ae135feb9b3b5f4
 
 build:
   number: 0
