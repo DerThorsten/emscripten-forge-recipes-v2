@@ -64,14 +64,13 @@ about:
     rust binaries as python packages.
 extra:
   version-updates:
-    allow: none
-    reason: >-
-      Update by hand, and raise the build number of
-      recipes/recipes_wasm/maturin-test in the same pull request. The test
-      here calls maturin directly; only maturin-test builds through pip with
-      the cross python, as the wasm recipes do, and the check of a pull
-      request builds it only when it changed. 1.17.0 passed the test here and
-      broke every package built through pip.
+    # Updated together with recipes/recipes_wasm/maturin-test, so that the
+    # check of the update builds it with the new maturin. The test here calls
+    # maturin directly; only maturin-test builds through pip with the cross
+    # python, as the wasm recipes do (1.17.0 passed the test here and broke
+    # every package built through pip). A change by hand must raise the build
+    # number of maturin-test in the same pull request.
+    group: maturin
   recipe-maintainers:
     - IsabelParedes
     - Alex-PLACET
