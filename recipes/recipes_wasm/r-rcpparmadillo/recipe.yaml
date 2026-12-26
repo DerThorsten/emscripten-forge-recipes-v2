@@ -1,6 +1,6 @@
 context:
   name: RcppArmadillo
-  version: 15.6.2-1
+  version: 15.8.1-1
 
 package:
   name: r-${{ name | lower }}
@@ -11,10 +11,10 @@ source:
   - https://cran.r-project.org/src/contrib/${{ name }}_${{ version }}.tar.gz
   - https://cloud.r-project.org/src/contrib/${{ name }}_${{ version }}.tar.gz
   - https://cran.r-project.org/src/contrib/Archive/${{ name }}/${{ name }}_${{ version }}.tar.gz
-  sha256: 66fb2b707e237e1086b4f39111a172794f43a8bb815c1b589363d2219d61368d
+  sha256: f813f89858a39a73b18410c73e9679408d584490d8a2335d51bb5c6f380f5a2d
 
 build:
-  number: 1
+  number: 0
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
