@@ -1758,6 +1758,13 @@ per recipe: what was wrong, what the fix is.
 - **openexr** (`openexr-static`) 3.4.18 -> 3.4.19 from the old repo (9357,
   `emforge port update`): version and checksum only. Threading stays off
   (`OPENEXR_ENABLE_THREADING=OFF`) in both flavors. Nothing depends on it.
+- **logbook** 1.10.1 (version update, 2026-12-26): since 1.9 the compiled
+  module `logbook._speedups` is Rust (pyo3), not Cython. Build requirements
+  `setuptools-rust`, `rust-nightly` and `cargo-bundle-licenses` instead of
+  `cython` (as bcrypt and tiktoken); the licenses of the Rust crates are in
+  the package (`THIRDPARTY.yml`); `typing_extensions` in run. Patch `0001`
+  is gone with the Cython file it changed. The test uses the new signature
+  of `group_reflected_property`.
 
 ## Known, not fixed yet
 
