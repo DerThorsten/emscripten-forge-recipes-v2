@@ -1,6 +1,6 @@
 context:
   version: '1.7.0'
-  build_number: 2
+  build_number: 5
 
 source:
   - path: bin
@@ -52,7 +52,6 @@ outputs:
             - site-packages/pytester/__main__.py
             - site-packages/pytester/empack_config.yaml
             - site-packages/pytester/main_mount/main.py
-            - site-packages/pytester/main_mount/main_in_thread.py
       - script: |
           python -c "import inspect, pyjs_code_runner.run as r; assert 'module_options' in inspect.signature(r.run).parameters"
           python -c "from playwright._impl import _driver as d; import os; p=d.compute_driver_executable(); print(p); print(os.path.exists(p[0] if isinstance(p, (tuple, list)) else p))"

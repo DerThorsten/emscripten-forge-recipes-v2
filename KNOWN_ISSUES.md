@@ -28,9 +28,9 @@ decided to keep), **not checked**.
 - **Libraries keep their workers.** A library that started 2 threads holds 2
   of the 4 workers for the rest of the session. Two such libraries fill the
   pool. jax keeps 3 (2 compute, 1 dispatch): one Python thread fits next to it.
-- **A thread starting a thread** needs the main thread in its event loop; it
-  does not work while the main thread blocks in `join()` of the starting
-  thread.
+- **A thread starting a thread** while the main thread blocks in `join()` of
+  the starting thread: works with free workers in the pool (numexpr's test,
+  wasm32, Chromium; it was listed here as not working). Not checked: wasm64.
 - **Waiting for a JavaScript promise in a thread** (`pyjs.run_sync`, `await`
   in `asyncio.run`) needs JSPI in the browser; without it both raise
   `RuntimeError`.
@@ -113,7 +113,7 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
 ## Tests do not see what a kernel sees
 
 - **The package test runtime has the pool of a kernel**, 4 threads and 2 cores,
-  since pytester build 2; packages built before were tested with 16 threads
+  since pytester build 5; packages built before were tested with 16 threads
   and up to 8 cores. Older thread tests still park threads or set a number
   of threads for that; not needed any more. Only numexpr and rapidfuzz state
   the threads they keep with the fixture `thread_pool` so far (open).
