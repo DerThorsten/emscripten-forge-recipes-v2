@@ -84,6 +84,11 @@ static int run() {
     cv::GaussianBlur(resized, blurred, cv::Size(3, 3), 0);
     CHECK(blurred.rows == 8 && blurred.cols == 8, "blurred image size wrong");
 
+    // text is drawn with opencv's bundled harfbuzz (liblibharfbuzz.a)
+    cv::Mat canvas(60, 200, CV_8UC3, cv::Scalar(0, 0, 0));
+    cv::putText(canvas, "wasm", cv::Point(10, 40), cv::FONT_HERSHEY_SIMPLEX, 1.0, cv::Scalar(255, 255, 255));
+    CHECK(cv::countNonZero(canvas.reshape(1)) > 0, "putText drew nothing");
+
     cv::KalmanFilter kf(2, 1);
     CHECK(kf.statePre.rows == 2, "KalmanFilter state size wrong");
 

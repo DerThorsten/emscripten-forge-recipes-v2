@@ -69,6 +69,10 @@ outputs:
       - lib/libade.a
       - lib/liblibprotobuf*.a
       - lib/liblibclapack.a
+      # opencv's own subset of harfbuzz (putText and getTextSize since 5.1;
+      # without it both only raise an error). Our harfbuzz-static cannot be
+      # used: it is built without the hb-raster API that opencv draws with.
+      - lib/liblibharfbuzz.a
       - lib/cmake/opencv5/
       - include/opencv2/**
       exclude:
@@ -119,6 +123,7 @@ outputs:
       - libade.a
       - liblibprotobuf.a
       - liblibclapack.a
+      - liblibharfbuzz.a
       files:
         exists:
         - lib/cmake/opencv5/OpenCVConfig.cmake

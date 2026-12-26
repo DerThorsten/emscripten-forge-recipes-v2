@@ -165,6 +165,15 @@ def test_resize_and_blur():
     assert blurred.dtype == np.uint8
 
 
+def test_put_text():
+    # text is drawn with opencv's bundled harfbuzz
+    img = np.zeros((60, 200, 3), dtype=np.uint8)
+    cv2.putText(img, "wasm", (10, 40), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (255, 255, 255))
+    assert img.any()
+    (width, height), _ = cv2.getTextSize("wasm", cv2.FONT_HERSHEY_SIMPLEX, 1.0, 1)
+    assert width > 0 and height > 0
+
+
 def test_threshold_and_find_non_zero():
     img = np.zeros((6, 6), dtype=np.uint8)
     img[1:5, 2:4] = 180
