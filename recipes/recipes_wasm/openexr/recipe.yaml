@@ -1,5 +1,5 @@
 context:
-  version: 3.4.19
+  version: 3.5.5
   name: openexr
 
 package:
@@ -8,7 +8,7 @@ package:
 
 source:
   url: https://github.com/AcademySoftwareFoundation/openexr/archive/v${{ version }}.tar.gz
-  sha256: edcab6ca8ccdf69ee8d3efe93f7e31744716c03102aa7497a000a1f22a250754
+  sha256: c31d62f76cec06f738d4521f4062b51977e3cf6fb2644a1d505de3d291d78e2d
   patches:
   - patches/disable-openjph.patch
   - patches/disable-sse-wasm.patch
