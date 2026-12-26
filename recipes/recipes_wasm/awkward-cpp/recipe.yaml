@@ -38,7 +38,7 @@ requirements:
   run:
   - python
   - importlib-resources
-  - numpy >=1.18.0
+  - numpy >=2.0.0
 
 tests:
 - script: pytester
