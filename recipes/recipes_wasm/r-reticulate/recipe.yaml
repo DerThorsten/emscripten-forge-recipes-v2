@@ -1,6 +1,6 @@
 context:
   name: reticulate
-  version: 1.46.0
+  version: 1.48.0
 
 package:
   name: r-${{ name }}
@@ -19,7 +19,7 @@ source:
   url:
   - https://cran.r-project.org/src/contrib/${{ name }}_${{ version }}.tar.gz
   - https://cran.r-project.org/src/contrib/Archive/${{ name }}/${{ name }}_${{ version }}.tar.gz
-  sha256: ddce0df52079ff6df2655e65e141d9f7c685ba3713200e65a69adeb5cde90765
+  sha256: da074458fa4e0a0749ab71757686ae648b00a1a87c343f070eec1f7312cf3764
   patches:
   # needed to start Python: its configuration from the files of the
   # environment instead of from running `python config.py`
