@@ -3,7 +3,7 @@ def test_import_logbook():
 
 
 def test_speedups_compiled():
-    # the Cython extension, not the pure-Python fallback
+    # the Rust extension, not the pure-Python fallback
     # (from the package's tests/test_speedups.py)
     from logbook._speedups import group_reflected_property
 
@@ -11,7 +11,7 @@ def test_speedups_compiled():
         foo = "group"
 
     class A:
-        foo = group_reflected_property("foo", "default")
+        foo = group_reflected_property("default")
 
         def __init__(self, group=None):
             self.group = group
