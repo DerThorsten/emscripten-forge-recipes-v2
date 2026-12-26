@@ -78,6 +78,36 @@ Say why in a comment next to it.
   Do not put a number of your own into a patch.
 - It must not end the program when a thread cannot be started: take the
   threads that did start, or raise an error.
-- Its test must use the threads, with as few free threads as a kernel has.
-  The test runtime has a pool of 16: a test first starts threads that only
-  wait until 4 are left (see `recipes/recipes_wasm/numba/test_threads.py`).
+- Its test must use the threads and say how many it keeps, see below.
+
+### Testing with threads
+
+`pytester` starts the threads flavor as a kernel in the browser does: a pool
+of 4 threads, 2 reported cores. A recipe that writes nothing special gets one
+run more in this flavor, with all of pytest in a Python thread: every first
+import and every test then happens in a thread.
+
+Tests with and without threads are in the same file. There are three markers
+and one fixture:
+
+```python
+@pytest.mark.threads        # only in the threads flavor
+@pytest.mark.no_threads     # only in the flavor without threads
+@pytest.mark.main_thread    # not in the run in a thread
+
+@pytest.mark.threads
+def test_keeps_one_thread_per_core(thread_pool):
+    library.compute(large_input)
+    assert thread_pool.free() == thread_pool.size - thread_pool.cores
+```
+
+`thread_pool` has the `size` of the pool, the reported `cores` and `free()`,
+the number of threads that can still be started. A test that uses it only
+runs on the main thread. Compare with `==`: a library that did not start its
+threads must fail too. A small input is often computed without threads.
+
+`pytester --pool 4 8/4` runs the tests once more with a pool of 8 and 4
+reported cores (`SIZE[/CORES]`, as many as you like). Do not raise the first
+number to make a test pass: a package has to work with 4.
+
+Example: `recipes/recipes_wasm/numexpr`.

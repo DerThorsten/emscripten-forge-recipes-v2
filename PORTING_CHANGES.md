@@ -1260,6 +1260,18 @@ not listed.
   not found`); pytester went on without a browser and the test failed with
   "playwright browser chromium is not installed" (2 of 24 test entries in
   one run).
+- **pytester** 1.7.0 build 2, **pyjs_code_runner** build 4: tests of the
+  threads flavor run as in a kernel (`docs/development/threads.md`).
+  - A pool of 4 threads instead of 16; `pytester --pool 4 8/4` runs the tests
+    with other pools / core counts too. Patch `0003` of pyjs_code_runner
+    passes options of the Module through instead of asking for 16.
+  - One run more, with all of pytest in a Python thread.
+  - The markers `threads`, `no_threads`, `main_thread` and the fixture
+    `thread_pool` (size, reported cores, free threads).
+  - **numexpr** (build 3, only its tests changed): one test file that says
+    how many threads numexpr keeps. **rapidfuzz**, **numba**: tests written
+    for the pool of 16 take the pool of 4. **numpy**'s own test suite starts
+    16 threads: `--pool 16`.
 
 - **passagemath-*** (the 28 compiled packages besides objects, categories
   and modules): no skip for Python 3.15 any more; pip installs with

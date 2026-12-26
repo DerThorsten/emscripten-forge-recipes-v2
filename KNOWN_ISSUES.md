@@ -112,11 +112,11 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
 
 ## Tests do not see what a kernel sees
 
-- **The package test runtime has a pool of 16** (`pyjs_code_runner`), a kernel
-  has 4; with compiler build 16 tests see 8 cores (4 on a CI runner, which
-  has 4), a kernel 2 (open). Tests written on 2026-12-24 park threads until
-  4 are free, and say themselves how many threads a library gets where its
-  default is the number of cores; older tests do not.
+- **The package test runtime has the pool of a kernel**, 4 threads and 2 cores,
+  since pytester build 2; packages built before were tested with 16 threads
+  and up to 8 cores. Older thread tests still park threads or set a number
+  of threads for that; not needed any more. Only numexpr and rapidfuzz state
+  the threads they keep with the fixture `thread_pool` so far (open).
 - **A `noarch` Python package is tested once**, against the no-threads build
   of what it depends on (open). jax's recipe now pins the flavor per test;
   other recipes do not.

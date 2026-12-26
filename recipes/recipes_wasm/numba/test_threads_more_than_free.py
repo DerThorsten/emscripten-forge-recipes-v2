@@ -11,7 +11,7 @@ import pytest
 # a Python with threads (the pthreads flavor)
 THREADS = bool(getattr(sys._emscripten_info, "pthreads", False))
 pytestmark = pytest.mark.skipif(not THREADS, reason="no threads in this flavor")
-POOL = 16  # threads of the runtime of pytester
+POOL = 4  # threads of the runtime of pytester
 
 os.environ["NUMBA_NUM_THREADS"] = "8"  # read when numba is imported
 

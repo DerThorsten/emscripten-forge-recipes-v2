@@ -1,0 +1,41 @@
+diff --git a/pyjs_code_runner/run.py b/pyjs_code_runner/run.py
+index e103c2d..64ff64e 100644
+--- a/pyjs_code_runner/run.py
++++ b/pyjs_code_runner/run.py
+@@ -182,6 +182,7 @@ def run(
+     pyjs_npm=None,
+     packages=None,
+     arch="wasm32",
++    module_options=None,
+ ):
+     """Run the python file `script` (path in the virtual file system, relative
+     to `work_dir`) with pyjs in a browser; raises if it fails.
+@@ -193,6 +194,8 @@ def run(
+     `mounts`: (host directory, directory in the virtual file system) pairs.
+     `async_main`: after running the script, await its `main()`.
+     `backend_kwargs`: port, headless, slow_mo, browser, channel, args, preload_shared_libs.
++    `module_options`: options of the emscripten Module, e.g. pthreadPoolSize
++    and numLogicalCores of a runtime with threads.
+     """
+     if pkg_file_filter is None:
+         pkg_file_filter = pkg_file_filter_from_yaml(EMPACK_DEFAULT_CONFIG_PATH)
+@@ -213,6 +216,7 @@ def run(
+             work_dir=str(work_dir),
+             script=str(script),
+             async_main=bool(async_main),
++            module_options=module_options or {},
+             # (default as before: preloaded, also in a worker)
+             preload_shared_libs=bool(backend_kwargs.pop("preload_shared_libs", True)),
+         )
+diff --git a/pyjs_code_runner/web/run.js b/pyjs_code_runner/web/run.js
+index 51a174d..ef475c8 100644
+--- a/pyjs_code_runner/web/run.js
++++ b/pyjs_code_runner/web/run.js
+@@ -59,6 +59,7 @@ export async function run(print, printErr) {
+     preloadSharedLibs: config.preload_shared_libs,
+     // (every run is new: no package / bytecode cache in the browser profile)
+     cache: false,
++    moduleOptions: config.module_options,
+     print,
+     printErr,
+   });

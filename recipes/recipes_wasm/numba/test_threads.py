@@ -7,15 +7,14 @@ import threading
 import numpy as np
 import pytest
 
-# numba takes the number of cores the runtime reports. A kernel with its 4
-# threads reports 2; the runtime of pytester has 16 threads and reports more,
-# so the test says 2 the way a user or a site would.
+# numba takes the number of cores the runtime reports: 2, on a machine with one
+# core 1. So the test says 2 the way a user or a site would.
 os.environ["NUMBA_NUM_THREADS"] = "2"  # read when numba is imported
 
 # a Python with threads (the pthreads flavor)
 THREADS = bool(getattr(sys._emscripten_info, "pthreads", False))
 pytestmark = pytest.mark.skipif(not THREADS, reason="no threads in this flavor")
-POOL = 16  # threads of the runtime of pytester
+POOL = 4  # threads of the runtime of pytester
 
 
 def park(count):
