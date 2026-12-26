@@ -65,14 +65,11 @@ about:
     function interfaces.
 
 extra:
-  version-updates:
-    allow: "<0.7.5"
-    reason: >-
-      The same version as conda-forge's native r-vctrs (0.7.4 since December
-      2026): R packages built with vctrs load the native one on the build
-      machine, and R refuses a DLL whose version differs from the package
-      ("DLL version (0.7.4) does not correspond to the package version
-      (0.7.3)"). Raise it together with conda-forge.
+  # The same version as conda-forge's native r-vctrs (the bump bot keeps to
+  # that for every r-* recipe): R packages built with vctrs load the native
+  # one on the build machine, and R refuses a DLL whose version differs from
+  # the package ("DLL version (0.7.4) does not correspond to the package
+  # version (0.7.3)").
   recipe-maintainers:
   - IsabelParedes
   - anutosh491
