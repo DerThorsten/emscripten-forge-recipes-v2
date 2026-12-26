@@ -35,6 +35,10 @@ requirements:
   host:
   - python
   - python-dev
+  run:
+  - python
+  - numpy
+  - pyyaml
 
 tests:
 - script: pytester
@@ -43,7 +47,6 @@ tests:
     - pytester
     run:
     - pytester-run
-    - numpy
   files:
     recipe:
     - test_pycdfpp.py
