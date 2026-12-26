@@ -1,5 +1,5 @@
 context:
-  version: 2.7.1
+  version: 2.9
   name: crc32c
 
 package:
@@ -8,7 +8,7 @@ package:
 
 source:
   url: https://pypi.io/packages/source/${{ name[0] }}/${{ name }}/${{ name }}-${{ version }}.tar.gz
-  sha256: f91b144a21eef834d64178e01982bb9179c354b3e9e5f4c803b0e5096384968c
+  sha256: d6d2ae0299a417e5fb2e3641838cec34a23778a62fb4ce928792366476c1983b
 
 build:
   number: 0
