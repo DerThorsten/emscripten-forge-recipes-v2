@@ -1769,6 +1769,12 @@ per recipe: what was wrong, what the fix is.
   Not taken yet: duckdb 1.5.3, xgboost 3.0.3, onetbb 2023.3.0, openexr
   3.4.19 (merge cleanly; long builds), coreutils 9.13 and rapidfuzz 4.0.0
   (conflicts in `recipe.yaml`).
+- **cohomcalg-static** 0.50 (version update, 2026-12-26): the patch
+  `0001-run-traverse-worker-inline-without-threads.patch` is gone. Upstream
+  changed its threading in 0.42: no thread is started unless `--threads=N`
+  is given (default 1), and a thread that cannot be started is not an error
+  (it goes on with those it got). Before, it started one worker per core.
+  The test also runs with `--threads=2` in the threads flavor.
 
 - **flang_emscripten-wasm** (build 1), the two Fortran problems above fixed
   in the compiler:

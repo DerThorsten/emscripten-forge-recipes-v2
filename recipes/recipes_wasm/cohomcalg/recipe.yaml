@@ -9,9 +9,8 @@ package:
 source:
   url: https://github.com/BenjaminJurke/cohomCalg/archive/refs/tags/v${{ version }}.tar.gz
   sha256: e59f4bf69b6d10cbc1349d0e2f41bc4bc455f6f39ae865ebbc65cf4206e97a85
-  patches:
-  # std::thread workers can't be started without pthreads
-  - patches/0001-run-traverse-worker-inline-without-threads.patch
+  # No patch any more: since 0.42 threads are only started with --threads=N
+  # (default 1: everything runs in the calling thread).
 
 build:
   number: 0
