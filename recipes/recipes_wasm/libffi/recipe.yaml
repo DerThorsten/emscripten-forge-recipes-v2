@@ -10,9 +10,12 @@ source:
 - url: https://github.com/libffi/libffi/archive/refs/tags/v${{ version }}.tar.gz
   sha256: 06eacd3a1ff757683b29985b2515e313a6aff09946f8ed56e07da77a2153943f
   patches:
-  # ctypes in a libpython that is a side module (libpythonX.Y.so): a JS helper
-  # was called by a name that only a static link has
-  - patches/0001-wasm-unbox_small_structs-works-in-a-side-module.patch
+  # ctypes in a libpython that is a side module (libpythonX.Y.so): the dynamic
+  # linker evaluates each EM_JS function on its own, as `(args) => BODY`. So
+  # the JS helpers two EM_JS functions called by name are macros now, part of
+  # both, and the functions upstream has after the body of
+  # ffi_prep_closure_loc_js are inside it (see link_test/)
+  - patches/0001-wasm-EM_JS-functions-work-in-a-side-module.patch
 
 build:
   number: 0
@@ -34,6 +37,16 @@ tests:
   requirements:
     build:
     - generic-testing
+# calls and closures in node: linked statically, and in a side module
+- script:
+    - bash link_test/run.sh
+  requirements:
+    build:
+    - ${{ compiler("c") }}
+    - nodejs
+  files:
+    recipe:
+    - link_test/
 
 about:
   license: MIT
