@@ -1,6 +1,6 @@
 context:
   name: libffi-static
-  version: 3.8.0
+  version: 3.8.3
 
 package:
   name: ${{ name }}
@@ -8,14 +8,14 @@ package:
 
 source:
 - url: https://github.com/libffi/libffi/archive/refs/tags/v${{ version }}.tar.gz
-  sha256: bf40d752d8f5fd4505bcd1c7d4208ea87fd12c91f087e359651c776748352dc0
+  sha256: 06eacd3a1ff757683b29985b2515e313a6aff09946f8ed56e07da77a2153943f
   patches:
   # ctypes in a libpython that is a side module (libpythonX.Y.so): a JS helper
   # was called by a name that only a static link has
   - patches/0001-wasm-unbox_small_structs-works-in-a-side-module.patch
 
 build:
-  number: 2
+  number: 0
 
 requirements:
   build:
