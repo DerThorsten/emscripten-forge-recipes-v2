@@ -59,6 +59,20 @@ jobs:
       - name: Verify the built packages
         if: ${{ !cancelled() }}
         run: pixi run emforge verify
+      # comment-sizes.yaml makes the comment on the pull request from this.
+      - name: Measure the packages
+        id: sizes
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 20
+        run: pixi run emforge sizes --json > sizes-${{ matrix.platform }}.json
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() && steps.sizes.outcome == 'success' }}
+        continue-on-error: true
+        with:
+          name: sizes-${{ matrix.platform }}
+          path: sizes-${{ matrix.platform }}.json
+          retention-days: 5
       # The packages (never uploaded to the channel from here) and the build
       # logs, to download and try: `gh run download <run id>` gives a folder
       # that works as a local channel.

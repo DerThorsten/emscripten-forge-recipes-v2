@@ -1,0 +1,101 @@
+name: Comment sizes
+
+# Writes the package sizes of a "Test recipes" run as one comment on the pull
+# request, and updates that comment after the next run.
+#
+# This is a workflow of its own because a run for a pull request from a fork
+# has no write access. This one has, so it must never run or trust anything of
+# the pull request: it checks out the default branch only, and reads one JSON
+# file of a fixed name and limited size per artifact, as data. The pull
+# request is found by the head of the run, not by what the artifact says.
+# Event values are only used through env, never inside a script.
+# GitHub runs this file from the default branch: changes to it in a pull
+# request have no effect until they are merged.
+
+on:
+  workflow_run:
+    workflows: [Test recipes]
+    types: [completed]
+
+permissions:
+  actions: read
+  pull-requests: write
+
+concurrency:
+  group: comment-sizes-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+
+env:
+  RUN_ID: ${{ github.event.workflow_run.id }}
+  CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+  HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+  HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+  HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Nothing is found if the pull request got a new push meanwhile: the run
+      # for that push writes the comment.
+      - name: Find the pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          number=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 1000 \
+            --json number,headRefOid,headRefName,headRepositoryOwner \
+            --jq '[.[] | select(.headRefOid == env.HEAD_SHA and .headRefName == env.HEAD_BRANCH and .headRepositoryOwner.login == env.HEAD_OWNER)][0].number // empty')
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+      - name: Read the sizes
+        id: sizes
+        if: steps.pr.outputs.number
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # unzip -p: only this one file is read, nothing is extracted
+        run: |
+          mkdir "$RUNNER_TEMP/sizes"
+          for name in sizes-emscripten-wasm32 sizes-emscripten-wasm64; do
+            id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts?name=$name" \
+              --jq '[.artifacts[] | select(.size_in_bytes < 1000000)] | max_by(.id).id // empty')
+            if [ -n "$id" ]; then
+              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/$name.zip"
+              unzip -p "$RUNNER_TEMP/$name.zip" "$name.json" | head -c 1000000 > "$RUNNER_TEMP/sizes/$name.json"
+              echo "found=true" >> "$GITHUB_OUTPUT"
+            fi
+          done
+      - uses: actions/checkout@v7
+        if: steps.sizes.outputs.found
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        if: steps.sizes.outputs.found
+      - name: Make the table
+        if: steps.sizes.outputs.found
+        run: pixi run emforge sizes --markdown --from-json "$RUNNER_TEMP"/sizes/*.json > "$RUNNER_TEMP/sizes.md"
+      - name: Write or update the comment
+        if: steps.sizes.outputs.found
+        env:
+          # The account that writes the comment: the bot, if the secret is there.
+          GH_TOKEN: ${{ secrets.BOT_TOKEN || github.token }}
+          NUMBER: ${{ steps.pr.outputs.number }}
+        # The first line marks our comment, whoever wrote it. No package built:
+        # no new comment, but an old one is updated.
+        run: |
+          {
+            echo "<!-- emforge-sizes -->"
+            echo "### Package sizes"
+            echo
+            echo "Built by [this check]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RUN_ID) for $HEAD_SHA, compared with the channel."
+            if [ "$CONCLUSION" != success ]; then echo "The check did not succeed, so packages may be missing here."; fi
+            echo
+            cat "$RUNNER_TEMP/sizes.md"
+          } > "$RUNNER_TEMP/comment.md"
+          comments="repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments"
+          id=$(gh api --paginate "$comments?per_page=100" --jq '.[] | select(.body | startswith("<!-- emforge-sizes -->")) | .id' | head -n 1)
+          if [ -n "$id" ]; then
+            gh api --silent -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@"$RUNNER_TEMP/comment.md"
+          elif ! grep -qx "No packages were built." "$RUNNER_TEMP/sizes.md"; then
+            gh api --silent "$comments" -F body=@"$RUNNER_TEMP/comment.md"
+          fi

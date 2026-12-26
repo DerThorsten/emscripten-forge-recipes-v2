@@ -7,6 +7,7 @@ All logic is in `emforge`; the workflows only call it.
 | Workflow | When | What it does |
 |---|---|---|
 | Test recipes | on every pull request | builds and tests the recipes the pull request changes; uploads nothing to the channel |
+| Comment sizes | after every "Test recipes" run | writes the sizes of the built packages as a comment on the pull request |
 | Publish packages | on every push to `main` | builds the changed recipes again, tests them and uploads them to the channel |
 | Port recipes | once a day | builds what the recipes define and the channel does not have, per platform |
 | Bump recipes | once a day | opens pull requests for newer upstream versions |
@@ -21,6 +22,23 @@ All logic is in `emforge`; the workflows only call it.
 - A pull request with a merge conflict runs no checks, without a message.
 - The packages are never uploaded from a pull request. A merge builds them
   again on `main` and uploads those.
+
+### The size comment
+
+When "Test recipes" has ended, one comment on the pull request lists every
+package it built: the size of the `.conda` file, the size of the files it
+installs, and both for the build on the channel it replaces ("new" if there is
+none). The next run updates the same comment. Locally, after a build:
+`pixi run emforge sizes`.
+
+- The comment is written by `comment-sizes.yaml`, which has write access and
+  runs nothing of the pull request, so it works for pull requests from forks
+  too. GitHub runs that file from `main` only: a change to it has no effect
+  before it is merged, and cannot be tested in its own pull request.
+- It is written with the repository secret `BOT_TOKEN` if there is one, else by
+  `github-actions`. The token needs "Pull requests: write" on this repository,
+  and its account must be allowed to edit comments of others if it takes over
+  a comment that `github-actions` wrote.
 
 ### Try the packages of a pull request
 
