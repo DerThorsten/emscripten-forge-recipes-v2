@@ -63,15 +63,17 @@ relink; side-module packages do not.
   build 1, xeus-octave build 5, xeus-lua build 1, xeus-sqlite build 1,
   xeus-nelson build 2, xeus-ocaml build 2, xeus-singular build 2,
   xeus-lfortran build 1, xeus-haskell-mhs build 1, xeus-pywrap build 1,
-  r-main build 1. Each has a test that fails on a kernel linked with an
-  older compiler.
-- **Not relinked (open):** r-base (both versions) and octave: long builds,
-  each in a pull request of its own (branches `relink-r-base`,
-  `relink-octave`). Only their command line programs are main modules
-  (`lib/R/bin/exec/R`, which runs the tests of the R packages in node, and
-  `octave-cli`); the kernels link their own. Also xeus-r 0.11.2 for R 4.5
-  (build 4 stays on the channel, the recipe is 1.0.0 for R 4.6 only) and the
-  test program in libgdal-core-tests. They still have the three thread bugs.
+  r-main build 1; r-base 4.6.2 build 3 and 4.5.3 build 8, octave build 4
+  (pull requests 80 and 87; their main modules are the command line
+  programs `lib/R/bin/exec/R`, which runs the tests of the R packages in
+  node, and `octave-cli`; the kernels link their own). Each has a test that
+  fails on a program linked with an older compiler.
+- **Not relinked (open):** xeus-r 0.11.2 for R 4.5 (build 4 stays on the
+  channel, the recipe is 1.0.0 for R 4.6 only) and the test program in
+  libgdal-core-tests. They still have the three thread bugs.
+- **xeus-r has a pool of 8 workers by default**, the other kernels 4, so it
+  reports 4 cores (seen in a real kernel with build 1; build 0 reported the
+  10 cores of the machine).
 - **Nothing to relink:** clangd and the terminal tools (coreutils, grep, vim,
   lua, perl, lfortran, llvm-tools, ...). They are not main modules, so they
   never had the three bugs, and none has a fixed pool of workers, so the
