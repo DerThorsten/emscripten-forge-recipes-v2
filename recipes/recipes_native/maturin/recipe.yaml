@@ -1,6 +1,6 @@
 context:
   name: maturin
-  version: 1.15.0
+  version: 1.17.1
 
 package:
   name: ${{ name }}
@@ -8,9 +8,10 @@ package:
 
 source:
   url: https://pypi.org/packages/source/m/maturin/maturin-${{ version }}.tar.gz
-  sha256: 94b26cc8e8aba61a5f2099715fe640e18c5f678e9a500408b38761263954228a
+  sha256: 329324a2607b5d17a45c10642e8df224e0ba1821f55d3aa4f5cc4cd596a64c51
   patches:
   - patches/0001-support-wasm64-unknown-emscripten.patch
+  - patches/0002-accept-a-crossenv-python-as-the-interpreter-of-a-cross-build.patch
 
 build:
   number: 0
@@ -65,10 +66,12 @@ extra:
   version-updates:
     allow: none
     reason: >-
-      1.17.0 passed its own test but broke every maturin package built through
-      pip (hypothesis, grobx): "venv/cross/bin/python is not a valid python
-      interpreter". An update needs a test that builds a wheel through pip with
-      the cross python.
+      Update by hand, and raise the build number of
+      recipes/recipes_wasm/maturin-test in the same pull request. The test
+      here calls maturin directly; only maturin-test builds through pip with
+      the cross python, as the wasm recipes do, and the check of a pull
+      request builds it only when it changed. 1.17.0 passed the test here and
+      broke every package built through pip.
   recipe-maintainers:
     - IsabelParedes
     - Alex-PLACET

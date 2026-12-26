@@ -1,0 +1,18 @@
+pip runs in the crossenv python, and maturin's PEP 517 backend passes it as
+--interpreter. That python runs on the build machine but reports the target
+(platform.system() is not the host's). Since 1.17.0 (PyO3/maturin#3384) the
+interpreter of a cross build is checked against the host and refused:
+"venv/cross/bin/python is not a valid python interpreter". Check a given
+interpreter against the target again, as up to 1.16.0.
+
+--- a/src/python_interpreter/resolver.rs
++++ b/src/python_interpreter/resolver.rs
+@@ -881,7 +881,7 @@
+     fn find_host_python(&self) -> Result<PythonInterpreter> {
+         let host_target = Target::from_target_triple(None)?;
+         let interpreters = if !self.user_interpreters.is_empty() {
+-            super::discovery::check_executables(self.user_interpreters, &host_target, self.bridge)?
++            super::discovery::check_executables(self.user_interpreters, self.target, self.bridge)?
+         } else {
+             super::discovery::find_all(&host_target, self.bridge, self.requires_python)
+                 .context("Finding python interpreters failed")?
