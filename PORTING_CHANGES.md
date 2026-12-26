@@ -1735,6 +1735,9 @@ per recipe: what was wrong, what the fix is.
 - **openexr** (`openexr-static`) 3.4.18 -> 3.4.19 from the old repo (9357,
   `emforge port update`): version and checksum only. Threading stays off
   (`OPENEXR_ENABLE_THREADING=OFF`) in both flavors. Nothing depends on it.
+- **huggingface_hub** 2.8.0 (version update, 2026-12-26): the patch
+  `0001-ask-hub-for-xet-file-info.patch` is gone, 2.8.0 has it (the `Accept`
+  header for Xet file info in `get_hf_file_metadata`).
 
 ## Known, not fixed yet
 
