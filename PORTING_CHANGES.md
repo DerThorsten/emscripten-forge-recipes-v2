@@ -1821,6 +1821,15 @@ per recipe: what was wrong, what the fix is.
   is gone with the Cython file it changed. The test uses the new signature
   of `group_reflected_property`.
 
+- **m4** 1.4.21 (version update, 2026-12-26): the patches
+  `obstack_alloc_fail.patch` and `sys-random-stddef.patch` are gone: the
+  first no longer applies (obstack was rewritten in gnulib) and 1.4.21 builds
+  without it; `sys_random.in.h` now includes `<stddef.h>` wherever the C
+  library is not glibc, which is what the second did. New patch
+  `0001-gnulib-locale-name-on-emscripten.patch`: gnulib's
+  `getlocalename_l-unsafe.c` stops with "Please port gnulib ... to your
+  platform!"; emscripten takes the musl way now (`nl_langinfo_l`), which was
+  only chosen with `__linux__`. Should go to gnulib.
 ## Known, not fixed yet
 
 - **cross-r-base** (build 5): R packages compile Fortran through

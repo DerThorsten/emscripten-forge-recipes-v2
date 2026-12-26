@@ -10,8 +10,8 @@ source:
   url: https://ftp.gnu.org/gnu/m4/m4-${{ version }}.tar.gz
   sha256: 38ae59f7a30bf9c108193cc5c25fbb06014f21e230c7ede2eff614f7b7c37ed8
   patches:
-  - patches/obstack_alloc_fail.patch
-  - patches/sys-random-stddef.patch
+  # gnulib: the name of a locale, the musl way (it had no way for emscripten)
+  - patches/0001-gnulib-locale-name-on-emscripten.patch
 
 build:
   number: 0
