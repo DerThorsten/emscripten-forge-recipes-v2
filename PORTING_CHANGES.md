@@ -1813,6 +1813,13 @@ per recipe: what was wrong, what the fix is.
   `link_test/`: a call with structs, a variadic call and two closures, in
   node, linked statically and as a side module loaded with `dlopen`.
   Nothing uses the new library before `python` is built again.
+- **logbook** 1.10.1 (version update, 2026-12-26): since 1.9 the compiled
+  module `logbook._speedups` is Rust (pyo3), not Cython. Build requirements
+  `setuptools-rust`, `rust-nightly` and `cargo-bundle-licenses` instead of
+  `cython` (as bcrypt and tiktoken); the licenses of the Rust crates are in
+  the package (`THIRDPARTY.yml`); `typing_extensions` in run. Patch `0001`
+  is gone with the Cython file it changed. The test uses the new signature
+  of `group_reflected_property`.
 
 ## Known, not fixed yet
 
