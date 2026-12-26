@@ -1,20 +1,20 @@
 context:
-  version: 1.0.1
+  version: 1.1.0
 
 source:
   - url: https://release.files.ghostty.org/libghostty-vt/${{ version }}/libghostty-vt-${{ version }}.tar.gz
-    sha256: 333dfce97641ef9b536bb9e08907ad86abaaada50e8f7417b70d9284adef37aa
+    sha256: e6bc7f1299b57c74c61fbf8d8a05cc102974d0a848731dae568bb7a362eee570
     patches:
       - patches/emscripten-side-module.patch
   - url: https://release.files.ghostty.org/libghostty-vt/${{ version }}/libghostty-vt-${{ version }}-deps.tar.gz
-    sha256: 91a4e10960a52bf5bf4b15aa2a2cddaff8a89d6cd903d3055bda4fd17de3356d
+    sha256: a4165a3ad16193a0740eb77d1b1379d43cfd90f42d42a89bf74ce21794eb5ac8
     target_directory: vt-deps
 
 build:
   # 1: the channel has `libghostty-vt-dev` build 0 from an earlier port run
   # (the other packages of that run failed); a build under the same name
   # fails with "hash mismatch" when the new file replaces the copied one.
-  number: 1
+  number: 0
 
 outputs:
 - staging:
