@@ -1,14 +1,14 @@
 context:
   name: fxrays
-  version: 1.3.6
+  version: 1.3.7
 
 package:
   name: ${{ name }}
   version: ${{ version }}
 
 source:
-  url: https://pypi.io/packages/source/F/FXrays/FXrays-${{ version }}.tar.gz
-  sha256: 7a93545a77b53ff4098d2c9768cc5422b54ac8c31797db96160ba48894db1c68
+  url: https://pypi.io/packages/source/F/FXrays/fxrays-${{ version }}.tar.gz
+  sha256: 3750c9357826ab1b6fdedd85540af085903a171e8babd6621867316a67a3febf
 
 build:
   number: 0
