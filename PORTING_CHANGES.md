@@ -1735,6 +1735,10 @@ per recipe: what was wrong, what the fix is.
 - **openexr** (`openexr-static`) 3.4.18 -> 3.4.19 from the old repo (9357,
   `emforge port update`): version and checksum only. Threading stays off
   (`OPENEXR_ENABLE_THREADING=OFF`) in both flavors. Nothing depends on it.
+- **iminuit** 2.34.0 (version update, 2026-12-26): the patch
+  `fix-hessian-shape.patch` is gone. 2.34.0 compares the two sides of the
+  Hessian as `py::ssize_t` (`flatten_hessian` in `src/fcn.cpp`), which is
+  what the patch was for (a signed with an unsigned size).
 
 ## Known, not fixed yet
 
