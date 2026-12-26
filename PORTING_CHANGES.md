@@ -1358,10 +1358,14 @@ not listed.
   so the test there calls `maturin build` directly and passed with 1.17.0.
   maturin-test builds the same small pyo3 project
   (`maturin/tests/pyo3test`) through pip with the cross python and imports
-  it. A pull request that changes maturin raises its build number, so the
-  check builds it with the new maturin. Automatic updates of maturin stay
-  off (`allow: none`): the bot changes one recipe, and the check builds only
-  changed recipes.
+  it. Its version is the maturin version, it needs exactly that maturin, and
+  both recipes are in the update group `maturin`: the bump bot updates them
+  in one pull request, whose check then builds maturin-test with the new
+  maturin. So automatic updates of maturin are on again (`allow: none`
+  removed). The bot only updates a recipe that has a source with a url and a
+  checksum, so maturin-test also lists the maturin sdist as a source (not
+  used in the build). A change of maturin by hand must raise the build
+  number of maturin-test.
 
 ## Fixed before porting
 

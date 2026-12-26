@@ -1,18 +1,24 @@
 # The test of the native package `maturin` that a native package cannot have:
 # a pyo3 extension built through pip with the cross Python, the way every
 # maturin based wasm recipe is built (maturin 1.17.0 passed its own test and
-# broke all of them). A pull request that changes maturin must raise the build
-# number here, so that its check builds this recipe with the new maturin.
+# broke all of them). The version is the maturin version it is built with;
+# the update group makes the bump bot update both recipes in one pull request,
+# so the check of that pull request builds this one with the new maturin.
 context:
-  version: 0.1.0
+  version: 1.17.1
 
 package:
   name: maturin-test
   version: ${{ version }}
 
 source:
-  # the project of maturin's own test
-  path: ../../recipes_native/maturin/tests/pyo3test
+# the project of maturin's own test
+- path: ../../recipes_native/maturin/tests/pyo3test
+# Not used in the build. The bump bot only updates a recipe that has a source
+# with a url and a checksum.
+- url: https://pypi.org/packages/source/m/maturin/maturin-${{ version }}.tar.gz
+  sha256: 329324a2607b5d17a45c10642e8df224e0ba1821f55d3aa4f5cc4cd596a64c51
+  target_directory: maturin-src
 
 build:
   number: 0
@@ -28,7 +34,7 @@ requirements:
   - python
   - pip
   - rust-nightly
-  - maturin
+  - maturin ==${{ version }}
   host:
   - python
   - python-dev
@@ -54,3 +60,8 @@ about:
   summary: Test package for maturin; a pyo3 extension built through pip
   license: MIT
   homepage: https://github.com/emscripten-forge/recipes
+
+extra:
+  version-updates:
+    repo: https://github.com/PyO3/maturin
+    group: maturin
