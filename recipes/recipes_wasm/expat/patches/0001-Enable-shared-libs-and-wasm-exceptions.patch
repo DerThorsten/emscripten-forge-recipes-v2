@@ -1,0 +1,53 @@
+diff --git a/configure b/configure
+index 7170af3..404d24c 100755
+--- a/configure
++++ b/configure
+@@ -7310,7 +7310,7 @@ irix5* | irix6* | nonstopux*)
+   ;;
+ 
+ # This must be glibc/ELF.
+-linux* | ironclad*-gnu | k*bsd*-gnu | kopensolaris*-gnu | gnu*)
++linux* | ironclad*-gnu | k*bsd*-gnu | kopensolaris*-gnu | gnu* | emscripten*)
+   lt_cv_deplibs_check_method=pass_all
+   ;;
+ 
+@@ -14317,8 +14317,8 @@ fi
+ 
+ 
+ ='-fPIC'
+-  archive_cmds='$CC -sSIDE_MODULE=2 -shared $libobjs $deplibs $compiler_flags -o $lib'
+-  archive_expsym_cmds='$SED "s|^|_|" $export_symbols >$output_objdir/$soname.expsym~$CC -sSIDE_MODULE=2 -shared $libobjs $deplibs $compiler_flags -o $lib -s EXPORTED_FUNCTIONS=@$output_objdir/$soname.expsym'
++  archive_cmds='$CC -sSIDE_MODULE=1 -shared $libobjs $deplibs $compiler_flags -o $lib'
++  archive_expsym_cmds='$SED "s|^|_|" $export_symbols >$output_objdir/$soname.expsym~$CC -sSIDE_MODULE=1 -shared $libobjs $deplibs $compiler_flags -o $lib -s EXPORTED_FUNCTIONS=@$output_objdir/$soname.expsym'
+   archive_cmds_need_lc=no
+   no_undefined_flag=
+   ;;
+@@ -15306,7 +15306,7 @@ done
+ 
+ 
+ 
+-for flag in -fexceptions; do
++for flag in -fwasm-exceptions; do
+   as_CACHEVAR=`printf "%s\n" "ax_cv_check_cflags__$flag" | sed "$as_sed_sh"`
+ { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether C compiler accepts $flag" >&5
+ printf %s "checking whether C compiler accepts $flag... " >&6; }
+@@ -20081,8 +20081,8 @@ fi
+ 
+ 
+ ='-fPIC'
+-  archive_cmds_CXX='$CC -sSIDE_MODULE=2 -shared $libobjs $deplibs $compiler_flags -o $lib'
+-  archive_expsym_cmds_CXX='$SED "s|^|_|" $export_symbols >$output_objdir/$soname.expsym~$CC -sSIDE_MODULE=2 -shared $libobjs $deplibs $compiler_flags -o $lib -s EXPORTED_FUNCTIONS=@$output_objdir/$soname.expsym'
++  archive_cmds_CXX='$CC -sSIDE_MODULE=1 -shared $libobjs $deplibs $compiler_flags -o $lib'
++  archive_expsym_cmds_CXX='$SED "s|^|_|" $export_symbols >$output_objdir/$soname.expsym~$CC -sSIDE_MODULE=1 -shared $libobjs $deplibs $compiler_flags -o $lib -s EXPORTED_FUNCTIONS=@$output_objdir/$soname.expsym'
+   archive_cmds_need_lc_CXX=no
+   no_undefined_flag_CXX=
+   ;;
+@@ -20304,7 +20304,7 @@ done
+ 
+ 
+ 
+-for flag in -fexceptions; do
++for flag in -fwasm-exceptions; do
+   as_CACHEVAR=`printf "%s\n" "ax_cv_check_cxxflags__$flag" | sed "$as_sed_sh"`
+ { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether C++ compiler accepts $flag" >&5
+ printf %s "checking whether C++ compiler accepts $flag... " >&6; }
