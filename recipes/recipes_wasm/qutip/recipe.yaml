@@ -12,7 +12,8 @@ source:
 
 build:
   number: 0
-  script: ${PYTHON} -m pip install . ${PIP_ARGS} --no-build-isolation
+  # qutip 5.4 builds with meson-python (was setuptools)
+  script: ${PYTHON} -m pip install . ${PIP_ARGS} --no-build-isolation -Csetup-args="--cross-file=${MESON_CROSS_PYTHON_FILE}"
 
   files:
     exclude:
@@ -34,18 +35,17 @@ requirements:
   - python
   - cython
   - numpy
-  - setuptools
-  - packaging >=22
+  - meson-python
   - pip
   host:
   - python
   - python-dev
   - numpy
-  - scipy >=1.0
+  - scipy >=1.13
   run:
   - python
   - numpy
-  - scipy >=1.0
+  - scipy >=1.13
   - packaging
 
 tests:
