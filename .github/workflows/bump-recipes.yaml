@@ -26,6 +26,10 @@ on:
       limit:
         description: "Open at most this many pull requests"
         default: "15"
+      groups-only:
+        description: "Only the update groups (their next wave)"
+        type: boolean
+        default: false
       dry-run:
         description: "Only print what would be done"
         type: boolean
@@ -40,10 +44,12 @@ concurrency: bump-recipes
 
 jobs:
   bump:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # (also after a publish that did not succeed: GitHub cancels its macOS job
+    # most of the time, and what is on the channel is asked from the channel)
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
+      GROUPS_ONLY: ${{ github.event_name == 'workflow_run' || inputs.groups-only }}
       LIMIT: ${{ inputs.limit || '15' }}
       DRY_RUN: ${{ inputs.dry-run && '--dry-run' || '' }}
     steps:
@@ -56,7 +62,7 @@ jobs:
           # after a publish only the update groups are looked at (their next
           # wave); asking every source that often gets the runner blocked
           RECIPES=""
-          if [ "$GITHUB_EVENT_NAME" = workflow_run ]; then
+          if [ "$GROUPS_ONLY" = true ]; then
             RECIPES=$(grep -rlE --include=recipe.yaml '^ +group: ' recipes | xargs -r -n1 dirname | tr '\n' ' ')
             [ -n "$RECIPES" ] || { echo "[]" > bump.json; exit 0; }
           fi
