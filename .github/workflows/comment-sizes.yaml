@@ -12,24 +12,34 @@ name: Comment sizes
 # GitHub runs this file from the default branch: changes to it in a pull
 # request have no effect until they are merged.
 
+# GitHub starts no workflow_run after a run that was started with the
+# workflow token (the branches of bump-recipes.yaml): for those the `report`
+# job of "Test recipes" starts this one by hand, with the same values.
+
 on:
   workflow_run:
     workflows: [Test recipes]
     types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id: {description: Id of the "Test recipes" run, required: true}
+      conclusion: {description: Its result (success or failure), required: true}
+      head_sha: {description: The commit it tested, required: true}
+      head_branch: {description: The branch it tested, required: true}
 
 permissions:
   actions: read
   pull-requests: write
 
 concurrency:
-  group: comment-sizes-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+  group: comment-sizes-${{ github.event.workflow_run.head_repository.full_name || github.repository }}-${{ github.event.workflow_run.head_branch || inputs.head_branch }}
 
 env:
-  RUN_ID: ${{ github.event.workflow_run.id }}
-  CONCLUSION: ${{ github.event.workflow_run.conclusion }}
-  HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
-  HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
-  HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+  RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+  CONCLUSION: ${{ github.event.workflow_run.conclusion || inputs.conclusion }}
+  HEAD_SHA: ${{ github.event.workflow_run.head_sha || inputs.head_sha }}
+  HEAD_BRANCH: ${{ github.event.workflow_run.head_branch || inputs.head_branch }}
+  HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login || github.repository_owner }}
 
 jobs:
   comment:

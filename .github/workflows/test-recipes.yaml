@@ -111,8 +111,13 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       statuses: write
+      actions: write  # (to start "Comment sizes")
     env:
       GH_TOKEN: ${{ github.token }}
       STATE: ${{ (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) && 'failure' || 'success' }}
     steps:
       - run: gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$STATE" -f context="Test recipes" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+      # (GitHub does not start it after a run that bump-recipes.yaml started)
+      - run: gh workflow run comment-sizes.yaml --repo "$GITHUB_REPOSITORY" -f run_id="$GITHUB_RUN_ID" -f conclusion="$STATE" -f head_sha="$GITHUB_SHA" -f head_branch="$GITHUB_REF_NAME"
+        if: ${{ !cancelled() }}
+        continue-on-error: true
