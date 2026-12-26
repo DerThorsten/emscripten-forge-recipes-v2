@@ -8,10 +8,14 @@ name: Bump recipes
 # its `extra: version-updates` section. Nothing is merged or uploaded.
 # Not done: rebuilding dependents, the pins in variant.yaml.
 # All logic is in emforge (`emforge bump --pull-requests`); this file calls it
-# and starts "Test recipes" on the new branches: GitHub does not start
-# `pull_request` workflows for a pull request opened with the workflow's token.
-# Needs the repo setting Actions > General > "Allow GitHub Actions to create
-# and approve pull requests".
+# With the secret BOT_TOKEN (a token of the bot account, a collaborator with
+# write access) the bot account pushes the branches and opens the pull
+# requests, and their checks start as for any pull request.
+# Without it the workflow's own token is used. GitHub does not start
+# `pull_request` workflows for such a pull request (or holds them for
+# approval), so this file starts "Test recipes" on the new branches itself;
+# that needs the repo setting Actions > General > "Allow GitHub Actions to
+# create and approve pull requests".
 
 on:
   schedule:
@@ -48,17 +52,25 @@ jobs:
     # most of the time, and what is on the channel is asked from the channel)
     runs-on: ubuntu-latest
     env:
-      GH_TOKEN: ${{ github.token }}
+      GH_TOKEN: ${{ secrets.BOT_TOKEN || github.token }}
+      HAS_BOT: ${{ secrets.BOT_TOKEN != '' }}
       GROUPS_ONLY: ${{ github.event_name == 'workflow_run' || inputs.groups-only }}
       LIMIT: ${{ inputs.limit || '15' }}
       DRY_RUN: ${{ inputs.dry-run && '--dry-run' || '' }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.BOT_TOKEN || github.token }}
       - uses: prefix-dev/setup-pixi@v0.11.3
       - name: Open pull requests
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "$HAS_BOT" = true ]; then
+            git config user.name "emscripten-forge-bot"
+            git config user.email "emscripten-forge-bot@users.noreply.github.com"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          fi
           # after a publish only the update groups are looked at (their next
           # wave); asking every source that often gets the runner blocked
           RECIPES=""
@@ -73,7 +85,7 @@ jobs:
           jq -r '.[] | select(.version) | "\(.status): \(.recipe) \(.current) -> \(.version) \(.reason // "")"' bump.json
       # (also if the step above failed on a later recipe; none in a dry run)
       - name: Test the new branches
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.HAS_BOT != 'true' }}
         run: |
           jq -r '[.[] | select(.status == "opened") | .branch] | unique[]' bump.json > branches.txt
           while read -r branch; do gh workflow run test-recipes.yaml --ref "$branch"; done < branches.txt
