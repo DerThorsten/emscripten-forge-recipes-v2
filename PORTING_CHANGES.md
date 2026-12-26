@@ -1830,6 +1830,16 @@ per recipe: what was wrong, what the fix is.
   `getlocalename_l-unsafe.c` stops with "Please port gnulib ... to your
   platform!"; emscripten takes the musl way now (`nl_langinfo_l`), which was
   only chosen with `__linux__`. Should go to gnulib.
+- **opencv** 5.1.0 (version update, 2026-12-26): `libopencv` now has
+  `lib/liblibharfbuzz.a`. Since 5.1 `putText` and `getTextSize` draw with
+  HarfBuzz (hb-raster) and opencv builds its own small subset of it (14.2.1,
+  `HB_TINY`) when no system one with that API is found; the exported cmake
+  targets name the library, so the test of `libopencv` failed without it.
+  `harfbuzz-static` of the channel is not used: it is built with
+  `-Draster=disabled`. `WITH_HARFBUZZ=OFF` was not an option, both functions
+  would only raise an error. A program that links `libopencv` and
+  `harfbuzz-static` has the `hb_*` symbols twice (not tried). Both tests draw
+  a text now. Threading is as before: no parallel framework in either flavor.
 ## Known, not fixed yet
 
 - **cross-r-base** (build 5): R packages compile Fortran through
