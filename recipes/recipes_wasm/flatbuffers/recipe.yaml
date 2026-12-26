@@ -43,6 +43,14 @@ about:
   homepage: https://flatbuffers.dev
 
 extra:
+  version-updates:
+    allow: none
+    reason: >-
+      sparrow-ipc and executorch-cpp take flatc from conda-forge in exactly
+      this version (`flatbuffers <version>.*` in their build requirements):
+      the generated headers refuse another flatbuffers version. Update the
+      three recipes in one pull request by hand (the bump bot opens one per
+      recipe).
   recipe-maintainers:
   - Alex-PLACET
 
