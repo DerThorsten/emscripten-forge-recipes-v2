@@ -23,6 +23,11 @@ reported.
 - [ ] **rust** (`-Zbuild-std`): takes `libc` from crates.io, not from the
   vendor folder of `rust-src`.
 - [ ] **maturin**: support for `wasm64-unknown-emscripten`.
+- [ ] **maturin** (since 1.17.0, PyO3/maturin#3384): in a cross build with
+  `PYO3_CROSS_LIB_DIR`, the interpreter given with `-i` is checked against
+  the host (`find_host_python` in `src/python_interpreter/resolver.rs`). A
+  crossenv python (what pip runs in, so what the PEP 517 backend passes)
+  reports the target and is refused. Our patch: `maturin/patches/0002`.
 - [ ] **CPython**: the emscripten trampoline in threads (`python/patches`
   0017, 0019).
 - [ ] **xeus-python**: release the GIL when back in the event loop (wasm).

@@ -1,0 +1,56 @@
+# The test of the native package `maturin` that a native package cannot have:
+# a pyo3 extension built through pip with the cross Python, the way every
+# maturin based wasm recipe is built (maturin 1.17.0 passed its own test and
+# broke all of them). A pull request that changes maturin must raise the build
+# number here, so that its check builds this recipe with the new maturin.
+context:
+  version: 0.1.0
+
+package:
+  name: maturin-test
+  version: ${{ version }}
+
+source:
+  # the project of maturin's own test
+  path: ../../recipes_native/maturin/tests/pyo3test
+
+build:
+  number: 0
+  script:
+  - maturin --version
+  - ${PYTHON} -m pip install . ${PIP_ARGS}
+
+requirements:
+  build:
+  # emcc links the Rust objects; it also gives the emscripten-abi pin
+  - ${{ compiler("c") }}
+  - cross-python_${{ target_platform }}
+  - python
+  - pip
+  - rust-nightly
+  - maturin
+  host:
+  - python
+  - python-dev
+  run:
+  - python
+
+tests:
+- script: pytester
+  requirements:
+    build:
+    - pytester
+    run:
+    - pytester-run
+  files:
+    recipe:
+    - test_pyo3test.py
+- script: generic-testing
+  requirements:
+    build:
+    - generic-testing
+
+about:
+  summary: Test package for maturin; a pyo3 extension built through pip
+  license: MIT
+  homepage: https://github.com/emscripten-forge/recipes

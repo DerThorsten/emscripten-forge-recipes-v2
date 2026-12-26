@@ -1343,6 +1343,25 @@ not listed.
     not constant), not only the shape.
   - The test no longer downloads `model_fp16.onnx` (never used: the fp32
     model is always there).
+- **maturin** 1.15.0 to 1.17.1. 1.17.0 refused the cross python that pip
+  runs in ("venv/cross/bin/python is not a valid python interpreter"), so
+  every wasm package built with maturin through pip failed (hypothesis,
+  grobx): since PyO3/maturin#3384 the interpreter given for a cross build is
+  checked against the host, and a crossenv python reports the target. New
+  patch `0002` checks it against the target again, as 1.15.0 did. Patched in
+  maturin, not in `cross-python`: the cross python did not change, maturin's
+  own PEP 517 backend passes it, and the alternative
+  (`MATURIN_PEP517_ARGS=--interpreter ...` in an activation script) is lost
+  in every recipe that sets that variable (grobx).
+- **maturin-test** (new, wasm): the test maturin's own recipe cannot have. A
+  native package's test environment has no wasm Python and no cross python,
+  so the test there calls `maturin build` directly and passed with 1.17.0.
+  maturin-test builds the same small pyo3 project
+  (`maturin/tests/pyo3test`) through pip with the cross python and imports
+  it. A pull request that changes maturin raises its build number, so the
+  check builds it with the new maturin. Automatic updates of maturin stay
+  off (`allow: none`): the bot changes one recipe, and the check builds only
+  changed recipes.
 
 ## Fixed before porting
 
