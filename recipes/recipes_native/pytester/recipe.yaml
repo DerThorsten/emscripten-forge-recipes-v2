@@ -1,6 +1,6 @@
 context:
   version: '1.7.0'
-  build_number: 1
+  build_number: 2
 
 source:
   - path: bin
@@ -37,7 +37,9 @@ outputs:
         - playwright 1.62.*
         - playwright-python 1.62.*
         # >= 4: driven by the JavaScript of the pyjs npm package, which
-        # pyjs-dev (>= 6, output pyjs-npm) ships in lib_js/pyjs/npm
+        # pyjs-dev (>= 6, output pyjs-npm) ships in lib_js/pyjs/npm.
+        # Build 4 of 4.2.0 or newer (run(module_options=...), our patch 0003):
+        # tested below
         - pyjs_code_runner >=4
     
     tests:
@@ -50,7 +52,9 @@ outputs:
             - site-packages/pytester/__main__.py
             - site-packages/pytester/empack_config.yaml
             - site-packages/pytester/main_mount/main.py
+            - site-packages/pytester/main_mount/main_in_thread.py
       - script: |
+          python -c "import inspect, pyjs_code_runner.run as r; assert 'module_options' in inspect.signature(r.run).parameters"
           python -c "from playwright._impl import _driver as d; import os; p=d.compute_driver_executable(); print(p); print(os.path.exists(p[0] if isinstance(p, (tuple, list)) else p))"
           python -c "import pytester.__main__"
           test -x $PREFIX/bin/pytester

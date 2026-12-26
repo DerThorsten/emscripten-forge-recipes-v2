@@ -17,11 +17,12 @@ source:
     - patches/0001-serve-cross-origin-isolated.patch
     # (serve the pyjs_runtime_browser.mjs of the pyjs package, if it has one)
     - patches/0002-use-the-runtime-module-of-the-package.patch
-    # (ask a threaded runtime for 16 thread workers instead of its default 4)
-    - patches/0003-sixteen-thread-workers.patch
+    # (run(module_options=...): the pool size and core count of a threaded
+    # runtime, set by `pytester --pool`)
+    - patches/0003-module-options.patch
 
 build:
-  number: 3
+  number: 4
   noarch: python
   script: python -m pip install . --no-deps -vv
   python:

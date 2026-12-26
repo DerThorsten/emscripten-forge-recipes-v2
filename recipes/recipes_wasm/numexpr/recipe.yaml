@@ -18,7 +18,7 @@ source:
   - patches/0001-no-exit-when-a-thread-cannot-start.patch
 
 build:
-  number: 2
+  number: 3
   script: ${PYTHON} -m pip install . ${PIP_ARGS}
 
 requirements:
@@ -41,28 +41,18 @@ requirements:
   - numpy
 
 tests:
-- script: pytester
+# Threads flavor: with the 4 threads (2 cores) a kernel in the browser has,
+# and once more with 8 threads and 4 cores.
+- script: pytester --pool 4 8/4
   files:
     recipe:
-    - test_import_numexpr.py
+    - test_numexpr.py
   requirements:
     build:
     - pytester
     run:
     - pytester-run
-
-# With 4 free threads, as in a kernel in the browser (the test keeps the
-# others of the runtime busy), and with pandas, which imports numexpr.
-- script: pytester --mode worker
-  files:
-    recipe:
-    - test_numexpr_threads.py
-  requirements:
-    build:
-    - pytester
-    run:
-    - pytester-run
-    - pandas
+    - pandas  # imports numexpr
 
 - script: generic-testing
   requirements:

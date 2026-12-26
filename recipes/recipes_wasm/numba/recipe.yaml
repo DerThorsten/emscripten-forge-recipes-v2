@@ -78,10 +78,9 @@ tests:
     - pytester
     run:
     - pytester-run
-# With threads, as in a kernel in the browser: 4 free threads (the runtime of
-# pytester has 16, the tests keep the others busy) and scipy installed (numba
-# imports scipy.linalg if it is there). Each file needs a runtime of its own:
-# numba starts its threads once.
+# With threads, as in a kernel in the browser: 4 of them (the default of
+# pytester) and scipy installed (numba imports scipy.linalg if it is there).
+# Each file needs a runtime of its own: numba starts its threads once.
 - script: pytester --mode worker
   files:
     recipe:

@@ -1,37 +1,7 @@
-import sys
 import threading
 
 import numpy as np
 import pytest
-
-# a Python with threads (the pthreads flavor)
-THREADS = bool(getattr(sys._emscripten_info, "pthreads", False))
-POOL = 16  # threads of the runtime of pytester
-
-
-def park(count):
-    """Starts up to count threads that only wait; fewer when the runtime has
-    no thread left."""
-    stop = threading.Event()
-    threads = []
-    try:
-        for _ in range(count):
-            thread = threading.Thread(target=stop.wait)
-            thread.start()
-            threads.append(thread)
-    except RuntimeError:
-        pass
-    return stop, threads
-
-
-def unpark(stop, threads):
-    stop.set()
-    for thread in threads:
-        thread.join()
-
-
-# All but 4 threads are busy, as few free ones as a kernel in the browser has.
-BUSY = park(POOL - 4) if THREADS else None
 
 WORDS = [f"{i * 7919 % 10007:05d} item {i % 97} of the list" for i in range(1200)]
 
@@ -61,30 +31,37 @@ def test_extract():
     assert 90 < score < 100
 
 
-def test_cdist_workers():
-    """4.0.0 has a thread pool of its own. Asking for more workers than there
-    are threads must give the same result, in both flavors."""
+# 4.0.0 has a thread pool of its own. Asking for more workers than there are
+# threads must give the same result, in both flavors.
+
+
+@pytest.mark.threads
+def test_cdist_keeps_one_thread_for_two_workers(thread_pool):
+    from rapidfuzz import process
+
+    serial = process.cdist(WORDS, WORDS, workers=1)
+    assert thread_pool.free() == thread_pool.size
+    # 2 workers: the calling thread and one thread of rapidfuzz' pool, which
+    # it keeps
+    np.testing.assert_array_equal(process.cdist(WORDS, WORDS, workers=2), serial)
+    assert thread_pool.free() == thread_pool.size - 1
+
+    # no thread is left: more workers get the one thread there is
+    stop = threading.Event()
+    waiting = [threading.Thread(target=stop.wait) for _ in range(thread_pool.size - 1)]
+    for thread in waiting:
+        thread.start()
+    np.testing.assert_array_equal(process.cdist(WORDS, WORDS, workers=4), serial)
+    stop.set()
+    for thread in waiting:
+        thread.join()
+
+
+def test_cdist_more_workers_than_threads():
     from rapidfuzz import process
 
     serial = process.cdist(WORDS, WORDS, workers=1)
     assert serial.shape == (1200, 1200)
     assert np.all(np.diag(serial) == 100)
-
-    if not THREADS:
-        np.testing.assert_array_equal(process.cdist(WORDS, WORDS, workers=4), serial)
-        np.testing.assert_array_equal(process.cdist(WORDS, WORDS, workers=-1), serial)
-        return
-
-    assert len(BUSY[1]) == POOL - 4
-    # 2 workers: the calling thread and one thread of rapidfuzz' pool, which
-    # it keeps. 3 of the 4 free threads are left.
-    np.testing.assert_array_equal(process.cdist(WORDS, WORDS, workers=2), serial)
-    rest = park(4)
-    assert len(rest[1]) == 3
-
-    # no thread is left: more workers get the one thread there is
-    np.testing.assert_array_equal(process.cdist(WORDS, WORDS, workers=4), serial)
+    np.testing.assert_array_equal(process.cdist(WORDS, WORDS, workers=8), serial)
     np.testing.assert_array_equal(process.cdist(WORDS, WORDS, workers=-1), serial)
-
-    unpark(*rest)
-    unpark(*BUSY)
