@@ -1,12 +1,12 @@
 name: Bump recipes
 
-# Opens one pull request per recipe with a newer upstream release (version,
-# checksums, build number 0), at most `limit` per run, once a day or by hand.
+# Opens one pull request per recipe (or wave of an update group) with a newer
+# upstream release (version, checksums, build number 0), at most `limit` per
+# run: once a day, after packages were published, or by hand.
 # A version that has a pull request already is not proposed again, also if that
 # one was closed: closing it declines the version. What a recipe allows is in
 # its `extra: version-updates` section. Nothing is merged or uploaded.
-# Not done: rebuilding dependents, the pins in variant.yaml, several recipes
-# in one pull request.
+# Not done: rebuilding dependents, the pins in variant.yaml.
 # All logic is in emforge (`emforge bump --pull-requests`); this file calls it
 # and starts "Test recipes" on the new branches: GitHub does not start
 # `pull_request` workflows for a pull request opened with the workflow's token.
@@ -16,6 +16,11 @@ name: Bump recipes
 on:
   schedule:
     - cron: "40 4 * * *"
+  # (the next wave of an update group can start when packages were published)
+  workflow_run:
+    workflows: ["Publish packages"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       limit:
@@ -35,6 +40,7 @@ concurrency: bump-recipes
 
 jobs:
   bump:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
@@ -56,5 +62,5 @@ jobs:
       - name: Test the new branches
         if: ${{ !cancelled() }}
         run: |
-          jq -r '.[] | select(.status == "opened") | .branch' bump.json > branches.txt
+          jq -r '[.[] | select(.status == "opened") | .branch] | unique[]' bump.json > branches.txt
           while read -r branch; do gh workflow run test-recipes.yaml --ref "$branch"; done < branches.txt
