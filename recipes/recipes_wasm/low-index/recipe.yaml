@@ -1,6 +1,6 @@
 context:
   name: low-index
-  version: '1.3'
+  version: '1.3.1'
 
 package:
   name: ${{ name }}
@@ -8,7 +8,7 @@ package:
 
 source:
   url: https://pypi.io/packages/source/l/low_index/low_index-${{ version }}.tar.gz
-  sha256: 437f1f809e6301f758a77fa522946306155f13f2fd246fc75dc45231a5782992
+  sha256: 60e0dc2bedd4226e90cbd26b683c1f1cecf2ceadbb2aefee93e20f63a88c06dc
   patches:
   - patches/0001-single-threaded-on-emscripten.patch
 
