@@ -53,7 +53,14 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          pixi run emforge bump --pull-requests --limit "$LIMIT" $DRY_RUN --json > bump.json
+          # after a publish only the update groups are looked at (their next
+          # wave); asking every source that often gets the runner blocked
+          RECIPES=""
+          if [ "$GITHUB_EVENT_NAME" = workflow_run ]; then
+            RECIPES=$(grep -rlE --include=recipe.yaml '^ +group: ' recipes | xargs -r -n1 dirname | tr '\n' ' ')
+            [ -n "$RECIPES" ] || { echo "[]" > bump.json; exit 0; }
+          fi
+          pixi run emforge bump $RECIPES --pull-requests --limit "$LIMIT" $DRY_RUN --json > bump.json
       - name: Result
         if: ${{ !cancelled() }}
         run: |
