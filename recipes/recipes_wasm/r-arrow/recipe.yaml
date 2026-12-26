@@ -83,6 +83,9 @@ about:
   license_family: APACHE
 
 extra:
+  version-updates:
+    # built against the arrow-cpp of the same version
+    group: arrow
   recipe-maintainers:
   - Klaim
   - martinRenou

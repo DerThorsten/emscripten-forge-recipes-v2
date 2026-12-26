@@ -116,5 +116,8 @@ about:
   repository: https://github.com/numba/numba
 
 extra:
+  version-updates:
+    # each numba release needs one llvmlite minor version
+    group: numba
   recipe-maintainers:
   - anutosh491

@@ -84,5 +84,8 @@ about:
   repository: https://github.com/numba/llvmlite
 
 extra:
+  version-updates:
+    # each numba release needs one llvmlite minor version
+    group: numba
   recipe-maintainers:
   - anutosh491

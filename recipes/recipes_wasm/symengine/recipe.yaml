@@ -78,6 +78,9 @@ about:
   repository: https://github.com/symengine/symengine
 
 extra:
+  version-updates:
+    # python-symengine asks for a symengine of its own minor version
+    group: symengine
   recipe-maintainers:
   - richardotis
   - anutosh491
