@@ -1787,6 +1787,12 @@ per recipe: what was wrong, what the fix is.
 - **openexr** (`openexr-static`) 3.4.18 -> 3.4.19 from the old repo (9357,
   `emforge port update`): version and checksum only. Threading stays off
   (`OPENEXR_ENABLE_THREADING=OFF`) in both flavors. Nothing depends on it.
+  3.5.5 (version update, 2026-12-26): the three patches are redone against
+  3.5.5 with the same effect. `disable-openjph` is now one line (the branch
+  with the vendored OpenJPH is `elseif (NOT EMSCRIPTEN)`), `disable-htj2k`
+  also covers the new `EXR_COMPRESSION_LJ2K` case (it shares the HT code),
+  `disable-sse-wasm` follows the changed condition. New in 3.5 and built:
+  the vendored zstd (`EXR_COMPRESSION_ZSTD`).
 - **huggingface_hub** 2.8.0 (version update, 2026-12-26): the patch
   `0001-ask-hub-for-xet-file-info.patch` is gone, 2.8.0 has it (the `Accept`
   header for Xet file info in `get_hf_file_metadata`).
