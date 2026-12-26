@@ -1441,6 +1441,12 @@ per recipe: what was wrong, what the fix is.
   claimed 4-byte pointers or were refused.
 - **sentencepiece**: `protoc` in build was 7.36, our `libprotobuf-static`
   is 7.37 (generated code did not compile); now `libprotobuf 7.37.*`.
+- **protobuf** (the Python package) 7.37.1 (version update, 2026-12-26):
+  the test only imported `google.protobuf.descriptor`. It now also checks
+  that the compiled implementation is used (`api_implementation.Type()` is
+  `upb`), round trips `Timestamp` and `Struct` (binary and JSON) and
+  64-bit integer fields. No recipe here requires `protobuf`; it is the
+  same version as `libprotobuf-static` (7.37.1).
 - **libgdal-core**: compiled with `-include cstdlib`: gdal calls
   `std::strtoull` and friends without including `<cstdlib>`, which the
   libc++ of emscripten 7 no longer brings in through other headers. C++
