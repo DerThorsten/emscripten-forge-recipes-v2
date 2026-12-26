@@ -55,8 +55,9 @@ the macOS job was cancelled; look at the linux jobs.
 
 ## Version updates
 
-The workflow "Bump recipes" runs `emforge bump --pull-requests` once a day
-(and by hand, with a `limit` and a `dry-run` input). For each recipe with a
+The workflow "Bump recipes" runs `emforge bump --pull-requests` once a day and
+after packages were published (and by hand, with a `limit` and a `dry-run`
+input). For each recipe with a
 newer upstream release it opens one pull request, at most 15 per run:
 
 - branch `bump/<name>-<version>`, one commit: version, checksums, build
@@ -78,12 +79,19 @@ extra:
     reason: why
     repo: https://github.com/owner/project   # where the tags are, if the
                                              # source url does not say
+    group: passagemath   # recipes with the same group are updated together
 ```
 
-Not done by the bot: recipes that must be updated together (the LLVM
-packages, passagemath: `allow: none`, updated by hand in one pull request),
-rebuilding what depends on an updated package, and the pins in
-`variant.yaml`. It cannot update a recipe whose version is computed.
+If one recipe of a group cannot be updated, none is; the reason names it. A
+large group is updated in waves of 10 recipes, in build order, each with its own
+pull request. The next one is opened when the packages of the one before are on
+the channel; until the last wave the channel has the group in both versions.
+Closing the pull request of a wave stops the group until the next version.
+
+Not done by the bot: the LLVM packages (`allow: none`: they take too long to
+build on CI, update them by hand in one pull request), rebuilding what depends
+on an updated package, and the pins in `variant.yaml`. It cannot update a
+recipe whose version is computed.
 
 `pixi run emforge bump --dry-run` lists what is out of date, what is skipped
 and what it cannot tell, with the reason.
