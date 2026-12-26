@@ -749,6 +749,12 @@ not listed.
   (`version-updates`) until conda-forge moves. The 3.0.0 builds on the
   channel have to be deleted, or the next build of r-gert takes them again.
   **r-gert**, **r-usethis**: unchanged, they build with it.
+- **r-dtwclust** 6.0.1 (version update, 2026-12-26): the native recipe
+  (`recipes_native`) and the wasm recipe are updated together, they must have
+  the same version (the bump bot had changed the native one only).
+  `no_thread_usage.patch`, the same file in both, is made again for 6.0.1
+  (`NAMESPACE` is written in another form there, and the sources include
+  `R-gateways.h`); it does what it did.
 
 - **cockle-tester** (build 1): the bundled cockle is patched in `build.sh`.
   cockle 1.10.1 decodes a command's output straight from its memory
