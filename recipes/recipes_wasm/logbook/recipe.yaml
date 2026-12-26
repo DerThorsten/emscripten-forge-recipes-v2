@@ -1,19 +1,19 @@
 context:
   name: logbook
-  version: 1.7.0
+  version: 1.10.1
 
 package:
   name: logbook
   version: ${{ version }}
 
 source:
-  url: https://pypi.io/packages/source/L/Logbook/Logbook-${{ version }}.tar.gz
-  sha256: da4c22f8a5b0a0e9cf7b198f2ac935934b933a04b5a2d24ef3b1ffa2faeaa3c1
+  url: https://pypi.io/packages/source/L/Logbook/logbook-${{ version }}.tar.gz
+  sha256: 7fdf8d09d60c9eaa4d8d27b37363b4ce277d019f4cae5c259ea03040f7b634b7
   patches:
   - patches/0001-cache-size-of-a-dict.patch
 
 build:
-  number: 1
+  number: 0
   script: ${PYTHON} -m pip install . ${PIP_ARGS} --no-build-isolation
   files:
     exclude:
