@@ -12,7 +12,7 @@ source:
   sha256: 9386ed08092f1e64ea148ead99ce3fe3a4c323380b807b3a284b1dc1bf647452
 
 build:
-  number: 1
+  number: 2
 
 requirements:
   build:
@@ -44,6 +44,13 @@ tests:
     - share/jupyter/kernels/xsingular/kernel.json
     - share/jupyter/kernels/xsingular/logo-32x32.png
     - share/jupyter/kernels/xsingular/logo-64x64.png
+# With threads: linked with emscripten-core build 16 or newer (an older one
+# still fills PThread.finishedThreads, see KNOWN_ISSUES.md).
+- script: |
+    if grep -q "PThread" "${PREFIX}/bin/xsingular.js" && grep -q "finishedThreads.add" "${PREFIX}/bin/xsingular.js"; then
+      echo "bin/xsingular.js is linked with an emscripten-core older than build 16"
+      exit 1
+    fi
 - script: generic-testing
   requirements:
     build:

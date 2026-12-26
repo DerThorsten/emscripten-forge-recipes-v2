@@ -10,7 +10,7 @@ source:
   sha256: d67f1be71b87990688baac47c41f010b4b7e98c38a38e2d9920451a13813e85c
 
 build:
-  number: 0
+  number: 1
   skip: ${{ target_platform != "emscripten-wasm32" }}
 
 requirements:
@@ -38,6 +38,13 @@ tests:
     test ! -e "$PREFIX/bin/xhaskell-ghc.wasm"
     test ! -d "$PREFIX/share/microhs"
     test ! -d "$PREFIX/share/xeus-haskell/ghc"
+# With threads: linked with emscripten-core build 16 or newer (an older one
+# still fills PThread.finishedThreads, see KNOWN_ISSUES.md).
+- script: |
+    if grep -q "PThread" "${PREFIX}/bin/xhaskell-mhs.js" && grep -q "finishedThreads.add" "${PREFIX}/bin/xhaskell-mhs.js"; then
+      echo "bin/xhaskell-mhs.js is linked with an emscripten-core older than build 16"
+      exit 1
+    fi
 - script: xeus-tester --kernel xeus-haskell-mhs --shim split-cells
   files:
     recipe:

@@ -59,9 +59,29 @@ relink; side-module packages do not.
 
 - **Relinked and on the channel:** pyjs 7.1.0 build 2, xeus-python build 15,
   psutil build 2, xeus-cpp build 2 (all variants).
-- **Not relinked (open):** r-base (both versions), xeus-r, clangd, octave and
-  any other threaded program that loads libraries at run time. They still
-  have the three thread bugs and report the real core count.
+- **Relinked, on the channel once `main` has built them:** xeus-r 1.0.0
+  build 1, xeus-octave build 5, xeus-lua build 1, xeus-sqlite build 1,
+  xeus-nelson build 2, xeus-ocaml build 2, xeus-singular build 2,
+  xeus-lfortran build 1, xeus-haskell-mhs build 1, xeus-pywrap build 1,
+  r-main build 1; r-base 4.6.2 build 3 and 4.5.3 build 8, octave build 4
+  (pull requests 80 and 87; their main modules are the command line
+  programs `lib/R/bin/exec/R`, which runs the tests of the R packages in
+  node, and `octave-cli`; the kernels link their own). Each has a test that
+  fails on a program linked with an older compiler.
+- **Not relinked (open):** xeus-r 0.11.2 for R 4.5 (build 4 stays on the
+  channel, the recipe is 1.0.0 for R 4.6 only) and the test program in
+  libgdal-core-tests. They still have the three thread bugs.
+- **xeus-r has a pool of 8 workers by default**, the other kernels 4, so it
+  reports 4 cores (seen in a real kernel with build 1; build 0 reported the
+  10 cores of the machine).
+- **Nothing to relink:** clangd and the terminal tools (coreutils, grep, vim,
+  lua, perl, lfortran, llvm-tools, ...). They are not main modules, so they
+  never had the three bugs, and none has a fixed pool of workers, so the
+  core count of build 16 does not apply: they report the real core count
+  (clangd has a pool of 8 that can grow).
+- **How to tell:** a threads main module linked before build 16 has
+  `PThread.finishedThreads.add` in its `.js` file; one with a fixed pool
+  linked with build 16 has `PThread.numLogicalCores`.
 - **A kernel that is not relinked can trap** with `table index is out of
   bounds` when a library is loaded after a thread was joined. It depends on
   heap layout and was seen once on the jax demo, never reproduced by timing.

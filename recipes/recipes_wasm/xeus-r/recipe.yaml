@@ -12,7 +12,7 @@ source:
   sha256: dd5a578f4e5fa4f4974e966f9614a0690483b9921b3258a8f6605f041ad37c90
 
 build:
-  number: 0
+  number: 1
   # xeus-r 1.0 needs R 4.6. The 0.11.2 builds for R 4.5 stay on the channel.
   skip:
   - match(r_base, "<4.6")
@@ -51,6 +51,16 @@ tests:
     files:
     - bin/xr.js
     - bin/xr.wasm
+# With threads: linked with emscripten-core build 16 or newer. An older one
+# still fills PThread.finishedThreads (see KNOWN_ISSUES.md) and does not
+# derive the number of cores from the pool of thread workers.
+- script: |
+    if grep -q "PThread" "${PREFIX}/bin/xr.js"; then
+      if grep -q "finishedThreads.add" "${PREFIX}/bin/xr.js" || ! grep -q "PThread.numLogicalCores" "${PREFIX}/bin/xr.js"; then
+        echo "bin/xr.js is linked with an emscripten-core older than build 16"
+        exit 1
+      fi
+    fi
 - script: generic-testing
   requirements:
     build:

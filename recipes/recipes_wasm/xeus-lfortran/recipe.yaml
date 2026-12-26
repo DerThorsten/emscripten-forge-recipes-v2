@@ -14,9 +14,11 @@ source:
   - patches/0001-link-shared-xeus.patch
   - patches/0002-float128-treat-wasm64-like-wasm32.patch
   - patches/0003-wasm64-cell-executor.patch
+  # With threads: the module compiled for a cell is built for shared memory.
+  - patches/0004-threads-cell-executor.patch
 
 build:
-  number: 0
+  number: 1
 
   files:
     exclude:
@@ -54,6 +56,13 @@ tests:
     - bin/xlfortran.wasm
     - share/jupyter/kernels/fortran/kernel.json
     - share/jupyter/kernels/fortran/logo-svg.svg
+# With threads: linked with emscripten-core build 16 or newer (an older one
+# still fills PThread.finishedThreads, see KNOWN_ISSUES.md).
+- script: |
+    if grep -q "PThread" "${PREFIX}/bin/xlfortran.js" && grep -q "finishedThreads.add" "${PREFIX}/bin/xlfortran.js"; then
+      echo "bin/xlfortran.js is linked with an emscripten-core older than build 16"
+      exit 1
+    fi
 - script:
   # test_lfortran loads libxeus.so and test_lfortran.data from its own directory
   - cp ${PREFIX}/bin/test_lfortran.* ${PREFIX}/lib/libxeus.so .
