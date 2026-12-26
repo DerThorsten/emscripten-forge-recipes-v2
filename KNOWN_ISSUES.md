@@ -92,10 +92,10 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
 
 | Package | State in the threads flavor |
 |---|---|
-| numexpr | on the channel, build 1: 1 thread by default, max 4. Pull request 77 (build 2): one thread per reported core, started at import and kept (`import numexpr`, or `import pandas` with numexpr installed, takes 2 of the 4 threads of a kernel); no `exit` when a thread cannot start |
-| scipy | on the channel, build 1: `scipy.fft`, HiGHS and `mmread` / `mmwrite` 1 thread. Pull request 82 (build 2): `scipy.fft` keeps (reported cores - 1) threads from its first transform on (1 in a kernel) and takes what it gets; HiGHS and `mmread` / `mmwrite` stay at 1 thread, because a thread that cannot start ends the kernel there (open; seen with HiGHS `threads` 8) |
-| pytorch, libtorch | on the channel, build 4 (wasm32; wasm64 not looked at): 2 intra-op threads, 1 inter-op thread, `torch.compile` keeps one more thread. Pull request 86 (build 5): both pools sized by the reported cores; in a kernel 1 thread kept after the first parallel operation, 2 more after the first `jit.fork`, none by `torch.compile`; one Python thread fits next to it |
-| numba | on the channel: parallel mode hangs with scipy installed on a kernel that is not relinked; `prange` with an array method fails on wasm32 (`range_iter_int64`). Fix in pull request 64 |
+| numexpr | build 2: one thread per reported core, started at import and kept (`import numexpr`, or `import pandas` with numexpr installed, takes 2 of the 4 threads of a kernel); no `exit` when a thread cannot start |
+| scipy | build 2: `scipy.fft` keeps (reported cores - 1) threads from its first transform on (1 in a kernel) and takes what it gets; HiGHS and `mmread` / `mmwrite` stay at 1 thread, because a thread that cannot start ends the kernel there (open; seen with HiGHS `threads` 8) |
+| pytorch, libtorch | build 5: both pools sized by the reported cores; in a kernel 1 thread kept after the first parallel operation, 2 more after the first `jit.fork`, none by `torch.compile`; one Python thread fits next to it |
+| numba | build 2: the default number of threads is the reported core count; parallel mode works with scipy installed. Not run in a real kernel yet |
 | highspy | build 1: multithreading off by default |
 | cdshealpix, mocpy | build 2: serial on every wasm target (wasm64 had thread pool errors) |
 | jax, jaxlib | build 3 works; one code path in XLA (`SchedClosure`) still starts a thread directly and would abort with no free worker (not reached by any test) |
@@ -143,8 +143,7 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
 
 ## Packages
 
-- **onnxruntime: not on the channel** (4 of 4 variants; fix in the pull
-  request of branch `fix-onnxruntime`). What a user must know:
+- **onnxruntime** is on the channel in all four variants. What a user must know:
   - The threads flavor is onnxruntime's threads build: the env must be
     created with `CreateEnvWithGlobalThreadPools`; with a plain `CreateEnv`,
     `CreateSession` fails ("the env must be created with ...").
@@ -198,10 +197,8 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
 - **GitHub macOS runners get cancelled;** osx-arm64 packages are built on a
   developer Mac. `generic-testing` for osx-arm64 is still missing.
 - **CI jobs end after 6 hours** and a runner's disk is full after about
-  five pytorch builds. Pull request checks run one job per wasm platform;
-  the publish job on main still builds both in one (open; what it does not
-  finish is built by the daily run for missing packages). clang and jax were
-  built locally.
+  five pytorch builds. Pull request checks and the publish job on main run one job per
+  wasm platform. clang and jax were built locally.
 - **The channel index lags behind uploads** (seen: 25 to 40 minutes). A build
   or site started in between takes the old package.
 - **A local rebuild under the same file name** hits a stale package cache;
@@ -215,8 +212,12 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
 - **`emforge port`:** the self-restarting port runs are switched off (jobs
   rebuilt the same recipes); `port try` stops at an unknown name; 12 recipes
   name a source commit the old repo lacks.
-- **Version bump bot: not running.** Only a crash fix exists (tooling pull
-  request 1; its macOS check fails, not looked at).
+- **Version bump bot:** runs daily (`bump-recipes.yaml`; GitHub starts
+  scheduled runs hours late or not at all). A pull request check builds only
+  the changed recipe, not what depends on it: maturin 1.17.0 passed its own
+  test and broke every package built with maturin through pip (rolled back
+  to 1.15.0, updates off). An R package that uses the native conda-forge
+  package at build time must stay at that version.
 - **`emforge prune-channel` was never run for real;** old builds pile up on
   the channel.
 - **`emforge status` on a Mac** does not see the linux-64 compilers.

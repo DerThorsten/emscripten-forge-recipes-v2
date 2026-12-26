@@ -1860,9 +1860,6 @@ per recipe: what was wrong, what the fix is.
     takes the platform from `uname`, and on a Mac it compiled the wasm
     build against Homebrew and Apple's Accelerate
     (`'Accelerate/Accelerate.h' file not found`).
-  Not taken yet: duckdb 1.5.3, xgboost 3.0.3, onetbb 2023.3.0, openexr
-  3.4.19 (merge cleanly; long builds), coreutils 9.13 and rapidfuzz 4.0.0
-  (conflicts in `recipe.yaml`).
 
 - **flang_emscripten-wasm** (build 1), the two Fortran problems above fixed
   in the compiler:
