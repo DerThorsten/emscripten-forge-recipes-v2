@@ -1,5 +1,5 @@
 context:
-  version: 10.8.16
+  version: 10.8.17
 
 package:
   name: passagemath-homfly
@@ -7,7 +7,7 @@ package:
 
 source:
 - url: https://pypi.org/packages/source/p/passagemath-homfly/passagemath_homfly-${{ version }}.tar.gz
-  sha256: bd7d71321faacf3c7dc5451b0dafaa3d72fcbf50fce26951a32e0240ee8344d8
+  sha256: 00e6ecd2b4f62bc763381dcadc3063687039041dd90642211961bac388cc1e96
 
 build:
   # the release says python <3.15; it works there (see passagemath-objects)
