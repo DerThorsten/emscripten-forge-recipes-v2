@@ -1913,6 +1913,11 @@ per recipe: what was wrong, what the fix is.
   cross build: ICU's configure does not know the host
   `wasm32/wasm64-unknown-emscripten`, and the `mh-unknown` it then takes
   stops make ("configure could not detect your platform").
+- **pycdfpp** 0.21.0 (version update, 2026-12-26): the recipe had no run
+  requirements; `python`, `numpy` (imported by `pycdfpp/__init__.py`; the
+  test had added it by hand) and `pyyaml` are listed now, as upstream's
+  metadata does. The test also writes a CDF with a variable and attributes
+  to memory and reads it back (it only created an empty `CDF()`).
 - **scip**: `libboost-headers`.
 - **astropy**: the `astropy` metapackage was `noarch: python`; now built
   once per Python. `python` in host and run of `astropy-base`, `set -e` and
