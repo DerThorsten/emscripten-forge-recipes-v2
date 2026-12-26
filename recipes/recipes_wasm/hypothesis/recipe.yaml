@@ -1,6 +1,6 @@
 context:
   name: hypothesis
-  version: 6.170.26
+  version: 6.178.0
 
 package:
   name: ${{ name }}
@@ -8,7 +8,7 @@ package:
 
 source:
 - url: https://pypi.io/packages/source/${{ name[0] }}/${{ name }}/${{ name }}-${{ version }}.tar.gz
-  sha256: e6b93d8edf29b9a20fd701025000d9d0802279388a4eb0c7a01b406abe3cab4d
+  sha256: 91efffae3e091d89e55e8e29c0dfc8588c47e2da392d61b443df44f94addb09a
 
 build:
   number: 0
