@@ -48,6 +48,12 @@ reported.
 - [ ] **LLVM clang interpreter**: cells of a threaded xeus-cpp are linked
   without shared memory (draft only, not in a recipe).
 - [ ] **LLVM MLIR**: the wasm execution engine with threads (patch 0018).
+- [ ] **xeus-ocaml**: the OCaml dependencies are not pinned. Its recipe runs
+  `dune pkg lock` in the build (no `dune.lock` in the repository), so the
+  versions are those of the day, and dune downloads each archive from the
+  host of its author with no mirror (`gitlab.inria.fr` for menhir no longer
+  serves scripts, 2026-12-26). Our `build.sh` takes those archives from the
+  opam cache.
 - [ ] **onnxruntime-web**: WebGPU Softmax gives slightly wrong numbers for a
   tensor above 128 MiB (`maxStorageBufferBindingSize`). No fix; report it.
 - [ ] **onnxruntime**: `mlas/lib/qlutgemm.cpp` uses `std::vector` without
