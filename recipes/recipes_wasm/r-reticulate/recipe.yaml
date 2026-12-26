@@ -14,7 +14,6 @@ package:
 # reticulate has its own declarations of the C API (src/libpython.h) and
 # looks every symbol up with dlsym. Which Python it is, is decided by the
 # `libpython` that is installed next to it.
-# (1.48.0 is out; the patches below need rework for it.)
 source:
   url:
   - https://cran.r-project.org/src/contrib/${{ name }}_${{ version }}.tar.gz
@@ -27,8 +26,6 @@ source:
   # a clear R error from everything that would create, change or select a
   # Python environment (nothing is removed)
   - patches/0002-Emscripten-a-clear-error-from-what-creates-changes-o.patch
-  # wasm32 (C long has 32 bit): ints of 2^31 or more, int32 arrays
-  - patches/0003-wasm32-Python-ints-of-2-31-or-more-and-int32-arrays.patch
 
 build:
   number: 0

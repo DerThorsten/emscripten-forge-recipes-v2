@@ -1686,9 +1686,15 @@ per recipe: what was wrong, what the fix is.
   `LICENSE` is the file of the repository's `v1.46.0` tag (the CRAN source
   has none, R ships no Apache-2.0 text). The test starts Python through the
   public API with nothing configured (conversions, callbacks both ways,
-  numpy, errors, sqlite3). 1.48.0 is out; `0002` and `0003` do not apply to
-  it. `r-testthat` and what it needs are not ported, so reticulate's own
-  test suite is not a recipe test.
+  numpy, errors, sqlite3). `r-testthat` and what it needs are not ported,
+  so reticulate's own test suite is not a recipe test.
+  1.48.0 (version update, 2026-12-26): `0003` is gone, 1.48.0 has both
+  parts (`py_long_as_int` with `PyLong_AsLongAndOverflow`; `NPY_LONG` is an
+  R integer where a C long has 32 bit). `0002`: the check in `uv_binary()`
+  moved with the function from `R/py_require.R` to `R/uv.R`. The test
+  expects `py_eval("[1, 2**40]")` as the double vector `c(1, 2^40)`, which
+  is what 1.48.0 returns for a list of ints with one that does not fit an R
+  integer (1.46.0: a list of an integer and a double).
   Gone compared with the old repo (none of it was ported to this repo, so
   nothing is deleted here): `python-dev` and `numpy` in host and a build per
   Python version; the run requirements `r-py` and

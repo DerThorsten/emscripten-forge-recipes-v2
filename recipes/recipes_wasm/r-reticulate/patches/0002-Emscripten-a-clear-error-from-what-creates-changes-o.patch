@@ -10,8 +10,8 @@ Nothing was removed. One check each in check_forbidden_install() (py_install, vi
  R/emscripten-environments.R | 23 +++++++++++++++++++++++
  R/install.R                 |  1 +
  R/package.R                 |  2 ++
- R/py_require.R              |  5 +++++
  R/use_python.R              | 14 ++++++++++++++
+ R/uv.R                      |  5 +++++
  6 files changed, 47 insertions(+)
  create mode 100644 R/emscripten-environments.R
 
@@ -82,22 +82,21 @@ index 9954b15..683b310 100644
    # escape hatch for users who know, or claim to know, what they're doing
    envvar <- Sys.getenv("_RETICULATE_I_KNOW_WHAT_IM_DOING_", unset = NA)
    if (identical(tolower(envvar), "true"))
-diff --git a/R/py_require.R b/R/py_require.R
-index 86a7f1a..28e8393 100644
---- a/R/py_require.R
-+++ b/R/py_require.R
-@@ -575,6 +575,11 @@ py_reqs_get <- function(x = NULL) {
- # uv ---------------------------------------------------------------------------
- 
+diff --git a/R/uv.R b/R/uv.R
+--- a/R/uv.R
++++ b/R/uv.R
+@@ -19,6 +19,11 @@ download_uv_installer <- function() {
+ }
+
  uv_binary <- function(bootstrap_install = TRUE) {
 +  if (is_emscripten()) {
 +    if (!bootstrap_install)
 +      return(NULL)
 +    stop_if_emscripten("uv")
 +  }
-   min_uv_version <- numeric_version("0.6.3")
-   is_usable_uv <- function(uv) {
-     if (is.null(uv) || is.na(uv) || uv == "" || !file.exists(uv)) {
+   # Fast paths: use a configured or cached binary without probing it.
+   configured_uv <- Sys.getenv("RETICULATE_UV", unset = NA)
+   if (!is.na(configured_uv) && !identical(configured_uv, "managed"))
 diff --git a/R/use_python.R b/R/use_python.R
 index d00bbad..9a53775 100644
 --- a/R/use_python.R
