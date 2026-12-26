@@ -1,6 +1,6 @@
 context:
   name: LiblineaR
-  version: 2.10-26
+  version: 2.50-2
 
 package:
   name: r-${{ name | lower }}
@@ -11,7 +11,7 @@ source:
   - https://cran.r-project.org/src/contrib/${{ name }}_${{ version }}.tar.gz
   - https://cloud.r-project.org/src/contrib/${{ name }}_${{ version }}.tar.gz
   - https://cran.r-project.org/src/contrib/Archive/${{ name }}/${{ name }}_${{ version }}.tar.gz
-  sha256: fc1f224a5f96f0f949a47f98c2e789c77fa8925a9a784652ec4fdefca1922b02
+  sha256: a3229f43ac0fe475b5ee8d088d1542afdc979c109c480637b88f6e7d955655fe
   patches:
   - patches/0001-Change-function-signature.patch
 
