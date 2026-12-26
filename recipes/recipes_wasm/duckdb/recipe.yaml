@@ -1,6 +1,6 @@
 context:
   name: duckdb
-  version: 1.5.3
+  version: 2.0.1
 
 package:
   name: python-${{ name }}
@@ -8,7 +8,7 @@ package:
 
 source:
   url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/${{ name }}-${{ version }}.tar.gz
-  sha256: df39428eb130faa35ae96fd35245bdeae6ecf43936250b116b5fead568eb9f16
+  sha256: 5b3f493140e35b75298ee0fc606d98e3065e8601e64fe81b09326de7a6fd68e0
   patches:
   - patches/emscripten-python-target.patch
   - patches/0002-thrift-TEnumIterator-operator-eq.patch
