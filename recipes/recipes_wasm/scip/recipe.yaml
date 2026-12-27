@@ -51,6 +51,7 @@ about:
   homepage: https://github.com/scipopt/scip
 
 extra:
+  test-with: [pyscipopt]
   version-updates:
     allow: "<20"
     reason: >-
