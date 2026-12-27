@@ -96,7 +96,7 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
 | scipy | build 2: `scipy.fft` keeps (reported cores - 1) threads from its first transform on (1 in a kernel) and takes what it gets; HiGHS and `mmread` / `mmwrite` stay at 1 thread, because a thread that cannot start ends the kernel there (open; seen with HiGHS `threads` 8) |
 | pytorch, libtorch | build 5: both pools sized by the reported cores; in a kernel 1 thread kept after the first parallel operation, 2 more after the first `jit.fork`, none by `torch.compile`; one Python thread fits next to it |
 | numba | build 2: the default number of threads is the reported core count; parallel mode works with scipy installed. Not run in a real kernel yet |
-| highspy | build 1: multithreading off by default |
+| highspy | 1.16.1 build 1: HiGHS's own default, a worker per two reported cores with the caller as one (no thread in a kernel; 1 kept with 4 cores, per Python thread that solves, given back when that thread ends or by `Highs.resetGlobalScheduler(True)`). Option `threads` above what is free: no abort any more, but no solve either (model status `kNotset`), and the scheduler holds every free thread until `resetGlobalScheduler` |
 | cdshealpix, mocpy | build 2: serial on every wasm target (wasm64 had thread pool errors) |
 | jax, jaxlib | build 3 works; one code path in XLA (`SchedClosure`) still starts a thread directly and would abort with no free worker (not reached by any test) |
 | numpy | no threads of its own; correct from Python threads |
