@@ -1892,7 +1892,8 @@ per recipe: what was wrong, what the fix is.
   import in a thread, calls from the main thread and from Python threads;
   two more files, each in a runtime of its own, for `RAYON_NUM_THREADS=64`
   and for an import with no thread left. Measured: 2 threads kept from
-  import on with 4 / 2, 4 with 8 / 4.
+  import on with 4 / 2, 4 with 8 / 4. Also `python` in build: the Python
+  3.15 build stopped at "Version mismatch: host=3.15, build=3.14".
 - **r-quanteda, r-sweater**: C and C++ compiler both listed;
   **r-sweater**: `cross-r-base ==${{ r_base }}`.
 - **r-main**: only the plain R front-end: no `static_libpython` variant, no
