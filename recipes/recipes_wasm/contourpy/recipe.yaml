@@ -50,6 +50,16 @@ tests:
     run:
     - xeus-python
     - pytest
+# in a thread, two threads at once, the algorithm "threaded" with 2 threads
+- script: pytester
+  files:
+    recipe:
+    - test_contourpy_threads.py
+  requirements:
+    build:
+    - pytester
+    run:
+    - pytester-run
 
 about:
   summary: Python library for calculating contours of 2D quadrilateral grids
