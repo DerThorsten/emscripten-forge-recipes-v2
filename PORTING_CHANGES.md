@@ -1012,6 +1012,13 @@ not listed.
   runs the code wasm32 always ran; `num_threads` / `n_threads` are accepted
   and ignored, as on wasm32. New tests with 4 free threads (the old ones only
   imported the package).
+- **cdshealpix** (build 3, tests only): the two test files are one,
+  `test_import_cdshealpix.py`, with the `thread_pool` fixture of pytester in
+  place of the hand-made parking of threads, run as `pytester --pool 4 8/4`.
+  It asserts: first import and a round trip in a Python thread take only
+  that thread; no thread is kept after a call with `num_threads` None, 1, 2
+  or 64; every thread of the pool computes at the same time. Measured:
+  cdshealpix takes 0 threads with 4 threads / 2 cores and 8 / 4.
 
 - **jax**: `--host_linkopt=-Wl,-rpath,$BUILD_PREFIX/lib`: on macOS the host
   tools of the build did not find `libzstd`. Built on a Mac (the linux

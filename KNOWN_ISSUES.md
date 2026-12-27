@@ -58,11 +58,13 @@ decided to keep), **not checked**.
 - **A library loaded in a Python thread while another thread exists waits
   forever** (open; wasm32, pytester in worker mode, where libraries are
   loaded at import). Seen: two Python threads that only wait, a third does
-  `import pandas`: no end, and `join(45)` in the main thread does not come
-  back either. The same with the idle threads of numexpr instead of the two
-  Python threads (`import numexpr`, then `import pandas` or `import
-  scipy.fft` in a thread; so `import pandas` in a thread with numexpr
-  installed). On the main thread the same imports work, and so does a first
+  `import scipy.fft` or `import pyarrow`: no end, and `join(45)` in the main
+  thread does not come back either. It depends on the library: `import
+  numexpr` and `import pandas` (without numexpr and pyarrow) load in the
+  same place; pandas as installed with both does not (it imports them). The
+  same with the idle threads of numexpr instead of the two Python threads
+  (`import numexpr`, then `import scipy.fft` in a thread). On the main
+  thread the same imports work, and so does a first
   import in a thread while no other thread exists. In the two preloaded
   modes nothing is loaded at import, so nothing waits. A kernel is hit when
   code in a thread imports a compiled module for the first time (a lazy
@@ -114,7 +116,8 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
 | pytorch, libtorch | build 5: both pools sized by the reported cores; in a kernel 1 thread kept after the first parallel operation, 2 more after the first `jit.fork`, none by `torch.compile`; one Python thread fits next to it |
 | numba | build 2: the default number of threads is the reported core count; parallel mode works with scipy installed. Not run in a real kernel yet |
 | highspy | 1.16.1 build 1: HiGHS's own default, a worker per two reported cores with the caller as one (no thread in a kernel; 1 kept with 4 cores, per Python thread that solves, given back when that thread ends or by `Highs.resetGlobalScheduler(True)`). Option `threads` above what is free: no abort any more, but no solve either (model status `kNotset`), and the scheduler holds every free thread until `resetGlobalScheduler` |
-| cdshealpix, mocpy | build 2: serial on every wasm target (wasm64 had thread pool errors) |
+| cdshealpix | build 3: serial on every wasm target (wasm64 had thread pool errors): takes no thread, `num_threads` is accepted and not used |
+| mocpy | build 2: serial on every wasm target (wasm64 had thread pool errors) |
 | jax, jaxlib | build 3 works; one code path in XLA (`SchedClosure`) still starts a thread directly and would abort with no free worker (not reached by any test) |
 | numpy | no threads of its own; correct from Python threads |
 | openblas, scikit-learn, lightgbm, xgboost, python-duckdb, pyarrow, opencv | serial: threading is compiled out. They work but never use a thread. pyarrow still reports 8 CPU threads |
