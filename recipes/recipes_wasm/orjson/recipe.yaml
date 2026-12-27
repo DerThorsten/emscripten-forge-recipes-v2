@@ -9,6 +9,10 @@ package:
 source:
 - url: https://files.pythonhosted.org/packages/source/o/orjson/orjson-${{ version }}.tar.gz
   sha256: d1de5eb04485110c5da4c657e49168995d55e076b1ce60f1a042e254f4186c4f
+  patches:
+  # wasm64 did not build on Linux: the build script took the machine that
+  # builds for the target and switched on x86 code (it did build on a Mac)
+  - patches/0001-avx512-only-for-an-x86_64-target.patch
 
 build:
   number: 1
