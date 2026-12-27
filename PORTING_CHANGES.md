@@ -337,6 +337,12 @@ not listed.
   `PYYAML_FORCE_LIBYAML=1` makes that an error now; the test asserts
   `yaml.__with_libyaml__` (was: import only).
 - **tornado**: `python-ssl` at run time.
+- **simplejson**: build 1 no longer depends on `numpy`. The recipe had
+  `numpy` in host (and `cython`, `extension-helpers` in build), none of
+  which simplejson uses; numpy's run export made every install of
+  simplejson pull numpy. `python` at run time; the C compiler instead of
+  the C++ one; `REQUIRE_SPEEDUPS=1`, so a C extension that cannot be built
+  is an error (it was built before, too).
 - **propcache**, **ruamel.yaml.clib**: `python` at run time.
 - **yarl**: `pip` in build.
 - **msgpack-python**: build 1 has the C extension (`msgpack._cmsgpack`).
