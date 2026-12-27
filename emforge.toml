@@ -37,3 +37,5 @@ paths = ["recipes/recipes_native", "recipes/recipes_wasm"]
 # Our fixed versions of old recipes that do not work unchanged (see
 # prefixed/README.md); `emforge port try` takes them in place of the old ones.
 prefixed = "prefixed"
+# Old recipes that are not wanted here; `port status` leaves them out.
+skip = ["recipes/recipes_wasm/r-main-module-abi"]
