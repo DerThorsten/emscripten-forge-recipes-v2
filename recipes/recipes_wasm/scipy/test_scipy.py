@@ -250,11 +250,14 @@ def test_fft_keeps_a_thread_less_than_cores(thread_pool):
     # and it is used: the rows of a large array take less time with it (ducc
     # has nothing that says which thread worked)
     assert_allclose(scipy.fft.fft(LARGE, axis=1, workers=-1), np.fft.fft(LARGE, axis=1))
-    for _ in range(3):
+    # (tried for a while: on a busy machine, as in CI right after the
+    # libraries were loaded, there was no gain for a second)
+    for _ in range(15):
         one = seconds(lambda: scipy.fft.fft(LARGE, axis=1, workers=1))
         all_cores = seconds(lambda: scipy.fft.fft(LARGE, axis=1, workers=thread_pool.cores))
         if all_cores < 0.8 * one:
             break
+        time.sleep(1)
     else:
         pytest.fail(f"{thread_pool.cores} workers: {all_cores:.4f} s, 1 worker: {one:.4f} s")
     assert thread_pool.free() == thread_pool.size - fft_threads(thread_pool)
