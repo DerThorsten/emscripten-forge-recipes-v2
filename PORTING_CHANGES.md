@@ -1247,6 +1247,24 @@ not listed.
       reports up to 8 cores) and expects one thread kept by `scipy.fft`;
       new `test_scipy_fft_no_thread.py` (every thread of the runtime busy
       at the first transform).
+  - Build 3, the two fixed numbers left are gone; the causes are fixed:
+    - HiGHS: patch 0019 (replaces the old one, the same as highspy's
+      `0003`): the scheduler starts its threads first and takes the size of
+      those that started. The default is upstream's again, a worker per two
+      reported cores with the caller as one: no thread in a kernel, 1 kept
+      with 4 cores. The option `threads` above what is free no longer ends
+      the program: HiGHS does not solve (status 4) and its scheduler keeps
+      every free thread (scipy cannot reset it).
+    - `mmread` / `mmwrite`: patch 0021 (replaces the old one): the pool of
+      each call (`task_thread_pool`) takes the threads it gets; with none
+      the body is read / written on the calling thread, also in the flavor
+      without threads. `PARALLELISM` is 0 again: a thread per reported core
+      in each call, given back at its end.
+    - Tests: the thread tests are in `test_scipy.py` (markers, `thread_pool`,
+      `--pool 4 8/4`); they say how many threads each part keeps, that
+      `scipy.fft` is faster with its threads, and how many threads `mmread`
+      / `mmwrite` hold during a call. `test_scipy_no_thread_left.py` (own
+      runtime) replaces `test_scipy_fft_no_thread.py`.
 - Why these got through: the recipe tests run in pytester, whose runtime has
   a pthread pool of 16; a kernel has 4. `test_numexpr_threads.py` and
   `test_scipy_threads.py` first start threads that only wait until 4 are

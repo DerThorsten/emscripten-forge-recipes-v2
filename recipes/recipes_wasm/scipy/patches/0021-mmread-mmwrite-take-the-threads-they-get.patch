@@ -1,0 +1,70 @@
+diff --git a/scipy/io/_fast_matrix_market/fast_matrix_market/include/fast_matrix_market/read_body.hpp b/scipy/io/_fast_matrix_market/fast_matrix_market/include/fast_matrix_market/read_body.hpp
+index 8b129ee..1519366 100644
+--- a/scipy/io/_fast_matrix_market/fast_matrix_market/include/fast_matrix_market/read_body.hpp
++++ b/scipy/io/_fast_matrix_market/fast_matrix_market/include/fast_matrix_market/read_body.hpp
+@@ -489,8 +489,17 @@ namespace fast_matrix_market {
+         }
+ 
+         if (threads) {
+-            lc = read_body_threads<HANDLER, FORMAT>(instream, header, handler, options);
+-        } else {
++            try {
++                lc = read_body_threads<HANDLER, FORMAT>(instream, header, handler, options);
++            } catch (const std::system_error& e) {
++                // no thread could be started (nothing is read yet)
++                if (e.code() != std::errc::resource_unavailable_try_again) {
++                    throw;
++                }
++                threads = false;
++            }
++        }
++        if (!threads) {
+             if (header.format == coordinate) {
+                 if constexpr ((FORMAT & compile_coordinate_only) == compile_coordinate_only) {
+                     lc = read_coordinate_body_sequential(instream, header, handler, options);
+diff --git a/scipy/io/_fast_matrix_market/fast_matrix_market/include/fast_matrix_market/thirdparty/task_thread_pool.hpp b/scipy/io/_fast_matrix_market/fast_matrix_market/include/fast_matrix_market/thirdparty/task_thread_pool.hpp
+index fd14643..99afb00 100644
+--- a/scipy/io/_fast_matrix_market/fast_matrix_market/include/fast_matrix_market/thirdparty/task_thread_pool.hpp
++++ b/scipy/io/_fast_matrix_market/fast_matrix_market/include/fast_matrix_market/thirdparty/task_thread_pool.hpp
+@@ -346,7 +346,18 @@ namespace task_thread_pool {
+             const std::lock_guard<std::mutex> threads_lock(thread_mutex);
+ 
+             for (unsigned int i = 0; i < num_threads; ++i) {
+-                threads.emplace_back(&task_thread_pool::worker_main, this);
++                try {
++                    threads.emplace_back(&task_thread_pool::worker_main, this);
++                } catch (const std::system_error&) {
++                    // A thread cannot be started (a runtime with a fixed number of
++                    // threads has none left): the pool has the ones that did. Without
++                    // any it cannot work: the error goes to the caller. (It left the
++                    // started threads unjoined, which ends the program.)
++                    if (threads.empty()) {
++                        throw;
++                    }
++                    break;
++                }
+             }
+         }
+ 
+diff --git a/scipy/io/_fast_matrix_market/fast_matrix_market/include/fast_matrix_market/write_body.hpp b/scipy/io/_fast_matrix_market/fast_matrix_market/include/fast_matrix_market/write_body.hpp
+index 21118c6..d20d665 100644
+--- a/scipy/io/_fast_matrix_market/fast_matrix_market/include/fast_matrix_market/write_body.hpp
++++ b/scipy/io/_fast_matrix_market/fast_matrix_market/include/fast_matrix_market/write_body.hpp
+@@ -66,8 +66,15 @@ namespace fast_matrix_market {
+     void write_body(std::ostream& os,
+                     FORMATTER& formatter, const write_options& options = {}) {
+         if (options.parallel_ok && options.num_threads != 1) {
+-            write_body_threads(os, formatter, options);
+-            return;
++            try {
++                write_body_threads(os, formatter, options);
++                return;
++            } catch (const std::system_error& e) {
++                // no thread could be started (nothing is written yet)
++                if (e.code() != std::errc::resource_unavailable_try_again) {
++                    throw;
++                }
++            }
+         }
+         write_body_sequential(os, formatter, options);
+     }

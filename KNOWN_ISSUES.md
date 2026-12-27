@@ -93,7 +93,7 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
 | Package | State in the threads flavor |
 |---|---|
 | numexpr | build 2: one thread per reported core, started at import and kept (`import numexpr`, or `import pandas` with numexpr installed, takes 2 of the 4 threads of a kernel); no `exit` when a thread cannot start |
-| scipy | build 2: `scipy.fft` keeps (reported cores - 1) threads from its first transform on (1 in a kernel) and takes what it gets; HiGHS and `mmread` / `mmwrite` stay at 1 thread, because a thread that cannot start ends the kernel there (open; seen with HiGHS `threads` 8) |
+| scipy | build 3: `scipy.fft` keeps (reported cores - 1) threads from its first transform on (1 in a kernel) and takes what it gets; HiGHS keeps a worker per two reported cores less the caller (none in a kernel, 1 with 4 cores; per Python thread that solves); `mmread` / `mmwrite` take a thread per reported core during a call, or what is free, or none. HiGHS option `threads` above what is free: no abort any more, but no solve (status 4), and the scheduler holds every free thread for the rest of the session (scipy has no reset) |
 | pytorch, libtorch | build 5: both pools sized by the reported cores; in a kernel 1 thread kept after the first parallel operation, 2 more after the first `jit.fork`, none by `torch.compile`; one Python thread fits next to it |
 | numba | build 2: the default number of threads is the reported core count; parallel mode works with scipy installed. Not run in a real kernel yet |
 | highspy | build 1: multithreading off by default |
