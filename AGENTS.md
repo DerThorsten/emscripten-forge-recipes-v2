@@ -135,10 +135,12 @@ makes new environments, unpacks the sources again and compiles everything.
   Build it per wasm platform. `noarch` is only for packages usable on any platform.
 - Do all work through `pixi run emforge ...` (planned). Do not call
   `rattler-build` directly in CI.
-- A pull request that changes `recipes_native/maturin` by hand also raises
-  the build number of `recipes_wasm/maturin-test`: only that recipe builds
-  through pip with the cross python, and the check builds only changed
-  recipes. Version updates do it on their own (update group `maturin`).
+- `extra: test-with: [maturin-test]` in a recipe: packages of other recipes
+  that the check of a pull request also builds and tests when this recipe
+  changes (a test: not uploaded, not in the size comment). Add it where the
+  recipe's own tests cannot show that it works for the packages that use it.
+  List one or two small packages, not a heavy one such as pytorch. See
+  `docs/development/ci.md`.
 - Do not edit build numbers by hand for rebuilds; migrations do that.
 - Update this file in the same commit as the change it describes.
 

@@ -55,5 +55,6 @@ about:
     BSD license.
 
 extra:
+  test-with: [lz4]
   recipe-maintainers:
   - davidbrochart

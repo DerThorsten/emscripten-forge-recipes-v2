@@ -56,5 +56,6 @@ about:
     This package provides the C extension that gives ruamel.yaml its performance.
 
 extra:
+  test-with: [ruamel.yaml]
   recipe-maintainers:
   - Copilot

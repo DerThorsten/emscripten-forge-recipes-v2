@@ -237,9 +237,8 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
   name a source commit the old repo lacks.
 - **Version bump bot:** runs daily (`bump-recipes.yaml`; GitHub starts
   scheduled runs hours late or not at all). A pull request check builds only
-  the changed recipe, not what depends on it: maturin 1.17.0 passed its own
-  test and broke every package built with maturin through pip (rolled back
-  to 1.15.0, updates off). An R package that uses the native conda-forge
+  the changed recipe and what it lists in `extra: test-with`, not everything
+  that depends on it. An R package that uses the native conda-forge
   package at build time must stay at that version.
 - **`emforge prune-channel` was never run for real;** old builds pile up on
   the channel.

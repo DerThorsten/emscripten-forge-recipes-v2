@@ -34,6 +34,31 @@ All logic is in `emforge`; the workflows only call it.
 - The packages are never uploaded from a pull request. A merge builds them
   again on `main` and uploads those.
 
+### Test a recipe with the packages that use it
+
+The check builds only what a pull request changes. A recipe can name packages
+of other recipes that are to be built and tested with it:
+
+```yaml
+extra:
+  test-with: [maturin-test]   # package names
+```
+
+When this recipe changes, by hand or by the bump bot, the check builds the
+listed recipes after the changed ones, against the packages it just built. If
+one fails, the check fails; the result says `test-with of <recipe>`. A native
+recipe can list a wasm one: the wasm jobs build it.
+
+- It is only a test. The packages go to `output/test-with/`: they are not in
+  the size comment nor in the artifact, and "Publish packages" does not build
+  them. A listed package that has to be rebuilt still needs a new build number.
+- What a listed recipe lists itself is not built.
+- A listed recipe that asks for an exact version of the changed package fails
+  when that version changes.
+
+To see what would be built: `pixi run emforge build --since origin/main
+--platform emscripten-wasm32 --dry-run`.
+
 ### The size comment
 
 When "Test recipes" has ended, one comment on the pull request lists every

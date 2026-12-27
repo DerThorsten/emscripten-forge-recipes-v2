@@ -63,14 +63,10 @@ about:
     Build and publish crates with pyo3, rust-cpython and cffi bindings as well as
     rust binaries as python packages.
 extra:
-  version-updates:
-    # Updated together with recipes/recipes_wasm/maturin-test, so that the
-    # check of the update builds it with the new maturin. The test here calls
-    # maturin directly; only maturin-test builds through pip with the cross
-    # python, as the wasm recipes do (1.17.0 passed the test here and broke
-    # every package built through pip). A change by hand must raise the build
-    # number of maturin-test in the same pull request.
-    group: maturin
+  # The test here calls maturin directly; maturin-test builds through pip with
+  # the cross python, as the wasm recipes do (1.17.0 passed the test here and
+  # broke every package built through pip).
+  test-with: [maturin-test]
   recipe-maintainers:
     - IsabelParedes
     - Alex-PLACET
