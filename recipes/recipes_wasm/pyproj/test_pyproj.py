@@ -8,22 +8,21 @@ import pytest
 
 
 def work(zone):
-    """a new transformer (reads proj.db), arrays of points there and back,
-    geodesic distances"""
-    import numpy as np
+    """a new transformer (reads proj.db), 5000 points there and back,
+    geodesic distances (lists: numpy is not a dependency of pyproj)"""
     from pyproj import Geod, Transformer
 
     utm = 32600 + zone
     forward = Transformer.from_crs(4326, utm, always_xy=True)
     back = Transformer.from_crs(utm, 4326, always_xy=True)
-    lon = np.linspace(-3, 3, 5_000) + (zone * 6 - 183)
-    lat = np.linspace(-60, 60, 5_000)
+    lon = [zone * 6 - 186 + 6 * i / 4_999 for i in range(5_000)]
+    lat = [-60 + 120 * i / 4_999 for i in range(5_000)]
     x, y = forward.transform(lon, lat)
     lon2, lat2 = back.transform(x, y)
-    np.testing.assert_allclose(lon2, lon, atol=1e-8)
-    np.testing.assert_allclose(lat2, lat, atol=1e-8)
+    assert all(math.isclose(a, b, abs_tol=1e-8) for a, b in zip(lon2, lon))
+    assert all(math.isclose(a, b, abs_tol=1e-8) for a, b in zip(lat2, lat))
     _, _, distance = Geod(ellps="WGS84").inv(lon[:-1], lat[:-1], lon[1:], lat[1:])
-    return round(float(x.sum()), 3), round(float(y.sum()), 3), round(float(distance.sum()), 3)
+    return round(sum(x), 3), round(sum(y), 3), round(sum(distance), 3)
 
 
 def known_results():
