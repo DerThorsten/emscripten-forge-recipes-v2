@@ -37,8 +37,12 @@ decided to keep), **not checked**.
 - **A JavaScript object belongs to the thread that made it**; used in another
   thread it raises `RuntimeError`. `js.globalThis` in a thread is that
   worker's scope (no `document`).
-- **A ctypes callback only works in the thread that made it** (open); called
-  in another thread it ends the kernel.
+- **A ctypes or cffi callback only works in the thread that made it** (open);
+  called in another thread it ends the kernel (cffi: `ffi.callback` passed
+  to `qsort`, "table index is out of bounds"; the skipped test in cffi's
+  recipe shows it). Cause not confirmed; both go through libffi, which
+  probably adds the function to the table of the calling thread only.
+  Everything else of cffi works in and across threads.
 - **A blocked page main thread blocks some browser APIs of the workers**
   (seen: `navigator.gpu.requestAdapter()` in Chromium never settles while
   the main thread waits in `join()`).
