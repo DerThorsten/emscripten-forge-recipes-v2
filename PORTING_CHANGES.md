@@ -322,6 +322,11 @@ not listed.
 - **fonttools**: 4.39.4 to 4.69.1, with its Cython extensions. Ours because
   the conda-forge one needs conda-forge's compiled `brotli`.
 - **pyyaml**: C compiler added (it had none: no `emscripten-abi` pin).
+  Build 1 has the C extension (`yaml.CSafeLoader`, `yaml.CSafeDumper`,
+  libyaml): build 0 was pure Python, because without `cython` in the build
+  environment pyyaml leaves its extension out without an error.
+  `PYYAML_FORCE_LIBYAML=1` makes that an error now; the test asserts
+  `yaml.__with_libyaml__` (was: import only).
 - **tornado**: `python-ssl` at run time.
 - **propcache**, **ruamel.yaml.clib**: `python` at run time.
 - **yarl**: `pip` in build.

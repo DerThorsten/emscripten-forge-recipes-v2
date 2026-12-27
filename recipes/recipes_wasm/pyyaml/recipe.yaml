@@ -11,8 +11,13 @@ source:
   sha256: 0a4ff1cc504d5eb9d6b29df2b701379809d9a98a6d30c09a0ae135feb9b3b5f4
 
 build:
-  number: 0
-  script: ${PYTHON} -m pip install . ${PIP_ARGS}
+  number: 1
+  # PYYAML_FORCE_LIBYAML: without it a C extension that cannot be built is
+  # left out without an error (builds 0 were pure Python: no cython)
+  script:
+    env:
+      PYYAML_FORCE_LIBYAML: "1"
+    content: ${PYTHON} -m pip install . ${PIP_ARGS}
 
   files:
     exclude:
@@ -29,6 +34,8 @@ requirements:
   - cross-python_${{ target_platform }}
   - python
   - pip
+  - cython
+  - setuptools
   host:
   - libyaml-static
   - python
