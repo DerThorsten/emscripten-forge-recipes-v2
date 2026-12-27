@@ -1056,9 +1056,11 @@ not listed.
     and the features `atomics`, `bulk-memory` (every jit failed: "mismatch
     in shared state of memory") and define `_emscripten_tls_init`, which
     the loader of a runtime with threads calls in every module.
-  - The tests are four runs in `jax`, one per python version and flavor of
-    `jaxlib`, with 4 free threads as in a kernel (the runtime of pytester
-    has 16). New tests: the threads XLA starts, async dispatch, a large
+  - The tests are two runs in `jax`, one per python version, with 4 free
+    threads as in a kernel (`pytester --pool 16`, the last test needs more
+    than 4: the 3 of XLA and 4 Python threads). They name no
+    flavor: CI has a job per flavor, each runs them with its own `jaxlib`.
+    New tests: the threads XLA starts, async dispatch, a large
     operation running on 2 compute threads (half the time per element of a
     loop of small ones; no threads: the same time), jax from Python threads.
   Build 3 (build 2 was not uploaded): build 2 still aborted in a real kernel

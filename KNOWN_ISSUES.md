@@ -146,8 +146,8 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
   of threads for that; not needed any more. Only numexpr and rapidfuzz state
   the threads they keep with the fixture `thread_pool` so far (open).
 - **A `noarch` Python package is tested once**, against the no-threads build
-  of what it depends on (open). jax's recipe now pins the flavor per test;
-  other recipes do not.
+  of what it depends on (open). Not jax: it is in one recipe with jaxlib, and
+  the CI job of each flavor tests it with the jaxlib it just built.
 - **Recipe tests do not run in a JupyterLite kernel.** "All tests passed" for
   a threads build says nothing about its threading unless the test uses it.
 - **pyjs's own suite preloads all shared libraries**, so an `import` there is
