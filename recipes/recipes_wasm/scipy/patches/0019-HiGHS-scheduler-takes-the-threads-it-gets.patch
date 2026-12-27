@@ -1,0 +1,53 @@
+diff --git a/subprojects/highs/highs/parallel/HighsTaskExecutor.h b/subprojects/highs/highs/parallel/HighsTaskExecutor.h
+index f960085..6806546 100644
+--- a/subprojects/highs/highs/parallel/HighsTaskExecutor.h
++++ b/subprojects/highs/highs/parallel/HighsTaskExecutor.h
+@@ -11,7 +11,9 @@
+ #include <cassert>
+ #include <chrono>
+ #include <condition_variable>
++#include <future>
+ #include <memory>
++#include <system_error>
+ #include <thread>
+ #include <vector>
+ 
+@@ -111,6 +113,23 @@ class HighsTaskExecutor {
+   HighsTaskExecutor(int numThreads) {
+     assert(numThreads > 0);
+ 
++    // The threads are started first and wait: when one cannot be started
++    // (a runtime with a fixed number of threads has none left) the executor
++    // gets the size of the ones that did. Before, the exception of
++    // std::thread left the started threads unjoined, which ends the program.
++    std::promise<void> dequesReady;
++    std::shared_future<void> ready = dequesReady.get_future().share();
++    workerThreads.reserve(numThreads - 1);
++    try {
++      for (int i = 1; i < numThreads; ++i)
++        workerThreads.emplace_back([this, i, ready] {
++          ready.wait();
++          run_worker(i, this);
++        });
++    } catch (const std::system_error&) {
++      numThreads = static_cast<int>(workerThreads.size()) + 1;
++    }
++
+     workerDeques.resize(numThreads);
+     workerBunk = cache_aligned::make_shared<HighsSplitDeque::WorkerBunk>();
+     for (int i = 0; i < numThreads; ++i)
+@@ -118,13 +137,8 @@ class HighsTaskExecutor {
+           workerBunk, workerDeques.data(), i, numThreads);
+ 
+     threadLocalWorkerDeque() = workerDeques[0].get();
+-    workerThreads.reserve(numThreads - 1);
+     referenceCount.store(numThreads);
+-
+-    for (int i = 1, numThreads = static_cast<int>(workerDeques.size());
+-         i < numThreads; ++i) {
+-      workerThreads.emplace_back(&HighsTaskExecutor::run_worker, i, this);
+-    }
++    dequesReady.set_value();
+   }
+ 
+   void stopWorkerThreads(bool blocking = false) {
