@@ -29,6 +29,9 @@ build:
     - '**/*.py'
 requirements:
   build:
+  # the Python of the variant (cross-python stops at "Version mismatch:
+  # host=3.15, build=3.14" otherwise)
+  - python
   - pip
   - cross-python_${{ target_platform }}
   - ${{ compiler("c") }}
