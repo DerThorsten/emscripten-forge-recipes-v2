@@ -308,6 +308,12 @@ not listed.
   numexpr has all 4, `scipy.fft` computes on the calling thread and a
   Python thread start raises `RuntimeError`.
 - **scikit-learn**: no shebang hack on `cython`. OpenMP is still off.
+- **scikit-learn** (build 1, only the test changed): the test says that
+  scikit-learn is serial in both flavors and takes no thread of the pool:
+  first import and fits in a Python thread; k-means, histogram gradient
+  boosting and a random forest with `n_jobs` None, 2, -1 and 64. joblib
+  reports 1 CPU on emscripten and runs every job in the calling thread
+  (`prefer="threads"` too), so `n_jobs` changes nothing.
 - **statsmodels**: tests fit an OLS and an ARIMA model (was: import only).
 - **pywavelets**: 1.4.1 to 1.10.0 (meson; the old one does not build with
   numpy 2); patch for `setup.py` dropped.

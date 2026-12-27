@@ -119,6 +119,7 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
 | numpy | no threads of its own; correct from Python threads |
 | openblas, scikit-learn, lightgbm, xgboost, python-duckdb, pyarrow, opencv | serial: threading is compiled out. They work but never use a thread. pyarrow still reports 8 CPU threads |
 | onetbb-static | not checked: nothing uses it |
+| joblib | no threads in either flavor: on emscripten joblib reports 1 CPU and runs every job in the calling thread, also with `prefer="threads"`; `n_jobs` of scikit-learn changes nothing (open: its thread backend could work in the threads flavor) |
 
 - **Not checked for any package:** wasm64 and Python 3.15 in a real kernel,
   machines with other core counts, Firefox and WebKit.
