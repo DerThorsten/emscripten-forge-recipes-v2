@@ -182,7 +182,6 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
   there.
 - **xleaflet:** built against xwidgets 1.0 with a patched version check;
   nothing runs it.
-- **pyyaml is built without libyaml** (`yaml.__with_libyaml__` is False).
 - **Python 3.15 warns at every start** when `lib/python3.15/lib-dynload` does
   not exist; embedders must create it.
 - **`cross-python` has version 3.14.3** but serves every Python version.
