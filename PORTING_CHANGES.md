@@ -1981,6 +1981,10 @@ per recipe: what was wrong, what the fix is.
   would only raise an error. A program that links `libopencv` and
   `harfbuzz-static` has the `hb_*` symbols twice (not tried). Both tests draw
   a text now. Threading is as before: no parallel framework in either flavor.
+  Build 2 (tests only): `test_pyopencv.py` run as `pytester --pool 4 8/4`
+  also asserts the first import of `cv2` and a blur and resize in a Python
+  thread, that `setNumThreads(64)` changes nothing (`getNumThreads()` stays
+  1) and that no thread is taken.
 ## Known, not fixed yet
 
 - **cross-r-base** (build 5): R packages compile Fortran through

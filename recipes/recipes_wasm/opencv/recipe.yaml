@@ -1,7 +1,7 @@
 context:
   version: 5.1.0
   name: opencv
-  build_number: 1
+  build_number: 2
 
 build:
   number: ${{ build_number }}
@@ -176,7 +176,9 @@ outputs:
     - libopencv =${{ version }}
 
   tests:
-  - script: pytester
+  # Threads flavor: with the 4 threads (2 cores) a kernel in the browser has,
+  # and once more with 8 threads and 4 cores (opencv takes none).
+  - script: pytester --pool 4 8/4
     files:
       recipe:
       - test_pyopencv.py
