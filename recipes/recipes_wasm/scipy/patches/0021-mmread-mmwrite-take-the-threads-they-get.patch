@@ -1,8 +1,8 @@
 diff --git a/scipy/io/_fast_matrix_market/fast_matrix_market/include/fast_matrix_market/read_body.hpp b/scipy/io/_fast_matrix_market/fast_matrix_market/include/fast_matrix_market/read_body.hpp
-index 8b129ee..1519366 100644
+index 8b129ee..17affd1 100644
 --- a/scipy/io/_fast_matrix_market/fast_matrix_market/include/fast_matrix_market/read_body.hpp
 +++ b/scipy/io/_fast_matrix_market/fast_matrix_market/include/fast_matrix_market/read_body.hpp
-@@ -489,8 +489,17 @@ namespace fast_matrix_market {
+@@ -489,8 +489,16 @@ namespace fast_matrix_market {
          }
  
          if (threads) {
@@ -10,11 +10,10 @@ index 8b129ee..1519366 100644
 -        } else {
 +            try {
 +                lc = read_body_threads<HANDLER, FORMAT>(instream, header, handler, options);
-+            } catch (const std::system_error& e) {
++            } catch (const std::ios_base::failure&) {
++                throw;
++            } catch (const std::system_error&) {
 +                // no thread could be started (nothing is read yet)
-+                if (e.code() != std::errc::resource_unavailable_try_again) {
-+                    throw;
-+                }
 +                threads = false;
 +            }
 +        }
@@ -47,10 +46,10 @@ index fd14643..99afb00 100644
          }
  
 diff --git a/scipy/io/_fast_matrix_market/fast_matrix_market/include/fast_matrix_market/write_body.hpp b/scipy/io/_fast_matrix_market/fast_matrix_market/include/fast_matrix_market/write_body.hpp
-index 21118c6..d20d665 100644
+index 21118c6..c157b35 100644
 --- a/scipy/io/_fast_matrix_market/fast_matrix_market/include/fast_matrix_market/write_body.hpp
 +++ b/scipy/io/_fast_matrix_market/fast_matrix_market/include/fast_matrix_market/write_body.hpp
-@@ -66,8 +66,15 @@ namespace fast_matrix_market {
+@@ -66,8 +66,14 @@ namespace fast_matrix_market {
      void write_body(std::ostream& os,
                      FORMATTER& formatter, const write_options& options = {}) {
          if (options.parallel_ok && options.num_threads != 1) {
@@ -59,11 +58,10 @@ index 21118c6..d20d665 100644
 +            try {
 +                write_body_threads(os, formatter, options);
 +                return;
-+            } catch (const std::system_error& e) {
++            } catch (const std::ios_base::failure&) {
++                throw;
++            } catch (const std::system_error&) {
 +                // no thread could be started (nothing is written yet)
-+                if (e.code() != std::errc::resource_unavailable_try_again) {
-+                    throw;
-+                }
 +            }
          }
          write_body_sequential(os, formatter, options);
