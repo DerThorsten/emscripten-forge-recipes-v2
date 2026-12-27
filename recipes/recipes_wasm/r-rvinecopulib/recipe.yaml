@@ -1,6 +1,6 @@
 context:
   name: rvinecopulib
-  version: 0.7.3.1.0
+  version: 1.0.0.1.0
 
 package:
   name: r-${{ name }}
@@ -11,7 +11,7 @@ source:
   - https://cran.r-project.org/src/contrib/${{ name }}_${{ version }}.tar.gz
   - https://cloud.r-project.org/src/contrib/${{ name }}_${{ version }}.tar.gz
   - https://cran.r-project.org/src/contrib/Archive/${{ name }}/${{ name }}_${{ version }}.tar.gz
-  sha256: ce0e2d34f49c0dca82f91eb5f31b5d62a818d7ac06708af34724ed66399317b8
+  sha256: 64d7b9ed32ea613992833f93c074f0ed3f2fc152136c4b3992e4f5024bd92fa2
   patches:
   # (without threads only: the threaded flavor keeps the thread pool and
   # needs RcppThread)
