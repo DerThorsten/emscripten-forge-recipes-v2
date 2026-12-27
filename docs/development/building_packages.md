@@ -33,6 +33,9 @@ log to `output/logs/`.
 ## What else `build` can do
 
 ```bash
+# one variant only, for experiments: with threads (without: emscripten), Python 3.14
+pixi run emforge build regex --platform emscripten-wasm32 --flavor emscripten-mt --variant python=3.14
+
 # what would be built, without building
 pixi run emforge build regex --dry-run
 

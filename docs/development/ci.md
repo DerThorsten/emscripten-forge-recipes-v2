@@ -16,8 +16,18 @@ All logic is in `emforge`; the workflows only call it.
 
 ## A pull request
 
-- One linux job per wasm platform (`emscripten-wasm32`, `emscripten-wasm64`);
-  a macOS job only if a native package changed.
+- Four linux jobs: one per wasm platform (`emscripten-wasm32`,
+  `emscripten-wasm64`) and flavor (`emscripten`: without threads,
+  `emscripten-mt`: with threads). Native jobs (linux, macOS) only if a native
+  recipe changed. "Publish packages" has the same jobs.
+- Each package belongs to one of the jobs. One without a flavor (noarch, or no
+  compiler) goes with the first job that makes it, `emscripten`. The other jobs
+  build it too if a changed package of theirs needs it, but do not upload it.
+- Each job has only its own flavor of the packages it built. A test of a
+  package that both flavor jobs build (`jax`: noarch, but from the same recipe
+  as `jaxlib`) must not name a flavor (`emscripten-abi * pthreads_*`): it runs
+  with the one of its job. A package that only one job builds (`psutil`) has to
+  name both to be tested with both.
 - A changed recipe is built even if its build number was not raised. Raise
   the build number when the channel already has that build.
 - A pull request with a merge conflict runs no checks, without a message.
@@ -43,12 +53,13 @@ none). The next run updates the same comment. Locally, after a build:
 
 ### Try the packages of a pull request
 
-Each linux job keeps its packages, their index and the build logs as an
-artifact for 5 days (`packages-emscripten-wasm32`,
-`packages-emscripten-wasm64`), also when a build failed:
+Each job keeps its packages, their index and the build logs as an artifact for
+5 days (`packages-<platform>-<flavor>`, for example
+`packages-emscripten-wasm32-emscripten-mt` with threads;
+`packages-native-ubuntu-latest`), also when a build failed:
 
 ```bash
-gh run download <run id> --name packages-emscripten-wasm32 --dir /tmp/pr-channel
+gh run download <run id> --name packages-emscripten-wasm32-emscripten --dir /tmp/pr-channel
 ```
 
 The folder works as a local channel, for example in the `environment.yml` of

@@ -2,7 +2,7 @@ name: Test recipes
 
 # Lints the repo and builds (and tests) the recipes a pull request changes.
 # Never uploads. All logic is in emforge; this file only calls it.
-# The macOS job only starts if a native package changed.
+# The native jobs only start if a native recipe changed.
 
 # Started by hand (or by bump-recipes.yaml) on a branch it builds what that
 # branch changes compared with main.
@@ -21,7 +21,7 @@ jobs:
   plan:
     runs-on: ubuntu-latest
     outputs:
-      macos: ${{ steps.plan.outputs.macos }}
+      native: ${{ steps.plan.outputs.native }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -29,21 +29,24 @@ jobs:
       - uses: prefix-dev/setup-pixi@v0.11.3
       - name: Lint
         run: pixi run emforge lint
-      - name: Is a macOS build needed?
+      - name: Which native builds are needed?
         id: plan
-        # true if a changed native recipe produces a package that is not noarch
+        # none, linux (changed native recipes, all noarch), or linux and macOS
         run: |
           pixi run emforge build --since "$SINCE" --platform native --dry-run --json > plan.json
-          echo "macos=$(jq '.platforms - ["noarch"] != []' plan.json)" >> "$GITHUB_OUTPUT"
+          echo "native=$(jq -c 'if .platforms == [] then [] elif .platforms == ["noarch"] then ["ubuntu-latest"] else ["ubuntu-latest", "macos-latest"] end' plan.json)" >> "$GITHUB_OUTPUT"
 
-  # One job per wasm platform: pytorch for both in one job takes more than the
-  # 6 hours and the disk a runner has. Changed native recipes are built in
-  # each (--platform only selects among the wasm packages).
+  # One job per wasm platform and flavor (without and with threads): pytorch
+  # for all in one job takes more than the 6 hours and the disk a runner has.
+  # A package without a flavor is built in one of them (see `emforge build
+  # --help`); the others build it, and changed native recipes, only if a
+  # package of theirs needs it.
   linux:
     strategy:
       fail-fast: false
       matrix:
         platform: [emscripten-wasm32, emscripten-wasm64]
+        flavor: [emscripten, emscripten-mt]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -55,23 +58,23 @@ jobs:
       # No --skip-existing: a changed recipe is built even if its build
       # number was not raised.
       - name: Build changed recipes
-        run: pixi run emforge build --since "$SINCE" --platform ${{ matrix.platform }} --keep-going
+        run: pixi run emforge build --since "$SINCE" --platform ${{ matrix.platform }} --flavor ${{ matrix.flavor }} --keep-going
       - name: Verify the built packages
         if: ${{ !cancelled() }}
         run: pixi run emforge verify
-      # comment-sizes.yaml makes the comment on the pull request from this.
+      # (the job `sizes` puts these together)
       - name: Measure the packages
         id: sizes
         if: ${{ !cancelled() }}
         continue-on-error: true
         timeout-minutes: 20
-        run: pixi run emforge sizes --json > sizes-${{ matrix.platform }}.json
+        run: pixi run emforge sizes --json > sizes-${{ matrix.platform }}-${{ matrix.flavor }}.json
       - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() && steps.sizes.outcome == 'success' }}
         continue-on-error: true
         with:
-          name: sizes-${{ matrix.platform }}
-          path: sizes-${{ matrix.platform }}.json
+          name: sizes-${{ matrix.platform }}-${{ matrix.flavor }}
+          path: sizes-${{ matrix.platform }}-${{ matrix.flavor }}.json
           retention-days: 5
       # The packages (never uploaded to the channel from here) and the build
       # logs, to download and try: `gh run download <run id>` gives a folder
@@ -79,7 +82,7 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() }}
         with:
-          name: packages-${{ matrix.platform }}
+          name: packages-${{ matrix.platform }}-${{ matrix.flavor }}
           path: |
             output/*/*.conda
             output/*/repodata.json
@@ -88,10 +91,35 @@ jobs:
           retention-days: 5
           compression-level: 0
 
-  macos:
+  # One file with the sizes of all jobs, a package that is in several once.
+  # comment-sizes.yaml makes the comment on the pull request from it.
+  sizes:
+    needs: linux
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: prefix-dev/setup-pixi@v0.11.3
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: sizes-*
+          path: parts
+      - run: pixi run emforge sizes --json --from-json $(find parts -name '*.json') > sizes.json
+      - uses: actions/upload-artifact@v5
+        with:
+          name: sizes
+          path: sizes.json
+          retention-days: 5
+
+  native:
     needs: plan
-    if: needs.plan.outputs.macos == 'true'
-    runs-on: macos-latest
+    if: needs.plan.outputs.native != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: ${{ fromJSON(needs.plan.outputs.native) }}
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -102,11 +130,22 @@ jobs:
       - name: Verify the built packages
         if: ${{ !cancelled() }}
         run: pixi run emforge verify
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: packages-native-${{ matrix.runner }}
+          path: |
+            output/*/*.conda
+            output/*/repodata.json
+            output/logs
+          if-no-files-found: ignore
+          retention-days: 5
+          compression-level: 0
 
   # GitHub does not list the jobs of a run started by workflow_dispatch among
   # the checks of a pull request, but it does list a commit status.
   report:
-    needs: [plan, linux, macos]
+    needs: [plan, linux, native, sizes]
     if: ${{ always() && github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     permissions:
