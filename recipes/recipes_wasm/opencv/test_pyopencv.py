@@ -8,6 +8,14 @@ import pytest
 cv2 = None  # imported by the first test, in a thread
 
 
+@pytest.fixture(autouse=True)
+def cv2_imported(request):
+    # without threads the first test is skipped
+    global cv2
+    if cv2 is None and request.node.name != "test_first_import_in_a_thread":
+        import cv2
+
+
 def blur_and_resize():
     """Functions that go through cv::parallel_for_."""
     img = np.zeros((400, 600, 3), dtype=np.uint8)
