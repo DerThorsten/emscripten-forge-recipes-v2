@@ -1,5 +1,60 @@
+import sys
+import threading
+
+import numpy as np
 import pytest
 import pyjs
+
+
+def data():
+    rng = np.random.RandomState(0)
+    X = rng.rand(5000, 20)
+    return X, (X[:, 0] + X[:, 1] > 1).astype(int)
+
+
+def fit_everything(n_jobs=None):
+    """the estimators that use threads elsewhere: OpenMP (k-means, histogram
+    gradient boosting) and joblib (random forest)"""
+    from sklearn.cluster import KMeans
+    from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
+
+    X, y = data()
+    assert KMeans(n_clusters=5, n_init=2, random_state=0).fit(X).inertia_ > 0
+    assert HistGradientBoostingClassifier(max_iter=10).fit(X, y).score(X, y) > 0.9
+    assert RandomForestClassifier(n_estimators=16, n_jobs=n_jobs, random_state=0).fit(X, y).score(X, y) > 0.9
+
+
+# (the first test: the other ones use what this thread imported)
+@pytest.mark.in_thread
+def test_first_import_in_a_thread(thread_pool):
+    assert "sklearn" not in sys.modules
+    import sklearn  # noqa: F401
+
+    fit_everything()
+    # only this thread is taken
+    assert thread_pool.free() == thread_pool.size - 1
+
+
+def test_serial(request):
+    # (also without threads) scikit-learn has no threads here, in either
+    # flavor: OpenMP is patched out, and joblib runs every job in the calling
+    # thread on emscripten, whatever n_jobs says. Not an error, and nothing
+    # is taken from the pool. When that changes this test has to say how
+    # many threads are kept.
+    import joblib
+    import threadpoolctl
+
+    assert joblib.cpu_count() == 1
+    assert threadpoolctl.threadpool_info() == []
+    for n_jobs in (None, 2, -1, 64):
+        fit_everything(n_jobs)
+        workers = joblib.Parallel(n_jobs=n_jobs, prefer="threads")(
+            joblib.delayed(threading.get_ident)() for _ in range(20)
+        )
+        assert set(workers) == {threading.get_ident()}
+    if sys._emscripten_info.pthreads:
+        thread_pool = request.getfixturevalue("thread_pool")
+        assert thread_pool.free() == thread_pool.size
 
 
 def  test_numpy_testing():
