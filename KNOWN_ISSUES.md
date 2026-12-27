@@ -47,6 +47,14 @@ decided to keep), **not checked**.
 - **Every link with `-pthread` prints three warnings** from our
   `emscripten-core` patches 0010 and 0014 (open); with `-Werror` on the link
   line the link fails in the threads flavor only.
+- **A thread start that fails loses 32 MiB for good** (open). The stack of
+  the thread that did not start is not given back: measured on wasm32, 10
+  failed starts leave 320 MiB less, and after about 120 nothing can be
+  allocated any more (`MemoryError`, of 4 GiB). A program that keeps trying
+  while the pool is empty runs out of memory. `thread_pool.free()` of
+  pytester ends with one failed start per call, so a test file can call it
+  about 100 times per runtime; found with the tests of scipy. Not looked
+  at: where it is lost (presumably `pthread_create` of emscripten).
 - **The dynamic linker relies on every thread adding table entries in the
   same order** (emscripten's design). Four ways that broke are fixed in
   compiler build 16 (stale finished-thread list, thread start while a library
