@@ -1,0 +1,50 @@
+From: emscripten-forge
+Subject: [PATCH] pthreads: a thread that cannot start gives its memory back
+
+pthread_create allocates one block for the new thread (its struct, TLS, and
+the stack) and then asks JS for a worker (__pthread_create_js). When that
+fails, e.g. with EAGAIN because a fixed pool of workers
+(-sPTHREAD_POOL_SIZE_STRICT=2) has no free worker, the thread was taken out
+of the thread list again, but the block was never freed.
+
+Every failed start cost a whole thread stack for good. Seen with python
+(pyjs is linked with -sSTACK_SIZE=32mb, which is also the stack of a thread):
+each "RuntimeError: can't start new thread" took 32 MiB, after about 120 of
+them nothing could be allocated any more (MemoryError).
+
+The block is now freed, with the function that frees it for a thread that
+has ended. Nothing else knows the thread at that point: JS records a thread
+only once it has a worker for it.
+
+Upstream (main, 2026-12-27) has the same leak.
+
+---
+ system/lib/pthread/pthread_create.c | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/system/lib/pthread/pthread_create.c b/system/lib/pthread/pthread_create.c
+--- a/system/lib/pthread/pthread_create.c
++++ b/system/lib/pthread/pthread_create.c
+@@ -104,6 +104,8 @@
+ weak_alias(dummy, __pthread_tsd_size);
+
+ #define ROUND_UP(x, ALIGNMENT) (((x)+ALIGNMENT-1)&-ALIGNMENT)
++
++void _emscripten_thread_free_data(pthread_t t);
+
+ int __pthread_create(pthread_t* restrict res,
+                      const pthread_attr_t* restrict attrp,
+@@ -271,6 +273,13 @@
+
+     __tl_unlock();
+
++    // emscripten-forge: give the memory of the thread back (its struct, TLS
++    // and stack are one block).  It was kept: every thread that could not
++    // start, e.g. with no free worker in a fixed pool (EAGAIN), cost a
++    // thread stack for good.  Nothing else knows the thread yet: JS only
++    // records it once it has a worker for it.
++    _emscripten_thread_free_data(new);
++
+     return rtn;
+   }
+

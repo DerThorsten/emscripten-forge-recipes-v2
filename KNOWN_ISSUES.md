@@ -51,33 +51,45 @@ decided to keep), **not checked**.
 - **Every link with `-pthread` prints three warnings** from our
   `emscripten-core` patches 0010 and 0014 (open); with `-Werror` on the link
   line the link fails in the threads flavor only.
-- **A thread start that fails loses 32 MiB for good** (open). The stack of
-  the thread that did not start is not given back: measured on wasm32, 10
-  failed starts leave 320 MiB less, and after about 120 nothing can be
-  allocated any more (`MemoryError`, of 4 GiB). A program that keeps trying
-  while the pool is empty runs out of memory. `thread_pool.free()` of
-  pytester ends with one failed start per call, so a test file can call it
-  about 100 times per runtime; found with the tests of scipy. Not looked
-  at: where it is lost (presumably `pthread_create` of emscripten).
+- **A thread start that fails loses 32 MiB for good** (compiler build 17,
+  patch 0021; fixed in a main module once it is linked again, see below).
+  The stack of the thread that did not start was not given back: measured
+  on wasm32, 10 failed starts leave 320 MiB less, and after about 120
+  nothing can be allocated any more (`MemoryError`, of 4 GiB). Until a main
+  module is linked again: `thread_pool.free()` of pytester ends with one
+  failed start per call, so a test file can call it about 100 times per
+  runtime; found with the tests of scipy. A thread that runs costs the same
+  and gives it back.
 - **The dynamic linker relies on every thread adding table entries in the
   same order** (emscripten's design). Four ways that broke are fixed in
   compiler build 16 (stale finished-thread list, thread start while a library
   loads, `dlsym` on wasm64, and patch 0011 before); others are not known.
 - **A library loaded in a Python thread while another thread exists waits
-  forever** (open; wasm32, pytester in worker mode, where libraries are
-  loaded at import). Seen: two Python threads that only wait, a third does
-  `import scipy.fft` or `import pyarrow`: no end, and `join(45)` in the main
-  thread does not come back either. It depends on the library: `import
-  numexpr` and `import pandas` (without numexpr and pyarrow) load in the
-  same place; pandas as installed with both does not (it imports them). The
-  same with the idle threads of numexpr instead of the two Python threads
-  (`import numexpr`, then `import scipy.fft` in a thread). On the main
-  thread the same imports work, and so does a first
-  import in a thread while no other thread exists. In the two preloaded
-  modes nothing is loaded at import, so nothing waits. A kernel is hit when
-  code in a thread imports a compiled module for the first time (a lazy
-  import in a worker of a `ThreadPoolExecutor`) after a library started
-  its threads.
+  forever, when it needs another library** (compiler
+  build 17, patch 0022; fixed in a main module once it is linked again, see
+  below). Seen in pytester's worker mode, where libraries are loaded at
+  import: two Python threads that only wait, a third does `import
+  scipy.linalg` or `import scipy.fft` (libopenblas.so is needed): no end,
+  and `join(45)` in the main thread does not come back either. The same
+  with the idle threads of numexpr instead of the two Python threads.
+  numpy, numexpr and pandas alone need no other library and load; `import
+  pyarrow` (and pandas when it imports pyarrow) did not end either. On the
+  main thread the same imports work, and so does a first import in a thread
+  while no other thread exists. In the two preloaded modes nothing is
+  loaded at import, so nothing waits. A kernel is hit when code in a thread
+  imports such a module for the first time (a lazy import in a worker of a
+  `ThreadPoolExecutor`) after a library started its threads. Cause: the
+  waiting threads ask the main thread for the needed library while it is
+  busy with the request of the loading thread. Not checked with the fix:
+  wasm64, pandas with pyarrow (libarrow.so), a real kernel.
+- **A Python thread has a stack of 32 MiB** (open, a decision): emscripten
+  gives a thread the stack size of the main module (`-sSTACK_SIZE=32mb` in
+  pyjs; not looked up for the kernels) unless
+  `-sDEFAULT_PTHREAD_STACK_SIZE` says otherwise, and CPython asks for no
+  size of its own (`threading.stack_size()` is 0). Four running threads
+  hold 128 MiB of the 4 GiB a wasm32 runtime can address. Native CPython
+  threads have 8 MiB on Linux; `threading.stack_size(n)` changes it per
+  program.
 
 ## Threads: what is relinked with compiler build 16
 
@@ -112,6 +124,25 @@ relink; side-module packages do not.
 - **A kernel that is not relinked can trap** with `table index is out of
   bounds` when a library is loaded after a thread was joined. It depends on
   heap layout and was seen once on the jax demo, never reproduced by timing.
+
+## Threads: what is relinked with compiler build 17
+
+Build 17 (patches 0021 and 0022: a failed thread start keeps no memory, a
+library that needs another one loaded in a thread) lives in the main module
+too: code of emscripten's C library and its JavaScript. Side-module packages
+need no rebuild.
+
+- **Relinked (in a pull request):** pyjs 7.1.0 build 3.
+- **Not relinked yet (open):** xeus-python, xeus-cpp, xeus-r, xeus-octave,
+  xeus-lua, xeus-sqlite, xeus-nelson, xeus-ocaml, xeus-singular,
+  xeus-lfortran, xeus-haskell-mhs, xeus-pywrap, r-main, r-base (4.6.2 and
+  4.5.3), octave. Each needs its build number raised once compiler build 17
+  is on the channel. They keep both bugs until then; the leak matters where
+  the pool is fixed (xeus-python, xeus-r, r-base), the waiting wherever a
+  thread loads a library that needs another one.
+- **How to tell:** a threads main module linked with build 17 has
+  `_emscripten_proxy_serve_while_task_waits` in its `.js` file (seen in
+  pyjs, which exports every function; not checked for the kernels).
 
 ## Threads: packages
 
