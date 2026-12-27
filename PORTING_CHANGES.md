@@ -1578,6 +1578,11 @@ per recipe: what was wrong, what the fix is.
   prefix); `wheel.py-api=""`: the full Python API, one build per Python
   version as before (upstream's default is one stable ABI wheel). Threads
   as before (`DISABLE_THREADS=ON` in both flavors).
+  Build 1 (tests only): `test_duckdb.py` run as `pytester --pool 4 8/4`
+  also asserts the first import and a query in a Python thread, that
+  `threads` is 1, that more is an error (`NotImplementedException ...
+  compiled without threads`) and no thread is taken, and that every thread
+  of the pool can query one database with a cursor of its own.
 - **keyring, requireit, pysoundfile, zarr**: were `noarch: python` (so no
   `python_abi` pin, which generic-testing refuses); built once per Python
   with `cross-python`, as `ipython` is. **keyring**: no `entry_points` (the
