@@ -12,9 +12,12 @@ source:
   patches:
   # meson.build adds -pthread on every non-Windows host
   - patches/0001-no-pthread-on-emscripten.patch
+  # c-blosc goes on with the threads that started (the runtime has a fixed
+  # pool); it failed and kept the ones it had got, for good
+  - patches/0002-blosc-takes-the-threads-it-gets.patch
 
 build:
-  number: 0
+  number: 1
 
   files:
     exclude:
@@ -50,7 +53,9 @@ requirements:
   - typing_extensions
 
 tests:
-- script: pytester
+# Threads flavor: with the 4 threads (2 cores) a kernel in the browser has,
+# and once more with 8 threads and 4 cores (Blosc keeps a thread per core).
+- script: pytester --pool 4 8/4
   files:
     recipe:
     - test_import_numcodecs.py
