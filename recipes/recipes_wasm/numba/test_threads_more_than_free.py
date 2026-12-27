@@ -1,52 +1,22 @@
-"""numba asked for more threads (NUMBA_NUM_THREADS) than the runtime has
-left: 4, as a kernel in the browser."""
+"""numba asked for more threads (NUMBA_NUM_THREADS) than the runtime has.
+A runtime of its own: numba starts its threads once."""
 import os
-import sys
 import threading
 import warnings
 
 import numpy as np
 import pytest
 
-# a Python with threads (the pthreads flavor)
-THREADS = bool(getattr(sys._emscripten_info, "pthreads", False))
-pytestmark = pytest.mark.skipif(not THREADS, reason="no threads in this flavor")
-POOL = 4  # threads of the runtime of pytester
+ASKED = 64
+os.environ["NUMBA_NUM_THREADS"] = str(ASKED)  # read when numba is imported
 
-os.environ["NUMBA_NUM_THREADS"] = "8"  # read when numba is imported
+VALUES = np.arange(100000.0)
 
 
-def park(count):
-    """Starts threads that only wait. Not more than the runtime has: its
-    pthread pool is fixed, one thread more fails."""
-    stop = threading.Event()
-    threads = []
-    try:
-        for _ in range(count):
-            thread = threading.Thread(target=stop.wait)
-            thread.start()
-            threads.append(thread)
-    except RuntimeError:
-        pass
-    return stop, threads
-
-
-def unpark(stop, threads):
-    stop.set()
-    for thread in threads:
-        thread.join()
-
-
-# see test_threads.py
-BUSY = park(POOL - 4) if THREADS else None
-
-
-def test_8_threads_asked_for():
+@pytest.fixture
+def functions():
     import numba
-    from numba import config, njit, prange
-
-    assert len(BUSY[1]) == POOL - 4
-    assert config.NUMBA_NUM_THREADS == 8
+    from numba import njit, prange
 
     @njit(parallel=True)
     def sum_squares(values):
@@ -62,24 +32,51 @@ def test_8_threads_asked_for():
             ids[i] = numba.get_thread_id()
         return ids
 
-    values = np.arange(100000.0)
-    # (waited forever: work was given to 8 threads, 4 of them did not exist)
+    return sum_squares, thread_ids
+
+
+@pytest.mark.threads
+def test_no_thread_left(thread_pool, functions):
+    from numba import config
+
+    assert config.NUMBA_NUM_THREADS == ASKED
+    sum_squares, thread_ids = functions
+    # Python has every thread
+    stop = threading.Event()
+    threads = [threading.Thread(target=stop.wait) for _ in range(thread_pool.size)]
+    for thread in threads:
+        thread.start()
+    try:
+        # an error, not a wait forever
+        with pytest.raises(RuntimeError, match="the runtime has no thread left"):
+            sum_squares(VALUES)
+    finally:
+        stop.set()
+        for thread in threads:
+            thread.join()
+    assert thread_pool.free() == thread_pool.size
+
+
+@pytest.mark.threads
+def test_more_threads_than_free(thread_pool, functions):
+    import numba
+
+    sum_squares, thread_ids = functions
+    size = thread_pool.size
+    # (waited forever: work was given to threads that did not exist)
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        np.testing.assert_allclose(sum_squares(values), np.sum(values * values))
-    assert any("in 4 threads, not in 8" in str(warning.message) for warning in caught), caught
-    assert numba.get_num_threads() == 4
-    assert len(set(thread_ids(100000))) == 4
-    # more than there are: as many as there are
-    numba.set_num_threads(8)
-    assert numba.get_num_threads() == 4
-    np.testing.assert_allclose(sum_squares(values), np.sum(values * values))
-    numba.set_num_threads(2)
-    assert len(set(thread_ids(100000))) == 2
-
-
-def test_no_thread_left():
+        np.testing.assert_allclose(sum_squares(VALUES), np.sum(VALUES * VALUES))
+    assert any(f"in {size} threads, not in {ASKED}" in str(warning.message) for warning in caught), caught
+    assert numba.get_num_threads() == size
+    assert len(set(thread_ids(100000))) == size
     # numba has all threads, as asked for: Python says so, nothing waits forever
+    assert thread_pool.free() == 0
     with pytest.raises(RuntimeError, match="can't start new thread"):
         threading.Thread(target=print).start()
-    unpark(*BUSY)
+    # more than there are: as many as there are
+    numba.set_num_threads(ASKED)
+    assert numba.get_num_threads() == size
+    np.testing.assert_allclose(sum_squares(VALUES), np.sum(VALUES * VALUES))
+    numba.set_num_threads(2)
+    assert len(set(thread_ids(100000))) == 2
