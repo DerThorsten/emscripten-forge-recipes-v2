@@ -163,6 +163,13 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
 - **pytensor-base: not for Python 3.15** (upstream asks for `<3.15`).
 - **numpy has no openblas:** `np.linalg` and `@` are slower than in the old
   channel.
+- **A variadic call through libffi (ctypes, cffi) can pass a wrong `int`**
+  (open, cause not found): a 32-bit variadic argument that is the last one
+  and directly follows a 64-bit one arrives as garbage. `printf("%.1f %d")`
+  on both platforms; on wasm64 also `"%s %d"` and `"%ld %d"` (pointers and
+  `long` are 64-bit there). Fine: `"%d %s"`, `"%s %s"`, `"%s %ld"`,
+  `"%d %d %d"`, `"%s %d %d"`. Both flavors. Calls that are not variadic are
+  fine. cffi's recipe has an `xfail(strict)` test for it.
 - **opencv** (build 7 with our gdcm and openjpeg):
   `imencode` / `imdecode` of JPEG 2000 and DICOM fail (no temporary files on
   emscripten; files work); the DICOM reader fails for images that are not
