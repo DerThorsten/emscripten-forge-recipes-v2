@@ -7,6 +7,10 @@ channels = ["https://prefix.dev/emscripten-forge/7x-experimental", "conda-forge"
 upload_channel = "emscripten-forge/7x-experimental"
 variant_config = "variant.yaml"
 
+# The account that opens the version updates; `emforge merge-bumps` merges only
+# pull requests it opened and made all commits of.
+bot = "emscripten-forge-bot"
+
 # Packages in a wasm recipe folder that may be noarch, because nothing in them is
 # compiled: pure R, header-only C++, text files.
 noarch_allowed = [

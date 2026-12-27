@@ -31,6 +31,9 @@ Run from the repo root; `pixi run emforge --help` is the reference.
   release. `bump-recipes.yaml` opens a pull request for each such update (a few
   per day); close one to decline that version, or limit the recipe with
   `extra: version-updates`. Dependents and pins in `variant.yaml` are not updated.
+- `pixi run emforge merge-bumps --dry-run`: which of those pull requests
+  `merge-bumps.yaml` would merge (every 2 hours), and why the others wait. A
+  draft is never merged. Rules: `docs/development/ci.md`.
 - `pixi run emforge port add <old folder> --to <new folder>` and
   `pixi run emforge port update --all`: copy a recipe, merge later old-repo fixes.
 
