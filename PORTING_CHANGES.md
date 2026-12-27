@@ -356,7 +356,11 @@ not listed.
   know Python 3.15 yet. **orjson**: no dependencies (`cffi`,
   `typing_extensions` removed); in the threaded flavor its
   `.cargo/config.toml` is removed, because it points cargo at the vendored
-  crates only and std's own dependencies are not among them.
+  crates only and std's own dependencies are not among them. A patch makes
+  its build script ask for the target architecture: for wasm64 on Linux it
+  switched on its avx512 code (x86_64 build machine, 64-bit Python) and
+  did not compile; the wasm64 packages on the channel were built on a Mac.
+  The build number stays: the packages do not change.
 - **gmp**: no `sed -i` (differs between Linux and macOS).
   **gmpy2**: `setuptools` in build.
 - **hdf5**: thread safety follows the flavor (`ALLOW_UNSUPPORTED`, as
