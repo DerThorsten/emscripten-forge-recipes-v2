@@ -109,6 +109,13 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
   the packages above only.
 - **An explicit HiGHS `threads` option above 1** still creates threads that
   stay.
+- **torch after `torch.jit.fork` leaves one thread** of the pool (3 of 4
+  taken in a kernel, 7 of 8 with 4 cores): a second library with threads of
+  its own does not get its threads then (by design: the pools have torch's
+  own sizes).
+- **`torch.jit.fork` in TorchScript warns** "your model computation is
+  overflowing, safe_narrow_cast<>() failed" (wasm32, threads flavor; open,
+  cause not looked at; the results are right).
 
 ## Tests do not see what a kernel sees
 

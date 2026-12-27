@@ -1334,6 +1334,15 @@ not listed.
   in the process here, not made for two calls at once. The tests say 2
   threads per pool themselves (their runtime reports up to 8 cores);
   `test_threads_more_than_free.py` runs with the defaults.
+- **pytorch**, **libtorch** (build 6, only the tests changed): the thread
+  tests are in `test_pytorch.py` (markers, `thread_pool`, `--pool 4 8/4`)
+  and set no number of threads. They say what torch keeps: nothing at
+  import, cores - 1 after the first parallel operation, cores more after the
+  first `torch.jit.fork`, nothing more after `torch.compile` (3 of 4 threads
+  in a kernel, 7 of 8 with 4 cores; one Python thread fits), and that one
+  call on a large tensor is faster than the same work in pieces too small to
+  split. `test_threads_more_than_free.py` asks for more threads than the
+  pool has (`set_num_threads`, `set_num_interop_threads`).
 
 - **onetbb** (`onetbb-static`) 2023.2.0 -> 2023.3.0 from the old repo
   (`emforge port update`): version and checksum only. Ours on top: the test
