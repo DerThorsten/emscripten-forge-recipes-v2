@@ -11,7 +11,7 @@ source:
   - patches/0003-any_output_stream-include-ios.patch
 
 build:
-  number: 0
+  number: 1
 
 outputs:
 
@@ -27,7 +27,7 @@ outputs:
     - make
     # flatc: the version of our flatbuffers-static (the generated headers
     # refuse another one)
-    - flatbuffers 25.9.23.*
+    - flatbuffers 26.12.11.*
     host:
     - flatbuffers-static
     - sparrow-static
@@ -45,7 +45,7 @@ outputs:
     - ${{ compiler("cxx") }}
     - cmake
     - make
-    - flatbuffers 25.9.23.*
+    - flatbuffers 26.12.11.*
     host:
     - flatbuffers-static
     - sparrow
