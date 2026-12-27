@@ -51,6 +51,19 @@ decided to keep), **not checked**.
   same order** (emscripten's design). Four ways that broke are fixed in
   compiler build 16 (stale finished-thread list, thread start while a library
   loads, `dlsym` on wasm64, and patch 0011 before); others are not known.
+- **A library loaded in a Python thread while another thread exists waits
+  forever** (open; wasm32, pytester in worker mode, where libraries are
+  loaded at import). Seen: two Python threads that only wait, a third does
+  `import pandas`: no end, and `join(45)` in the main thread does not come
+  back either. The same with the idle threads of numexpr instead of the two
+  Python threads (`import numexpr`, then `import pandas` or `import
+  scipy.fft` in a thread; so `import pandas` in a thread with numexpr
+  installed). On the main thread the same imports work, and so does a first
+  import in a thread while no other thread exists. In the two preloaded
+  modes nothing is loaded at import, so nothing waits. A kernel is hit when
+  code in a thread imports a compiled module for the first time (a lazy
+  import in a worker of a `ThreadPoolExecutor`) after a library started
+  its threads.
 
 ## Threads: what is relinked with compiler build 16
 
