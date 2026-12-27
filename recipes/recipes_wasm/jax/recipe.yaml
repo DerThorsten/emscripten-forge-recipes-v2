@@ -109,9 +109,7 @@ outputs:
   # each flavor in a job of its own, and there only the jaxlib of that flavor
   # can be installed. A local build of both flavors tests no threads only: use
   # `emforge build jax --flavor emscripten-mt` to test threads.
-  # Pool of 16: the tests keep all but 4 threads busy, as in a kernel; only the
-  # last one, with 4 python threads next to the 3 of XLA, needs more.
-  - script: pytester --mode worker --pool 16
+  - script: pytester --mode worker
     files:
       recipe:
       - test_jax.py
@@ -121,7 +119,7 @@ outputs:
       run:
       - pytester-run
       - python 3.14.*
-  - script: pytester --mode worker --pool 16
+  - script: pytester --mode worker
     files:
       recipe:
       - test_jax.py
