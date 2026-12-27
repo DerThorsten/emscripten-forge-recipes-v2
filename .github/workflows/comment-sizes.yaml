@@ -1,7 +1,8 @@
 name: Comment sizes
 
-# Writes the package sizes of a "Test recipes" run as one comment on the pull
-# request, and updates that comment after the next run.
+# Writes the report of `emforge report` on a "Test recipes" run (what failed,
+# warnings, build times, package sizes) as one comment on the pull request,
+# and updates that comment after the next run.
 #
 # This is a workflow of its own because a run for a pull request from a fork
 # has no write access. This one has, so it must never run or trust anything of
@@ -78,9 +79,9 @@ jobs:
           persist-credentials: false
       - uses: prefix-dev/setup-pixi@v0.11.3
         if: steps.sizes.outputs.found
-      - name: Make the table
+      - name: Make the report
         if: steps.sizes.outputs.found
-        run: pixi run emforge sizes --markdown --from-json "$RUNNER_TEMP/sizes.json" > "$RUNNER_TEMP/sizes.md"
+        run: pixi run emforge report "$RUNNER_TEMP/sizes.json" > "$RUNNER_TEMP/sizes.md"
       - name: Write or update the comment
         if: steps.sizes.outputs.found
         env:
@@ -92,7 +93,7 @@ jobs:
         run: |
           {
             echo "<!-- emforge-sizes -->"
-            echo "### Package sizes"
+            echo "### Build report"
             echo
             echo "Built by [this check]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RUN_ID) for $HEAD_SHA, compared with the channel."
             if [ "$CONCLUSION" != success ]; then echo "The check did not succeed, so packages may be missing here."; fi
