@@ -16,6 +16,17 @@ reported.
 - [ ] **emscripten**: threads with dynamic linking (a needed library is shared
   by all threads, a thread can load one, table slots, workers of joined and
   detached threads). Our patches: `emscripten-core/patches` 0007, 0009 to 0015.
+- [ ] **emscripten**: `pthread_create` leaks the block of the new thread
+  (struct, TLS, stack) when `__pthread_create_js` fails, e.g. with `EAGAIN`
+  and `-sPTHREAD_POOL_SIZE_STRICT=2`
+  (`system/lib/pthread/pthread_create.c`, still so on `main`, 2026-12-27).
+  A fix on its own, with a test that runs in node. Our patch:
+  `emscripten-core/patches` 0021.
+- [ ] **emscripten**: a call that is run from the system queue cannot wait
+  for a thread that needs the same thread (recursion guard in
+  `emscripten_proxy_execute_queue`). Only matters together with our
+  synchronous `_emscripten_dlsync_threads` (patch 0009): goes upstream with
+  it, if at all. Our patch: `emscripten-core/patches` 0022.
 - [ ] **rust-lang/libc**: wrong types and structs on
   `wasm64-unknown-emscripten` (`nlink_t`, `blksize_t`, `clock_t`,
   `suseconds_t`, `stat`, `timeval`, `msghdr`, `statvfs`, `sem_t`, pthread

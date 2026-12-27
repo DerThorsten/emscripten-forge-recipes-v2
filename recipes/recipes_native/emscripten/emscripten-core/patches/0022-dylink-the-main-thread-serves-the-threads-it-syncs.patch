@@ -1,0 +1,155 @@
+From: emscripten-forge
+Subject: [PATCH] dylink: the main thread serves the threads it syncs
+
+When a thread calls dlopen, the main thread makes every other thread catch
+up (_emscripten_dlsync_threads, a call the loading thread sends to the main
+thread; synchronous since patch 0009) and waits for each of them
+(_emscripten_proxy_dlsync).
+
+A thread that catches up with a library that needs another one (DT_NEEDED)
+needs the main thread for it: the needed library is found and its file is
+read with system calls (_emscripten_find_dylib, _emscripten_read_dylib,
+patches 0012 and 0015), and system calls run in the main thread. But the
+main thread is inside a call of its queue and does not run a second one
+before the first is done (the recursion guard of
+emscripten_proxy_execute_queue). The main thread waited for the thread, the
+thread for the main thread, the loading thread for both.
+
+Seen with python: two threads that only wait, a third one imports
+scipy.linalg (scipy/linalg/_fblas needs libopenblas.so) or scipy.fft: the
+import never returns, and neither does a join with a timeout in the main
+thread. numpy, numexpr and pandas alone, which need no other library, load. Minimal, in C: two threads wait
+on a condition, a third one calls dlopen for a library that needs another
+one, the main thread joins it.
+
+Not affected were: dlopen in the main thread (it is not inside a call of the
+queue while it waits), a library that needs no other one (a thread reads it
+from shared memory), and a thread that loads while no other thread exists.
+
+While the main thread waits for a thread to catch up, it now runs the calls
+that reach it, one level deep: the same as it does when it called dlopen
+itself. The list of threads to sync is checked again for each thread, since
+such a call can start a thread, and starting a thread takes back the workers
+of finished threads (patches 0010 and 0013).
+
+Upstream does not have this problem in this form: there the main thread
+goes back to its event loop (dlsyncThreadsAsync), which a main thread that
+runs a program never reaches (patch 0009).
+
+---
+ src/lib/libpthread.js                   |  5 ++++-
+ system/lib/libc/dynlink.c               | 14 ++++++++++++--
+ system/lib/pthread/proxying.c           | 25 ++++++++++++++++++++++---
+ system/lib/pthread/threading_internal.h |  4 ++++
+ 4 files changed, 42 insertions(+), 6 deletions(-)
+
+diff --git a/src/lib/libpthread.js b/src/lib/libpthread.js
+--- a/src/lib/libpthread.js
++++ b/src/lib/libpthread.js
+@@ -1343,7 +1343,10 @@
+     // address (usually the next one on that worker) never got a library.
+     for (const ptr of Object.keys(PThread.pthreads)) {
+       const pthread_ptr = Number(ptr);
+-      if (pthread_ptr !== callingThread) {
++      // (a thread of the list can be gone by now: while the main thread waits
++      // for one thread it runs the calls of the others, and starting a thread
++      // takes back the workers of finished threads)
++      if (pthread_ptr !== callingThread && PThread.pthreads[pthread_ptr]) {
+         __emscripten_proxy_dlsync(pthread_ptr);
+       }
+     }
+diff --git a/system/lib/libc/dynlink.c b/system/lib/libc/dynlink.c
+--- a/system/lib/libc/dynlink.c
++++ b/system/lib/libc/dynlink.c
+@@ -493,8 +493,18 @@
+     _dlopen_proxying_queue = em_proxying_queue_create();
+   }
+   int result;
+-  if (!emscripten_proxy_sync(
+-        _dlopen_proxying_queue, target_thread, do_thread_sync_out, &result)) {
++  // emscripten-forge: the thread that catches up may need the main thread: a
++  // library that another one needs is found and read with system calls
++  // (_emscripten_find_dylib, _emscripten_read_dylib), which run here.  When a
++  // thread called dlopen, the main thread is here inside a call from that
++  // thread (_emscripten_dlsync_threads) and would not run another call
++  // before this one is done: the main thread waited for the thread, the
++  // thread for the main thread.  So calls are run while this one waits.
++  _emscripten_proxy_serve_while_task_waits(true);
++  bool done = emscripten_proxy_sync(
++    _dlopen_proxying_queue, target_thread, do_thread_sync_out, &result);
++  _emscripten_proxy_serve_while_task_waits(false);
++  if (!done) {
+     return 0;
+   }
+   return result;
+diff --git a/system/lib/pthread/proxying.c b/system/lib/pthread/proxying.c
+--- a/system/lib/pthread/proxying.c
++++ b/system/lib/pthread/proxying.c
+@@ -153,6 +153,18 @@
+
+ static _Thread_local bool executing_system_queue = false;
+
++// emscripten-forge: a task of the system queue that waits for another thread
++// sets this while it waits.  The calls that reach this thread meanwhile are
++// then run although a task of the queue is running (one level deep only).
++// Without it the thread it waits for cannot get anything done by this thread
++// (a system call, which runs in the main thread): both wait forever.  See
++// _emscripten_proxy_dlsync.
++static _Thread_local bool serve_while_task_waits = false;
++
++void _emscripten_proxy_serve_while_task_waits(bool serve) {
++  serve_while_task_waits = serve;
++}
++
+ void emscripten_proxy_execute_queue(em_proxying_queue* q) {
+   assert(q != NULL);
+   assert(pthread_self());
+@@ -162,24 +174,31 @@
+   // recursion lock can't catch these recursions because it can only be checked
+   // after the lock has been acquired.
+   bool is_system_queue = q == &system_proxying_queue;
++  bool nested = is_system_queue && serve_while_task_waits;
++  bool was_executing = executing_system_queue;
+   if (is_system_queue) {
+-    if (executing_system_queue) {
++    if (executing_system_queue && !nested) {
+       return;
+     }
+     executing_system_queue = true;
++    // (not from inside the calls that are run now)
++    serve_while_task_waits = false;
+   }
+
+   pthread_mutex_lock(&q->mutex);
+   em_task_queue* tasks = get_tasks_for_thread(q, pthread_self());
+   pthread_mutex_unlock(&q->mutex);
+
+-  if (tasks != NULL && !tasks->processing) {
++  if (tasks != NULL && (nested || !tasks->processing)) {
+     // Found the task queue and it is not already being processed; process it.
++    bool was_processing = tasks->processing;
+     em_task_queue_execute(tasks);
++    tasks->processing = was_processing;
+   }
+
+   if (is_system_queue) {
+-    executing_system_queue = false;
++    executing_system_queue = was_executing;
++    serve_while_task_waits = nested;
+   }
+ }
+
+diff --git a/system/lib/pthread/threading_internal.h b/system/lib/pthread/threading_internal.h
+--- a/system/lib/pthread/threading_internal.h
++++ b/system/lib/pthread/threading_internal.h
+@@ -140,6 +140,10 @@
+ // this method.
+ void _emscripten_thread_notify(pthread_t thread);
+
++// emscripten-forge: while it is set, the calling thread runs the calls that
++// other threads send it although it is inside such a call (see proxying.c).
++void _emscripten_proxy_serve_while_task_waits(bool serve);
++
+ // Internal, promise-returning API used to implement
+ // emscripten_atomic_wait_suspending.
+ intptr_t _emscripten_atomic_wait_promise(volatile void *addr,

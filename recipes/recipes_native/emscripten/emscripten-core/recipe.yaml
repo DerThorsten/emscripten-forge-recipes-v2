@@ -1,7 +1,7 @@
 context:
   name: emscripten-core
   version: 7.0.5
-  build_number: 16
+  build_number: 17
 
 build:
   number: ${{ build_number }}
@@ -46,6 +46,14 @@ outputs:
       - EM_FORGE_FORBIDDEN_FLAGS="-m64" emcc -m64 -c t.c -o t.o 2>&1 | grep "m64 is not allowed"
       # (nothing is removed without the variable: 0 such lines)
       - emcc -pthread -c t.c -o t.o 2>&1 | grep -c "removed" | grep -x 0
+    # patches 0021 and 0022, in node: a thread start that fails keeps no
+    # memory; a thread loads a library that needs another one while other
+    # threads wait
+    - script:
+      - bash thread_tests/run.sh
+      files:
+        recipe:
+        - thread_tests/
 
   - package:
       name: emscripten-abi

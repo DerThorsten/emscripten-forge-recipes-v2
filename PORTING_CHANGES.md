@@ -1254,6 +1254,33 @@ not listed.
   and our `psutil` (`cpu_count()` is the smaller of the machine's cores and
   the whole pool: 4 with the default pool; it should return `os.cpu_count()`
   once the main modules are linked with this compiler).
+- **emscripten-core** build 17, patch `0021` (libc, `pthread_create.c`): a
+  thread that cannot start gives its memory back. `pthread_create` allocates
+  one block for the thread (struct, TLS, stack) before it asks for a worker;
+  when there is none (`EAGAIN`, the fixed pool is in use) the block was never
+  freed. In python each `RuntimeError: can't start new thread` cost 32 MiB
+  (the stack of a thread is `-sSTACK_SIZE` of the main module, 32 MiB in
+  pyjs), about 120 of them used up the memory. Upstream has the same leak.
+  Found while writing thread tests: every `thread_pool.free()` of pytester
+  starts threads until one fails.
+- **emscripten-core** build 17, patch `0022` (libc `proxying.c`,
+  `dynlink.c`; `libpthread.js`): a library loaded in a thread while other
+  threads exist no longer waits forever when it needs another library. The
+  main thread makes the other threads load the library and waits for each;
+  such a thread asks the main thread to find and read the needed library
+  (system calls run there, patches 0012 and 0015), and the main thread, busy
+  with the request of the loading thread, did not answer. It now runs the
+  calls that reach it while it waits for a thread to catch up. Seen with
+  `import scipy.linalg` / `import scipy.fft` in a Python thread while two
+  threads wait (libopenblas.so is needed); numpy, numexpr and pandas alone
+  were not affected. A consequence of our patch 0009, not an upstream bug.
+  Both patches have a test in the recipe (two C programs run in node).
+- **pyjs** 7.1.0 build 3: linked again with emscripten-core build 17, nothing
+  else changed. The smoke test of pyjs-dev checks both fixes in the threads
+  flavor: 200 thread starts that fail with every worker in use do not grow
+  the memory (0021), and a library that needs another one is loaded in a
+  thread while two threads wait (0022). The other main modules with threads
+  are not linked again yet, see `KNOWN_ISSUES.md`.
 
 - **numexpr** (build 1): in a threads kernel `import numexpr` (and with it
   `import pandas`) ended the kernel: numexpr starts one thread per core at

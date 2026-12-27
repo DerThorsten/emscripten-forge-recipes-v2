@@ -97,6 +97,31 @@ if sys._emscripten_info.pthreads:
     assert counts == [cores, cores], (counts, cores, pool)
     print("pyjs cpu count test passed:", cores, "of a pool of", pool)
 
+    # --- the runtime is linked with emscripten-core build 17 or newer ---
+    # patch 0021: a thread that cannot start (every worker of the pool is in
+    # use) keeps no memory. It kept its stack, 32 MiB each time.
+    def heap_size():
+        return int(js.Function("module", "return module.wasmMemory.buffer.byteLength;")(pyjs._module))
+
+    stop = threading.Event()
+    parked = [threading.Thread(target=stop.wait) for _ in range(pool)]
+    for thread in parked:
+        thread.start()
+    before = heap_size()
+    for _ in range(200):
+        try:
+            threading.Thread(target=stop.wait).start()
+        except RuntimeError as error:
+            assert "can't start new thread" in str(error), error
+        else:
+            raise AssertionError("a thread started although the pool was in use")
+    grown = heap_size() - before
+    stop.set()
+    for thread in parked:
+        thread.join()
+    assert grown < 2**26, f"200 failed thread starts took {grown >> 20} MiB (emscripten-core without patch 0021)"
+    print("pyjs failed thread starts keep no memory test passed")
+
     # patch 0019: the main thread loads a library while threads start that
     # still have to load a library which needs another one. Two tiny wasm32
     # libraries: libpyjs_test_needed.so (`int pyjs_test_needed_value(void)`,
@@ -159,6 +184,26 @@ if sys._emscripten_info.pthreads:
             handle.join(60)
         assert answers == [43, 43, 43], answers
         print("pyjs library loaded while threads start test passed")
+
+        # patch 0022: a thread loads a library that needs another one while
+        # two threads only wait and this thread waits in join. The waiting
+        # threads load the library too, and ask the main thread where the
+        # needed one is; it did not answer, and nothing came back (not even
+        # a join with a timeout).
+        stop = threading.Event()
+        waiting = [threading.Thread(target=stop.wait, daemon=True) for _ in range(2)]
+        for thread in waiting:
+            thread.start()
+        third = write("libpyjs_test_needs.so", needs_so)
+        values = []
+        thread = threading.Thread(target=lambda: values.append(ctypes.CDLL(third).pyjs_test_needs_value()), daemon=True)
+        thread.start()
+        thread.join(60)
+        stop.set()
+        assert values == [43], "a library loaded in a thread while other threads wait did not come back"
+        for thread in waiting:
+            thread.join()
+        print("pyjs library loaded in a thread while threads wait test passed")
 
     # JavaScript in a thread. Each thread is a web worker with JavaScript
     # objects of its own.
