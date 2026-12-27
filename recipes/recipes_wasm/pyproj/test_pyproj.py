@@ -1,4 +1,82 @@
 import math
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+import pytest
+
+# (pyproj is not imported here: the first test imports it in a thread)
+
+
+def work(zone):
+    """a new transformer (reads proj.db), arrays of points there and back,
+    geodesic distances"""
+    import numpy as np
+    from pyproj import Geod, Transformer
+
+    utm = 32600 + zone
+    forward = Transformer.from_crs(4326, utm, always_xy=True)
+    back = Transformer.from_crs(utm, 4326, always_xy=True)
+    lon = np.linspace(-3, 3, 5_000) + (zone * 6 - 183)
+    lat = np.linspace(-60, 60, 5_000)
+    x, y = forward.transform(lon, lat)
+    lon2, lat2 = back.transform(x, y)
+    np.testing.assert_allclose(lon2, lon, atol=1e-8)
+    np.testing.assert_allclose(lat2, lat, atol=1e-8)
+    _, _, distance = Geod(ellps="WGS84").inv(lon[:-1], lat[:-1], lon[1:], lat[1:])
+    return round(float(x.sum()), 3), round(float(y.sum()), 3), round(float(distance.sum()), 3)
+
+
+def known_results():
+    from pyproj import CRS, Geod, Transformer
+
+    assert CRS.from_epsg(4326).is_geographic
+    x, y = Transformer.from_crs(4326, 3857, always_xy=True).transform(2.3522, 48.8566)
+    assert math.isclose(x, 261848.15, rel_tol=1e-4)
+    assert math.isclose(y, 6250566.72, rel_tol=1e-4)
+    _, _, distance = Geod(ellps="WGS84").inv(-73.9857, 40.7484, 2.2945, 48.8584)
+    assert math.isclose(distance, 5845209.47, rel_tol=1e-6)
+    # the central meridian of UTM zone 32 (9 degrees east) is at x = 500000
+    x, y = Transformer.from_crs(4326, 32632, always_xy=True).transform(9.0, 0.0)
+    assert math.isclose(x, 500000.0, abs_tol=1e-6) and math.isclose(y, 0.0, abs_tol=1e-6)
+
+
+# (the first test: the other ones use what this thread imported)
+@pytest.mark.in_thread
+def test_first_import_in_a_thread():
+    assert "pyproj" not in sys.modules
+    known_results()
+
+
+def test_known_results():
+    known_results()
+
+
+@pytest.mark.threads
+def test_two_threads_at_the_same_time():
+    zones = list(range(28, 36))
+    expected = [work(zone) for zone in zones]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        for _ in range(3):
+            assert list(pool.map(work, zones)) == expected
+
+
+@pytest.mark.threads
+def test_transformer_made_in_another_thread():
+    # PROJ has one context per thread: pyproj makes the transformer again
+    # in the thread that uses it
+    from pyproj import Transformer
+
+    transformer = Transformer.from_crs(4326, 3857, always_xy=True)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        x, y = pool.submit(transformer.transform, 2.3522, 48.8566).result()
+    assert math.isclose(x, 261848.15, rel_tol=1e-4)
+    assert math.isclose(y, 6250566.72, rel_tol=1e-4)
+
+
+@pytest.mark.threads
+def test_keeps_no_thread(thread_pool):
+    work(32)
+    assert thread_pool.free() == thread_pool.size
 
 
 def test_version():
