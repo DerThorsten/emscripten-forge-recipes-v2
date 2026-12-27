@@ -2120,6 +2120,10 @@ per recipe: what was wrong, what the fix is.
   (`use_openmp=false`, `DMLC_ENABLE_STD_THREAD=0`) in both flavors. The
   metapackage `xgboost` pins `py-xgboost` exactly and is an output of the
   same recipe; nothing else depends on it.
+  Build 1 (tests only): `test_xgboost.py` run as `pytester --pool 4 8/4`
+  also asserts the first import and a training in a Python thread, that
+  `build_info()` says no OpenMP, and that a training takes no thread and
+  gives the same result with `nthread` unset, 1 and 64.
 - **tokenizers-cpp**: `python` in build is a tool only (`python >=3.12`),
   so the library is not built once per Python.
 - **geogram**: `-include alloca.h -include cstdlib` (nanobind calls
