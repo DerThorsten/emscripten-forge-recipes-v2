@@ -90,12 +90,15 @@ def test_keeps_a_thread_less_than_cores(torch, big, thread_pool):
     # and the pool is used: one call takes less time than the same work in
     # pieces too small for torch to split (torch has nothing that says which
     # thread worked, and its number of threads is fixed once it has worked)
+    # (tried for a while: on a busy machine, as in CI right after the
+    # libraries were loaded, there may be no gain for a second)
     pieces = big.split(16384)
-    for _ in range(3):
+    for _ in range(15):
         serial = seconds(lambda: [torch.sigmoid(piece) for piece in pieces])
         parallel = seconds(lambda: torch.sigmoid(big))
         if parallel < 0.8 * serial:
             break
+        time.sleep(1)
     else:
         pytest.fail(f"at once: {parallel:.4f} s, in pieces: {serial:.4f} s")
     assert thread_pool.free() == thread_pool.size - intra_op_threads(thread_pool)
