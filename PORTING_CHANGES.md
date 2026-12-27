@@ -1356,6 +1356,16 @@ not listed.
     `ir_utils` used the 64 bit range types for intp (patch 0013).
   - New tests `test_threads.py` and `test_threads_more_than_free.py`, with
     scipy in the test environment and all but 4 threads kept busy.
+- **numba** (build 3, only the tests changed): `test_threads.py` is in
+  `test_numba.py` now (markers, `thread_pool`, `--pool 4 8/4`, scipy
+  installed), and the tests set no number of threads. They say that the
+  import and the compiler keep no thread, that the first parallel call
+  starts a thread per core and keeps them (the iterations of a `prange`
+  loop ran in exactly that many threads), that `set_num_threads` above it
+  is a `ValueError`, and that Python threads get the rest and can call
+  parallel code, one at a time. `test_threads_more_than_free.py`
+  (`NUMBA_NUM_THREADS=64`): `RuntimeError` while Python has every thread,
+  afterwards numba takes the whole pool and warns.
 
 - **pytorch**, **libtorch** (build 4), threads flavor: torch fits into the
   thread pool of the runtime (4 threads in a kernel in the browser, fixed).
