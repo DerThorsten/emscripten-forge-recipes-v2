@@ -15,7 +15,7 @@ source:
   sha256: 4e89785c36aedd075fed2f5b909a26e0b72505603809eb56e654cbf1951191ed
 
 build:
-  number: 2
+  number: 3
 
   files:
     exclude:
@@ -48,7 +48,9 @@ requirements:
   - cdshealpix
 
 tests:
-- script: pytester
+# Threads flavor: with the 4 threads (2 cores) a kernel in the browser has,
+# and once more with 8 threads and 4 cores (mocpy takes none).
+- script: pytester --pool 4 8/4
   requirements:
     build:
     - pytester
@@ -57,17 +59,6 @@ tests:
   files:
     recipe:
     - test_import_mocpy.py
-# With 4 free threads, as in a kernel in the browser (the test keeps the
-# others of the runtime busy).
-- script: pytester --mode worker
-  requirements:
-    build:
-    - pytester
-    run:
-    - pytester-run
-  files:
-    recipe:
-    - test_mocpy_threads.py
 - script: generic-testing
   requirements:
     build:

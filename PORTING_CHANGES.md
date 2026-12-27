@@ -997,6 +997,14 @@ not listed.
   when the thread ends. One test file (`thread_pool`, also with 8 threads
   and 4 cores) replaces the two. The `highs` recipe (C++ library and
   program) still has the option.
+- **mocpy** (build 3, tests only; the package is as in the next entry): the
+  two test files are one, `test_import_mocpy.py`, with the `thread_pool`
+  fixture of pytester in place of the hand-made parking of threads, run as
+  `pytester --pool 4 8/4`. It asserts: first import and the cone
+  computations in a Python thread take only that thread; no thread is kept
+  after a call with `n_threads` None, 1, 2 or 64; every thread of the pool
+  computes at the same time. Measured: mocpy takes 0 threads with 4 threads
+  / 2 cores and 8 / 4.
 - **cdshealpix**, **mocpy** (build 2 each; 1 was a local build): the
   bindings and the Rust crates `cdshealpix` and `moc` use rayon, except where
   `target_arch = "wasm32"`: there the same loops run on the calling thread.
