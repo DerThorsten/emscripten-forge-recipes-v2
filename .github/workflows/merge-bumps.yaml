@@ -1,0 +1,48 @@
+name: Merge bumps
+
+# Merges the green version updates that the bot opened (bump-recipes.yaml), at
+# most `limit` per run. All logic and the rules are in emforge
+# (`emforge merge-bumps --help`); this file only calls it.
+# To keep a pull request from being merged, convert it to a draft.
+# It needs the secret BOT_TOKEN: GitHub does not start "Publish packages" for a
+# merge made with the workflow's own token, so nothing would be uploaded.
+# Without the secret it only prints what it would merge.
+
+on:
+  schedule:
+    - cron: "20 */2 * * *"
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Merge at most this many pull requests"
+        default: "10"
+      dry-run:
+        description: "Only print what would be merged"
+        type: boolean
+        default: false
+
+# (of the workflow's own token, which only reads)
+permissions:
+  contents: read
+  pull-requests: read
+  checks: read
+  statuses: read
+
+concurrency: merge-bumps
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.BOT_TOKEN || github.token }}
+      HAS_BOT: ${{ secrets.BOT_TOKEN != '' }}
+      LIMIT: ${{ inputs.limit || '10' }}
+      DRY_RUN: ${{ (inputs.dry-run || secrets.BOT_TOKEN == '') && '--dry-run' || '' }}
+    steps:
+      - name: Is there a token to merge with?
+        if: env.HAS_BOT != 'true'
+        run: echo "::warning::The secret BOT_TOKEN is missing, so this is only a dry run (a merge with the workflow's own token would not publish the packages)"
+      - uses: actions/checkout@v7
+      - uses: prefix-dev/setup-pixi@v0.11.3
+      - name: Merge
+        run: pixi run emforge merge-bumps --limit "$LIMIT" $DRY_RUN

@@ -11,6 +11,7 @@ All logic is in `emforge`; the workflows only call it.
 | Publish packages | on every push to `main` | builds the changed recipes again, tests them and uploads them to the channel |
 | Port recipes | once a day | builds what the recipes define and the channel does not have, per platform |
 | Bump recipes | once a day | opens pull requests for newer upstream versions |
+| Merge bumps | every 2 hours | merges those pull requests when they are green |
 | Build website | on a schedule | this documentation and the status page |
 
 ## A pull request
@@ -86,7 +87,39 @@ newer upstream release it opens one pull request, at most 15 per run:
   that pull request was closed. Closing it declines the version.
 
 A failed check usually means a patch of the recipe no longer applies. Fix it
-on the bot's branch.
+on the bot's branch, then merge it by hand.
+
+### Automatic merges
+
+The workflow "Merge bumps" runs `emforge merge-bumps` every 2 hours (and by
+hand, with a `limit` and a `dry-run` input). It merges at most 10 of these
+pull requests per run, oldest first, each by rebase; "Publish packages" then
+builds, tests and uploads as after any merge. The log of the run lists all
+others with the reason why they wait.
+
+**To keep a pull request from being merged, convert it to a draft.**
+
+One is merged when all of this holds:
+
+- `bot` in `emforge.toml` opened it and made all its commits. After a fix
+  pushed by hand it has to be merged by hand;
+- it is no draft, has no conflict, changes only recipes, and its description
+  does not start with "Patches to fix before this can build";
+- no check failed or is still running, and the jobs for both wasm platforms
+  succeeded. For a native recipe the macOS job must have succeeded too: if it
+  was cancelled, build on a Mac and merge by hand (see above);
+- none of its packages is pinned in `variant.yaml` (that is a migration), and
+  no other recipe asks for a version that excludes the new one;
+- the packages it needs are on the channel, and no other open pull request of
+  the bot updates one of them. Such a pull request waits until the other one
+  is merged and published. Its check is not run again then: it is built and
+  tested with the new dependency when it is published;
+- there is no newer pull request for the same recipe.
+
+It needs the secret `BOT_TOKEN` (with write access to contents and pull
+requests): GitHub does not start "Publish packages" after a merge made with the
+workflow's own token. Without the secret the workflow only prints what it
+would merge.
 
 A recipe says what it allows:
 
