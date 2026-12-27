@@ -13,38 +13,24 @@ THREADS = sys._emscripten_info.pthreads
 TIMEOUT = 120  # seconds; a deadlock fails a test instead of hanging
 
 
-def park(limit):
-    """Starts threads that only wait: as many as the runtime can still start
-    (its pthread pool is fixed, one thread more fails), at most `limit`."""
+def free_threads():
+    """How many threads the runtime can still start (its pthread pool is fixed,
+    one thread more fails). No threads flavor: 0."""
     stop = threading.Event()
     threads = []
     try:
-        for _ in range(limit):
+        for _ in range(64):
             thread = threading.Thread(target=stop.wait)
             thread.start()
             threads.append(thread)
     except RuntimeError:
         pass
-    return stop, threads
-
-
-def unpark(stop, threads):
     stop.set()
     for thread in threads:
         thread.join()
+    return len(threads)
 
 
-def free_threads():
-    """How many threads the runtime can still start. No threads flavor: 0."""
-    parked = park(64)
-    unpark(*parked)
-    return len(parked[1])
-
-
-# A kernel in the browser has the default pthread pool of pyjs, 4 threads; the
-# runtime of this test has 16. All but 4 are kept busy (importing jax starts no
-# thread) until the last test, so that the tests run as code in a notebook does.
-BUSY = park(free_threads() - 4)
 SMALL = np.arange(1024, dtype=np.float32) / 1024
 LARGE = np.arange(1 << 24, dtype=np.float32) / (1 << 24)
 
@@ -72,22 +58,20 @@ def seconds(function, x):
     return best
 
 
-def run_in_threads(function, count):
-    results = [None] * count
-
-    def work(i):
-        results[i] = function(i)
-
-    threads = [threading.Thread(target=work, args=(i,), daemon=True) for i in range(count)]
-    for thread in threads:
-        thread.start()
-    for thread in threads:
-        thread.join(TIMEOUT)
-    assert not any(thread.is_alive() for thread in threads), "deadlock"
-    return results
+def run_in_thread(function, meanwhile=lambda: None):
+    """Results of `function`, called in a new thread, and of `meanwhile`, called
+    in this one at the same time."""
+    results = []
+    thread = threading.Thread(target=lambda: results.append(function()), daemon=True)
+    thread.start()
+    here = meanwhile()
+    thread.join(TIMEOUT)
+    assert not thread.is_alive(), "deadlock"
+    return results[0], here
 
 
 def test_xla_starts_its_threads():
+    # the default pthread pool of pyjs, as in a kernel in the browser
     assert free_threads() == (4 if THREADS else 0)
     # the first computation creates the CPU client
     np.testing.assert_allclose(jax.jit(jnp.sum)(SMALL), SMALL.sum())
@@ -188,13 +172,15 @@ def test_python_threads():
         with pytest.raises(RuntimeError, match="can't start new thread"):
             threading.Thread(target=print).start()
         return
-    unpark(*BUSY)  # this test needs 4 threads of its own
-    # each thread traces, compiles and runs its own function
-    results = run_in_threads(lambda i: float(jax.jit(lambda x: jnp.sum(x) * (i + 1))(SMALL)), 4)
-    np.testing.assert_allclose(results, [SMALL.sum() * (i + 1) for i in range(4)], rtol=1e-5)
-    # one function, first called by 4 threads at the same time, then again
+    # XLA keeps 3 of the 4 threads of the pool: one python thread at a time.
+    # Each traces, compiles and runs its own function
+    for i in range(4):
+        result, _ = run_in_thread(lambda: float(jax.jit(lambda x: jnp.sum(x) * (i + 1))(SMALL)))
+        np.testing.assert_allclose(result, SMALL.sum() * (i + 1), rtol=1e-5)
+    # one function, first called by a thread and the main thread at the same
+    # time, then again
     function = jax.jit(jax.value_and_grad(lambda x: jnp.sum(jnp.sin(x) ** 2)))
     for _ in range(2):
-        for value, gradient in run_in_threads(lambda i: function(SMALL), 4):
+        for value, gradient in run_in_thread(lambda: function(SMALL), lambda: function(SMALL)):
             np.testing.assert_allclose(value, (np.sin(SMALL) ** 2).sum(), rtol=1e-4)
             np.testing.assert_allclose(gradient, np.sin(2 * SMALL), rtol=1e-4, atol=1e-5)
