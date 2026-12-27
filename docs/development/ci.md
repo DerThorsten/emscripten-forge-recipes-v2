@@ -50,7 +50,7 @@ one fails, the check fails; the result says `test-with of <recipe>`. A native
 recipe can list a wasm one: the wasm jobs build it.
 
 - It is only a test. The packages go to `output/test-with/`: they are not in
-  the size comment nor in the artifact, and "Publish packages" does not build
+  the package sizes of the report nor in the artifact, and "Publish packages" does not build
   them. A listed package that has to be rebuilt still needs a new build number.
 - What a listed recipe lists itself is not built.
 - A listed recipe that asks for an exact version of the changed package fails
@@ -59,13 +59,25 @@ recipe can list a wasm one: the wasm jobs build it.
 To see what would be built: `pixi run emforge build --since origin/main
 --platform emscripten-wasm32 --dry-run`.
 
-### The size comment
+### The build report
 
-When "Test recipes" has ended, one comment on the pull request lists every
-package it built: the size of the `.conda` file, the size of the files it
-installs, and both for the build on the channel it replaces ("new" if there is
-none). The next run updates the same comment. Locally, after a build:
-`pixi run emforge sizes`.
+When "Test recipes" has ended, one comment on the pull request reports on it,
+and the next run updates the same comment. The page of the run shows the same
+report. It has, in this order:
+
+- how many recipe builds passed, failed or were not run;
+- each failed build with the end of its log;
+- "Worth a look": a package without a compiled file although its recipe uses a
+  compiler, fewer compiled files than before, new, gone or changed
+  dependencies, a `.conda` file more than 20 % larger or smaller. These are
+  hints, no check fails because of them;
+- build times;
+- package sizes: the `.conda` file and the files it installs, and both for the
+  build on the channel it replaces ("new" if there is none).
+
+Locally: `pixi run emforge build <package> --json > build.json`, then
+`pixi run emforge sizes --json > sizes.json` and
+`pixi run emforge report build.json sizes.json`.
 
 - The comment is written by `comment-sizes.yaml`, which has write access and
   runs nothing of the pull request, so it works for pull requests from forks
