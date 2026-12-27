@@ -116,6 +116,7 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
 | highspy | 1.16.1 build 1: HiGHS's own default, a worker per two reported cores with the caller as one (no thread in a kernel; 1 kept with 4 cores, per Python thread that solves, given back when that thread ends or by `Highs.resetGlobalScheduler(True)`). Option `threads` above what is free: no abort any more, but no solve either (model status `kNotset`), and the scheduler holds every free thread until `resetGlobalScheduler` |
 | cdshealpix, mocpy | build 2: serial on every wasm target (wasm64 had thread pool errors) |
 | jax, jaxlib | build 3 works; one code path in XLA (`SchedClosure`) still starts a thread directly and would abort with no free worker (not reached by any test) |
+| numcodecs | build 1: Blosc keeps one thread per reported core (at most 8) from its first larger call on the main thread (2 of the 4 threads of a kernel), until `numcodecs.blosc.set_nthreads(1)`; in other Python threads it takes none. It takes what it gets. The other codecs have no threads. Not run in a real kernel |
 | numpy | no threads of its own; correct from Python threads |
 | openblas, scikit-learn, lightgbm, xgboost, python-duckdb, pyarrow, opencv | serial: threading is compiled out. They work but never use a thread. pyarrow still reports 8 CPU threads |
 | onetbb-static | not checked: nothing uses it |

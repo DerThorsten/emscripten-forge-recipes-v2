@@ -1,0 +1,100 @@
+--- a/c-blosc/blosc/blosc.c
++++ b/c-blosc/blosc/blosc.c
+@@ -878,6 +878,11 @@
+     return -1;
+   }
+ 
++  /* Fewer than two threads could be started (see init_threads) */
++  if (context->numthreads == 1) {
++    return serial_blosc(context);
++  }
++
+   /* Set sentinels */
+   context->thread_giveup_code = 1;
+   context->thread_nblock = -1;
+@@ -1720,6 +1725,10 @@
+   int rc;
+   (void)rc;  // just to avoid 'unused-variable' warning
+ 
++  /* Wait until init_threads knows how many threads there are */
++  pthread_mutex_lock(&context->parent_context->count_mutex);
++  pthread_mutex_unlock(&context->parent_context->count_mutex);
++
+   while(1)
+   {
+     /* Synchronization point for all threads (wait for initialization) */
+@@ -1891,15 +1900,10 @@
+   context->thread_giveup_code = 1;
+   context->thread_nblock = -1;
+ 
+-  /* Barrier initialization */
+-#ifdef _POSIX_BARRIERS_MINE
+-  pthread_barrier_init(&context->barr_init, NULL, context->numthreads+1);
+-  pthread_barrier_init(&context->barr_finish, NULL, context->numthreads+1);
+-#else
+-  pthread_mutex_init(&context->count_threads_mutex, NULL);
+-  pthread_cond_init(&context->count_threads_cv, NULL);
+-  context->count_threads = 0;      /* Reset threads counter */
+-#endif
++  /* The barriers are initialized after the threads are created: not every
++     thread may start (a runtime with a fixed pool of threads). Until then
++     the new threads wait for count_mutex. */
++  pthread_mutex_lock(&context->count_mutex);
+ 
+ #if !defined(_WIN32)
+   /* Initialize and set thread detached attribute */
+@@ -1928,10 +1932,39 @@
+     rc2 = pthread_create(&context->threads[tid], NULL, t_blosc, (void *)thread_context);
+ #endif
+     if (rc2) {
+-      fprintf(stderr, "ERROR; return code from pthread_create() is %d\n", rc2);
+-      fprintf(stderr, "\tError detail: %s\n", strerror(rc2));
+-      return(-1);
++      my_free(thread_context->tmp);
++      my_free(thread_context);
++      break;
++    }
++  }
++
++  /* Go on with the threads that started (tid of them) */
++  if (tid < context->numthreads) {
++    context->numthreads = tid;
++    if (context == g_global_context) {
++      g_threads = tid > 1 ? tid : 1;
+     }
++  }
++
++  /* Barrier initialization */
++#ifdef _POSIX_BARRIERS_MINE
++  pthread_barrier_init(&context->barr_init, NULL, context->numthreads+1);
++  pthread_barrier_init(&context->barr_finish, NULL, context->numthreads+1);
++#else
++  pthread_mutex_init(&context->count_threads_mutex, NULL);
++  pthread_cond_init(&context->count_threads_cv, NULL);
++  context->count_threads = 0;      /* Reset threads counter */
++#endif
++  pthread_mutex_unlock(&context->count_mutex);
++
++  /* A pool of one thread or none is no pool: the calling thread does the
++     work (parallel_blosc) */
++  if (context->numthreads < 2) {
++    /* ends the one thread, if there is one */
++    context->threads_started = context->numthreads;
++    blosc_release_threadpool(context);
++    context->end_threads = 0;
++    context->numthreads = 1;
+   }
+ 
+ 
+@@ -1983,8 +2016,9 @@
+     }
+   }
+ 
+-  /* We have now started the threads */
+-  context->threads_started = context->numthreads;
++  /* We have now started the threads (none when init_threads fell back to
++     one thread, the calling one) */
++  context->threads_started = context->numthreads > 1 ? context->numthreads : 0;
+ 
+   return context->numthreads;
+ }
