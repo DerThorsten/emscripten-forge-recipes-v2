@@ -1,6 +1,6 @@
 context:
   name: rdkit
-  version: 2026.09.2
+  version: 2026.09.3
 
 package:
   name: ${{ name }}
@@ -8,7 +8,7 @@ package:
 
 source:
 - url: https://github.com/rdkit/rdkit/archive/Release_${{ version | replace('.', '_') }}.tar.gz
-  sha256: 42650cd497f4cb8273c935d75f4b48db6da7b9ddad16a0cb2a46271f509c9760
+  sha256: 3c7c113ccd3e9196f7914d895839e23a3c937da1228b9e0c1c4b50558fe17d75
   patches:
   - patches/0001-emscripten-shared-libs.patch
 # fetched by rdkit's CMake at configure time otherwise
