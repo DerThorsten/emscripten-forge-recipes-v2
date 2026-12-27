@@ -11,8 +11,14 @@ source:
   sha256: c1b88cc8b02b6a5f0efb0345a03672d4c897dc7d92585176f88c67346f565ea8
 
 build:
-  number: 0
-  script: ${PYTHON} -m pip install . ${PIP_ARGS}
+  number: 1
+  # REQUIRE_SQLALCHEMY_CEXT: without it the Cython extensions are left out
+  # without an error when they cannot be built (build 0 was pure Python: no
+  # cython)
+  script:
+    env:
+      REQUIRE_SQLALCHEMY_CEXT: "1"
+    content: ${PYTHON} -m pip install . ${PIP_ARGS}
 
   files:
     exclude:
@@ -30,6 +36,8 @@ requirements:
   - cross-python_${{ target_platform }}
   - ${{ compiler('c') }}
   - pip
+  - cython
+  - setuptools
   host:
   - python
   - python-dev
@@ -47,6 +55,8 @@ tests:
     - pytester
     run:
     - pytester-run
+    # the test uses sqlite databases in memory; sqlite3 is its own package
+    - python-sqlite3
 
 - script: generic-testing
   requirements:

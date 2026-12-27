@@ -344,6 +344,13 @@ not listed.
   every variant, although built per flavor with the compiler. The recipe
   runs cython itself (the git archive has no generated `.c` file); the test
   asserts the extension is the one in use (was: import only).
+- **sqlalchemy**: build 1 has the Cython extensions
+  (`sqlalchemy.cyextension`). Build 0 was pure Python in every variant,
+  although built per flavor with the compiler: without `cython` in the
+  build environment sqlalchemy leaves them out without an error.
+  `REQUIRE_SQLALCHEMY_CEXT=1` makes that an error now; the test asserts
+  `sqlalchemy.util.has_compiled_ext()` and uses sqlite databases in memory
+  (`python-sqlite3` in the test environment; was: import only).
 - **xeus-r** (threads): the thread workers start from the kernel's own
   source, as in xeus-python. Emscripten starts them from "its own URL",
   which for a kernel is the URL of whatever loaded it.
