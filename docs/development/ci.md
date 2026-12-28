@@ -142,7 +142,8 @@ on the bot's branch and set the label `automerge` if it is not there.
 
 **A pull request with the label `automerge` is merged by itself when all its
 checks are green.** The bot sets the label on its version updates (not if
-patches have to be fixed first) and migrations. Set it on any other pull
+patches have to be fixed first, or if the package is pinned in
+`variant.yaml`) and migrations. Set it on any other pull
 request that is ready; that says you looked at it. To keep one from being
 merged, remove the label.
 
@@ -163,10 +164,8 @@ One is merged when all of this holds:
   is merged and published. Its check is not run again then: it is built and
   tested with the new dependency when it is published. If it needs a new
   recipe of another pull request, set the label when that is published;
-- only for those the bot opened: none of its packages is pinned in
-  `variant.yaml` (merge the update of a pinned library by hand, see
-  "Migrations"), no other recipe asks for a version that excludes the new
-  one, and there is no newer pull request for the same recipe.
+- only for those the bot opened: no other recipe asks for a version that
+  excludes the new one, and there is no newer pull request for the same recipe.
 
 It needs the secret `BOT_TOKEN` (with write access to contents and pull
 requests): GitHub does not start "Publish packages" after a merge made with the
