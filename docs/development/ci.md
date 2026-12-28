@@ -12,7 +12,7 @@ All logic is in `emforge`; the workflows only call it.
 | Migrate | every 4 hours and after every publish | opens pull requests that rebuild the packages the channel does not have |
 | Port recipes | by hand | ports old recipes, or (mode `missing`) builds what the channel does not have without pull requests |
 | Bump recipes | once a day | opens pull requests for newer upstream versions |
-| Merge bumps | every 2 hours | merges the pull requests with the label `automerge` when all checks are green |
+| Automerge | every 2 hours | merges the pull requests with the label `automerge` when all checks are green |
 | Build website | on a schedule | this documentation and the status page |
 
 ## A pull request
@@ -147,7 +147,7 @@ patches have to be fixed first, or if the package is pinned in
 request that is ready; that says you looked at it. To keep one from being
 merged, remove the label.
 
-The workflow "Merge bumps" runs `emforge merge-bumps` every 2 hours (and by
+The workflow "Automerge" runs `emforge merge-bumps` every 2 hours (and by
 hand, with a `limit` and a `dry-run` input). It merges all that are ready,
 oldest first, each as one commit; "Publish packages" then
 builds, tests and uploads as after any merge. The log of the run lists all
@@ -208,7 +208,7 @@ and what it cannot tell, with the reason.
    packages built with that pin now have other file names, which are not on
    the channel. For each recipe that can be built now it opens a pull request that
    raises the build number by 1: labels `migration` and `automerge`, branch
-   `migrate/<package>-<hash>`, the pins that changed in the title. "Merge bumps"
+   `migrate/<package>-<hash>`, the pins that changed in the title. "Automerge"
    merges the green ones, and after each publish the next recipes follow.
 4. When `pixi run emforge migrate` says that nothing is missing, delete the old
    builds.
