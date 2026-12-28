@@ -1,0 +1,19 @@
+diff --git a/src/threadpool/ThreadPool.cpp b/src/threadpool/ThreadPool.cpp
+index 317755c..82ac793 100644
+--- a/src/threadpool/ThreadPool.cpp
++++ b/src/threadpool/ThreadPool.cpp
+@@ -838,10 +838,11 @@ void ThreadPool::create_workers(WorkerGroup& group, Job& job) noexcept
+     for (; temp_workers > 0 && job.needs_threads(); temp_workers--)
+       std::thread(&ThreadPool::worker_loop, this, nullptr, &job).detach();
+   }
+-  catch (const std::exception& e)
++  catch (const std::exception&)
+   {
+-    std::cerr << "primecount: Failed to create thread: " << e.what() << std::endl;
+-    std::abort();
++    // No thread is free (emscripten: a fixed pool of threads).
++    // The missing workers are skipped below, their threads are
++    // claimed by the main thread and by the workers that started.
+   }
+ 
+   creating_workers_.fetch_sub(1, std::memory_order_relaxed);

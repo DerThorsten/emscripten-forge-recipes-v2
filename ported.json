@@ -1559,6 +1559,10 @@
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/primecount"
   },
+  "recipes/recipes_wasm/primecountpy": {
+    "commit": "421a3ae7a8458436af2eb9162eafb6a32d0de805",
+    "source": "recipes/recipes_wasm/primecountpy"
+  },
   "recipes/recipes_wasm/primesieve": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/primesieve"

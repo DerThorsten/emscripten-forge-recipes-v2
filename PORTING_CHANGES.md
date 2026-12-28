@@ -2049,6 +2049,17 @@ per recipe: what was wrong, what the fix is.
   `link_test/`: a call with structs, a variadic call and two closures, in
   node, linked statically and as a side module loaded with `dlopen`.
   Nothing uses the new library before `python` is built again.
+- **primecount** build 1: the threads flavor uses primecount's threads now.
+  `ThreadPool.cpp` of the recipe, which does everything in the calling
+  thread, replaced the thread pool in both flavors; it is only for the
+  flavor without threads now. Patch `0001`: when a thread cannot start, the
+  others do its work (it ended the program). New test: the same counts with
+  one thread, with two, and with a pool that is empty.
+- **primecountpy** (new in the old repo): `primecount-static` with threads:
+  one per core, the calling one included, so one is taken from the pool of a
+  kernel and kept. The test checks this, `prime_pi_128` with numbers above
+  32 bit, and a call in a Python thread. The first import has to be in the
+  main thread, on every platform: cysignals sets a signal handler.
 - **logbook** 1.10.1 (version update, 2026-12-26): since 1.9 the compiled
   module `logbook._speedups` is Rust (pyo3), not Cython. Build requirements
   `setuptools-rust`, `rust-nightly` and `cargo-bundle-licenses` instead of
