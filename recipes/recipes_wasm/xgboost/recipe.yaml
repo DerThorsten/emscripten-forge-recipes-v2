@@ -1,6 +1,6 @@
 context:
   name: xgboost
-  version: 3.0.3
+  version: 3.5.0
 
 # Package names as on conda-forge: the Python package is `py-xgboost`,
 # `xgboost` is a metapackage that installs it.
@@ -10,12 +10,12 @@ recipe:
 
 source:
 - url: https://pypi.io/packages/source/${{ name[0] }}/${{ name }}/${{ name }}-${{ version }}.tar.gz
-  sha256: 5cd13796b4eb8ca72c994f1f76aae74a977082c0dee6b4af5ab7c2826ad6045d
+  sha256: fe9fc8385e1857db2aa06c80f5f572295cabed4bf4f8d3ed2bb7b04cc3731926
   patches:
   - 0001-Build-libxgboost-on-emscripten.patch
 
 build:
-  number: 1
+  number: 0
 
 outputs:
 - package:
