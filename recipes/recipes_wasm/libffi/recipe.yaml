@@ -65,7 +65,7 @@ about:
   homepage: https://sourceware.org/libffi/
 
 extra:
-  test-with: [cffi]  # finds libffi with pkg-config
+  test-with: [cffi, libcairo-static]  # find libffi with pkg-config
   recipe-maintainers:
   - DerThorsten
   - KGB99
