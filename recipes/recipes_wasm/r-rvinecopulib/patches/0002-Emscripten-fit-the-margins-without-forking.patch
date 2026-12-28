@@ -1,0 +1,26 @@
+From 02b3c2059d7800b35cb3693d1845207c575a38e0 Mon Sep 17 00:00:00 2001
+From: DerThorsten <derthorstenbeier@gmail.com>
+Date: Mon, 28 Dec 2026 14:57:14 +0100
+Subject: [PATCH] Emscripten: fit the margins without forking
+
+---
+ R/vine.R | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/R/vine.R b/R/vine.R
+index e5a880b..958a2b7 100644
+--- a/R/vine.R
++++ b/R/vine.R
+@@ -279,7 +279,8 @@ fit_vine_margins <- function(
+   cores
+ ) {
+   cores <- min(cores, length(margin_data))
+-  if (.Platform$OS.type == "windows") {
++  # neither Windows nor Emscripten can fork
++  if (.Platform$OS.type == "windows" || identical(R.version$os, "emscripten")) {
+     cores <- 1L
+   }
+   results <- parallel::mclapply(
+-- 
+2.50.1 (Apple Git-155)
+
