@@ -2023,6 +2023,9 @@ per recipe: what was wrong, what the fix is.
   also covers the new `EXR_COMPRESSION_LJ2K` case (it shares the HT code),
   `disable-sse-wasm` follows the changed condition. New in 3.5 and built:
   the vendored zstd (`EXR_COMPRESSION_ZSTD`).
+  Build 1: `zstd-static` instead of the vendored zstd (as the old repo).
+  `OPENEXR_ENABLE_THREADING` follows the flavor. New test: files with zip,
+  piz and zstd compression, with threads also through openexr's thread pool.
 - **huggingface_hub** 2.8.0 (version update, 2026-12-26): the patch
   `0001-ask-hub-for-xet-file-info.patch` is gone, 2.8.0 has it (the `Accept`
   header for Xet file info in `get_hf_file_metadata`).
