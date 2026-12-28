@@ -2209,6 +2209,13 @@ per recipe: what was wrong, what the fix is.
   also asserts the first import and a training in a Python thread, that
   `build_info()` says no OpenMP, and that a training takes no thread and
   gives the same result with `nthread` unset, 1 and 64.
+  3.5.0: uses threads in the threads flavor, through the thread pool that
+  upstream has now as another choice than OpenMP (`USE_THREADPOOL`), and
+  `DMLC_ENABLE_STD_THREAD=1`; one worker per reported core, less the caller,
+  kept. New patch `0001-threadpool-takes-the-threads-it-gets`: fewer free
+  threads (or none) is no error. Upstream builds with scikit-build-core, so
+  the packager patch is gone, and so is `-include exception` (fixed
+  upstream). Without threads still serial.
 - **tokenizers-cpp**: `python` in build is a tool only (`python >=3.12`),
   so the library is not built once per Python.
 - **geogram**: `-include alloca.h -include cstdlib` (nanobind calls
