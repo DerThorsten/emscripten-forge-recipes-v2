@@ -1533,6 +1533,8 @@ not listed.
     ask for 5 threads at the same time; mpsolve goes on with those it gets.
   - New tests: known results for each large library; two tasks that wait for
     each other; both in node and in Chromium.
+- **macaulay2-vanilla**: as macaulay2, with its build script and tests (the
+  folder is a source of the recipe). Only the patches are its own.
 - **onetbb** (`onetbb-static`) 2023.2.0 -> 2023.3.0 from the old repo
   (`emforge port update`): version and checksum only. Ours on top: the test
   program was a Release build, so every `assert` in it was empty and it
