@@ -1,32 +1,32 @@
-From 76fcafea1a1896e6a044a2b1aae4fe778c783429 Mon Sep 17 00:00:00 2001
+From 18dafda05e7391eae5d47bdc304b8d25279469af Mon Sep 17 00:00:00 2001
 From: Raniere Gaia Costa da Silva <Raniere.CostadaSilva@gesis.org>
 Date: Wed, 29 Jul 2026 11:38:34 +0200
 Subject: [PATCH] Remove dependency of gh
 
 ---
  DESCRIPTION        |   2 +-
- R/github-actions.R | 157 ++-------------------------------
+ R/github-actions.R | 158 ++-------------------------------
  R/github-labels.R  | 168 +-----------------------------------
  R/github-pages.R   | 115 +-----------------------
  R/github.R         | 187 ++-------------------------------------
  R/github_token.R   | 211 ++-------------------------------------------
- 6 files changed, 21 insertions(+), 819 deletions(-)
+ 6 files changed, 21 insertions(+), 820 deletions(-)
 
 diff --git a/DESCRIPTION b/DESCRIPTION
-index 17afd34..c77ef8d 100644
+index 846d2fb..7e2dab4 100644
 --- a/DESCRIPTION
 +++ b/DESCRIPTION
 @@ -22,7 +22,7 @@ URL: https://usethis.r-lib.org, https://github.com/r-lib/usethis
  BugReports: https://github.com/r-lib/usethis/issues
  Depends: R (>= 4.1)
  Imports: cli (>= 3.0.1), clipr (>= 0.3.0), crayon, desc
--        (>= 1.4.2), fs (>= 1.3.0), gert (>= 1.4.1), gh (>= 1.2.1), glue
+-        (>= 1.4.2), fs (>= 1.3.0), gert (>= 1.4.1), gh (>= 1.6.0), glue
 +        (>= 1.4.2), fs (>= 1.3.0), gert (>= 1.4.1), glue
-         (>= 1.3.0), jsonlite, lifecycle (>= 1.0.0), purrr, rappdirs,
-         rlang (>= 1.1.0), rprojroot (>= 2.1.1), rstudioapi, stats,
-         tools, utils, whisker, withr (>= 2.3.0), yaml
+         (>= 1.3.0), jsonlite, lifecycle (>= 1.0.0), pak, purrr,
+         rappdirs, rlang (>= 1.1.0), rprojroot (>= 2.1.1), rstudioapi,
+         whisker, withr (>= 2.3.0), yaml
 diff --git a/R/github-actions.R b/R/github-actions.R
-index f5bd064..c14fe7d 100644
+index b1b206e..c14fe7d 100644
 --- a/R/github-actions.R
 +++ b/R/github-actions.R
 @@ -94,97 +94,11 @@ use_github_action <- function(
@@ -190,7 +190,7 @@ index f5bd064..c14fe7d 100644
  }
  
  # GHA helpers ------------------------------------------------------------------
-@@ -299,27 +170,11 @@ check_uses_github_actions <- function() {
+@@ -299,28 +170,11 @@ check_uses_github_actions <- function() {
  }
  
  latest_release <- function(repo_spec = "https://github.com/r-lib/actions") {
@@ -201,7 +201,8 @@ index f5bd064..c14fe7d 100644
 -    owner = spec_owner(parsed$repo_spec),
 -    repo = spec_repo(parsed$repo_spec),
 -    .api_url = parsed$host,
--    .limit = Inf
+-    .limit = Inf,
+-    .progress = !is_quiet()
 -  )
 -  tag_names <- purrr::discard(
 -    map_chr(raw_releases, "tag_name"),
@@ -741,7 +742,7 @@ index 9056a0b..318ad19 100644
 +  stop("Function not supported in Wasm.")
  }
 diff --git a/R/github_token.R b/R/github_token.R
-index 8fb42c1..f556c03 100644
+index 6fe558b..bae6ae7 100644
 --- a/R/github_token.R
 +++ b/R/github_token.R
 @@ -61,32 +61,7 @@ create_github_token <- function(
@@ -805,8 +806,8 @@ index 8fb42c1..f556c03 100644
 +  stop("Function not supported in Wasm.")
  }
  
- # workhorse behind gh_token_help() and called, possibly twice, in git_sitrep()
-@@ -126,173 +87,13 @@ pat_sitrep <- function(
+ has_pat <- function(api_url = default_api_url()) {
+@@ -131,173 +92,13 @@ pat_sitrep <- function(
    scope = c("user", "project"),
    scold_for_renviron = TRUE
  ) {
@@ -984,5 +985,5 @@ index 8fb42c1..f556c03 100644
 +  stop("Function not supported in Wasm.")
  }
 -- 
-2.55.0
+2.50.1 (Apple Git-155)
 

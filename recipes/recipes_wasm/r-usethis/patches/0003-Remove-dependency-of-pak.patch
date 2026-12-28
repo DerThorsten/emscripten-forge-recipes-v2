@@ -1,0 +1,26 @@
+From a18651cc5dec07f978ce345dcfe63717626858aa Mon Sep 17 00:00:00 2001
+From: DerThorsten <derthorstenbeier@gmail.com>
+Date: Mon, 28 Dec 2026 14:56:10 +0100
+Subject: [PATCH] Remove dependency of pak
+
+It is not available for wasm. Only create_from_github() uses it, which needs gh and the network anyway.
+---
+ DESCRIPTION | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/DESCRIPTION b/DESCRIPTION
+index 7e2dab4..9c298a8 100644
+--- a/DESCRIPTION
++++ b/DESCRIPTION
+@@ -23,7 +23,7 @@ BugReports: https://github.com/r-lib/usethis/issues
+ Depends: R (>= 4.1)
+ Imports: cli (>= 3.0.1), clipr (>= 0.3.0), crayon, desc
+         (>= 1.4.2), fs (>= 1.3.0), gert (>= 1.4.1), glue
+-        (>= 1.3.0), jsonlite, lifecycle (>= 1.0.0), pak, purrr,
++        (>= 1.3.0), jsonlite, lifecycle (>= 1.0.0), purrr,
+         rappdirs, rlang (>= 1.1.0), rprojroot (>= 2.1.1), rstudioapi,
+         whisker, withr (>= 2.3.0), yaml
+ Suggests: askpass, covr, knitr, magick, pkgload (>= 1.3.2.1), quarto
+-- 
+2.50.1 (Apple Git-155)
+
