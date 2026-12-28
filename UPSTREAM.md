@@ -50,6 +50,9 @@ reported.
   constructor (the started ones are not joined); inductor writes OpenMP
   loops although `cpp_builder` passes no `-fopenmp` on emscripten; inductor
   should compile in the calling thread on emscripten (`compile_threads`).
+- [ ] **pthreadpool**: threads on emscripten in the CMake build (always the
+  single-threaded `shim.c`); a failed `pthread_create` is ignored, the pool
+  then waits forever. Our patch: `xnnpack/patches/0001`.
 - [ ] **numba**: parallel threading layer on emscripten with threads.
   `workqueue.c` ignores a failed `pthread_create` (the first parallel call
   then waits forever). `ir_utils.mk_range_block` / `mk_loop_header` use the
