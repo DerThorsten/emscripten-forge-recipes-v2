@@ -148,7 +148,7 @@ request that is ready; that says you looked at it. To keep one from being
 merged, remove the label.
 
 The workflow "Merge bumps" runs `emforge merge-bumps` every 2 hours (and by
-hand, with a `limit` and a `dry-run` input). It merges at most 10 per run,
+hand, with a `limit` and a `dry-run` input). It merges all that are ready,
 oldest first, each as one commit; "Publish packages" then
 builds, tests and uploads as after any merge. The log of the run lists all
 others with the label and the reason why they wait.
