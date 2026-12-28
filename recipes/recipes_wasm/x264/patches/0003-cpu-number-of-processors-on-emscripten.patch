@@ -1,0 +1,36 @@
+From 8c3d3304e8c0ee185941772c02ae6725d727cf21 Mon Sep 17 00:00:00 2001
+From: emscripten-forge <noreply@example.com>
+Date: Mon, 28 Dec 2026 16:46:42 +0100
+Subject: [PATCH 3/3] cpu: number of processors on emscripten
+
+sysconf reports the cores of the runtime; without this it is always 1 and
+the automatic number of threads is 1.
+---
+ common/cpu.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/common/cpu.c b/common/cpu.c
+index fb7c07d5..6946fc2f 100644
+--- a/common/cpu.c
++++ b/common/cpu.c
+@@ -27,7 +27,7 @@
+ 
+ #include "base.h"
+ 
+-#if SYS_CYGWIN || SYS_SunOS || SYS_OPENBSD
++#if SYS_CYGWIN || SYS_SunOS || SYS_OPENBSD || SYS_EMSCRIPTEN
+ #include <unistd.h>
+ #endif
+ #if SYS_LINUX
+@@ -508,7 +508,7 @@ int x264_cpu_num_processors( void )
+ #elif SYS_WINDOWS
+     return x264_pthread_num_processors_np();
+ 
+-#elif SYS_CYGWIN || SYS_SunOS || SYS_OPENBSD
++#elif SYS_CYGWIN || SYS_SunOS || SYS_OPENBSD || SYS_EMSCRIPTEN
+     return sysconf( _SC_NPROCESSORS_ONLN );
+ 
+ #elif SYS_LINUX
+-- 
+2.50.1 (Apple Git-155)
+

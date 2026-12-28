@@ -4,20 +4,19 @@ A finite wait has the elapsed time subtracted from it. If that makes it negative
 before the wait function has been called, for example a wait of 0 with 1 ms
 elapsed, it is passed on as a negative timeout which means wait forever.
 
----
- src/ui.c | 4 ++++
- 1 file changed, 4 insertions(+)
-
+diff --git a/src/ui.c b/src/ui.c
+index f33aaef..465ec2f 100644
 --- a/src/ui.c
 +++ b/src/ui.c
-@@ -315,6 +315,10 @@
- 	    elapsed_time = ELAPSED_FUNC(start_tv);
- # endif
- 	    wait_time -= elapsed_time;
+@@ -341,6 +341,11 @@ inchar_loop(
+ 		// going to block after p_ut
+ 		wait_time = p_ut - elapsed_time;
+ 
 +	    // A finite wait must not become negative, as that means wait
 +	    // forever.
 +	    if (wait_time < 0)
 +		wait_time = 0;
- 
++
  	    // If the waiting time is now zero or less, we timed out.  However,
  	    // loop at least once to check for characters and events.  Matters
+ 	    // when "wtime" is zero.
