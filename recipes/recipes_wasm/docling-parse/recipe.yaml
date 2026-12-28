@@ -1,0 +1,86 @@
+context:
+  name: docling-parse
+  version: 7.29.0
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+source:
+  url: https://pypi.org/packages/source/d/docling-parse/docling_parse-${{ version }}.tar.gz
+  sha256: c69d63f1383a69bd476202698eb56844284196be18c7f32effc3d72ed1faac6a
+  patches:
+  - patches/emscripten.patch
+  - patches/threads.patch
+
+build:
+  number: 0
+  script: build.sh
+  python:
+    skip_pyc_compilation:
+    - '**/*.py'
+
+requirements:
+  build:
+  - ${{ compiler('c') }}
+  - ${{ compiler('cxx') }}
+  - cross-python_${{ target_platform }}
+  - python
+  - pip
+  - setuptools >=77.0.3
+  - pybind11 >=2.13.6
+  - cmake
+  - make
+  - pkg-config
+  host:
+  - python-dev
+  - python
+  - cxxopts
+  - loguru-cpp-static
+  - nlohmann_json
+  - utfcpp <5
+  - libjpeg-turbo-static
+  - openjpeg-static
+  - lcms2-static
+  - qpdf-static
+  - zlib-static
+  - blend2d-static
+  - freetype-static
+  - libpng-static
+  run:
+  - python
+  - pillow >=10.0.0,<14.0.0
+  - pydantic >=2.0.0
+  - docling-core >=2.109.0,<3.0.0
+
+tests:
+- script: pytester
+  requirements:
+    build:
+    - pytester
+    run:
+    - pytester-run
+  files:
+    recipe:
+    - test_docling_parse.py
+- script: generic-testing
+  requirements:
+    build:
+    - generic-testing
+
+about:
+  homepage: https://github.com/docling-project/docling-parse
+  repository: https://github.com/docling-project/docling-parse
+  license: MIT AND BSD-3-Clause
+  license_file:
+  - LICENSE
+  # the character maps that are installed with it
+  - docling_parse/pdf_resources/cmap-resources/LICENSE.md
+  summary: Simple package to extract text with coordinates from programmatic PDFs
+  description: |
+    PDF parser of the docling project (qpdf + blend2d based), used by docling
+    as its default PDF backend.
+
+extra:
+  recipe-maintainers:
+  - Alex-PLACET
