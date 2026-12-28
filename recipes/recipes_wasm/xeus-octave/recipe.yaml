@@ -10,9 +10,7 @@ source:
   url: https://github.com/jupyter-xeus/${{ name }}/archive/refs/tags/v${{ version }}.tar.gz
   sha256: 890c3e4ebd63ea3958070118b52150df18f1709bb40c84153ac30bf6ff63712e
   patches:
-  - patches/0001-Update-libraries.patch
   - patches/0002-Remove-libz-from-kernel-spec.patch
-  - patches/0003-Ensure-xoctave-builds-with-C-17.patch
 
 build:
   number: 0
