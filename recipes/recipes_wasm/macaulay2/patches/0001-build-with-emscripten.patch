@@ -19,7 +19,7 @@ index bf19931..46e2715 100644
 -export(TARGETS mathicgb mathic memtailor
 -  NAMESPACE MathicGB:: FILE MathicGBConfig.cmake)
 diff --git a/M2/Macaulay2/bin/CMakeLists.txt b/M2/Macaulay2/bin/CMakeLists.txt
-index ef452d8..7656d6d 100644
+index ef452d8..4283734 100644
 --- a/M2/Macaulay2/bin/CMakeLists.txt
 +++ b/M2/Macaulay2/bin/CMakeLists.txt
 @@ -74,19 +74,7 @@ install(TARGETS M2-binary EXPORT Macaulay2
@@ -43,7 +43,7 @@ index ef452d8..7656d6d 100644
  
  # TODO: strip args
  # objdump -x M2-binary | grep RPATH
-@@ -104,9 +92,45 @@ else()
+@@ -104,9 +92,55 @@ else()
  endif()
  
  string(CONFIGURE "#!/bin/sh\n${EXPORT_STRING} exec `dirname \"$0\"`/M2@EXE@ \"$@\"" M2_CONTENT @ONLY)
@@ -82,7 +82,17 @@ index ef452d8..7656d6d 100644
 +    target_link_options(M2-binary PRIVATE
 +      "-lidbfs.js"
 +      "-sEXPORTED_RUNTIME_METHODS=FS,IDBFS,ENV,PATH,callMain"
++      # the default without what a page rarely has, plus mainScriptUrlOrBlob
++      "-sINCOMING_MODULE_JS_API=arguments,locateFile,mainScriptUrlOrBlob,monitorRunDependencies,noInitialRun,onAbort,onExit,onRuntimeInitialized,postRun,preInit,preRun,print,printErr,setStatus,stderr,stdin,stdout,thisProgram"
 +    )
++    if("$ENV{EM_FORGE_THREADS}")
++      # In a page a thread cannot start while the interpreter is busy, unless
++      # its worker is there already
++      target_link_options(M2-binary PRIVATE
++        "-sPTHREAD_POOL_SIZE=Module.pthreadPoolSize??4"
++        "-sPTHREAD_POOL_SIZE_STRICT=2"
++      )
++    endif()
 +  else()
 +    target_link_options(M2-binary PRIVATE
 +      "-sNODERAWFS=1"

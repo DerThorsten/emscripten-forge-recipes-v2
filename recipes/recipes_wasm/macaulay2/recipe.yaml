@@ -98,6 +98,22 @@ tests:
     - run_tests.js
     - tests/
 
+# the same in a browser, where a page has a pool of 4 threads
+- script:
+  - python -m playwright install chromium
+  - if: c_compiler == "emscripten-mt"
+    then: python tests/browser_test.py ${PREFIX}/bin/macaulay2 algebra.m2 tasks.m2
+    else: python tests/browser_test.py ${PREFIX}/bin/macaulay2 algebra.m2 no_tasks.m2
+  requirements:
+    build:
+    - python
+    # both with the same version, as in pytester
+    - playwright 1.62.*
+    - playwright-python 1.62.*
+  files:
+    recipe:
+    - tests/
+
 # mpsolve, oneTBB and Macaulay2's supervisor use the pthread API, of which the
 # flavor without threads has stubs
 - script: generic-testing --allow-pthread

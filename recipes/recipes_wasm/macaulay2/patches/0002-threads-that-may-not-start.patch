@@ -208,10 +208,10 @@ index b239ad1..27a5bd6 100644
                             std::ref(computed_Li2qN), std::ref(previous_qN),
                             std::ref(previous_qN_ind), std::ref(expalpha_pos),
 diff --git a/M2/Macaulay2/system/supervisor.cpp b/M2/Macaulay2/system/supervisor.cpp
-index 04e2e7d..397f3e3 100644
+index 04e2e7d..1bf200b 100644
 --- a/M2/Macaulay2/system/supervisor.cpp
 +++ b/M2/Macaulay2/system/supervisor.cpp
-@@ -12,8 +12,14 @@ using std::lock_guard;
+@@ -12,13 +12,19 @@ using std::lock_guard;
  
  // The maximum number of concurrent threads
  const static unsigned int numCores = std::thread::hardware_concurrency();
@@ -226,6 +226,12 @@ index 04e2e7d..397f3e3 100644
  
  // The number of compute-bound threads allowed at any given time should be the number of cores and pseudocores.
  // There may be I/O bound threads, such as the main interpreter thread.  So a good thing to set currentAllowedThreads to is the
+ // number of cores plus the expected number of I/O bound threads.
+-static atomic_int currentAllowedThreads(5);
++static atomic_int currentAllowedThreads(maxNumThreads < 5 ? maxNumThreads : 5);
+ 
+ 
+ // The thread that the interpreter runs in.
 @@ -282,9 +288,15 @@ void ThreadSupervisor::initialize()
        SupervisorThread* thread = new (GC) SupervisorThread(i);
        //critical -- we MUST push back before we start.

@@ -1528,8 +1528,11 @@ not listed.
   - The large files are only in `bin/macaulay2/` (were in `bin/` a second
     time, under the same names as those of macaulay2-vanilla). The page's
     files are pinned to a commit.
+  - In a page a pool of 4 workers starts with the program
+    (`Module.pthreadPoolSize`). With 2 cores the task threads, TBB and mpsolve
+    ask for 5 threads at the same time; mpsolve goes on with those it gets.
   - New tests: known results for each large library; two tasks that wait for
-    each other; not more than 4 threads if a page reports 2 cores.
+    each other; both in node and in Chromium.
 - **onetbb** (`onetbb-static`) 2023.2.0 -> 2023.3.0 from the old repo
   (`emforge port update`): version and checksum only. Ours on top: the test
   program was a Release build, so every `assert` in it was empty and it

@@ -31,6 +31,7 @@ if (process.argv[3] === '--run') {
     thisProgram: '/m2/bin/M2-binary',
     arguments: ['-q', '--stop', '--silent', '/test.m2'],
     mainScriptUrlOrBlob: path.join(dir, 'M2-binary.js'),
+    pthreadPoolSize: 0, // to count the workers that are needed
     locateFile: (name) => path.join(dir, name),
     preRun: [() => Module.FS.writeFile('/test.m2', fs.readFileSync(process.argv[5]))],
     onExit: () => console.log(`workers: ${workers.size}`),
@@ -38,26 +39,29 @@ if (process.argv[3] === '--run') {
   const file = path.join(dir, 'M2-binary.js');
   const source = fs.readFileSync(path.join(dir, 'M2.data.js'), 'utf8') +
     '\n' + fs.readFileSync(file, 'utf8').replace(/^#!.*/, '');
-  new Function('Module', 'require', '__filename', '__dirname', source)(Module, load, file, dir);
+  // __filename is this file, as in the page, where a worker loads M2-binary.js:
+  // threads only start if mainScriptUrlOrBlob is used
+  new Function('Module', 'require', '__filename', '__dirname', source)(Module, load, __filename, dir);
 } else {
   const threads = process.argv[3] === '1';
   const code = (name) => path.join(__dirname, 'tests', name + '.m2');
-  // name, cores, most workers
+  // name, cores. Node starts a worker for every thread; how Macaulay2 does with
+  // the 4 workers of a page is tested in a browser (tests/browser_test.py).
   const runs = [
-    ['algebra', 1, threads ? 1 : 0],
-    ['algebra', 2, threads ? 4 : 0], // a page: pool of 4, half of it reported as cores
-    ['algebra', 8, threads ? 16 : 0],
-    threads ? ['tasks', 2, 4] : ['no_tasks', 1, 0],
+    ['algebra', 1],
+    ['algebra', 2],
+    ['algebra', 8],
+    [threads ? 'tasks' : 'no_tasks', 2],
   ];
   let failed = 0;
-  for (const [name, cores, most] of runs) {
+  for (const [name, cores] of runs) {
     const result = spawnSync(process.execPath,
       ['--max-old-space-size=4096', __filename, dir, '--run', String(cores), code(name)],
       { encoding: 'utf8', timeout: 900000 });
     const workers = Number(/workers: (\d+)/.exec(result.stdout)?.[1]);
     const ok = result.status === 0 && /all checks passed/.test(result.stdout) &&
-      workers <= most && (!threads || workers > 0);
-    console.log(`${name}, ${cores} cores: ${ok ? 'ok' : 'FAILED'} (${workers} workers, at most ${most})`);
+      (threads ? workers > 0 : workers === 0);
+    console.log(`${name}, ${cores} cores: ${ok ? 'ok' : 'FAILED'} (${workers} workers)`);
     if (!ok) {
       failed++;
       console.log(`exit code ${result.status}, signal ${result.signal}\n${result.stdout.slice(-4000)}\n${result.stderr.slice(-4000)}`);
