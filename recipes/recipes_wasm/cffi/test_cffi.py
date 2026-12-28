@@ -38,7 +38,6 @@ def work(number, ffi=None, C=None, compare=None):
         ffi, C = library()
     compare = compare or comparison(ffi)
     buf = ffi.new("char**")
-    # (the int before the pointer: see test_variadic_int_after_double)
     length = C.asprintf(buf, b"%d hello %s", ffi.cast("int", number), ffi.new("char[]", b"world"))
     text = ffi.string(buf[0]).decode()
     assert C.strlen(buf[0]) == length
@@ -93,16 +92,16 @@ def test_variadic():
     assert variadic(b"%s %d %d", a, ten, twenty) == "a 10 20"
 
 
-# Known limit (KNOWN_ISSUES.md, "A variadic call through libffi"): a 32-bit
-# variadic argument that is the last one and follows a 64-bit one (a double;
-# on wasm64 also a pointer or a long) arrives as garbage. Both platforms, both
-# flavors, ctypes too. strict: the test fails when this starts to work.
-@pytest.mark.xfail(reason="variadic int after a 64-bit argument arrives as garbage", strict=True)
+# a 32-bit variadic argument that is the last one and follows a 64-bit one (a
+# double; on wasm64 also a pointer or a long): garbage before libffi 3.8.3
 def test_variadic_int_after_double():
     from cffi import FFI
 
     ffi = FFI()
-    assert variadic(b"%.1f %d", ffi.cast("double", 1.5), ffi.cast("int", 20)) == "1.5 20"
+    a, twenty = ffi.new("char[]", b"a"), ffi.cast("int", 20)
+    assert variadic(b"%.1f %d", ffi.cast("double", 1.5), twenty) == "1.5 20"
+    assert variadic(b"%s %d", a, twenty) == "a 20"
+    assert variadic(b"%ld %d", ffi.cast("long", 10), twenty) == "10 20"
 
 
 @pytest.mark.threads
