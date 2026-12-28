@@ -2160,6 +2160,24 @@ per recipe: what was wrong, what the fix is.
   `getlocalename_l-unsafe.c` stops with "Please port gnulib ... to your
   platform!"; emscripten takes the musl way now (`nl_langinfo_l`), which was
   only chosen with `__linux__`. Should go to gnulib.
+- **passagemath-brial**, **passagemath-libecm** (new in the old repo): as
+  passagemath-homfly and passagemath-m4ri-m4rie (`--ignore-requires-python`
+  for Python 3.15, the bot's group `passagemath`). No run dependency or
+  constraint on the static libraries, they are linked into the modules.
+  brial also needs `-include ctime` and `-Wl,--allow-multiple-definition`
+  (libz twice). It was only imported in the test; now it computes with
+  Boolean polynomials and a Groebner basis. No thread code in either;
+  `groebner_basis_first_finished` of brial starts processes, which do not
+  exist here. The new tests showed errors in both libraries:
+- **libbrial** build 2: wrong results in a Python module (`y+z` after `y*z`
+  gave `y*z`). brial's cache uses the address of an empty function as the key
+  of an operation; in a side module functions with the same content get one
+  address (a program is not affected). Patch 0001 gives each its own content.
+  Compiled with `-O2` now; it was built without optimization.
+- **ecm** build 2: `libecm.a` had the file `libgmp.a` as a member
+  (`--with-gmp`), so no side module could link it. With threads, the
+  temporary number of `schoen_strass.c` is one per thread again
+  (`THREAD_SAFE_GT=0` was set in both flavors).
 - **opencv** 5.1.0 (version update, 2026-12-26): `libopencv` now has
   `lib/liblibharfbuzz.a`. Since 5.1 `putText` and `getTextSize` draw with
   HarfBuzz (hb-raster) and opencv builds its own small subset of it (14.2.1,

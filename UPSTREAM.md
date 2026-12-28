@@ -69,6 +69,9 @@ reported.
   needs all threads it asks for. **dmlc-core**: `TextParserBase::FillData`
   starts a thread for a single block. Our patches: `xgboost` 0001, 0002.
 - [ ] **tabicl**: make `psutil` optional; two fixes for the ONNX export.
+- [ ] **BRiAl**: the cache key of an operation is the address of a function
+  that only returns NULL; where equal functions are merged, operations share
+  their cached results. Our patch: `libbrial/patches/0001`.
 - [ ] **huggingface_hub**: ask the hub for the file info of xet files.
 - [ ] **logbook**, **tinyarray**: object layout on wasm.
 - [ ] **uuid-utils**: `mac_address` dependency on wasm64.

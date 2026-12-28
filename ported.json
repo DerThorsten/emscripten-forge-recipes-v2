@@ -1379,6 +1379,10 @@
     "commit": "6222664d83d0f70889ac69091446630240fef8eb",
     "source": "recipes/recipes_wasm/passagemath-bliss"
   },
+  "recipes/recipes_wasm/passagemath-brial": {
+    "commit": "421a3ae7a8458436af2eb9162eafb6a32d0de805",
+    "source": "recipes/recipes_wasm/passagemath-brial"
+  },
   "recipes/recipes_wasm/passagemath-categories": {
     "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
     "source": "recipes/recipes_wasm/passagemath-categories"
@@ -1446,6 +1450,10 @@
   "recipes/recipes_wasm/passagemath-lcalc": {
     "commit": "6222664d83d0f70889ac69091446630240fef8eb",
     "source": "recipes/recipes_wasm/passagemath-lcalc"
+  },
+  "recipes/recipes_wasm/passagemath-libecm": {
+    "commit": "421a3ae7a8458436af2eb9162eafb6a32d0de805",
+    "source": "recipes/recipes_wasm/passagemath-libecm"
   },
   "recipes/recipes_wasm/passagemath-linbox": {
     "commit": "6222664d83d0f70889ac69091446630240fef8eb",
