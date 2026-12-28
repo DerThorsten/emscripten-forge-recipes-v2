@@ -1,0 +1,79 @@
+context:
+  name: cocoa5
+  version: '0.99850'
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+source:
+- url: http://cocoa.altervista.org/cocoalib/tgz/CoCoALib-${{ version }}.tgz
+  sha256: d3e7af0153c6950f83f4e3556540f0177fedf5179f0f7667b7d6d670268fd445
+  patches:
+  # configure: options for the libraries that static libraries need; the
+  # headers of an installed gfanlib; --with-libntl=FILE; no libboost_system
+  - patches/0001-configure-with-static-libraries.patch
+  # The interpreter prints its prompt in a thread, whose output waits for the
+  # main thread, which waits for the input. It prints the prompt itself now
+  - patches/0002-prompt-without-a-thread.patch
+# the web page
+- git: https://github.com/wangyenshu/cocoa5-web-assets.git
+  rev: c497e7282927da852a2ff09aa5690f1c8e507044
+  target_directory: web
+
+build:
+  number: 0
+
+requirements:
+  build:
+  - make
+  - ${{ compiler('c') }}
+  - ${{ compiler('cxx') }}
+  - nodejs
+  host:
+  - gmp-static
+  - libboost-headers
+  - libboost-static
+  - cddlib-static
+  - libfrobby-static
+  - gfanlib-static
+  - gsl-static
+  - mpfr-static
+  - libflint-static
+  - libeantic-static
+  - normaliz-static
+  - ntl-static
+  - nauty-static
+
+tests:
+- package_contents:
+    files:
+    - bin/cocoa5/CoCoAInterpreter.js
+    - bin/cocoa5/CoCoAInterpreter.wasm
+    - bin/cocoa5/CoCoAInterpreter.data
+    - bin/cocoa5/CoCoAInterpreter.data.js
+    - bin/cocoa5/CoCoA.html
+    - bin/cocoa5/CoCoA-worker.js
+- script: node run_tests.js ${PREFIX}/bin/cocoa5
+  requirements:
+    build:
+    - nodejs
+  files:
+    recipe:
+    - run_tests.js
+    source:
+    - src/CoCoA-5/tests/
+- script: generic-testing
+  requirements:
+    build:
+    - generic-testing
+
+about:
+  homepage: https://sites.google.com/view/cocoa-cocoalib
+  license: GPL-3.0-only
+  license_file: COPYRIGHT-full-text
+  summary: CoCoA-5 is an interactive system for Computations in Commutative Algebra.
+
+extra:
+  recipe-maintainers:
+  - wangyenshu

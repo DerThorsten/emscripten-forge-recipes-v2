@@ -1,0 +1,97 @@
+diff --git a/configuration/boost-find-lib.sh b/configuration/boost-find-lib.sh
+index a00cb05..21c8335 100755
+--- a/configuration/boost-find-lib.sh
++++ b/configuration/boost-find-lib.sh
+@@ -11,7 +11,7 @@ SCRIPT_NAME=[[$(basename "$0")]]
+ # 2022-09-14: previously needed "system thread filesystem"
+ ### 2022-11-12: my SmallBlue computer seems to need "system" to build the GUI
+ # BOOST 1.67 and earlier need both filesystem and system
+-SUBLIBS="filesystem  system"   # ORDER IS IMPORTANT!  system needed for older BOOST (before 1.74)
++SUBLIBS="filesystem"   # newer BOOST has no "system" library
+ 
+ # taken from StackExchange 256434
+ is_absolute()
+diff --git a/configuration/normaliz-version.sh b/configuration/normaliz-version.sh
+index 61c4cd2..dafe58d 100755
+--- a/configuration/normaliz-version.sh
++++ b/configuration/normaliz-version.sh
+@@ -56,7 +56,7 @@ EOF
+ 
+ 
+ echo "$CXX $CXXFLAGS  -I \"$NMZ_INC_DIR\"  NormalizVersion.C  \"$NMZ_LIB\"   -o NormalizVersion"  > LogFile 
+-$CXX $CXXFLAGS  -I "$NMZ_INC_DIR"   NormalizVersion.C  "$NMZ_LIB"  -o NormalizVersion         >> LogFile  2>&1
++$CXX $CXXFLAGS  -I "$NMZ_INC_DIR"   NormalizVersion.C  "$NMZ_LIB" $NORMALIZ_LDLIBS -o NormalizVersion         >> LogFile  2>&1
+ if [ $? -ne 0 ]
+ then
+   echo "ERROR: Compilation of test program failed   $SCRIPT_NAME"  > /dev/stderr
+diff --git a/configure b/configure
+index b9fbaea..25c7410 100755
+--- a/configure
++++ b/configure
+@@ -201,6 +201,9 @@ do
+     ( --with-libntl )
+        NTL_LIB="/usr/local/lib/libntl.a" ;; #BUG: HARDWIRED!
+ 
++    ( --with-libntl=* )
++       NTL_LIB=`echo "$option" | cut -f 2- -d=` ;;
++
+     ( --with-libgsl=~* )
+        GSL_LIB="$HOME`echo "$option" | cut -f 2- -d~`" ;;
+ 
+@@ -835,7 +838,8 @@ then
+   GFAN_LIB_DIR=$(dirname "$GFAN_LIB")
+   GFAN_LIB_DIR=$(cd "$GFAN_LIB_DIR"; pwd)
+   GFAN_LIB="$GFAN_LIB_DIR/$GFAN_LIB_NAME"
+-  GFAN_INC_DIR="$GFAN_LIB_DIR"
++  # installed: PREFIX/lib/libgfan.a and PREFIX/include/gfanlib.h
++  GFAN_INC_DIR="$(dirname "$GFAN_LIB_DIR")/include"
+   if ! [ -d "$GFAN_INC_DIR" ]
+   then
+     echo "$0: ERROR: Did not find GFAN header file where expected, in dir: \"$GFAN_INC_DIR\""  > /dev/stderr
+@@ -1327,8 +1331,11 @@ if [ $HAVE_GSL = "yes" ]
+ then
+ ####  echo "GSL_INC_DIR=\"$GSL_INC_DIR\""                     >> "$CONFIG_TMP"
+ ####  echo "GSL_INCLUDE=-I \$(GSL_INC_DIR)"                   >> "$CONFIG_TMP"
+-  command -v pkgconf > /dev/null 2>&1
+-  if [ $? -eq 0 ]
++  if [ -n "$GSL_LDLIBS" ]
++  then
++      # given in the environment
++      echo "GSL_LDLIBS=$GSL_LDLIBS"                           >> "$CONFIG_TMP"
++  elif command -v pkgconf > /dev/null 2>&1
+   then
+       # !!! THIS BRANCH IS UNTESTED !!!
+       # pkgconf assumes that gsl is system installed
+@@ -1361,7 +1368,8 @@ echo "HAVE_NORMALIZ = $HAVE_NORMALIZ   $NORMALIZ_LIB"
+ if [ $HAVE_NORMALIZ = "yes" ]
+ then
+   # Recall that GMPXX_LIB is the libgmpxx.a library
+-  echo "NORMALIZ_LDLIBS=-lnormaliz-symlink"                   >> "$CONFIG_TMP"
++  # NORMALIZ_LDLIBS in the environment: the libraries that Normaliz needs
++  echo "NORMALIZ_LDLIBS=-lnormaliz-symlink $NORMALIZ_LDLIBS"  >> "$CONFIG_TMP"
+   echo "NORMALIZ_VERSION="                                    >> "$CONFIG_TMP"
+ fi
+ echo                                                          >> "$CONFIG_TMP"
+@@ -1441,7 +1449,8 @@ else
+     echo                                                      >> "$CONFIG_TMP"
+ 
+     echo "COCOA5_CXX_DEFINES=$COCOA5_CXX_DEFINES"             >> "$CONFIG_TMP"
+-    echo "COCOA5_LDLIBS=-L\$(EXTLIBS_5)/lib  \$(BOOST_LDLIBS)  \$(READLINE_LDLIBS)"    >> "$CONFIG_TMP"
++    # COCOA5_LDLIBS in the environment: further options for linking CoCoA-5
++    echo "COCOA5_LDLIBS=$COCOA5_LDLIBS -L\$(EXTLIBS_5)/lib  \$(BOOST_LDLIBS)  \$(READLINE_LDLIBS)"    >> "$CONFIG_TMP"
+     #echo "COCOA5_LDLIBS=\$(SOCKET_LIB)  \$(BOOST_LDLIBS)  \$(READLINE_LDLIBS)" >> "$CONFIG_TMP"
+     echo                                                      >> "$CONFIG_TMP"
+ fi
+diff --git a/src/CoCoA-5/Makefile b/src/CoCoA-5/Makefile
+index b2c902b..565a828 100644
+--- a/src/CoCoA-5/Makefile
++++ b/src/CoCoA-5/Makefile
+@@ -90,7 +90,7 @@ check-cocoalib:
+ # This target checks that the 3 fields for the version are purely alphanumeric
+ check-version-defines: check-version-defines.C  release-files/version
+ 	@$(COMPILE)  $(COCOA5_VERSION_DEFINES)  -o check-version-defines  check-version-defines.C
+-	@./check-version-defines; if [ $$? -ne 0 ]; \
++	@$(RUN) ./check-version-defines; if [ $$? -ne 0 ]; \
+ 	then \
+ 	  echo "------------------------------------------------------------------"; \
+ 	  echo "ERROR: version fields not alphanumeric (see release-files/version)"; \
