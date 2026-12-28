@@ -27,6 +27,9 @@ reported.
   `emscripten_proxy_execute_queue`). Only matters together with our
   synchronous `_emscripten_dlsync_threads` (patch 0009): goes upstream with
   it, if at all. Our patch: `emscripten-core/patches` 0022.
+- [ ] **zlib** (1.4): `find_package(ZLIB CONFIG)` without components fails
+  when only the shared or only the static library is installed. Our patch:
+  `zlib/patches/0001`.
 - [ ] **rust-lang/libc**: wrong types and structs on
   `wasm64-unknown-emscripten` (`nlink_t`, `blksize_t`, `clock_t`,
   `suseconds_t`, `stat`, `timeval`, `msghdr`, `statvfs`, `sem_t`, pthread
