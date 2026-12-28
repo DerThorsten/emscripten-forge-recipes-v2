@@ -2172,6 +2172,9 @@ per recipe: what was wrong, what the fix is.
   pointers). These recipes pass `-DCMAKE_C_FLAGS="${CFLAGS} ..."` after
   `${CMAKE_ARGS}` (`CFLAGS` has `-m64` on wasm64). jasper, proxsuite
   (tests) and git2cpp: the cmake call passes `${CMAKE_ARGS}`.
+- **jasper** 4.3.0: no CPS file (`JAS_ENABLE_CMAKE_PACKAGE_CONFIG_CPS=OFF`,
+  as in the old repo). cmake prefers it to the cmake config, and it asks for
+  a config file of `JPEG`, which our jpeg package does not have.
 - **cdshealpix, mocpy**: as the Rust packages above (C compiler,
   `PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1`, no
   `MATURIN_PYTHON_SYSCONFIGDATA_DIR`).
