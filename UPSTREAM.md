@@ -53,6 +53,9 @@ reported.
   64 bit range types for intp (breaks any 32 bit platform with parfors).
 - [ ] **cysignals**: `sig_on` without the trampoline on emscripten.
 - [ ] **tabicl**: make `psutil` optional; two fixes for the ONNX export.
+- [ ] **BRiAl**: the cache key of an operation is the address of a function
+  that only returns NULL; where equal functions are merged, operations share
+  their cached results. Our patch: `libbrial/patches/0001`.
 - [ ] **huggingface_hub**: ask the hub for the file info of xet files.
 - [ ] **logbook**, **tinyarray**: object layout on wasm.
 - [ ] **uuid-utils**: `mac_address` dependency on wasm64.
