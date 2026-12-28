@@ -1,0 +1,30 @@
+diff --git a/libbrial/include/polybori/cache/CCacheManagement.h b/libbrial/include/polybori/cache/CCacheManagement.h
+index 39ed1ab..ba98bb5 100644
+--- a/libbrial/include/polybori/cache/CCacheManagement.h
++++ b/libbrial/include/polybori/cache/CCacheManagement.h
+@@ -320,8 +320,11 @@ protected:
+ 
+ private:
+   /// Define unique static function, as marker for Cudd cache
++  /// (the returned address differs for every type: functions with the same
++  /// content may be merged into one, with one address)
+   static node_type cache_dummy(typename base::internal_manager_type,node_type){ // LCOV_EXCL_LINE
+-    return NULL; // LCOV_EXCL_LINE
++    static char marker; // LCOV_EXCL_LINE
++    return reinterpret_cast<node_type>(&marker); // LCOV_EXCL_LINE
+   }
+ };
+ 
+@@ -374,9 +377,11 @@ protected:
+ 
+ private:
+   /// Define unique static function, as marker for Cudd cache
++  /// (see the variant for unary functions)
+   static node_type cache_dummy(typename base::internal_manager_type,  // LCOV_EXCL_LINE
+                                node_type, node_type){ // LCOV_EXCL_LINE
+-    return NULL;  // LCOV_EXCL_LINE
++    static char marker; // LCOV_EXCL_LINE
++    return reinterpret_cast<node_type>(&marker); // LCOV_EXCL_LINE
+   }
+ };
+ 

@@ -4,16 +4,21 @@ set -euxo pipefail
 autoreconf -vfi
 
 export CPPFLAGS="-I${PREFIX}/include"
-# THREAD_SAFE_GT=0 keeps schoen_strass.c from using pthread TLS.
-# It goes into CFLAGS because configure overwrites CPPFLAGS for --with-gmp.
-export CFLAGS="-O2 -DTHREAD_SAFE_GT=0"
+export CFLAGS="-O2"
+if [ -z "${EM_FORGE_THREADS:-}" ]; then
+    # keeps schoen_strass.c from using pthread TLS; with threads it is needed
+    # (otherwise all threads share one temporary number)
+    CFLAGS="${CFLAGS} -DTHREAD_SAFE_GT=0"
+fi
 export LDFLAGS="-L${PREFIX}/lib"
 export CXXFLAGS="-std=c++11"
 
+# No --with-gmp: with it, configure passes the path of libgmp.a and the whole
+# file libgmp.a becomes a member of libecm.a. A Python module that links
+# libecm.a fails then ("The file was not recognized as a valid object file").
 emconfigure ./configure \
     --build=i686-pc-linux-gnu \
     --host=${HOST} \
-    --with-gmp="${PREFIX}" \
     --disable-shared \
     --prefix="${PREFIX}"
 

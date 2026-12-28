@@ -1,0 +1,62 @@
+context:
+  name: libcadabra2
+  version: 2.6.1
+
+package:
+  name: ${{ name }}-static
+  version: ${{ version }}
+
+source:
+  url: https://github.com/kpeeters/cadabra2/archive/refs/tags/${{ version }}.tar.gz
+  sha256: 595c118319f41af038c67b2c6e0a4ab0c383c14e12db23a4bd6dd0dbd40b1b7d
+  patches:
+  # cmake asked for Python, which the library does not use: the package was
+  # built once per Python version and depended on it
+  - patches/0001-library-does-not-need-Python.patch
+
+build:
+  number: 0
+
+# One thread in both flavors: the two loops that can be parallel use the C++17
+# execution policies of libstdc++ (with TBB), which emscripten's libc++ lacks.
+requirements:
+  build:
+  - ${{ compiler("c") }}
+  - ${{ compiler('cxx') }}
+  - cmake
+  - make
+  host:
+  - gmp-static
+  - libboost-headers
+  run:
+  - ${{ pin_compatible('gmp-static', lower_bound='x', upper_bound='x') }}
+
+tests:
+- package_contents:
+    files:
+    - lib/libcadabra2++_static.a
+    - include/cadabra2++/include/cadabra2++.hh
+- script:
+  - em++ -std=c++17 test_libcadabra2.cc -o test_libcadabra2.js -I${PREFIX}/include -I${PREFIX}/include/cadabra2++/include -I${PREFIX}/include/cadabra2++/include/cadabra2++ -L${PREFIX}/lib -lcadabra2++_static -lgmpxx -lgmp -sALLOW_MEMORY_GROWTH -sSTACK_SIZE=1MB
+  - node test_libcadabra2.js
+  requirements:
+    build:
+    - ${{ compiler('cxx') }}
+    - nodejs
+  files:
+    recipe:
+    - test_libcadabra2.cc
+- script: generic-testing
+  requirements:
+    build:
+    - generic-testing
+
+about:
+  homepage: https://cadabra.science/
+  license: GPL-3.0-or-later
+  license_file: LICENSE
+  summary: A field-theory motivated approach to computer algebra (C++ library).
+
+extra:
+  recipe-maintainers:
+  - wangyenshu

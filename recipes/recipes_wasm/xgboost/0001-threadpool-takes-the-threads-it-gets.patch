@@ -1,0 +1,56 @@
+diff --git a/cpp_src/src/common/threadpool.cc b/cpp_src/src/common/threadpool.cc
+index 5ef7698..04a6c7c 100644
+--- a/cpp_src/src/common/threadpool.cc
++++ b/cpp_src/src/common/threadpool.cc
+@@ -12,6 +12,7 @@
+ #include <memory>              // for unique_ptr
+ #include <mutex>               // for lock_guard, mutex, unique_lock
+ #include <string>              // for string, to_string
++#include <system_error>        // for system_error
+ #include <thread>              // for thread
+ 
+ #if (defined(__unix__) || defined(__APPLE__)) && !defined(__EMSCRIPTEN__)
+@@ -37,13 +38,27 @@ std::int32_t GlobalThreadPoolExecutor::MaxNumWorkers() noexcept {
+ void ThreadPool::EnsureCapacity(std::int32_t n_threads) {
+   std::unique_lock lock{grow_mu_};
+   for (auto i = static_cast<std::int32_t>(pool_.size()); i < n_threads; ++i) {
+-    pool_.emplace_back(worker_fn_);
++    try {
++      pool_.emplace_back(worker_fn_);
++    } catch (std::system_error const&) {
++      // No thread is free: fewer workers do the same tasks, none cannot.
++      if (pool_.empty()) {
++        throw;
++      }
++      return;
++    }
+     std::string name_i = name_ + "-" + std::to_string(i);
+     NameThread(&pool_.back(), name_i);
+   }
+ }
+ 
+ void ThreadPool::RunBlocks(std::int32_t n_blocks, std::function<void(std::int32_t)> const& run) {
++  if (this->NumWorkers() == 0) {
++    for (std::int32_t t = 0; t < n_blocks; ++t) {
++      run(t);
++    }
++    return;
++  }
+   std::mutex done_mu;
+   std::condition_variable done;
+   std::int32_t remaining{0};
+@@ -111,8 +126,12 @@ ThreadPool* GetGlobalThreadPool(std::int32_t n_threads) {
+   pool->EnsureCapacity(n_threads);
+   return pool.get();
+ #else
+-  static ThreadPool pool("te", 1, InitNewThread{});
+-  pool.EnsureCapacity(n_threads);
++  static ThreadPool pool("te", 0, InitNewThread{});
++  try {
++    pool.EnsureCapacity(n_threads);
++  } catch (std::system_error const&) {
++    // No worker at all: RunBlocks runs everything on the caller.
++  }
+   return &pool;
+ #endif
+ }
