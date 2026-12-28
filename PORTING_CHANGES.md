@@ -2014,6 +2014,13 @@ per recipe: what was wrong, what the fix is.
   stays). Kept: the worker pool and the worker start of the threaded flavor.
 - **skia-pathops** (new in the old repo, 9348): `python` in host (added by
   `port add`), nothing else.
+- **libvpx** (new in the old repo): with threads in the threads flavor
+  (`--enable-multithread`; the old repo turned them off everywhere). The
+  caller asks for them (`g_threads`, `threads`; default: none), and libvpx
+  itself returns an error when one cannot start. The test encodes and
+  decodes with VP8 and VP9 and compares the pictures; with threads also that
+  they are started, that VP9 gives the same bytes as without, and that an
+  empty pool is an error, not a hang.
 - **openexr** (`openexr-static`) 3.4.18 -> 3.4.19 from the old repo (9357,
   `emforge port update`): version and checksum only. Threading stays off
   (`OPENEXR_ENABLE_THREADING=OFF`) in both flavors. Nothing depends on it.

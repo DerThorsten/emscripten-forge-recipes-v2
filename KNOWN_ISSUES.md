@@ -157,6 +157,7 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
 | mocpy | build 2: serial on every wasm target (wasm64 had thread pool errors) |
 | jax, jaxlib | build 3 works; one code path in XLA (`SchedClosure`) still starts a thread directly and would abort with no free worker (not reached by any test) |
 | numcodecs | build 1: Blosc keeps one thread per reported core (at most 8) from its first larger call on the main thread (2 of the 4 threads of a kernel), until `numcodecs.blosc.set_nthreads(1)`; in other Python threads it takes none. It takes what it gets. The other codecs have no threads. Not run in a real kernel |
+| libvpx | no threads unless the caller asks (`g_threads`, `threads`); an error, no abort, when one cannot start. Not run in a real kernel |
 | numpy | no threads of its own; correct from Python threads |
 | openblas, scikit-learn, lightgbm, xgboost, python-duckdb, pyarrow, opencv | serial: threading is compiled out. They work but never use a thread. pyarrow still reports 8 CPU threads (`pa.cpu_count()`, `pa.io_thread_count()`): Arrow built without threads takes that as its number of tasks at a time (upstream's fixed 8), no thread is behind it, and `set_cpu_count` only changes the number. In an environment that also has pandas and numexpr the same pyarrow work left 2 of 4 threads taken (presumably pyarrow imports pandas there, and pandas numexpr) |
 | onetbb-static | not checked: nothing uses it |
