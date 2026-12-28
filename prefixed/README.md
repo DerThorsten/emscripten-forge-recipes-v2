@@ -20,5 +20,4 @@ Nothing here is rendered, linted or built by any other command. A folder of
 a recipe that is already ported, or that the old repo does not have, is
 ignored.
 
-Each fix is also listed in `PORTING_CHANGES.md`, under "Fixed before
-porting".
+Each fix is also listed in `notes/<recipe>.md`, under "Changes".

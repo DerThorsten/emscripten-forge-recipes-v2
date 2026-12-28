@@ -7,8 +7,7 @@ name: Port recipes
 # main. Also started by hand (Actions > Port recipes > Run workflow).
 # 8 jobs at once, each on its own slice of the ranking (`limit` recipes each);
 # the next run takes the next slices (--offset). Each job uploads its own
-# packages and hands its recipes on; one last job merges them and pushes once
-# (several pushes of ported.json would conflict).
+# packages and hands its recipes on; one last job pushes them together.
 # Recipes that fail are taken out again by `port try`; nothing records them.
 #
 # Mode `missing`: build and upload what the channel is missing for the
@@ -87,7 +86,7 @@ jobs:
           repository: emscripten-forge/recipes
           ref: emscripten-6x
           path: old-recipes
-          # the commits in ported.json are compared with the branch head
+          # the commits in ported/ are compared with the branch head
           fetch-depth: 0
       - uses: prefix-dev/setup-pixi@v0.11.3
       - name: Port, build and test the easiest recipes
@@ -117,13 +116,10 @@ jobs:
       - name: Hand the ported recipes on
         if: steps.verify.outcome == 'success'
         run: |
-          git add recipes ported.json
-          git diff --cached --name-only --diff-filter=A -- recipes > files.txt
+          git add recipes ported
+          git diff --cached --name-only --diff-filter=A -- recipes ported > files.txt
           mkdir -p handover
           tar -czf handover/recipes.tgz -T files.txt
-          # only the new entries: main may have changed meanwhile
-          git show HEAD:ported.json > old.json
-          jq -S --slurpfile old old.json 'with_entries(select(.key as $k | $old[0] | has($k) | not))' ported.json > handover/ported.json
           wc -l < files.txt
       - uses: actions/upload-artifact@v5
         if: steps.verify.outcome == 'success'
@@ -155,18 +151,13 @@ jobs:
           for attempt in 1 2 3 4 5; do
             git fetch -q origin main
             git reset -q --hard origin/main
-            for archive in handover/*/recipes.tgz; do tar -xzf "$archive"; done
-            # a prefixed version that passed is the recipe now (the job that
-            # tried it deleted it in its own checkout only)
-            for ported in handover/*/ported.json; do
-              jq -r '.[].source' "$ported" | while read -r source; do rm -rf "prefixed/$source"; done
+            for archive in handover/*/recipes.tgz; do
+              tar -xzf "$archive"
+              # a prefixed version that passed is the recipe now (the job that
+              # tried it deleted it in its own checkout only)
+              tar -tzf "$archive" | sed -n 's|^ported/\(.*\)\.json$|\1|p' | while read -r source; do rm -rf "prefixed/$source"; done
             done
-            set -- handover/*/ported.json
-            if [ "$#" -gt 0 ]; then
-              jq -S --indent 2 -s 'reduce .[] as $x ({}; . * $x)' ported.json "$@" > merged.json
-              mv merged.json ported.json
-            fi
-            git add -A recipes ported.json prefixed
+            git add -A recipes ported prefixed
             if git diff --cached --quiet; then echo "nothing passed"; exit 0; fi
             git commit -q -m "Port recipes with emforge port try (run $GITHUB_RUN_NUMBER)"
             if git push origin HEAD:main; then echo "pushed=1" >> "$GITHUB_OUTPUT"; exit 0; fi

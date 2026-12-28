@@ -42,7 +42,15 @@ Run from the repo root; `pixi run emforge --help` is the reference.
 
 - `emforge.toml`: channels, upload channel, recipe folders and their platforms,
   and where the old repo is.
-- `ported.json`: written by `emforge port`; never edit by hand.
+- `ported/`: one file per ported recipe, written by `emforge port`; never edit by hand.
+- `notes/<recipe folder name>.md`: what is special about a recipe, one file per
+  recipe so that pull requests do not conflict. Sections, each only if needed:
+  "Known issues" (does not work, or only within limits), "Upstream" (`- [ ]`:
+  to be fixed there; ticked when merged), "Changes" (where the recipe differs
+  from the old repo's and why; not version bumps). What concerns several
+  recipes goes to the main one, the rest to `notes/general.md`. Not inside the
+  recipe folder: that is copied into the package, and a change there starts a build.
+- `KNOWN_ISSUES.md`: only limits that are not of one recipe (threads, CI, browsers).
 - `recipes/recipes_native/`: packages that run on the build machine (compilers, cross tools, testers).
 - `recipes/recipes_wasm/`: packages for the wasm platforms (planned, empty so far).
 - Recipes can be nested at any depth, e.g. `recipes_wasm/python/python3.14/recipe.yaml`.
@@ -126,7 +134,7 @@ makes new environments, unpacks the sources again and compiles everything.
   it. Keep a bundled copy only when the library is not usable on its own
   (e.g. HACL* in CPython) and say so in a comment.
 - When a ported recipe is wrong or problematic, fix it; do not carry the
-  problem over. Record every such change in `PORTING_CHANGES.md` in the same
+  problem over. Record every such change in `notes/<recipe>.md` in the same
   commit.
 - A ported recipe keeps its changes from the old repo flowing in through
   `emforge port update`; do not re-copy files by hand.

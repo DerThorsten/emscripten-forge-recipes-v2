@@ -39,6 +39,7 @@ Both options are options of the runtime (pyjs, and every kernel linked with
 our compiler package). A JupyterLite site cannot pass them to a kernel yet.
 
 Known problems of single packages are in
+[notes/](https://github.com/DerThorsten/emscripten-forge-recipes-v2/tree/main/notes) (a file per recipe), general ones in
 [KNOWN_ISSUES.md](https://github.com/DerThorsten/emscripten-forge-recipes-v2/blob/main/KNOWN_ISSUES.md).
 
 ## For recipe authors
