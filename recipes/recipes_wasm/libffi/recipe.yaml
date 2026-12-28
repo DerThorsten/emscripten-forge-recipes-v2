@@ -18,7 +18,7 @@ source:
   - patches/0001-wasm-EM_JS-functions-work-in-a-side-module.patch
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -32,11 +32,16 @@ tests:
 - script:
     - test -f $PREFIX/include/ffi.h
     - test -f $PREFIX/lib/libffi.a
+    - export PKG_CONFIG_LIBDIR="$PREFIX/lib/pkgconfig" PKG_CONFIG_PATH=
+    - test "$(pkg-config --variable=includedir libffi)" -ef "$PREFIX/include"
+    - test "$(pkg-config --variable=toolexeclibdir libffi)" -ef "$PREFIX/lib"
+    - pkg-config --libs libffi | grep -qw -- -lffi
     - test -f $PREFIX/share/man/man3/ffi.3
     - generic-testing
   requirements:
     build:
     - generic-testing
+    - pkg-config
 # calls and closures in node: linked statically, and in a side module
 - script:
     - bash link_test/run.sh
@@ -44,6 +49,7 @@ tests:
     build:
     - ${{ compiler("c") }}
     - nodejs
+    - pkg-config
   files:
     recipe:
     - link_test/
@@ -59,6 +65,7 @@ about:
   homepage: https://sourceware.org/libffi/
 
 extra:
+  test-with: [cffi]  # finds libffi with pkg-config
   recipe-maintainers:
   - DerThorsten
   - KGB99

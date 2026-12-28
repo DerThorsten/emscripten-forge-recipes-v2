@@ -9,21 +9,11 @@ if [ -z "$target_platform" ]; then
     exit 1
 fi
 
-# Working directories
-SOURCE_DIR=$PWD
-TARGET=$SOURCE_DIR/build
-mkdir -p "$TARGET"
-
 # Common compiler flags
 export CFLAGS="-O3 -fPIC 	-fwasm-exceptions -sSUPPORT_LONGJMP"
 export CXXFLAGS="$CFLAGS"
 
 export LDFLAGS="-O3  -fwasm-exceptions -sSUPPORT_LONGJMP"
-
-# Build paths
-export CPATH="$TARGET/include"
-export PKG_CONFIG_PATH="$TARGET/lib/pkgconfig"
-export EM_PKG_CONFIG_PATH="$PKG_CONFIG_PATH"
 
 # Specific variables for cross-compilation
 if [[ "$target_platform" == "emscripten-wasm32" ]]; then
@@ -36,14 +26,10 @@ else
 fi
 
 
+# (the prefix itself, not a staging folder: libffi.pc has the paths in it, and
+# the prefix in a text file is replaced when the package is installed)
 autoreconf -fiv
-emconfigure ./configure --host=$CHOST --prefix="$TARGET" --enable-static --disable-shared --disable-dependency-tracking \
-  --disable-builddir --disable-multi-os-directory --disable-raw-api --disable-docs 
+emconfigure ./configure --host=$CHOST --prefix="$PREFIX" --enable-static --disable-shared --disable-dependency-tracking \
+  --disable-builddir --disable-multi-os-directory --disable-raw-api --disable-docs
 make install
-cp fficonfig.h build/include/
-cp include/ffi_common.h build/include/
-
-cp -r build/* $PREFIX/
-
-# delete broken pkg-config files
-rm -rf $PREFIX/lib/pkgconfig
+cp fficonfig.h include/ffi_common.h "$PREFIX/include/"
