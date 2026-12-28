@@ -1,0 +1,66 @@
+context:
+  name: mpsolve
+  version: 3.2.3
+
+package:
+  name: ${{ name }}-static
+  version: ${{ version }}
+
+source:
+  url: https://numpi.dm.unipi.it/wp-content/uploads/2025/08/mpsolve-${{ version }}.tar.bz2
+  sha256: 1f2e239c698c783b63a5e6903e76316c0335a01d71c466a8551e8a3f790b3971
+  patches:
+  # the parser called the lexer with one argument too many (a wasm call traps
+  # then) and declared yyerror with another return type
+  - patches/0001-parser-calls-the-lexer-with-its-own-signature.patch
+  # a thread that cannot be started: the solver waited forever for its work.
+  # Now the pool has the threads that were started; without any (also the
+  # flavor without threads) the caller does the work itself
+  - patches/0002-go-on-with-the-threads-that-start.patch
+
+build:
+  number: 0
+
+requirements:
+  build:
+  - bison
+  - make
+  - ${{ compiler("c") }}
+  - ${{ compiler('cxx') }}
+  host:
+  - gmp-static
+  run:
+  - ${{ pin_compatible('gmp-static', lower_bound='x', upper_bound='x') }}
+
+tests:
+- package_contents:
+    files:
+    - lib/libmps.a
+    - include/mps/mps.h
+- script:
+  - emcc -c test_mpsolve.c -I${PREFIX}/include
+  # em++: parts of the library are C++
+  - em++ test_mpsolve.o -o test_mpsolve.js -L${PREFIX}/lib -lmps -lgmpxx -lgmp -sALLOW_MEMORY_GROWTH -Wl,--wrap=pthread_create
+  - node test_mpsolve.js
+  requirements:
+    build:
+    - ${{ compiler('c') }}
+    - nodejs
+  files:
+    recipe:
+    - test_mpsolve.c
+# the flavor without threads refers to pthread_create too (it always fails there)
+- script: generic-testing --allow-pthread
+  requirements:
+    build:
+    - generic-testing
+
+about:
+  homepage: https://numpi.dm.unipi.it/scientific-computing-libraries/mpsolve/
+  license: GPL-3.0-only
+  license_file: COPYING
+  summary: MPSolve is a C package to solve polynomials and secular equations.
+
+extra:
+  recipe-maintainers:
+  - wangyenshu

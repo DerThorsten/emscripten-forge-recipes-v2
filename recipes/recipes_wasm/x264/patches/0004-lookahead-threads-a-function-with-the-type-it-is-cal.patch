@@ -1,0 +1,34 @@
+From e872b499aca78283ba969d09d731a2b691300cf4 Mon Sep 17 00:00:00 2001
+From: emscripten-forge <noreply@example.com>
+Date: Mon, 28 Dec 2026 17:27:26 +0100
+Subject: [PATCH] lookahead threads: a function with the type it is called with
+
+---
+ encoder/slicetype.c | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/encoder/slicetype.c b/encoder/slicetype.c
+index 278a8fde..3db46358 100644
+--- a/encoder/slicetype.c
++++ b/encoder/slicetype.c
+@@ -811,7 +811,8 @@ typedef struct
+     int *output_intra;
+ } x264_slicetype_slice_t;
+ 
+-static void slicetype_slice_cost( x264_slicetype_slice_t *s )
++/* returns a pointer: x264_threadpool_run() calls it as such a function */
++static void *slicetype_slice_cost( x264_slicetype_slice_t *s )
+ {
+     x264_t *h = s->h;
+ 
+@@ -831,6 +832,7 @@ static void slicetype_slice_cost( x264_slicetype_slice_t *s )
+         for( h->mb.i_mb_x = start_x; h->mb.i_mb_x >= end_x; h->mb.i_mb_x-- )
+             slicetype_mb_cost( h, s->a, s->frames, s->p0, s->p1, s->b, s->dist_scale_factor,
+                                s->do_search, s->w, s->output_inter, s->output_intra );
++    return NULL;
+ }
+ 
+ static int slicetype_frame_cost( x264_t *h, x264_mb_analysis_t *a,
+-- 
+2.50.1 (Apple Git-155)
+

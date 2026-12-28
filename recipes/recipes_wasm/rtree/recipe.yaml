@@ -1,0 +1,85 @@
+context:
+  name: rtree
+  version: 1.4.1
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+# Nothing is compiled: the package loads libspatialindex_c.so with ctypes. One
+# package for both flavors (libspatialindex has one build for each).
+source:
+  url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/rtree-${{ version }}.tar.gz
+  sha256: c6b1b3550881e57ebe530cc6cffefc87cd9bf49c30b37b894065a9f810875e46
+  patches:
+  # Index_InsertData takes size_t nDataLength; declared as c_uint32 it passes a JS number
+  # on wasm64 and libffi's i64 argument conversion fails ("Cannot convert 0 to a BigInt").
+  - patches/size_t-nDataLength.patch
+  # rtree.finder only looks next to the package, in cwd or via SPATIALINDEX_C_LIBRARY
+  # (ctypes.util.find_library does not work on emscripten): also look in <prefix>/lib.
+  - patches/find-library-in-prefix.patch
+
+build:
+  number: 0
+  script: ${PYTHON} -m pip install . ${PIP_ARGS}
+  files:
+    exclude:
+    - '**/__pycache__/**'
+    - '**/*.pyc'
+    - '**/test_*.py'
+  python:
+    skip_pyc_compilation:
+    - '**/*.py'
+
+requirements:
+  build:
+  - cross-python_${{ target_platform }}
+  - python
+  - pip
+  - setuptools >=61
+  - wheel
+  host:
+  - python
+  - python-dev
+  run:
+  - python
+  - libspatialindex
+
+tests:
+# the same tests with each flavor of python and libspatialindex
+- script: pytester
+  requirements:
+    build:
+    - pytester
+    run:
+    - pytester-run
+    - emscripten-abi * nothreads_*
+  files:
+    recipe:
+    - test_rtree.py
+- script: pytester
+  requirements:
+    build:
+    - pytester
+    run:
+    - pytester-run
+    - emscripten-abi * pthreads_*
+  files:
+    recipe:
+    - test_rtree.py
+- script: generic-testing
+  requirements:
+    build:
+    - generic-testing
+
+about:
+  homepage: https://github.com/Toblerity/rtree
+  repository: https://github.com/Toblerity/rtree
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE.txt
+  summary: R-Tree spatial index for Python GIS (ctypes wrapper of libspatialindex)
+
+extra:
+  recipe-maintainers:
+  - Alex-PLACET

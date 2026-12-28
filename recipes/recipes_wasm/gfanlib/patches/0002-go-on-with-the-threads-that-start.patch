@@ -1,0 +1,71 @@
+diff --git a/gfanlib_paralleltraverser.cpp b/gfanlib_paralleltraverser.cpp
+index e0a08f5..cc9750b 100644
+--- a/gfanlib_paralleltraverser.cpp
++++ b/gfanlib_paralleltraverser.cpp
+@@ -5,6 +5,7 @@
+ #include <deque>
+ #include <thread>
+ #include <condition_variable>
++#include <system_error>
+ //#include <chrono>
+ #include <iomanip>
+ 
+@@ -394,6 +395,9 @@ class JobCentral {
+ 
+   int  context_count;
+ 
++  // Number of threads that take part, at most context_count
++  int  running_count;
++
+   int  step_count;
+ 
+   Job*  first_job;
+@@ -419,7 +423,8 @@ public:
+   :aborting(false)									// Added by Anders
+   {
+     context_count  =  count;
+-    contexts       =  new ThreadContext*[count];
++    running_count  =  count;
++    contexts      =  new ThreadContext*[count];
+ 
+     for (int i = 0; i < count; i++) {
+       contexts[i] = new ThreadContext(this, traversers[i], step_count);
+@@ -447,11 +452,26 @@ public:
+ 
+     this->first_job  =  job;
+ 
+-    for (int i = 0; i < context_count; i++) {
+-      thr[i] = new thread(work, contexts[i]);
++    // A thread that cannot be started is not an error: go on with those that
++    // were started. The threads wait for the lock in getJob() until their
++    // number is known.
++    mtx.lock();
++    int  started  =  0;
++    try {
++      for (; started < context_count; started++) {
++        thr[started] = new thread(work, contexts[started]);
++      }
++    }
++    catch (const system_error&) {
+     }
++    running_count  =  started > 0 ? started : 1;
++    mtx.unlock();
+ 
+-    for (int i = 0; i < context_count; i++) {
++    if (started == 0) {
++      work(contexts[0]);
++    }
++
++    for (int i = 0; i < started; i++) {
+       thr[i]->join();
+       delete thr[i];
+     }
+@@ -498,7 +518,7 @@ public:
+       job        =  first_job;
+       first_job  =  NULL;
+     }
+-    else if ((int) transfers->size() < context_count - 1) {
++    else if ((int) transfers->size() < running_count - 1) {
+       JobTransfer*  transfer =  new JobTransfer();
+ 
+       transfers->push_front(transfer);

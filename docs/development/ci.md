@@ -12,7 +12,7 @@ All logic is in `emforge`; the workflows only call it.
 | Migrate | every 4 hours and after every publish | opens pull requests that rebuild the packages the channel does not have |
 | Port recipes | by hand | ports old recipes, or (mode `missing`) builds what the channel does not have without pull requests |
 | Bump recipes | once a day | opens pull requests for newer upstream versions |
-| Merge bumps | every 2 hours | merges those pull requests when they are green |
+| Merge bumps | every 2 hours | merges the pull requests with the label `automerge` when all checks are green |
 | Build website | on a schedule | this documentation and the status page |
 
 ## A pull request
@@ -136,34 +136,36 @@ newer upstream release it opens one pull request, at most 15 per run:
   that pull request was closed. Closing it declines the version.
 
 A failed check usually means a patch of the recipe no longer applies. Fix it
-on the bot's branch, then merge it by hand.
+on the bot's branch and set the label `automerge` if it is not there.
 
 ### Automatic merges
 
-The workflow "Merge bumps" runs `emforge merge-bumps` every 2 hours (and by
-hand, with a `limit` and a `dry-run` input). It merges at most 10 of these
-pull requests per run, oldest first, each by rebase; "Publish packages" then
-builds, tests and uploads as after any merge. The log of the run lists all
-others with the reason why they wait.
+**A pull request with the label `automerge` is merged by itself when all its
+checks are green.** The bot sets the label on its version updates (not if
+patches have to be fixed first, or if the package is pinned in
+`variant.yaml`) and migrations. Set it on any other pull
+request that is ready; that says you looked at it. To keep one from being
+merged, remove the label.
 
-**To keep a pull request from being merged, convert it to a draft.**
+The workflow "Merge bumps" runs `emforge merge-bumps` every 2 hours (and by
+hand, with a `limit` and a `dry-run` input). It merges at most 10 per run,
+oldest first, each as one commit; "Publish packages" then
+builds, tests and uploads as after any merge. The log of the run lists all
+others with the label and the reason why they wait.
 
 One is merged when all of this holds:
 
-- `bot` in `emforge.toml` opened it and made all its commits. After a fix
-  pushed by hand it has to be merged by hand;
-- it is no draft, has no conflict, changes only recipes, and its description
-  does not start with "Patches to fix before this can build";
-- no check failed or is still running, and the jobs for both wasm platforms
-  succeeded. For a native recipe the macOS job must have succeeded too: if it
-  was cancelled, build on a Mac and merge by hand (see above);
-- none of its packages is pinned in `variant.yaml` (that is a migration), and
-  no other recipe asks for a version that excludes the new one;
-- the packages it needs are on the channel, and no other open pull request of
-  the bot updates one of them. Such a pull request waits until the other one
+- it is no draft, not from a fork and has no conflict;
+- every check succeeded or was skipped, and the jobs for both wasm platforms
+  succeeded. If the macOS job of a native recipe was cancelled, build on a
+  Mac and merge by hand (see above);
+- the packages it needs are on the channel, and no other one with the label
+  changes one of them. Such a pull request waits until the other one
   is merged and published. Its check is not run again then: it is built and
-  tested with the new dependency when it is published;
-- there is no newer pull request for the same recipe.
+  tested with the new dependency when it is published. If it needs a new
+  recipe of another pull request, set the label when that is published;
+- only for those the bot opened: no other recipe asks for a version that
+  excludes the new one, and there is no newer pull request for the same recipe.
 
 It needs the secret `BOT_TOKEN` (with write access to contents and pull
 requests): GitHub does not start "Publish packages" after a merge made with the
@@ -205,13 +207,13 @@ and what it cannot tell, with the reason.
 3. The workflow "Migrate" (`emforge migrate --pull-requests`) does the rest. The
    packages built with that pin now have other file names, which are not on
    the channel. For each recipe that can be built now it opens a pull request that
-   raises the build number by 1: label `migration`, branch
+   raises the build number by 1: labels `migration` and `automerge`, branch
    `migrate/<package>-<hash>`, the pins that changed in the title. "Merge bumps"
    merges the green ones, and after each publish the next recipes follow.
 4. When `pixi run emforge migrate` says that nothing is missing, delete the old
    builds.
 
-- A red one: fix it on its branch and merge it by hand. Only what needs that
+- A red one: fix it on its branch; it is merged when it is green. Only what needs that
   recipe waits.
 - One for a native recipe is only merged by itself if its macOS job succeeded.
   If GitHub cancelled that job, build on a Mac and merge by hand (see
