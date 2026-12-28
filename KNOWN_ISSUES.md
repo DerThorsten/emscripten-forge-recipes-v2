@@ -250,10 +250,9 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
 - **Rust:** a recipe that sets plain `RUSTFLAGS` loses the thread flags; use
   `CARGO_TARGET_<TARGET>_RUSTFLAGS`.
 - **Users of anyio** (pycrdt) need `python-ssl` in run.
-- **Older notes not rechecked:** slicot test, r-ks (4 packages where 8 are
-  expected), boost cmake config, `-fopenmp` not stripped, `zstd-static`
-  without a version file, `lua-static` paths, variant pins of `fftw-static`
-  and `libgeogram`, r-base findings.
+- **Older notes not rechecked:** slicot test, boost cmake config, `-fopenmp`
+  not stripped, `zstd-static` without a version file, `lua-static` paths,
+  variant pins of `fftw-static` and `libgeogram`, r-base findings.
 - **reticulate with a shared libpython:** branches exist, not reviewed.
 
 ## Terminal (cockle)
