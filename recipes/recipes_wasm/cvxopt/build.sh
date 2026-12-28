@@ -8,9 +8,13 @@ export CVXOPT_EMSCRIPTEN=1
 # compiled without them. emcc gets -m64 from EMCC_CFLAGS anyway.
 unset CFLAGS
 
+# A side module takes the static libraries in whole; libblas and liblapack both
+# define lsame_ and xerbla_ then. Each extension only needs what it calls.
+export LDFLAGS="${LDFLAGS:-} -Wl,--no-whole-archive"
+
 # A function declared with other arguments or another result than it is defined
 # with is only a warning of wasm-ld, and the call stops the program.
-export LDFLAGS="${LDFLAGS:-} -Wl,--fatal-warnings"
+export LDFLAGS="${LDFLAGS} -Wl,--fatal-warnings"
 
 # cvxopt's C sources call BLAS/LAPACK through the plain-C interface of
 # f2cblaslapack.
