@@ -136,7 +136,8 @@ export POLYMAKE_NO_RECONFIGURE=1
 
 export NM="$(em-config LLVM_ROOT)/llvm-nm"
 
-ninja -C build/Opt -j"${CPU_COUNT:-2}" all.corelib
+# -k 0: show every compile error, not only the first
+ninja -C build/Opt -k 0 -j"${CPU_COUNT:-2}" all.corelib
 ninja -C build/Opt install
 
 TOP_LIBS="$(ninja_var LIBS)"

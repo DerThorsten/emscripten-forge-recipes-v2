@@ -40,11 +40,12 @@ diff -ur a/include/core/polymake/client.h b/include/core/polymake/client.h
 diff -ur a/include/core/polymake/perl/wrappers.h b/include/core/polymake/perl/wrappers.h
 --- a/include/core/polymake/perl/wrappers.h	2026-09-24 11:36:10.314880066 +0000
 +++ b/include/core/polymake/perl/wrappers.h	2026-09-24 11:36:10.342865116 +0000
-@@ -24,11 +24,33 @@
+@@ -24,11 +24,34 @@
     in the package Polymake::Core::CPlusPlus
  */
- 
+
 +#include <functional>
++#include <vector>
 +
  namespace pm { namespace perl {
  

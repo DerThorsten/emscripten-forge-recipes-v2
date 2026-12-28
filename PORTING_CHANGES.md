@@ -744,7 +744,8 @@ not listed.
 - **polymake** (new, 2026-12-28; the line above named it before it was
   ported): the web page's files come from a fixed commit, not from the newest
   one. polymake itself starts no threads (`--without-openmp`), in both
-  flavors.
+  flavors. Patch 0015 includes `<vector>`, which the newer libc++ no longer
+  brings in through `<functional>`.
 - **soplex, scip, pyscipopt** (build 1): soplex was built without Boost, so
   without its rational solver ("rational solve without Boost not defined!",
   found by polymake's configure): it looks for Boost's cmake files, and
