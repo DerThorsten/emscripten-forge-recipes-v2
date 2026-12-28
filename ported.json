@@ -579,6 +579,10 @@
     "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
     "source": "recipes/recipes_wasm/gf2x"
   },
+  "recipes/recipes_wasm/gfanlib": {
+    "commit": "421a3ae7a8458436af2eb9162eafb6a32d0de805",
+    "source": "recipes/recipes_wasm/gfanlib"
+  },
   "recipes/recipes_wasm/gflags": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/gflags"
@@ -1190,6 +1194,10 @@
   "recipes/recipes_wasm/mpfr": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/mpfr"
+  },
+  "recipes/recipes_wasm/mpsolve": {
+    "commit": "421a3ae7a8458436af2eb9162eafb6a32d0de805",
+    "source": "recipes/recipes_wasm/mpsolve"
   },
   "recipes/recipes_wasm/msgpack-cpp": {
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",

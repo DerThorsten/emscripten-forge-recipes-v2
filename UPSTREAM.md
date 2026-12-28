@@ -54,6 +54,12 @@ reported.
   `workqueue.c` ignores a failed `pthread_create` (the first parallel call
   then waits forever). `ir_utils.mk_range_block` / `mk_loop_header` use the
   64 bit range types for intp (breaks any 32 bit platform with parfors).
+- [ ] **MPSolve**: a thread that cannot be started is ignored (the pool then
+  waits forever); the parser calls the lexer with a wrong signature. Our
+  patches: `mpsolve/patches` 0001, 0002.
+- [ ] **gfanlib**: `Matrix * Matrix` does not compile; a thread that cannot be
+  started ends the program; bare `ar` in the Makefile. Our patches:
+  `gfanlib/patches` 0001 to 0003.
 - [ ] **cysignals**: `sig_on` without the trampoline on emscripten.
 - [ ] **xgboost** (3.5.0): `ThreadPool` ends the program when a later thread
   of a new pool cannot be started (the started ones are not joined), and
