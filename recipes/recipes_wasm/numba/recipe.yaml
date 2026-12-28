@@ -33,6 +33,9 @@ source:
   # prange over int64 bounds on wasm32 ("invalid cast opcode"); without threads
   # get_num_threads is 1 (it raised)
   - patches/0014-64-bit-prange-bounds-and-num-threads-without-threads.patch
+  # `n = a.shape[0]` with locals={"n": int32} on wasm64 ("Storing i64 to ptr of
+  # i32")
+  - patches/0015-cast-tuple-items-to-the-type-in-locals.patch
 
 build:
   number: 4

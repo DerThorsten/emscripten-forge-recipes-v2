@@ -50,7 +50,11 @@ reported.
 - [ ] **numba**: parallel threading layer on emscripten with threads.
   `workqueue.c` ignores a failed `pthread_create` (the first parallel call
   then waits forever). `ir_utils.mk_range_block` / `mk_loop_header` use the
-  64 bit range types for intp (breaks any 32 bit platform with parfors).
+  64 bit range types for intp (breaks any 32 bit platform with parfors);
+  `call_parallel_gufunc` only widens the range bounds (int64 bounds on a 32
+  bit platform). `static_getitem` of a tuple ignores another integer type
+  given in `locals` (any platform, serial code). Our patches:
+  `numba/patches` 0011 to 0015.
 - [ ] **cysignals**: `sig_on` without the trampoline on emscripten.
 - [ ] **tabicl**: make `psutil` optional; two fixes for the ONNX export.
 - [ ] **huggingface_hub**: ask the hub for the file info of xet files.

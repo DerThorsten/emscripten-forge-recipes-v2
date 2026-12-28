@@ -1450,7 +1450,11 @@ not listed.
   parallel code, one at a time. `test_threads_more_than_free.py`
   (`NUMBA_NUM_THREADS=64`): `RuntimeError` while Python has every thread,
   afterwards numba takes the whole pool and warns.
-- **numba** (build 4), for umap-learn 0.6.1 (patch 0014):
+- **numba** (build 4), for umap-learn 0.6.1 (patches 0014, 0015):
+  - wasm64 without threads: `n = a.shape[0]` with `n` declared `int32` in
+    `locals` did not compile ("Storing i64 to ptr of i32"; upstream too, but
+    only in serial code; pynndescent has it in parallel code, which is
+    compiled as serial code here).
   - wasm32, threads flavor: `prange` over 64 bit bounds did not compile
     ("invalid cast opcode for cast from 'i64' to 'i32'").
   - without threads `get_num_threads()` and `set_num_threads(1)` raised "the

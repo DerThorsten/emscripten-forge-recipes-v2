@@ -123,6 +123,24 @@ def test_array_jit_and_specialization_cache():
     assert len(vector_add.signatures) == 1
 
 
+def test_tuple_item_with_another_type_in_locals():
+    # ("Storing i64 to ptr of i32" on wasm64)
+    import numba
+
+    require_global_nrt()
+
+    @numba.njit(locals={"narrow": numba.int32, "wide": numba.int64})
+    def count(matrix):
+        total = 0
+        for i in range(matrix.shape[0]):
+            narrow = matrix.shape[1]
+            wide = matrix.shape[1]
+            total += narrow + wide
+        return total
+
+    assert count(np.zeros((3, 5))) == 30
+
+
 def test_array_slice_assignment_on_wasm32():
     from numba import njit
 
