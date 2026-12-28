@@ -2199,7 +2199,9 @@ per recipe: what was wrong, what the fix is.
   kept. New patch `0001-threadpool-takes-the-threads-it-gets`: fewer free
   threads (or none) is no error. Upstream builds with scikit-build-core, so
   the packager patch is gone, and so is `-include exception` (fixed
-  upstream). Without threads still serial.
+  upstream). Without threads still serial; patch
+  `0002-text-parser-one-block-needs-no-thread` makes reading a text file
+  work there ("thread constructor failed").
 - **tokenizers-cpp**: `python` in build is a tool only (`python >=3.12`),
   so the library is not built once per Python.
 - **geogram**: `-include alloca.h -include cstdlib` (nanobind calls
