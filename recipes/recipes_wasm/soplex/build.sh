@@ -22,6 +22,7 @@ emcmake cmake ${CMAKE_ARGS} ..                  \
     -DMPFR_DIR="${PREFIX}"                      \
     -DMPFR_INCLUDE_DIRS="${PREFIX}/include"     \
     -DMPFR_LIBRARY="${PREFIX}/lib/libmpfr.a"    \
+    -DBoost_DIR="${RECIPE_DIR}/boost-cmake"     \
     -DPAPILO=OFF
 
 ninja install
