@@ -1,4 +1,4 @@
-name: Merge bumps
+name: Automerge
 
 # Merges the pull requests with the label `automerge` when all their checks are
 # green, at most `limit` per run. The bot sets the label on its version updates
@@ -29,7 +29,7 @@ permissions:
   checks: read
   statuses: read
 
-concurrency: merge-bumps
+concurrency: automerge
 
 jobs:
   merge:
