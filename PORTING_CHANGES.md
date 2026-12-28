@@ -581,6 +581,13 @@ not listed.
 - **gsl** (`gsl-static`): a test that compiles and runs a program (Bessel
   function, normal distribution, integration, BLAS dot product) in node;
   `set -e` in `build.sh`.
+- **csdp** (`csdp`, `libcsdp-static`): the headers are in `include/csdp/` (were
+  in `include/` itself, with names like `index.h`). The programs export `FS`,
+  so that a problem can be put into their file system. The library is made
+  with `emar` (patch `0002`). New tests: upstream's two tests (`theta1`,
+  `g50`, both with the optimum 23) and its example for the library. CSDP's
+  only threads are OpenMP, for which we have no runtime: one thread in both
+  flavors.
 - **xsimd, cli11**: header-only, so one build for both ABI flavors (no
   threaded variant, no `emscripten-abi` pin), as nlohmann_json. **xsimd**:
   no longer builds its test suite into the package (`bin/test_xsimd.js`,
