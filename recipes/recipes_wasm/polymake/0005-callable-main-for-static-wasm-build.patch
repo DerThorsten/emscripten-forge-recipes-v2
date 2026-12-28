@@ -1,6 +1,14 @@
 --- a/lib/callable/src/perl/Main.cc	2026-09-18 22:17:19.489569542 +0000
 +++ b/lib/callable/src/perl/Main.cc	2026-09-18 22:18:53.801171627 +0000
-@@ -75,6 +75,8 @@
+@@ -19,6 +19,7 @@
+ #include "polymake/Main.h"
+ #include "polymakeBootstrapXS.h"
+
++#include <exception>
+ #include <memory>
+ #include <signal.h>
+
+@@ -75,6 +76,8 @@
     return sa.sa_handler != SIG_DFL || (sa.sa_flags & SA_NOCLDWAIT) ? '1' : '0';
  }
  
@@ -9,7 +17,7 @@
  std::string read_rel_link(std::string link, bool mandatory=true)
  {
     struct stat link_stat;
-@@ -106,6 +108,7 @@
+@@ -106,6 +109,7 @@
  }
  
  // Follow symbolic links created by the installation script
@@ -17,7 +25,7 @@
  void deduce_install_dirs(std::string lib_path, std::string& install_top, std::string& install_arch)
  {
     const char stem_name[]="libpolymake";
-@@ -163,32 +166,14 @@
+@@ -163,32 +167,14 @@
        return;
     }
  
