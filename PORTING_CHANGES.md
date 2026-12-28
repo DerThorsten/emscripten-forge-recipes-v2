@@ -2117,6 +2117,16 @@ per recipe: what was wrong, what the fix is.
   which is node here ("Could NOT find Python (missing: Interpreter)"). Other
   cmake packages that find Python will need the same once they ask for
   policies of cmake >= 4.1.
+- **mapbox-earcut** (new in the old repo): built as soxr-python is
+  (`${PYTHON}`, FindPython pointed at the target Python); no upper limit on
+  nanobind. No thread code. New tests: a circle with a hole (area and number
+  of triangles), all four number types, the first import in a thread.
+- **rtree** (new in the old repo): the `sed` on `rtree/finder.py` is the patch
+  `find-library-in-prefix.patch` now. One package for both flavors (nothing
+  is compiled, it loads `libspatialindex_c.so` with ctypes), tested with
+  each. New tests: an index from a generator (a callback from C++ for each
+  item), an index in a file, the first import in a thread, three threads
+  with an index each.
 - **libffi** (`libffi-static`) 3.8.3 (version update, 2026-12-26): patch
   `0001` made again and renamed
   (`0001-wasm-EM_JS-functions-work-in-a-side-module.patch`). 3.8.3 has a
