@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 set -euxo pipefail
 
-# primecount 9.1 uses a thread pool even when OpenMP is disabled.
-cp "${RECIPE_DIR}/ThreadPool.cpp" src/threadpool/ThreadPool.cpp
+# primecount 9.1 always has its thread pool. Without threads: one that calls
+# everything in the calling thread, so that nothing refers to pthread_create.
+if [ -z "${EM_FORGE_THREADS:-}" ]; then
+    cp "${RECIPE_DIR}/ThreadPool.cpp" src/threadpool/ThreadPool.cpp
+fi
 
 # link against primesieve-static instead of the bundled copy
 emcmake cmake ${CMAKE_ARGS} -S . -B build \

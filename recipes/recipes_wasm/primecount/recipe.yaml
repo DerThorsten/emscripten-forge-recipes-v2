@@ -5,9 +5,12 @@ context:
 source:
   url: https://github.com/kimwalisch/primecount/archive/refs/tags/v${{ version }}.tar.gz
   sha256: 3f0935f74933acaab2ca06e58f8af6cff2e7dc3cc221db0ff5ad6ad9c83f64b1
+  patches:
+  # it ended the program
+  - patches/0001-go-on-when-a-thread-cannot-start.patch
 
 build:
-  number: 0
+  number: 1
 
 outputs:
 - staging:
@@ -82,6 +85,15 @@ outputs:
       - include/primecount.hpp
       - lib/libprimecount.a
       - lib/cmake/primecount/primecountConfig.cmake
+  - script: build_tests.sh
+    requirements:
+      build:
+      - ${{ compiler('cxx') }}
+      - nodejs
+    files:
+      recipe:
+      - build_tests.sh
+      - test_primecount.cpp
   - script: generic-testing
     requirements:
       build:
@@ -96,5 +108,6 @@ about:
   summary: Fast prime counting function library
 
 extra:
+  test-with: [primecountpy]
   recipe-maintainers:
   - wangyenshu
