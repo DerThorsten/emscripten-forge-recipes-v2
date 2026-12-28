@@ -16,7 +16,7 @@ on:
     inputs:
       limit:
         description: "Merge at most this many pull requests"
-        default: "10"
+        default: "100"
       dry-run:
         description: "Only print what would be merged"
         type: boolean
@@ -37,7 +37,7 @@ jobs:
     env:
       GH_TOKEN: ${{ secrets.BOT_TOKEN || github.token }}
       HAS_BOT: ${{ secrets.BOT_TOKEN != '' }}
-      LIMIT: ${{ inputs.limit || '10' }}
+      LIMIT: ${{ inputs.limit || '100' }}
       DRY_RUN: ${{ (inputs.dry-run || secrets.BOT_TOKEN == '') && '--dry-run' || '' }}
     steps:
       - name: Is there a token to merge with?
