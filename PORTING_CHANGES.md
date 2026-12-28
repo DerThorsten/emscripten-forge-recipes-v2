@@ -1598,6 +1598,12 @@ per recipe: what was wrong, what the fix is.
   `libboost-headers` ships no cmake files. Users of CGAL's cmake files need
   the same until it does.
 - **cadabra2**: `python` in host.
+- **libcadabra2** (`libcadabra2-static`): no Python (patch `0001`; the library
+  does not use it and was built once per Python version). Two installed
+  headers included pybind11, so no program could include `cadabra2++.hh`
+  (same patch). Licence `GPL-3.0-or-later`, as `cadabra2`. New test: upstream's samples with known
+  results. No threads in either flavor: the two loops that can be parallel
+  need the C++17 execution policies, which libc++ on emscripten lacks.
 - **arrow**: `python` in host of `pyarrow`; the `cmake --version` warm-up.
 - **duckdb** (`python-duckdb`) 1.5.2 -> 1.5.3, from the old repo with
   `emforge port update`, nothing of ours on top. The old repo dropped
