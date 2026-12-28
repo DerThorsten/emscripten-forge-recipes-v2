@@ -1,17 +1,17 @@
 context:
   name: sqlalchemy
-  version: 2.0.32
+  version: 2.1.10
 
 package:
   name: ${{ name }}
   version: ${{ version }}
 
 source:
-  url: https://pypi.io/packages/source/S/SQLAlchemy/SQLAlchemy-${{ version }}.tar.gz
-  sha256: c1b88cc8b02b6a5f0efb0345a03672d4c897dc7d92585176f88c67346f565ea8
+  url: https://pypi.io/packages/source/S/SQLAlchemy/sqlalchemy-${{ version }}.tar.gz
+  sha256: fea5643722303be9cd9a9bb18924fb451046522d3a83d9b1dea118411575b182
 
 build:
-  number: 1
+  number: 0
   # REQUIRE_SQLALCHEMY_CEXT: without it the Cython extensions are left out
   # without an error when they cannot be built (build 0 was pure Python: no
   # cython)
