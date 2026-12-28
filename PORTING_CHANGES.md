@@ -1689,6 +1689,11 @@ per recipe: what was wrong, what the fix is.
 - **suitesparse**: with threads its one program (`suitesparse_mongoose`) is
   linked with `INITIAL_MEMORY` instead of `INITIAL_HEAP` (emcc: "INITIAL_HEAP
   is currently not compatible with IMPORTED_MEMORY").
+- **cvxopt** (new): linked with `--fatal-warnings`: a function declared
+  otherwise than it is defined (BLAS, LAPACK, SuiteSparse, GLPK, ...) is only
+  a warning of wasm-ld and stops the program when it is called. `CFLAGS` is
+  unset instead of set to Python's flags (the same result, both platforms).
+  Tests added: complex matrices, cone programs, threads.
 - **petsc**: `python >=3.12` in build of `petsc-static` (only a build tool
   there; `petsc-static` was built once per Python, which `emforge verify`
   refuses). The automatic port fix does not see it because the recipe also
