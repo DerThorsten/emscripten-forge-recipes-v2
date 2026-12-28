@@ -9,8 +9,8 @@ All logic is in `emforge`; the workflows only call it.
 | Test recipes | on every pull request | builds and tests the recipes the pull request changes; uploads nothing to the channel |
 | Comment sizes | after every "Test recipes" run | writes the sizes of the built packages as a comment on the pull request |
 | Publish packages | on every push to `main` | builds the changed recipes again, tests them and uploads them to the channel |
-| Port recipes | once a day | builds the native packages that the recipes define and the channel does not have |
-| Migrate | every 4 hours and after every publish | opens pull requests that rebuild the wasm packages the channel does not have |
+| Migrate | every 4 hours and after every publish | opens pull requests that rebuild the packages the channel does not have |
+| Port recipes | by hand | ports old recipes, or (mode `missing`) builds what the channel does not have without pull requests |
 | Bump recipes | once a day | opens pull requests for newer upstream versions |
 | Merge bumps | every 2 hours | merges those pull requests when they are green |
 | Build website | on a schedule | this documentation and the status page |
@@ -213,6 +213,10 @@ and what it cannot tell, with the reason.
 
 - A red one: fix it on its branch and merge it by hand. Only what needs that
   recipe waits.
+- One for a native recipe is only merged by itself if its macOS job succeeded.
+  If GitHub cancelled that job, build on a Mac and merge by hand (see
+  "Native packages for macOS" above). Missing osx-arm64 packages alone are not noticed: `pixi run emforge
+  migrate` on a Mac lists them.
 - Closing one leaves the recipe out until its version or a pin changes again.
 - While a version update of a recipe is open, its migration waits: the
   update builds with the new pin too. So merge or close it.
