@@ -59,6 +59,11 @@ reported.
 - [ ] **LLVM clang interpreter**: cells of a threaded xeus-cpp are linked
   without shared memory (draft only, not in a recipe).
 - [ ] **LLVM MLIR**: the wasm execution engine with threads (patch 0018).
+- [ ] **x264**: when a thread cannot start, `x264_encoder_open` returns NULL
+  but leaves the threads that did start waiting for ever. Our patch:
+  `x264/patches/0002`. `slicetype_slice_cost` returns nothing but is called
+  as a function that returns a pointer: `0004`. Emscripten in `configure` and the number of its
+  processors: `0001`, `0003`.
 - [ ] **xeus-ocaml**: the OCaml dependencies are not pinned. Its recipe runs
   `dune pkg lock` in the build (no `dune.lock` in the repository), so the
   versions are those of the day, and dune downloads each archive from the

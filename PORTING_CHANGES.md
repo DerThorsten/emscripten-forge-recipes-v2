@@ -2026,6 +2026,17 @@ per recipe: what was wrong, what the fix is.
 - **huggingface_hub** 2.8.0 (version update, 2026-12-26): the patch
   `0001-ask-hub-for-xet-file-info.patch` is gone, 2.8.0 has it (the `Accept`
   header for Xet file info in `get_hf_file_metadata`).
+- **x264** (new in the old repo): with threads in the threads flavor (the old
+  repo had `--disable-thread` and called the system Linux). Patches: `0001`
+  emscripten as a system of its own in `configure`; `0002` when a thread
+  cannot start, `x264_encoder_open` ends those that did and returns NULL (they
+  were left running, a full pool stayed full); `0003` the number of
+  processors from `sysconf`; `0004` the function of the lookahead threads
+  gets the type it is called with ("function signature mismatch"). With the 2 cores of a kernel x264 takes 4
+  threads by default (3 frames and the lookahead), which is the pool.
+  `config.sub` from `gnuconfig`. The test encodes 12 frames without
+  threads, with slice threads (same pictures as 2 slices without threads),
+  with frame threads, and with a pool that runs empty.
 - **iminuit** 2.34.0 (version update, 2026-12-26): the patch
   `fix-hessian-shape.patch` is gone. 2.34.0 compares the two sides of the
   Hessian as `py::ssize_t` (`flatten_hessian` in `src/fcn.cpp`), which is

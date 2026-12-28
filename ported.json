@@ -2859,6 +2859,10 @@
     "commit": "0a6bac2a4bfc802cba53fc222e4679eca0e93b72",
     "source": "recipes/recipes_wasm/x11-wasm"
   },
+  "recipes/recipes_wasm/x264": {
+    "commit": "421a3ae7a8458436af2eb9162eafb6a32d0de805",
+    "source": "recipes/recipes_wasm/x264"
+  },
   "recipes/recipes_wasm/xcanvas": {
     "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
     "source": "recipes/recipes_wasm/xcanvas"
