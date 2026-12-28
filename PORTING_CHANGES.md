@@ -2068,6 +2068,9 @@ per recipe: what was wrong, what the fix is.
   is gone with the Cython file it changed. The test uses the new signature
   of `group_reflected_property`.
 
+- **python-xxhash** (new): tests for threads: first import in a thread, and one
+  hash object updated from three threads (it gives the GIL back while it
+  hashes).
 - **m4** 1.4.21 (version update, 2026-12-26): the patches
   `obstack_alloc_fail.patch` and `sys-random-stddef.patch` are gone: the
   first no longer applies (obstack was rewritten in gnulib) and 1.4.21 builds
