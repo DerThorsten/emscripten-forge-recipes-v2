@@ -595,4 +595,12 @@ for (i in 1:3) {
   fit <- vinecop(u_cores, family_set = "all", cores = 4)
   stopifnot(isTRUE(all.equal(logLik(fit1), logLik(fit))))
 }
+# the density takes the number of cores as it is (the fit takes at most as
+# many as the machine has)
+stopifnot(isTRUE(all.equal(dvinecop(u_cores, fit1), dvinecop(u_cores, fit1, cores = 4))))
+# the margins of vine() are fitted in forked processes where that is possible
+x_cores <- qnorm(u_cores[1:200, 1:3])
+v1 <- vine(x_cores, copula_controls = list(family_set = "gauss"), cores = 1)
+v2 <- vine(x_cores, copula_controls = list(family_set = "gauss"), cores = 2)
+stopifnot(isTRUE(all.equal(logLik(v1), logLik(v2))))
 

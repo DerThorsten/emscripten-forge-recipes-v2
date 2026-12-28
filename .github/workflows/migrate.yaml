@@ -1,0 +1,73 @@
+name: Migrate
+
+# After a pin in variant.yaml changed: opens pull requests that rebuild what
+# the channel is missing (build number + 1), one per recipe that can be built
+# now, at most `limit` per run. merge-bumps.yaml merges the green ones; each
+# publish starts this again, until nothing is missing. Of the native packages
+# it sees linux-64 and noarch, not that only an osx-arm64 one is missing.
+# All logic is in emforge (`emforge migrate --help`); this file only calls it.
+# It needs the secret BOT_TOKEN: GitHub does not start the checks of a pull
+# request opened with the workflow's own token. Without the secret it only
+# prints what it would open.
+
+on:
+  schedule:
+    - cron: "50 */4 * * *"
+  workflow_run:
+    workflows: ["Publish packages"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Open at most this many pull requests"
+        default: "10"
+      max-missing:
+        description: "Stop if more recipes than this have missing packages"
+        default: "200"
+      dry-run:
+        description: "Only print what would be done"
+        type: boolean
+        default: false
+
+# (of the workflow's own token, which only reads)
+permissions:
+  contents: read
+  pull-requests: read
+  checks: read
+  statuses: read
+  actions: read
+
+concurrency: migrate
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.BOT_TOKEN || github.token }}
+      LIMIT: ${{ inputs.limit || '10' }}
+      MAX_MISSING: ${{ inputs.max-missing || '200' }}
+      DRY_RUN: ${{ (inputs.dry-run || secrets.BOT_TOKEN == '') && '--dry-run' || '' }}
+    steps:
+      # What a running publish builds is not on the channel yet; its end starts this again.
+      - name: Is a publish running?
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          running=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow publish-packages.yaml --limit 50 --json status --jq '[.[] | select(.status != "completed")] | length')
+          echo "running=$running" >> "$GITHUB_OUTPUT"
+          [ "$running" = 0 ] || echo "::notice::$running publish run(s) not finished, nothing done"
+      - uses: actions/checkout@v7
+        if: steps.publish.outputs.running == '0'
+        with:
+          fetch-depth: 0  # (which pins changed since a recipe's last commit)
+          token: ${{ secrets.BOT_TOKEN || github.token }}
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        if: steps.publish.outputs.running == '0'
+      - name: Open pull requests
+        if: steps.publish.outputs.running == '0'
+        run: |
+          git config user.name "emscripten-forge-bot"
+          git config user.email "emscripten-forge-bot@users.noreply.github.com"
+          pixi run emforge migrate --pull-requests --limit "$LIMIT" --max-missing "$MAX_MISSING" $DRY_RUN

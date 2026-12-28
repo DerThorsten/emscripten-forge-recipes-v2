@@ -141,7 +141,9 @@ makes new environments, unpacks the sources again and compiles everything.
   recipe's own tests cannot show that it works for the packages that use it.
   List one or two small packages, not a heavy one such as pytorch. See
   `docs/development/ci.md`.
-- Do not edit build numbers by hand for rebuilds; migrations do that.
+- Do not edit build numbers by hand for rebuilds; migrations do that: change the
+  pin in `variant.yaml`, the workflow "Migrate" opens the pull requests (see
+  `docs/development/ci.md`).
 - Update this file in the same commit as the change it describes.
 
 ## Skills (planned)

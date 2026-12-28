@@ -441,6 +441,12 @@ not listed.
   is started from the tester's file; there it now loads only R's JavaScript
   and how to find R's libraries.
 - **r-rvinecopulib**: a test that fits with one core and with four.
+  1.0.0.1.0 (version update, 2026-12-28): the "disable multi-threading" patch
+  (a rewritten thread pool, to do without RcppThread) is replaced by a small
+  one: both flavors use RcppThread, and without threads its pool has no
+  workers. Second patch: `vine(cores = 2)` fits the margins in forked
+  processes since 1.0, which emscripten does not have; they are fitted one
+  after the other, as on Windows.
 - **libtiff**: cmake was called without `${CMAKE_ARGS}` (on wasm64 its config
   files then claimed 4-byte pointers), and `LDFLAGS` was overwritten.
 - **xeus-r** (build 3), with threads. Found in the browser; the recipe test
@@ -810,6 +816,9 @@ not listed.
   (`version-updates`) until conda-forge moves. The 3.0.0 builds on the
   channel have to be deleted, or the next build of r-gert takes them again.
   **r-gert**, **r-usethis**: unchanged, they build with it.
+- **r-usethis** 3.2.2 (version update, 2026-12-28): imports `pak` now, which
+  does not exist for wasm. A third patch removes it, as for curl and gh; only
+  `create_from_github()` uses it, which needs gh.
 - **r-dtwclust** 6.0.1 (version update, 2026-12-26): the native recipe
   (`recipes_native`) and the wasm recipe are updated together, they must have
   the same version (the bump bot had changed the native one only).
