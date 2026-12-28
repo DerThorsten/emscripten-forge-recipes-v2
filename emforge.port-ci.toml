@@ -1,4 +1,4 @@
-# emforge.toml for the nightly port workflow (port-recipes.yaml): the same as
+# emforge.toml for the status page (build-website.yaml): the same as
 # emforge.toml, but the old repo is checked out inside the workspace.
 channels = ["https://prefix.dev/emscripten-forge/7x-experimental", "conda-forge", "bioconda"]
 upload_channel = "emscripten-forge/7x-experimental"
@@ -21,4 +21,3 @@ platforms = ["emscripten-wasm32", "emscripten-wasm64"]
 source = "old-recipes"
 ref = "HEAD"
 paths = ["recipes/recipes_native", "recipes/recipes_wasm"]
-prefixed = "prefixed"

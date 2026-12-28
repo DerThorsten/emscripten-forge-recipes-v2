@@ -284,11 +284,8 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
   could point at a deleted environment ("chromium is not installed"). Fixed in
   pytester build 1 for `pytester`; scipy-tests, numpy and openblas call
   `playwright install` themselves and still have it.
-- **A pull request that changes only `prefixed/` builds nothing.**
 - **A pull request with a merge conflict runs no checks**, without a message.
-- **`emforge port`:** the self-restarting port runs are switched off (jobs
-  rebuilt the same recipes); `port try` stops at an unknown name; 12 recipes
-  name a source commit the old repo lacks.
+- **`emforge port`:** 12 recipes name a source commit the old repo lacks.
 - **Version bump bot:** runs daily (`bump-recipes.yaml`; GitHub starts
   scheduled runs hours late or not at all). A pull request check builds only
   the changed recipe and what it lists in `extra: test-with`, not everything
