@@ -14,7 +14,8 @@ emar rcs libgc_malloc.a gc_malloc.o
 # fflas-ffpack.pc names openblas, a shared library; M2-binary is one wasm file
 # with the static reference BLAS
 mkdir -p pkgconfig
-sed 's/-lopenblas/-lcblas -lblas/' "${PREFIX}/lib/pkgconfig/fflas-ffpack.pc" > pkgconfig/fflas-ffpack.pc
+sed -e 's/-lopenblas/-lcblas -lblas/' -e "s|\${pcfiledir}|${PREFIX}/lib/pkgconfig|" \
+  "${PREFIX}/lib/pkgconfig/fflas-ffpack.pc" > pkgconfig/fflas-ffpack.pc
 grep -F -- '-lcblas -lblas' pkgconfig/fflas-ffpack.pc
 export PKG_CONFIG_PATH="${PWD}/pkgconfig:${PREFIX}/lib/pkgconfig"
 export EM_PKG_CONFIG_PATH="${PKG_CONFIG_PATH}"
@@ -35,6 +36,8 @@ if [[ "${target_platform}" == "emscripten-wasm64" ]]; then
 fi
 
 # GFTABLESDIR: factory's tables, from singular-data
+# HAVE_FFI_CALL: cmake's test program is so small that emscripten's stack
+# functions, which libffi's JavaScript needs, are not linked
 emcmake cmake ${CMAKE_ARGS} -S ../.. -B . \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_PREFIX_PATH="${PREFIX}" \
@@ -45,6 +48,7 @@ emcmake cmake ${CMAKE_ARGS} -S ../.. -B . \
   -DBDWGC_INCLUDE_DIR="${PREFIX}/include" \
   -DBDWGC_LIBRARIES="${PWD}/libgc_malloc.a" \
   -DGFTABLESDIR="${PREFIX}/share/factory" \
+  -DHAVE_FFI_CALL=TRUE \
   -DBLA_VENDOR=Generic \
   -DBLAS_LIBRARIES="${PREFIX}/lib/libcblas.a;${PREFIX}/lib/libblas.a" \
   -DLAPACK_LIBRARIES="${PREFIX}/lib/liblapack.a;${PREFIX}/lib/libcblas.a;${PREFIX}/lib/libblas.a;${PREFIX}/lib/libflang_rt.runtime.a" \
