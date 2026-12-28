@@ -2003,6 +2003,12 @@ per recipe: what was wrong, what the fix is.
   which only exist for wasm, so it is built once per Python with
   `cross-python`, as keyring is; generic-testing runs without the
   `target_platform` override.
+- **libogg**, **libvorbis** (new in the old repo): static only, no thread
+  code. Built from the release archives (with a checksum) and not from the
+  git server, which answered 502 now and then. `sed -i.bak` in the scripts (works on macOS too). `libvorbis-static`
+  depends on `libogg-static` with an upper bound. The tests check data:
+  packets through ogg pages and back, and a second of sound encoded and
+  decoded with `libvorbisfile`.
 - **xeus-r**: 0.11.2 to 1.0.0 (old repo 9346), for R 4.6 only (1.0.0 needs
   it; the 0.11.2 builds for R 4.5 stay on the channel). `hera` is no longer
   built from the kernel's source: it is the run dependency `r-hera` (noarch,
