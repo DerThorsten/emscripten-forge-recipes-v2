@@ -741,6 +741,10 @@ not listed.
   `python` in build becomes `python >=3.12` (port fix): Python is only a
   build tool there; without a version it is a variant and the package
   would be built once per Python.
+- **polymake** (new, 2026-12-28; the line above named it before it was
+  ported): the web page's files come from a fixed commit, not from the newest
+  one. polymake itself starts no threads (`--without-openmp`), in both
+  flavors.
 
 - **llvmlite** (build 3): the linker inputs of `WasmExecutionEngine` are
   shipped as `clang_rt.builtins.wasmlib` and `crtbegin-mt.wasmobj` (were
