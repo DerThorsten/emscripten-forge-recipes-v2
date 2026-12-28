@@ -72,6 +72,11 @@ not listed.
   unversioned library by itself (`CMAKE_PLATFORM_NO_VERSIONED_SONAME` from the
   compiler package), and the block failed because there was nothing to rename.
   The backup file of the remaining sed is no longer packaged.
+  1.4: that sed is gone, patch `0001-cmake-config-with-one-library` instead.
+  The cmake config of 1.4 wants both libraries when `find_package(ZLIB
+  CONFIG)` names no component; we ship them in two packages, so either one is
+  enough now. The source comes from the GitHub release (same file, same
+  checksum): one of four CI jobs got something else from zlib.net.
 - **sqlite**: built from the amalgamation (pull request 8716). Dropped the
   unused `zlib-static` dependency. Thread safe in the threaded flavor
   (`SQLITE_THREADSAFE` was hardcoded to 0).
@@ -80,6 +85,7 @@ not listed.
   `-pthread` of the threaded flavor); `--disable-threads` follows the flavor.
 - **zstd**: multi-threading was hardcoded off; it follows the flavor, and the
   test compresses with worker threads in the threaded flavor.
+  Build 1: `zstdConfig.cmake` can be read twice (as in the old repo).
 - **generic-testing**: version 0.4.0 from pull request 8716, plus three checks:
   a package with compiled files depends on exactly one `emscripten-abi`; a
   package pinned to `pthreads` is really compiled with `-pthread` (and the
@@ -322,6 +328,11 @@ not listed.
   (was hard-coded off); built through `emcmake cmake ${CMAKE_ARGS}` /
   `--host=$HOST`; only the library is built, so the tiff, png, jpeg and
   zlib dependencies of their command-line tools are gone.
+- **libwebp** (build 1): only a new test (encode and decode with the flags of
+  `pkg-config`, with threads also in libwebp's worker threads). The `sed`
+  lines of the old repo for the `.pc` files are not taken: the prefix in
+  them is replaced when the package is installed, and `include/webp` in
+  `libsharpyuv.pc` is upstream's (`#include "sharpyuv/sharpyuv.h"`).
 - **harfbuzz**: patch "disable threads" dropped; C compiler added.
   **libraqm**: generic-testing added.
 - **pillow**: `jpeg-static` and `zlib-static` do not exist, they are
@@ -363,6 +374,9 @@ not listed.
   `REQUIRE_SQLALCHEMY_CEXT=1` makes that an error now; the test asserts
   `sqlalchemy.util.has_compiled_ext()` and uses sqlite databases in memory
   (`python-sqlite3` in the test environment; was: import only).
+  2.1.10: the extensions are modules such as `sqlalchemy.engine._row_cy`,
+  with a Python file of the same name as fallback, so the test looks at the
+  file that was loaded, not at the module name.
 - **xeus-r** (threads): the thread workers start from the kernel's own
   source, as in xeus-python. Emscripten starts them from "its own URL",
   which for a kernel is the URL of whatever loaded it.
@@ -447,6 +461,13 @@ not listed.
   workers. Second patch: `vine(cores = 2)` fits the margins in forked
   processes since 1.0, which emscripten does not have; they are fitted one
   after the other, as on Windows.
+- **r-multicool** 1.0.2 (build 1), **r-ks** 1.15.4 (build 1): built for R 4.6
+  too (both had `skip: r_base >= 4.6.0`; r-ks therefore had 4 packages
+  instead of 8). r-multicool: the patch that removes `-pthread` from
+  `src/Makevars` is gone: the compiler of the flavor without threads drops
+  the flag, the other one needs it (`allPerm(nThreads = )` starts threads).
+  Its test checks results now, also with several threads against one; C++
+  compiler listed.
 - **libtiff**: cmake was called without `${CMAKE_ARGS}` (on wasm64 its config
   files then claimed 4-byte pointers), and `LDFLAGS` was overwritten.
 - **xeus-r** (build 3), with threads. Found in the browser; the recipe test
@@ -741,6 +762,18 @@ not listed.
   `python` in build becomes `python >=3.12` (port fix): Python is only a
   build tool there; without a version it is a variant and the package
   would be built once per Python.
+- **xnnpack** (`xnnpack-static`): real threads in the threads flavor.
+  - Its thread pool, pthreadpool, always takes a single-threaded version on
+    emscripten. The patch adds an option for the real one, and the pool goes
+    on with the threads that could be started.
+  - pthreadpool is a source of the recipe and FXdiv our package `fxdiv`;
+    before, cmake downloaded both during the build.
+  - Without the half precision kernels (`WASMRELAXEDSIMDFP16`): no engine has
+    these instructions switched on, and a module with one does not load.
+  - `XNNPACKConfig.cmake` also names pthreadpool and cpuinfo, without which
+    nothing links.
+  - The test was a shared library that never ran. Now a program computes a
+    matrix product serial and with pools of 4 to 1 threads.
 
 - **llvmlite** (build 3): the linker inputs of `WasmExecutionEngine` are
   shipped as `clang_rt.builtins.wasmlib` and `crtbegin-mt.wasmobj` (were
@@ -1514,20 +1547,6 @@ not listed.
   threads used freed memory). Patch `0003`: the library was made with the `ar`
   of the build machine (empty on a Mac). Compiled with `-O2`. The test also
   computes a mixed volume, serial and with 4 to 0 threads that can be started.
-- **cocoa5**
-  - Normaliz, Frobby, gfan and GSL were found, but none of them was in the
-    interpreter: `normaliz-static` brings `cocoalib-static`, whose headers
-    (without these libraries) came before those of the source. `$PREFIX/include`
-    is `-isystem` now.
-  - The `sed` edits of configure are patch `0001`; the version of Normaliz is
-    asked from the library. The header of gfanlib is not changed any more.
-  - Patch `0002`: the interpreter prints its prompt itself. Upstream does it in
-    a thread, the only one outside the Qt GUI. Tried with threads: it never
-    came, as the thread's output waits for the main thread, which reads.
-  - `EXIT_RUNTIME=1`: output without a newline at the end was lost. No JSPI:
-    the page's input blocks the worker. Memory starts at 128 MB (was 512).
-  - New tests: the 42 tests of the interpreter that upstream has, one function
-    of each library, a session that types when the prompt is there.
 - **onetbb** (`onetbb-static`) 2023.2.0 -> 2023.3.0 from the old repo
   (`emforge port update`): version and checksum only. Ours on top: the test
   program was a Release build, so every `assert` in it was empty and it
@@ -1626,6 +1645,12 @@ per recipe: what was wrong, what the fix is.
   `libboost-headers` ships no cmake files. Users of CGAL's cmake files need
   the same until it does.
 - **cadabra2**: `python` in host.
+- **libcadabra2** (`libcadabra2-static`): no Python (patch `0001`; the library
+  does not use it and was built once per Python version). Two installed
+  headers included pybind11, so no program could include `cadabra2++.hh`
+  (same patch). Licence `GPL-3.0-or-later`, as `cadabra2`. New test: upstream's samples with known
+  results. No threads in either flavor: the two loops that can be parallel
+  need the C++17 execution policies, which libc++ on emscripten lacks.
 - **arrow**: `python` in host of `pyarrow`; the `cmake --version` warm-up.
 - **duckdb** (`python-duckdb`) 1.5.2 -> 1.5.3, from the old repo with
   `emforge port update`, nothing of ours on top. The old repo dropped
@@ -1717,6 +1742,11 @@ per recipe: what was wrong, what the fix is.
 - **suitesparse**: with threads its one program (`suitesparse_mongoose`) is
   linked with `INITIAL_MEMORY` instead of `INITIAL_HEAP` (emcc: "INITIAL_HEAP
   is currently not compatible with IMPORTED_MEMORY").
+- **cvxopt** (new): linked with `--fatal-warnings`: a function declared
+  otherwise than it is defined (BLAS, LAPACK, SuiteSparse, GLPK, ...) is only
+  a warning of wasm-ld and stops the program when it is called. `CFLAGS` is
+  unset instead of set to Python's flags (the same result, both platforms).
+  Tests added: complex matrices, cone programs, threads.
 - **petsc**: `python >=3.12` in build of `petsc-static` (only a build tool
   there; `petsc-static` was built once per Python, which `emforge verify`
   refuses). The automatic port fix does not see it because the recipe also
@@ -1990,6 +2020,9 @@ per recipe: what was wrong, what the fix is.
   compiled for each cell is built for shared memory too (`+atomics`,
   `+bulk-memory`, `wasm-ld --shared-memory`); loading it failed with
   "mismatch in shared state of memory" (109 of 112 test cases).
+  0.71.0: patch `0002` (float128 on wasm64) is dropped, upstream handles it.
+- **xeus-octave** 1.0.0: patches `0001` (libraries) and `0003` (C++17) are
+  upstream now; `0002` stays.
 - **octave-statistics**: two demo texts are not installed
   (`demos/prob.BetaDistribution.a`, `demos/prob.GammaDistribution.a`: the
   demos of the property `a`). generic-testing took them for static
@@ -2031,6 +2064,12 @@ per recipe: what was wrong, what the fix is.
   which only exist for wasm, so it is built once per Python with
   `cross-python`, as keyring is; generic-testing runs without the
   `target_platform` override.
+- **libogg**, **libvorbis** (new in the old repo): static only, no thread
+  code. Built from the release archives (with a checksum) and not from the
+  git server, which answered 502 now and then. `sed -i.bak` in the scripts (works on macOS too). `libvorbis-static`
+  depends on `libogg-static` with an upper bound. The tests check data:
+  packets through ogg pages and back, and a second of sound encoded and
+  decoded with `libvorbisfile`.
 - **xeus-r**: 0.11.2 to 1.0.0 (old repo 9346), for R 4.6 only (1.0.0 needs
   it; the 0.11.2 builds for R 4.5 stay on the channel). `hera` is no longer
   built from the kernel's source: it is the run dependency `r-hera` (noarch,
@@ -2051,9 +2090,23 @@ per recipe: what was wrong, what the fix is.
   also covers the new `EXR_COMPRESSION_LJ2K` case (it shares the HT code),
   `disable-sse-wasm` follows the changed condition. New in 3.5 and built:
   the vendored zstd (`EXR_COMPRESSION_ZSTD`).
+  Build 1: `zstd-static` instead of the vendored zstd (as the old repo).
+  `OPENEXR_ENABLE_THREADING` follows the flavor. New test: files with zip,
+  piz and zstd compression, with threads also through openexr's thread pool.
 - **huggingface_hub** 2.8.0 (version update, 2026-12-26): the patch
   `0001-ask-hub-for-xet-file-info.patch` is gone, 2.8.0 has it (the `Accept`
   header for Xet file info in `get_hf_file_metadata`).
+- **x264** (new in the old repo): with threads in the threads flavor (the old
+  repo had `--disable-thread` and called the system Linux). Patches: `0001`
+  emscripten as a system of its own in `configure`; `0002` when a thread
+  cannot start, `x264_encoder_open` ends those that did and returns NULL (they
+  were left running, a full pool stayed full); `0003` the number of
+  processors from `sysconf`; `0004` the function of the lookahead threads
+  gets the type it is called with ("function signature mismatch"). With the 2 cores of a kernel x264 takes 4
+  threads by default (3 frames and the lookahead), which is the pool.
+  `config.sub` from `gnuconfig`. The test encodes 12 frames without
+  threads, with slice threads (same pictures as 2 slices without threads),
+  with frame threads, and with a pool that runs empty.
 - **iminuit** 2.34.0 (version update, 2026-12-26): the patch
   `fix-hessian-shape.patch` is gone. 2.34.0 compares the two sides of the
   Hessian as `py::ssize_t` (`flatten_hessian` in `src/fcn.cpp`), which is
@@ -2064,6 +2117,16 @@ per recipe: what was wrong, what the fix is.
   which is node here ("Could NOT find Python (missing: Interpreter)"). Other
   cmake packages that find Python will need the same once they ask for
   policies of cmake >= 4.1.
+- **mapbox-earcut** (new in the old repo): built as soxr-python is
+  (`${PYTHON}`, FindPython pointed at the target Python); no upper limit on
+  nanobind. No thread code. New tests: a circle with a hole (area and number
+  of triangles), all four number types, the first import in a thread.
+- **rtree** (new in the old repo): the `sed` on `rtree/finder.py` is the patch
+  `find-library-in-prefix.patch` now. One package for both flavors (nothing
+  is compiled, it loads `libspatialindex_c.so` with ctypes), tested with
+  each. New tests: an index from a generator (a callback from C++ for each
+  item), an index in a file, the first import in a thread, three threads
+  with an index each.
 - **libffi** (`libffi-static`) 3.8.3 (version update, 2026-12-26): patch
   `0001` made again and renamed
   (`0001-wasm-EM_JS-functions-work-in-a-side-module.patch`). 3.8.3 has a
@@ -2085,6 +2148,9 @@ per recipe: what was wrong, what the fix is.
   is gone with the Cython file it changed. The test uses the new signature
   of `group_reflected_property`.
 
+- **python-xxhash** (new): tests for threads: first import in a thread, and one
+  hash object updated from three threads (it gives the GIL back while it
+  hashes).
 - **m4** 1.4.21 (version update, 2026-12-26): the patches
   `obstack_alloc_fail.patch` and `sys-random-stddef.patch` are gone: the
   first no longer applies (obstack was rewritten in gnulib) and 1.4.21 builds
@@ -2094,6 +2160,24 @@ per recipe: what was wrong, what the fix is.
   `getlocalename_l-unsafe.c` stops with "Please port gnulib ... to your
   platform!"; emscripten takes the musl way now (`nl_langinfo_l`), which was
   only chosen with `__linux__`. Should go to gnulib.
+- **passagemath-brial**, **passagemath-libecm** (new in the old repo): as
+  passagemath-homfly and passagemath-m4ri-m4rie (`--ignore-requires-python`
+  for Python 3.15, the bot's group `passagemath`). No run dependency or
+  constraint on the static libraries, they are linked into the modules.
+  brial also needs `-include ctime` and `-Wl,--allow-multiple-definition`
+  (libz twice). It was only imported in the test; now it computes with
+  Boolean polynomials and a Groebner basis. No thread code in either;
+  `groebner_basis_first_finished` of brial starts processes, which do not
+  exist here. The new tests showed errors in both libraries:
+- **libbrial** build 2: wrong results in a Python module (`y+z` after `y*z`
+  gave `y*z`). brial's cache uses the address of an empty function as the key
+  of an operation; in a side module functions with the same content get one
+  address (a program is not affected). Patch 0001 gives each its own content.
+  Compiled with `-O2` now; it was built without optimization.
+- **ecm** build 2: `libecm.a` had the file `libgmp.a` as a member
+  (`--with-gmp`), so no side module could link it. With threads, the
+  temporary number of `schoen_strass.c` is one per thread again
+  (`THREAD_SAFE_GT=0` was set in both flavors).
 - **opencv** 5.1.0 (version update, 2026-12-26): `libopencv` now has
   `lib/liblibharfbuzz.a`. Since 5.1 `putText` and `getTextSize` draw with
   HarfBuzz (hb-raster) and opencv builds its own small subset of it (14.2.1,
@@ -2200,6 +2284,9 @@ per recipe: what was wrong, what the fix is.
   pointers). These recipes pass `-DCMAKE_C_FLAGS="${CFLAGS} ..."` after
   `${CMAKE_ARGS}` (`CFLAGS` has `-m64` on wasm64). jasper, proxsuite
   (tests) and git2cpp: the cmake call passes `${CMAKE_ARGS}`.
+- **jasper** 4.3.0: no CPS file (`JAS_ENABLE_CMAKE_PACKAGE_CONFIG_CPS=OFF`,
+  as in the old repo). cmake prefers it to the cmake config, and it asks for
+  a config file of `JPEG`, which our jpeg package does not have.
 - **cdshealpix, mocpy**: as the Rust packages above (C compiler,
   `PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1`, no
   `MATURIN_PYTHON_SYSCONFIGDATA_DIR`).
@@ -2219,6 +2306,12 @@ per recipe: what was wrong, what the fix is.
   version cmake asks for. Upstream 0.22.1 has no release for xwidgets 1.0;
   it compiles unchanged, nothing runs it (the test only checks the files).
 - **rasterio**: `python` in host and run, C++ compiler.
+- **docling-parse** (new): source from PyPI instead of a git tag (same files);
+  `docling-core >=2.109` as upstream says; `tabulate` dropped from run (only
+  a development dependency). `threads.patch`: the default number of threads
+  is one per core (was 4), and when fewer threads can be started than asked
+  for, those that did start decode all pages; without any `has_tasks` raises
+  and can be called again. Tests: pages decoded and rendered in parallel.
 - **pyogrio, casa-formats-io**: `${PIP_ARGS}` (pip looked at PyPI).
 - **xgboost**: `-include exception` (`xgboost/span.h` calls
   `std::terminate` without the header). 3.0.2 -> 3.0.3 from the old repo
@@ -2230,6 +2323,15 @@ per recipe: what was wrong, what the fix is.
   also asserts the first import and a training in a Python thread, that
   `build_info()` says no OpenMP, and that a training takes no thread and
   gives the same result with `nthread` unset, 1 and 64.
+  3.5.0: uses threads in the threads flavor, through the thread pool that
+  upstream has now as another choice than OpenMP (`USE_THREADPOOL`), and
+  `DMLC_ENABLE_STD_THREAD=1`; one worker per reported core, less the caller,
+  kept. New patch `0001-threadpool-takes-the-threads-it-gets`: fewer free
+  threads (or none) is no error. Upstream builds with scikit-build-core, so
+  the packager patch is gone, and so is `-include exception` (fixed
+  upstream). Without threads still serial; patch
+  `0002-text-parser-one-block-needs-no-thread` makes reading a text file
+  work there ("thread constructor failed").
 - **tokenizers-cpp**: `python` in build is a tool only (`python >=3.12`),
   so the library is not built once per Python.
 - **geogram**: `-include alloca.h -include cstdlib` (nanobind calls
@@ -2263,6 +2365,15 @@ per recipe: what was wrong, what the fix is.
   Not taken yet: duckdb 1.5.3, xgboost 3.0.3, onetbb 2023.3.0, openexr
   3.4.19 (merge cleanly; long builds), coreutils 9.13 and rapidfuzz 4.0.0
   (conflicts in `recipe.yaml`).
+- **xtensor-blas** (build 1): it could not be linked or run with our
+  openblas ("function signature mismatch"). The build script turned the
+  `void` return types into `int` (right for the f2c based openblas of the
+  6.x channel; ours, built with flang, returns `void`): gone, with it
+  `shared.patch`, which upstream has. Patch `0001` declares the hidden string
+  lengths of the LAPACK functions that xtensor-blas calls (as default
+  arguments, 1). Patch `0002`: the header path of CppInterOp 2, for xeus-cpp.
+  Tests: products, solvers, decompositions in node, and in the kernel, with
+  threads also from two threads at once.
 - **cohomcalg-static** 0.50 (version update, 2026-12-26): the patch
   `0001-run-traverse-worker-inline-without-threads.patch` is gone. Upstream
   changed its threading in 0.42: no thread is started unless `--threads=N`

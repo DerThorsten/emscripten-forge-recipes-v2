@@ -1,0 +1,55 @@
+From 751a80ba596c4f017c30c2c95fb5a1bbb5e219d7 Mon Sep 17 00:00:00 2001
+From: emscripten-forge <noreply@example.com>
+Date: Mon, 28 Dec 2026 16:46:19 +0100
+Subject: [PATCH 2/3] End the threads that did start when another one cannot
+
+With a fixed pool of threads (emscripten: 4 in a kernel) pthread_create can
+fail. x264_encoder_open then returned NULL and left the started threads
+waiting for ever, so they were missing in the pool.
+---
+ common/threadpool.c | 9 ++++++++-
+ encoder/encoder.c   | 5 +++++
+ 2 files changed, 13 insertions(+), 1 deletion(-)
+
+diff --git a/common/threadpool.c b/common/threadpool.c
+index f53bba26..7a2a2f95 100644
+--- a/common/threadpool.c
++++ b/common/threadpool.c
+@@ -96,10 +96,17 @@ int x264_threadpool_init( x264_threadpool_t **p_pool, int threads )
+     }
+     for( int i = 0; i < pool->threads; i++ )
+         if( x264_pthread_create( pool->thread_handle+i, NULL, (void*)threadpool_thread, pool ) )
+-            goto fail;
++        {
++            /* end the threads that did start */
++            pool->threads = i;
++            x264_threadpool_delete( pool );
++            *p_pool = NULL;
++            return -1;
++        }
+ 
+     return 0;
+ fail:
++    *p_pool = NULL;
+     return -1;
+ }
+ 
+diff --git a/encoder/encoder.c b/encoder/encoder.c
+index a1d03f97..133066a5 100644
+--- a/encoder/encoder.c
++++ b/encoder/encoder.c
+@@ -1854,6 +1854,11 @@ x264_t *x264_encoder_open( x264_param_t *param, void *api )
+ 
+     return h;
+ fail:
++    /* end the threads that did start */
++    if( h && h->threadpool )
++        x264_threadpool_delete( h->threadpool );
++    if( h && h->lookaheadpool )
++        x264_threadpool_delete( h->lookaheadpool );
+     x264_free( h );
+     return NULL;
+ }
+-- 
+2.50.1 (Apple Git-155)
+

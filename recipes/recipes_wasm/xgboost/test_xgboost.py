@@ -38,8 +38,8 @@ def test_first_import_in_a_thread(thread_pool):
     import xgboost  # noqa: F401
 
     assert _regression_rmse() < 0.1
-    # only this thread is taken
-    assert thread_pool.free() == thread_pool.size - 1
+    # this thread, and the workers of xgboost: one per core, less the caller
+    assert thread_pool.free() == thread_pool.size - 1 - (thread_pool.cores - 1)
 
 
 def test_import_version():
@@ -111,16 +111,32 @@ def test_model_roundtrip():
     np.testing.assert_array_equal(bst.predict(dtrain), loaded.predict(dtrain))
 
 
-def test_serial(request):
-    # (also without threads) xgboost is built without OpenMP in either
-    # flavor: it runs on the calling thread and takes none, whatever
-    # `nthread` says. When that changes this test has to say how many
-    # threads are kept.
+def test_nthread():
+    # the same model for every number of threads (without threads: always one)
     import xgboost as xgb
 
-    assert xgb.build_info()["USE_OPENMP"] is False
+    info = xgb.build_info()
+    assert info["USE_OPENMP"] is False
+    assert info["USE_THREADPOOL"] is bool(sys._emscripten_info.pthreads)
     errors = {_regression_rmse(**nthread) for nthread in ({}, {"nthread": 1}, {"nthread": 64})}
     assert len(errors) == 1 and errors.pop() < 0.1
-    if sys._emscripten_info.pthreads:
-        thread_pool = request.getfixturevalue("thread_pool")
-        assert thread_pool.free() == thread_pool.size
+
+
+def test_read_file(tmp_path):
+    # (threads flavor) dmlc-core reads files in threads of its own
+    import xgboost as xgb
+
+    path = tmp_path / "data.libsvm"
+    path.write_text("".join(f"{i % 2} 0:{i} 1:{2 * i}\n" for i in range(1000)))
+    dtrain = xgb.DMatrix(f"{path}?format=libsvm")
+    assert (dtrain.num_row(), dtrain.num_col()) == (1000, 2)
+    np.testing.assert_array_equal(dtrain.get_label(), np.arange(1000) % 2)
+
+
+@pytest.mark.threads
+def test_threads_kept(thread_pool):
+    # xgboost keeps a worker per core, less the caller, whatever `nthread`
+    # says; the threads that read a file are given back
+    assert _regression_rmse(nthread=64) < 0.1
+    assert thread_pool.cores > 1
+    assert thread_pool.free() == thread_pool.size - (thread_pool.cores - 1)

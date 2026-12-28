@@ -1,0 +1,256 @@
+diff --git a/include/xflens/cxxlapack/netlib/interface/lapack.in.h b/include/xflens/cxxlapack/netlib/interface/lapack.in.h
+index eb12b5e..9faf6b8 100644
+--- a/include/xflens/cxxlapack/netlib/interface/lapack.in.h
++++ b/include/xflens/cxxlapack/netlib/interface/lapack.in.h
+@@ -452,7 +452,7 @@ LAPACK_IMPL(cgeev)(const char           *JOBVL,
+                    FLOAT_COMPLEX        *WORK,
+                    const INTEGER        *LWORK,
+                    FLOAT                *RWORK,
+-                   INTEGER              *INFO);
++                   INTEGER              *INFO, std::size_t = 1, std::size_t = 1);
+ 
+ //-- cgeevx --------------------------------------------------------------------
+ void
+@@ -828,7 +828,7 @@ LAPACK_IMPL(cgesdd)(const char       *JOBZ,
+                     const INTEGER    *LWORK,
+                     FLOAT            *RWORK,
+                     INTEGER          *IWORK,
+-                    INTEGER          *INFO);
++                    INTEGER          *INFO, std::size_t = 1);
+ 
+ //-- cgesv ---------------------------------------------------------------------
+ void
+@@ -1553,7 +1553,7 @@ LAPACK_IMPL(cheevd)(const char       *JOBZ,
+                     const INTEGER    *LRWORK,
+                     INTEGER          *IWORK,
+                     const INTEGER    *LIWORK,
+-                    INTEGER          *INFO);
++                    INTEGER          *INFO, std::size_t = 1, std::size_t = 1);
+ 
+ //-- cheevr --------------------------------------------------------------------
+ void
+@@ -4134,7 +4134,7 @@ LAPACK_IMPL(cpotrf)(const char       *UPLO,
+                     const INTEGER    *N,
+                     FLOAT_COMPLEX    *A,
+                     const INTEGER    *LDA,
+-                    INTEGER          *INFO);
++                    INTEGER          *INFO, std::size_t = 1);
+ 
+ //-- cpotri --------------------------------------------------------------------
+ void
+@@ -4153,7 +4153,7 @@ LAPACK_IMPL(cpotrs)(const char           *UPLO,
+                     const INTEGER        *LDA,
+                     FLOAT_COMPLEX        *B,
+                     const INTEGER        *LDB,
+-                    INTEGER              *INFO);
++                    INTEGER              *INFO, std::size_t = 1);
+ 
+ //-- cppcon --------------------------------------------------------------------
+ void
+@@ -5326,7 +5326,7 @@ LAPACK_IMPL(ctrtrs)(const char           *UPLO,
+                     const INTEGER        *LDA,
+                     FLOAT_COMPLEX        *B,
+                     const INTEGER        *LDB,
+-                    INTEGER              *INFO);
++                    INTEGER              *INFO, std::size_t = 1, std::size_t = 1, std::size_t = 1);
+ 
+ //-- ctrttf --------------------------------------------------------------------
+ void
+@@ -6234,7 +6234,7 @@ LAPACK_IMPL(dgeev)(const char           *JOBVL,
+                    const INTEGER        *LDVR,
+                    DOUBLE               *WORK,
+                    const INTEGER        *LWORK,
+-                   INTEGER              *INFO);
++                   INTEGER              *INFO, std::size_t = 1, std::size_t = 1);
+ 
+ //-- dgeevx --------------------------------------------------------------------
+ void
+@@ -6626,7 +6626,7 @@ LAPACK_IMPL(dgesdd)(const char       *JOBZ,
+                     DOUBLE           *WORK,
+                     const INTEGER    *LWORK,
+                     INTEGER          *IWORK,
+-                    INTEGER          *INFO);
++                    INTEGER          *INFO, std::size_t = 1);
+ 
+ //-- dgesv ---------------------------------------------------------------------
+ void
+@@ -10203,7 +10203,7 @@ LAPACK_IMPL(dpotrf)(const char       *UPLO,
+                     const INTEGER    *N,
+                     DOUBLE           *A,
+                     const INTEGER    *LDA,
+-                    INTEGER          *INFO);
++                    INTEGER          *INFO, std::size_t = 1);
+ 
+ //-- dpotri --------------------------------------------------------------------
+ void
+@@ -10222,7 +10222,7 @@ LAPACK_IMPL(dpotrs)(const char       *UPLO,
+                     const INTEGER    *LDA,
+                     DOUBLE           *B,
+                     const INTEGER    *LDB,
+-                    INTEGER          *INFO);
++                    INTEGER          *INFO, std::size_t = 1);
+ 
+ //-- dppcon --------------------------------------------------------------------
+ void
+@@ -11093,7 +11093,7 @@ LAPACK_IMPL(dsyevd)(const char       *JOBZ,
+                     const INTEGER    *LWORK,
+                     INTEGER          *IWORK,
+                     const INTEGER    *LIWORK,
+-                    INTEGER          *INFO);
++                    INTEGER          *INFO, std::size_t = 1, std::size_t = 1);
+ 
+ //-- dsyevr --------------------------------------------------------------------
+ void
+@@ -11194,7 +11194,7 @@ LAPACK_IMPL(dsygvd)(const INTEGER    *ITYPE,
+                     const INTEGER    *LWORK,
+                     INTEGER          *IWORK,
+                     const INTEGER    *LIWORK,
+-                    INTEGER          *INFO);
++                    INTEGER          *INFO, std::size_t = 1, std::size_t = 1);
+ 
+ //-- dsygvx --------------------------------------------------------------------
+ void
+@@ -11939,7 +11939,7 @@ LAPACK_IMPL(dtrtrs)(const char       *UPLO,
+                     const INTEGER    *LDA,
+                     DOUBLE           *B,
+                     const INTEGER    *LDB,
+-                    INTEGER          *INFO);
++                    INTEGER          *INFO, std::size_t = 1, std::size_t = 1, std::size_t = 1);
+ 
+ //-- dtrttf --------------------------------------------------------------------
+ void
+@@ -12556,7 +12556,7 @@ LAPACK_IMPL(sgeev)(const char           *JOBVL,
+                    const INTEGER        *LDVR,
+                    FLOAT                *WORK,
+                    const INTEGER        *LWORK,
+-                   INTEGER              *INFO);
++                   INTEGER              *INFO, std::size_t = 1, std::size_t = 1);
+ 
+ //-- sgeevx --------------------------------------------------------------------
+ void
+@@ -12948,7 +12948,7 @@ LAPACK_IMPL(sgesdd)(const char       *JOBZ,
+                     FLOAT            *WORK,
+                     const INTEGER    *LWORK,
+                     INTEGER          *IWORK,
+-                    INTEGER          *INFO);
++                    INTEGER          *INFO, std::size_t = 1);
+ 
+ //-- sgesv ---------------------------------------------------------------------
+ void
+@@ -16511,7 +16511,7 @@ LAPACK_IMPL(spotrf)(const char       *UPLO,
+                     const INTEGER    *N,
+                     FLOAT            *A,
+                     const INTEGER    *LDA,
+-                    INTEGER          *INFO);
++                    INTEGER          *INFO, std::size_t = 1);
+ 
+ //-- spotri --------------------------------------------------------------------
+ void
+@@ -16530,7 +16530,7 @@ LAPACK_IMPL(spotrs)(const char       *UPLO,
+                     const INTEGER    *LDA,
+                     FLOAT            *B,
+                     const INTEGER    *LDB,
+-                    INTEGER          *INFO);
++                    INTEGER          *INFO, std::size_t = 1);
+ 
+ //-- sppcon --------------------------------------------------------------------
+ void
+@@ -17369,7 +17369,7 @@ LAPACK_IMPL(ssyevd)(const char       *JOBZ,
+                     const INTEGER    *LWORK,
+                     INTEGER          *IWORK,
+                     const INTEGER    *LIWORK,
+-                    INTEGER          *INFO);
++                    INTEGER          *INFO, std::size_t = 1, std::size_t = 1);
+ 
+ //-- ssyevr --------------------------------------------------------------------
+ void
+@@ -17470,7 +17470,7 @@ LAPACK_IMPL(ssygvd)(const INTEGER    *ITYPE,
+                     const INTEGER    *LWORK,
+                     INTEGER          *IWORK,
+                     const INTEGER    *LIWORK,
+-                    INTEGER          *INFO);
++                    INTEGER          *INFO, std::size_t = 1, std::size_t = 1);
+ 
+ //-- ssygvx --------------------------------------------------------------------
+ void
+@@ -18215,7 +18215,7 @@ LAPACK_IMPL(strtrs)(const char       *UPLO,
+                     const INTEGER    *LDA,
+                     FLOAT            *B,
+                     const INTEGER    *LDB,
+-                    INTEGER          *INFO);
++                    INTEGER          *INFO, std::size_t = 1, std::size_t = 1, std::size_t = 1);
+ 
+ //-- strttf --------------------------------------------------------------------
+ void
+@@ -18723,7 +18723,7 @@ LAPACK_IMPL(zgeev)(const char           *JOBVL,
+                    DOUBLE_COMPLEX       *WORK,
+                    const INTEGER        *LWORK,
+                    DOUBLE               *RWORK,
+-                   INTEGER              *INFO);
++                   INTEGER              *INFO, std::size_t = 1, std::size_t = 1);
+ 
+ //-- zgeevx --------------------------------------------------------------------
+ void
+@@ -19099,7 +19099,7 @@ LAPACK_IMPL(zgesdd)(const char       *JOBZ,
+                     const INTEGER    *LWORK,
+                     DOUBLE           *RWORK,
+                     INTEGER          *IWORK,
+-                    INTEGER          *INFO);
++                    INTEGER          *INFO, std::size_t = 1);
+ 
+ //-- zgesv ---------------------------------------------------------------------
+ void
+@@ -19824,7 +19824,7 @@ LAPACK_IMPL(zheevd)(const char       *JOBZ,
+                     const INTEGER    *LRWORK,
+                     INTEGER          *IWORK,
+                     const INTEGER    *LIWORK,
+-                    INTEGER          *INFO);
++                    INTEGER          *INFO, std::size_t = 1, std::size_t = 1);
+ 
+ //-- zheevr --------------------------------------------------------------------
+ void
+@@ -22411,7 +22411,7 @@ LAPACK_IMPL(zpotrf)(const char       *UPLO,
+                     const INTEGER    *N,
+                     DOUBLE_COMPLEX   *A,
+                     const INTEGER    *LDA,
+-                    INTEGER          *INFO);
++                    INTEGER          *INFO, std::size_t = 1);
+ 
+ //-- zpotri --------------------------------------------------------------------
+ void
+@@ -22430,7 +22430,7 @@ LAPACK_IMPL(zpotrs)(const char               *UPLO,
+                     const INTEGER            *LDA,
+                     DOUBLE_COMPLEX           *B,
+                     const INTEGER            *LDB,
+-                    INTEGER                  *INFO);
++                    INTEGER                  *INFO, std::size_t = 1);
+ 
+ //-- zppcon --------------------------------------------------------------------
+ void
+@@ -23596,7 +23596,7 @@ LAPACK_IMPL(ztrtrs)(const char               *UPLO,
+                     const INTEGER            *LDA,
+                     DOUBLE_COMPLEX           *B,
+                     const INTEGER            *LDB,
+-                    INTEGER                  *INFO);
++                    INTEGER                  *INFO, std::size_t = 1, std::size_t = 1, std::size_t = 1);
+ 
+ //-- ztrttf --------------------------------------------------------------------
+ void
+diff --git a/include/xflens/cxxlapack/netlib/netlib.h b/include/xflens/cxxlapack/netlib/netlib.h
+index 51d477a..409269d 100644
+--- a/include/xflens/cxxlapack/netlib/netlib.h
++++ b/include/xflens/cxxlapack/netlib/netlib.h
+@@ -19,8 +19,13 @@
+ #   define  CXXLAPACK_DEBUG_OUT(msg)
+ #endif
+ 
++#include <cstddef>
++
+ namespace cxxlapack {
+ 
++// A Fortran compiler adds the length of every CHARACTER argument (std::size_t)
++// after the last argument. The functions xtensor-blas uses are declared with
++// these lengths, as default arguments.
+ extern "C" {
+ #   include "xflens/cxxlapack/netlib/interface/lapack.in.h"
+ } // extern "C"

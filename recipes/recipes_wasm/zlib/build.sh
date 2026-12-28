@@ -43,23 +43,6 @@ emmake ninja -v
 ninja install
 
 
-# this is already fixed upstream but not merged
-# https://github.com/madler/zlib/issues/1177
-if [ "$PKG_NAME" = "libzlib" ]; then
-    PATH_TO_CONFIG="$PREFIX/lib/cmake/zlib/ZLIBConfig.cmake"
-    sed -i.bak 's/"shared" "static"/"shared"/' "$PATH_TO_CONFIG"
-elif [ "$PKG_NAME" = "libzlib-static" ]; then
-    PATH_TO_CONFIG="$PREFIX/lib/cmake/zlib/ZLIBConfig.cmake"
-    sed -i.bak 's/"shared" "static"/"static"/' "$PATH_TO_CONFIG"
-fi
-echo "Content of $PATH_TO_CONFIG after modification:"
-cat "$PATH_TO_CONFIG"
-
-
-
-# the sed above leaves a backup file that must not be packaged
-rm -f "$PATH_TO_CONFIG.bak"
-
 # The shared library is installed unversioned (lib/libz.so, no symlinks): the
 # compiler package passes -DCMAKE_PLATFORM_NO_VERSIONED_SONAME=ON in CMAKE_ARGS,
 # and generic-testing fails the package if a versioned library shows up.
