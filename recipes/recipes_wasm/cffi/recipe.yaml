@@ -11,7 +11,7 @@ source:
 - path: setup.py
 
 build:
-  number: 0
+  number: 1
 
   files:
     exclude:

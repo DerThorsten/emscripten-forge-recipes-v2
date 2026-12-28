@@ -9,9 +9,14 @@ package:
 source:
   url: https://github.com/BRiAl/BRiAl/releases/download/${{ version }}/brial-${{ version }}.tar.gz
   sha256: dde1bfbf90821af6bca7c4480a09d89c06c8d3153078b83e8ffce3ae03366f58
+  patches:
+  # brial uses the address of a function that does nothing as the cache key of
+  # an operation. In a side module functions with the same content get one
+  # address, and then y+z was the cached y*z.
+  - patches/0001-cache-key-per-operation.patch
 
 build:
-  number: 1
+  number: 2
 
 requirements:
   build:
@@ -58,5 +63,7 @@ about:
   summary: BRiAl is the legacy version of PolyBoRi maintained by sagemath developers.
 
 extra:
+  # the bug of patch 0001 only shows in a side module
+  test-with: [passagemath-brial]
   recipe-maintainers:
   - wangyenshu
