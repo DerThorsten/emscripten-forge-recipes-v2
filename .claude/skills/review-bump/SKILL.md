@@ -38,9 +38,12 @@ Read the upstream changelog between the two versions. Look for:
 pixi run emforge dependents <name>
 ```
 
-- Is the package pinned in `variant.yaml`? The bot does not change pins. An
-  update of a pinned library is a migration: new pin, rebuild of the
-  dependents, in one pull request. Do not merge the bump alone.
+- Is the package pinned in `variant.yaml`? The bot does not change pins and
+  does not merge this one by itself. Merge the bump alone: the dependents stay
+  on the old version, so keep its builds on the channel. When the new version
+  is there, replace the pin in a pull request of its own. The workflow
+  "Migrate" then opens the pull requests that rebuild the dependents (see
+  "Migrations" in `docs/development/ci.md`).
 - Does a dependent pin it tighter than the new version (`<2`, `==1.11`)?
   Update the dependent in the same pull request or limit the update.
 - Recipes that only work together belong in one update group
@@ -63,7 +66,7 @@ merge comment that the update is untested beyond the build.
 |---|---|
 | fine | merge; the publish run on `main` builds and uploads it |
 | needs a fix | push the fix to the bot's branch (patch, requirement, test), wait for the checks |
-| needs a migration | close it, open one pull request with the pin and the rebuilds |
+| pinned in `variant.yaml` | merge it, then change the pin in a pull request of its own (step 3) |
 | not wanted | close it (that declines this version) and set `extra: version-updates: allow` with a `reason`, so the next version is not proposed either |
 
 After a merge:
@@ -72,13 +75,15 @@ After a merge:
   comes after is `not run` and must be built again once the cause is fixed.
 - While the channel is `7x-experimental`: delete the replaced build with the
   `delete` input of `publish-packages.yaml`. Always for a `pthreads` build,
-  or the old one may be preferred.
+  or the old one may be preferred. Not if the package is pinned in
+  `variant.yaml`: the old version stays until its migration is done.
 - A wave of an update group: the next wave opens on its own when the
   packages of this one are on the channel.
 
 ## Do not
 
-- Merge on the check alone when the package is pinned in `variant.yaml`.
+- Change a pin in the same pull request as the version, or rebuild all
+  dependents in one: too much for one CI run, and one failure blocks the rest.
 - Raise or lower build numbers by hand to force a rebuild of dependents.
 - Merge several bumps of packages that depend on each other at the same
   moment; the later one builds against whatever is on the channel then.
