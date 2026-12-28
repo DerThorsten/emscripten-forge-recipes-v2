@@ -1,5 +1,5 @@
 context:
-  version: 2026.12.28
+  version: 2026.12.31
   name: regex
 
 package:
@@ -8,7 +8,7 @@ package:
 
 source:
   url: https://pypi.io/packages/source/r/${{name}}/${{name}}-${{ version }}.tar.gz
-  sha256: 41f106140bdecc9b7bda70c0cfd6ea45e3295ce283e45ca1e4b80788836841cf
+  sha256: b6ff5c559a38a51b30680c00c267e80c79ab358ab81efb012ed6f58d4ae6e8a4
 
 build:
   number: 0
