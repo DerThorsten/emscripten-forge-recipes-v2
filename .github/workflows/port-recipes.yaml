@@ -11,7 +11,7 @@ name: Port recipes
 # (several pushes of ported.json would conflict).
 # Recipes that fail are taken out again by `port try`; nothing records them.
 #
-# Mode `missing` (once a day, and by hand): build and upload what the channel
+# Mode `missing` (once a day for native packages; by hand for all): build and upload what the channel
 # is missing for the recipes on main (emforge build --missing), one job per
 # platform, so long builds (new variants, a new Python) do not run on a laptop.
 # All logic is in emforge; this file only calls it (and commits the result).
@@ -49,7 +49,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        platform: [emscripten-wasm32, emscripten-wasm64, native]
+        # (on the schedule only native: missing wasm packages get pull requests from migrate.yaml)
+        platform: ${{ fromJSON(github.event_name == 'schedule' && '["native"]' || '["emscripten-wasm32", "emscripten-wasm64", "native"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 340
     environment: upload

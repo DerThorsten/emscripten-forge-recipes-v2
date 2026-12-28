@@ -1,7 +1,7 @@
 name: Merge bumps
 
-# Merges the green version updates that the bot opened (bump-recipes.yaml), at
-# most `limit` per run. All logic and the rules are in emforge
+# Merges the green version updates (bump-recipes.yaml) and migrations
+# (migrate.yaml) that the bot opened, at most `limit` per run. All logic and the rules are in emforge
 # (`emforge merge-bumps --help`); this file only calls it.
 # To keep a pull request from being merged, convert it to a draft.
 # It needs the secret BOT_TOKEN: GitHub does not start "Publish packages" for a
