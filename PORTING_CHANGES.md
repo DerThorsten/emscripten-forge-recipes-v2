@@ -1996,6 +1996,11 @@ per recipe: what was wrong, what the fix is.
   `passagemath-abi` must match). `--ignore-requires-python` and no version
   updates by the bot, as passagemath-nauty. No run dependency on
   `libhomfly-static`: the library is linked into the module.
+- **libopus** (new in the old repo): static only, no thread code.
+  Built from the release archive, as libogg. `sed -i.bak` in the script (works on macOS too). The test encodes and
+  decodes a second of stereo sound and compares it. It is linked with
+  `-sSTACK_SIZE=2mb`: opus has its buffers on the stack, with emscripten's
+  default of 64 KB it ends with "memory access out of bounds".
 - **grobx** (new in the old repo, 9333): as the Rust packages above
   (`${{ compiler("c") }}`, no `MATURIN_PYTHON_SYSCONFIGDATA_DIR`). Both
   flavors are built without the engine's `threads` feature, as in the old
