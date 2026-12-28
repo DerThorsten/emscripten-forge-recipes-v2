@@ -1743,6 +1743,10 @@
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/python-symengine"
   },
+  "recipes/recipes_wasm/python-xxhash": {
+    "commit": "421a3ae7a8458436af2eb9162eafb6a32d0de805",
+    "source": "recipes/recipes_wasm/python-xxhash"
+  },
   "recipes/recipes_wasm/pythran": {
     "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
     "source": "recipes/recipes_wasm/pythran"
