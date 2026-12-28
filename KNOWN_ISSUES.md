@@ -132,14 +132,11 @@ library that needs another one loaded in a thread) lives in the main module
 too: code of emscripten's C library and its JavaScript. Side-module packages
 need no rebuild.
 
-- **Relinked (in a pull request):** pyjs 7.1.0 build 3.
-- **Not relinked yet (open):** xeus-python, xeus-cpp, xeus-r, xeus-octave,
-  xeus-lua, xeus-sqlite, xeus-nelson, xeus-ocaml, xeus-singular,
-  xeus-lfortran, xeus-haskell-mhs, xeus-pywrap, r-main, r-base (4.6.2 and
-  4.5.3), octave. Each needs its build number raised once compiler build 17
-  is on the channel. They keep both bugs until then; the leak matters where
-  the pool is fixed (xeus-python, xeus-r, r-base), the waiting wherever a
-  thread loads a library that needs another one.
+- **Relinked:** pyjs 7.1.0 build 3, xeus-python build 16, xeus-cpp 3,
+  xeus-r 2, xeus-octave 6, xeus-lua 2, xeus-sqlite 2, xeus-nelson 3,
+  xeus-ocaml 3, xeus-singular 3, xeus-lfortran 2, xeus-haskell-mhs 2,
+  xeus-pywrap 2, r-main 2, r-base 4.6.2 build 4 and 4.5.3 build 9, octave 5.
+  Older builds have both bugs.
 - **How to tell:** a threads main module linked with build 17 has
   `_emscripten_proxy_serve_while_task_waits` in its `.js` file (seen in
   pyjs, which exports every function; not checked for the kernels).

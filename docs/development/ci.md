@@ -9,7 +9,8 @@ All logic is in `emforge`; the workflows only call it.
 | Test recipes | on every pull request | builds and tests the recipes the pull request changes; uploads nothing to the channel |
 | Comment sizes | after every "Test recipes" run | writes the sizes of the built packages as a comment on the pull request |
 | Publish packages | on every push to `main` | builds the changed recipes again, tests them and uploads them to the channel |
-| Port recipes | once a day | builds what the recipes define and the channel does not have, per platform |
+| Migrate | every 4 hours and after every publish | opens pull requests that rebuild the packages the channel does not have |
+| Port recipes | by hand | ports old recipes, or (mode `missing`) builds what the channel does not have without pull requests |
 | Bump recipes | once a day | opens pull requests for newer upstream versions |
 | Merge bumps | every 2 hours | merges those pull requests when they are green |
 | Build website | on a schedule | this documentation and the status page |
@@ -188,12 +189,44 @@ the channel; until the last wave the channel has the group in both versions.
 Closing the pull request of a wave stops the group until the next version.
 
 Not done by the bot: the LLVM packages (`allow: none`: they take too long to
-build on CI, update them by hand in one pull request), rebuilding what depends
-on an updated package, and the pins in `variant.yaml`. It cannot update a
+build on CI, update them by hand in one pull request) and the pins in
+`variant.yaml` (see below). It cannot update a
 recipe whose version is computed.
 
 `pixi run emforge bump --dry-run` lists what is out of date, what is skipped
 and what it cannot tell, with the reason.
+
+## Migrations: changing a pin
+
+1. Merge the update of the library alone. What depends on it stays on the old
+   version, whose builds must stay on the channel.
+2. When the new version is on the channel, replace the pin in `variant.yaml`
+   in a pull request of its own.
+3. The workflow "Migrate" (`emforge migrate --pull-requests`) does the rest. The
+   packages built with that pin now have other file names, which are not on
+   the channel. For each recipe that can be built now it opens a pull request that
+   raises the build number by 1: label `migration`, branch
+   `migrate/<package>-<hash>`, the pins that changed in the title. "Merge bumps"
+   merges the green ones, and after each publish the next recipes follow.
+4. When `pixi run emforge migrate` says that nothing is missing, delete the old
+   builds.
+
+- A red one: fix it on its branch and merge it by hand. Only what needs that
+  recipe waits.
+- One for a native recipe is only merged by itself if its macOS job succeeded.
+  If GitHub cancelled that job, build on a Mac and merge by hand (see
+  "Native packages for macOS" above). Missing osx-arm64 packages alone are not noticed: `pixi run emforge
+  migrate` on a Mac lists them.
+- Closing one leaves the recipe out until its version or a pin changes again.
+- While a version update of a recipe is open, its migration waits: the
+  update builds with the new pin too. So merge or close it.
+- One that was merged but not published is not opened again; the log of
+  "Migrate" names it. Look at its publish run.
+- An added value (a new Python next to the old ones) would rebuild all
+  variants this way. Run "Port recipes" by hand in the mode `missing` instead, right after
+  the merge; it builds only the new ones. ("Migrate" stops with an error if
+  more than 200 recipes have missing packages, as after a new Python.)
+- Nobody else raises build numbers for a rebuild; a new version sets it to 0.
 
 ## Fixing a failed build
 

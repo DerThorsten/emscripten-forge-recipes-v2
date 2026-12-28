@@ -11,18 +11,17 @@ name: Port recipes
 # (several pushes of ported.json would conflict).
 # Recipes that fail are taken out again by `port try`; nothing records them.
 #
-# Mode `missing` (once a day, and by hand): build and upload what the channel
-# is missing for the recipes on main (emforge build --missing), one job per
-# platform, so long builds (new variants, a new Python) do not run on a laptop.
+# Mode `missing`: build and upload what the channel is missing for the
+# recipes on main (emforge build --missing), one job per platform, without pull
+# requests and with the build numbers as they are. For added variants (a new
+# Python); for everything else migrate.yaml opens pull requests.
 # All logic is in emforge; this file only calls it (and commits the result).
 
+# No schedule: the hourly port run is off since 2026-12-23 (no old recipe passes
+# unchanged any more), so port runs are started by hand for the recipes that
+# got a fixed version in prefixed/. (To turn it on again: a schedule with
+# `- cron: "17 * * * *"`, the port job runs on it.)
 on:
-  schedule:
-    # once a day: mode `missing`. The hourly port run is off since
-    # 2026-12-23: no old recipe passes unchanged any more, so port runs are
-    # started by hand for the recipes that got a fixed version in prefixed/
-    # (to turn it on again: add `- cron: "17 * * * *"`, the port job runs on it).
-    - cron: "30 1 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -45,7 +44,7 @@ env:
 
 jobs:
   missing:
-    if: inputs.mode == 'missing' || github.event.schedule == '30 1 * * *'
+    if: inputs.mode == 'missing'
     strategy:
       fail-fast: false
       matrix:

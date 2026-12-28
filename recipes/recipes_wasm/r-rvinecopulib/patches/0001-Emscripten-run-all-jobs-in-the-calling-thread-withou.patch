@@ -1,0 +1,38 @@
+From 64b151b418f2e3abda096456a9a319c41b71677f Mon Sep 17 00:00:00 2001
+From: DerThorsten <derthorstenbeier@gmail.com>
+Date: Mon, 28 Dec 2026 14:57:13 +0100
+Subject: [PATCH] Emscripten: run all jobs in the calling thread without
+ pthreads
+
+---
+ inst/include/vinecopulib/misc/tools_interface.hpp | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+
+diff --git a/inst/include/vinecopulib/misc/tools_interface.hpp b/inst/include/vinecopulib/misc/tools_interface.hpp
+index 07402d6..df36e8a 100644
+--- a/inst/include/vinecopulib/misc/tools_interface.hpp
++++ b/inst/include/vinecopulib/misc/tools_interface.hpp
+@@ -25,7 +25,20 @@ static RcppThread::RPrinter Rcout = RcppThread::RPrinter();
+ #ifdef INTERFACED_FROM_R
+ namespace vinecopulib {
+ namespace tools_thread {
++#if defined(__EMSCRIPTEN__) && !defined(__EMSCRIPTEN_PTHREADS__)
++// no threads can be started: a pool without workers runs every job in the
++// calling thread, whatever number of threads was asked for
++class ThreadPool : public RcppThread::ThreadPool
++{
++public:
++  explicit ThreadPool(size_t = 0)
++    : RcppThread::ThreadPool(0)
++  {
++  }
++};
++#else
+ typedef RcppThread::ThreadPool ThreadPool;
++#endif
+ }
+ }
+ #else
+-- 
+2.50.1 (Apple Git-155)
+

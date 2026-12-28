@@ -1,6 +1,6 @@
 context:
   name: rvinecopulib
-  version: 0.7.3.1.0
+  version: 1.0.0.1.0
 
 package:
   name: r-${{ name }}
@@ -11,13 +11,11 @@ source:
   - https://cran.r-project.org/src/contrib/${{ name }}_${{ version }}.tar.gz
   - https://cloud.r-project.org/src/contrib/${{ name }}_${{ version }}.tar.gz
   - https://cran.r-project.org/src/contrib/Archive/${{ name }}/${{ name }}_${{ version }}.tar.gz
-  sha256: ce0e2d34f49c0dca82f91eb5f31b5d62a818d7ac06708af34724ed66399317b8
+  sha256: 64d7b9ed32ea613992833f93c074f0ed3f2fc152136c4b3992e4f5024bd92fa2
   patches:
-  # (without threads only: the threaded flavor keeps the thread pool and
-  # needs RcppThread)
-  - if: c_compiler != "emscripten-mt"
-    then:
-    - patches/0001-Disable-multi-threading.patch
+  # (the first one changes the flavor without threads only)
+  - patches/0001-Emscripten-run-all-jobs-in-the-calling-thread-withou.patch
+  - patches/0002-Emscripten-fit-the-margins-without-forking.patch
 
 build:
   number: 0
@@ -32,7 +30,7 @@ requirements:
   - r-rcpp >= 0.12.12
   - r-rcppeigen
   # - r-rcppthread >= 2.1.2
-  # - r-wdm >= 0.2.6 <- Not on conda-forge
+  # - r-wdm >= 0.3.0 <- Not on conda-forge
   - r-kde1d >= 1.1.0
   - r-assertthat
   - r-lattice
@@ -41,10 +39,8 @@ requirements:
   - r-bh
   - r-rcpp >= 0.12.12
   - r-rcppeigen
-  - if: c_compiler == "emscripten-mt"
-    then:
-    - r-rcppthread >= 2.1.2
-  - r-wdm >= 0.2.6
+  - r-rcppthread >= 2.1.2
+  - r-wdm >= 0.3.0
   - r-kde1d >= 1.1.0
   - r-assertthat
   - r-lattice
@@ -86,7 +82,7 @@ about:
     sleeker and more modern API, improved performances, especially in high
     dimensions, nonparametric and multi-parameter families, and the ability to
     model discrete variables. The 'rvinecopulib' package includes 'vinecopulib'
-    as header-only C++ library (currently version 0.7.2). Thus users do not need
+    as header-only C++ library (currently version 1.0.0). Thus users do not need
     to install 'vinecopulib' itself in order to use 'rvinecopulib'. Since their
     initial releases, 'vinecopulib' is licensed under the MIT License, and
     'rvinecopulib' is licensed under the GNU GPL version 3.
