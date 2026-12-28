@@ -1962,6 +1962,7 @@ per recipe: what was wrong, what the fix is.
   compiled for each cell is built for shared memory too (`+atomics`,
   `+bulk-memory`, `wasm-ld --shared-memory`); loading it failed with
   "mismatch in shared state of memory" (109 of 112 test cases).
+  0.71.0: patch `0002` (float128 on wasm64) is dropped, upstream handles it.
 - **octave-statistics**: two demo texts are not installed
   (`demos/prob.BetaDistribution.a`, `demos/prob.GammaDistribution.a`: the
   demos of the property `a`). generic-testing took them for static
