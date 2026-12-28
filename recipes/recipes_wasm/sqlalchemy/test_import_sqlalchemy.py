@@ -66,9 +66,11 @@ def known_results():
 
     # the compiled (Cython) extensions are in use, not the Python fallback
     assert has_compiled_ext()
-    from sqlalchemy.engine import row
+    from sqlalchemy.engine import _row_cy, row
 
-    assert row.BaseRow.__module__ == "sqlalchemy.cyextension.resultproxy"
+    # the fallback _row_cy.py has the same module name: look at the file
+    assert row.BaseRow is _row_cy.BaseRow
+    assert _row_cy.__file__.endswith(".so")
 
     assert work(8) == (
         ("user7", [70, 71, 72]),

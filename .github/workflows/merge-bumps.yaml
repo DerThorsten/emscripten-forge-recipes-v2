@@ -1,9 +1,10 @@
 name: Merge bumps
 
-# Merges the green version updates that the bot opened (bump-recipes.yaml), at
-# most `limit` per run. All logic and the rules are in emforge
-# (`emforge merge-bumps --help`); this file only calls it.
-# To keep a pull request from being merged, convert it to a draft.
+# Merges the pull requests with the label `automerge` when all their checks are
+# green, at most `limit` per run. The bot sets the label on its version updates
+# (bump-recipes.yaml) and migrations (migrate.yaml), people on any other. All
+# logic and the rules are in emforge (`emforge merge-bumps --help`); this file
+# only calls it. To keep a pull request from being merged, remove the label.
 # It needs the secret BOT_TOKEN: GitHub does not start "Publish packages" for a
 # merge made with the workflow's own token, so nothing would be uploaded.
 # Without the secret it only prints what it would merge.

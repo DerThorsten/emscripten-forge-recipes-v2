@@ -1,0 +1,13 @@
+diff --git a/Makefile.in b/Makefile.in
+index 2f4841e..3d1a02a 100755
+--- a/Makefile.in
++++ b/Makefile.in
+@@ -82,7 +82,7 @@ OBJS := $(CXXSOURCES:.cpp=.o) $(CSOURCES:.c=.o)
+ 
+ libgfan.a: ${OBJS}
+ 	 -rm -f $@
+-	 ar cr $@ $^
++	 $(AR) cr $@ $^
+ 
+ all:  libgfan.a
+ 

@@ -132,14 +132,11 @@ library that needs another one loaded in a thread) lives in the main module
 too: code of emscripten's C library and its JavaScript. Side-module packages
 need no rebuild.
 
-- **Relinked (in a pull request):** pyjs 7.1.0 build 3.
-- **Not relinked yet (open):** xeus-python, xeus-cpp, xeus-r, xeus-octave,
-  xeus-lua, xeus-sqlite, xeus-nelson, xeus-ocaml, xeus-singular,
-  xeus-lfortran, xeus-haskell-mhs, xeus-pywrap, r-main, r-base (4.6.2 and
-  4.5.3), octave. Each needs its build number raised once compiler build 17
-  is on the channel. They keep both bugs until then; the leak matters where
-  the pool is fixed (xeus-python, xeus-r, r-base), the waiting wherever a
-  thread loads a library that needs another one.
+- **Relinked:** pyjs 7.1.0 build 3, xeus-python build 16, xeus-cpp 3,
+  xeus-r 2, xeus-octave 6, xeus-lua 2, xeus-sqlite 2, xeus-nelson 3,
+  xeus-ocaml 3, xeus-singular 3, xeus-lfortran 2, xeus-haskell-mhs 2,
+  xeus-pywrap 2, r-main 2, r-base 4.6.2 build 4 and 4.5.3 build 9, octave 5.
+  Older builds have both bugs.
 - **How to tell:** a threads main module linked with build 17 has
   `_emscripten_proxy_serve_while_task_waits` in its `.js` file (seen in
   pyjs, which exports every function; not checked for the kernels).
@@ -155,14 +152,15 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
 | scipy | build 3: `scipy.fft` keeps (reported cores - 1) threads from its first transform on (1 in a kernel) and takes what it gets; HiGHS keeps a worker per two reported cores less the caller (none in a kernel, 1 with 4 cores; per Python thread that solves); `mmread` / `mmwrite` take a thread per reported core during a call, or what is free, or none. HiGHS option `threads` above what is free: no abort any more, but no solve (status 4), and the scheduler holds every free thread for the rest of the session (scipy has no reset) |
 | pytorch, libtorch | build 5: both pools sized by the reported cores; in a kernel 1 thread kept after the first parallel operation, 2 more after the first `jit.fork`, none by `torch.compile`; one Python thread fits next to it |
 | numba | build 2: the default number of threads is the reported core count, kept from the first parallel call; parallel mode works with scipy installed. Open: parallel code called from two Python threads at the same time. numba's threading layer here (workqueue) is not made for that, upstream too: it prints "Concurrent access has been detected" and aborts the runtime (seen with 8 threads; with 4 it went on with wrong results). Not run in a real kernel yet |
-| umap-learn | 0.6.1: runs on the threads of numba (above); its progress bar (tqdm, also when it is not shown) keeps one more: 3 of the 4 threads of a kernel are taken after a fit. Not run in a real kernel |
 | highspy | 1.16.1 build 1: HiGHS's own default, a worker per two reported cores with the caller as one (no thread in a kernel; 1 kept with 4 cores, per Python thread that solves, given back when that thread ends or by `Highs.resetGlobalScheduler(True)`). Option `threads` above what is free: no abort any more, but no solve either (model status `kNotset`), and the scheduler holds every free thread until `resetGlobalScheduler` |
 | cdshealpix | build 3: serial on every wasm target (wasm64 had thread pool errors): takes no thread, `num_threads` is accepted and not used |
+| x264 | per encoder, by default 3 frame threads for 2 reported cores and one for the lookahead: all 4 of a kernel, until the encoder is closed. With fewer free `x264_encoder_open` returns NULL; `i_threads = 1` takes none. Not run in a real kernel |
 | mocpy | build 2: serial on every wasm target (wasm64 had thread pool errors) |
 | jax, jaxlib | build 3 works; one code path in XLA (`SchedClosure`) still starts a thread directly and would abort with no free worker (not reached by any test) |
 | numcodecs | build 1: Blosc keeps one thread per reported core (at most 8) from its first larger call on the main thread (2 of the 4 threads of a kernel), until `numcodecs.blosc.set_nthreads(1)`; in other Python threads it takes none. It takes what it gets. The other codecs have no threads. Not run in a real kernel |
 | numpy | no threads of its own; correct from Python threads |
-| openblas, scikit-learn, lightgbm, xgboost, python-duckdb, pyarrow, opencv | serial: threading is compiled out. They work but never use a thread. pyarrow still reports 8 CPU threads (`pa.cpu_count()`, `pa.io_thread_count()`): Arrow built without threads takes that as its number of tasks at a time (upstream's fixed 8), no thread is behind it, and `set_cpu_count` only changes the number. In an environment that also has pandas and numexpr the same pyarrow work left 2 of 4 threads taken (presumably pyarrow imports pandas there, and pandas numexpr) |
+| xgboost | 3.5.0: keeps (reported cores - 1) threads from its first parallel call on (1 in a kernel), whatever `nthread` says; takes what it gets, also none. Reading a text file or external memory takes more threads during the call. Not run in a real kernel |
+| openblas, scikit-learn, lightgbm, python-duckdb, pyarrow, opencv | serial: threading is compiled out. They work but never use a thread. pyarrow still reports 8 CPU threads (`pa.cpu_count()`, `pa.io_thread_count()`): Arrow built without threads takes that as its number of tasks at a time (upstream's fixed 8), no thread is behind it, and `set_cpu_count` only changes the number. In an environment that also has pandas and numexpr the same pyarrow work left 2 of 4 threads taken (presumably pyarrow imports pandas there, and pandas numexpr) |
 | onetbb-static | not checked: nothing uses it |
 | joblib | no threads in either flavor: on emscripten joblib reports 1 CPU and runs every job in the calling thread, also with `prefer="threads"`; `n_jobs` of scikit-learn changes nothing (open: its thread backend could work in the threads flavor) |
 
@@ -254,10 +252,9 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
 - **Rust:** a recipe that sets plain `RUSTFLAGS` loses the thread flags; use
   `CARGO_TARGET_<TARGET>_RUSTFLAGS`.
 - **Users of anyio** (pycrdt) need `python-ssl` in run.
-- **Older notes not rechecked:** slicot test, r-ks (4 packages where 8 are
-  expected), boost cmake config, `-fopenmp` not stripped, `zstd-static`
-  without a version file, `lua-static` paths, variant pins of `fftw-static`
-  and `libgeogram`, r-base findings.
+- **Older notes not rechecked:** slicot test, boost cmake config, `-fopenmp`
+  not stripped, `zstd-static` without a version file, `lua-static` paths,
+  variant pins of `fftw-static` and `libgeogram`, r-base findings.
 - **reticulate with a shared libpython:** branches exist, not reviewed.
 
 ## Terminal (cockle)

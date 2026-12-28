@@ -31,9 +31,10 @@ Run from the repo root; `pixi run emforge --help` is the reference.
   release. `bump-recipes.yaml` opens a pull request for each such update (a few
   per day); close one to decline that version, or limit the recipe with
   `extra: version-updates`. Dependents and pins in `variant.yaml` are not updated.
-- `pixi run emforge merge-bumps --dry-run`: which of those pull requests
-  `merge-bumps.yaml` would merge (every 2 hours), and why the others wait. A
-  draft is never merged. Rules: `docs/development/ci.md`.
+- `pixi run emforge merge-bumps --dry-run`: which of the pull requests with the
+  label `automerge` `merge-bumps.yaml` would merge (every 2 hours, only if all
+  checks are green), and why the others wait. The bot labels its own; label
+  yours when it is ready. Rules: `docs/development/ci.md`.
 - `pixi run emforge port add <old folder> --to <new folder>` and
   `pixi run emforge port update --all`: copy a recipe, merge later old-repo fixes.
 
@@ -141,7 +142,9 @@ makes new environments, unpacks the sources again and compiles everything.
   recipe's own tests cannot show that it works for the packages that use it.
   List one or two small packages, not a heavy one such as pytorch. See
   `docs/development/ci.md`.
-- Do not edit build numbers by hand for rebuilds; migrations do that.
+- Do not edit build numbers by hand for rebuilds; migrations do that: change the
+  pin in `variant.yaml`, the workflow "Migrate" opens the pull requests (see
+  `docs/development/ci.md`).
 - Update this file in the same commit as the change it describes.
 
 ## Skills (planned)
