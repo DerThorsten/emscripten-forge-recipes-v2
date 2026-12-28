@@ -741,6 +741,18 @@ not listed.
   `python` in build becomes `python >=3.12` (port fix): Python is only a
   build tool there; without a version it is a variant and the package
   would be built once per Python.
+- **xnnpack** (`xnnpack-static`): real threads in the threads flavor.
+  - Its thread pool, pthreadpool, always takes a single-threaded version on
+    emscripten. The patch adds an option for the real one, and the pool goes
+    on with the threads that could be started.
+  - pthreadpool is a source of the recipe and FXdiv our package `fxdiv`;
+    before, cmake downloaded both during the build.
+  - Without the half precision kernels (`WASMRELAXEDSIMDFP16`): no engine has
+    these instructions switched on, and a module with one does not load.
+  - `XNNPACKConfig.cmake` also names pthreadpool and cpuinfo, without which
+    nothing links.
+  - The test was a shared library that never ran. Now a program computes a
+    matrix product serial and with pools of 4 to 1 threads.
 
 - **llvmlite** (build 3): the linker inputs of `WasmExecutionEngine` are
   shipped as `clang_rt.builtins.wasmlib` and `crtbegin-mt.wasmobj` (were
