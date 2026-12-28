@@ -328,6 +328,11 @@ not listed.
   (was hard-coded off); built through `emcmake cmake ${CMAKE_ARGS}` /
   `--host=$HOST`; only the library is built, so the tiff, png, jpeg and
   zlib dependencies of their command-line tools are gone.
+- **libwebp** (build 1): only a new test (encode and decode with the flags of
+  `pkg-config`, with threads also in libwebp's worker threads). The `sed`
+  lines of the old repo for the `.pc` files are not taken: the prefix in
+  them is replaced when the package is installed, and `include/webp` in
+  `libsharpyuv.pc` is upstream's (`#include "sharpyuv/sharpyuv.h"`).
 - **harfbuzz**: patch "disable threads" dropped; C compiler added.
   **libraqm**: generic-testing added.
 - **pillow**: `jpeg-static` and `zlib-static` do not exist, they are
