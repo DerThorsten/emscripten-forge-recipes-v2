@@ -1500,6 +1500,20 @@ not listed.
   split. `test_threads_more_than_free.py` asks for more threads than the
   pool has (`set_num_threads`, `set_num_interop_threads`).
 
+- **mpsolve** (`mpsolve-static`): solves with a pool of threads.
+  - The old recipe changed the source to "1 core", so there were never
+    threads. Dropped; patch `0002` instead: the pool goes on with the threads
+    that could be started, and without any the caller does the work (this is
+    also what the flavor without threads does).
+  - The `sed` edits of the grammar are patch `0001`.
+  - Compiled with `-O2` (setting `CFLAGS` had dropped configure's default).
+  - New test: solves two polynomials with both algorithms, with 3, 2, 1 and
+    0 threads that can be started, and counts the threads.
+- **gfanlib** (`gfanlib-static`): patch `0002`: `mixedVolume` goes on with the
+  threads that could be started (it ended with an exception while the started
+  threads used freed memory). Patch `0003`: the library was made with the `ar`
+  of the build machine (empty on a Mac). Compiled with `-O2`. The test also
+  computes a mixed volume, serial and with 4 to 0 threads that can be started.
 - **onetbb** (`onetbb-static`) 2023.2.0 -> 2023.3.0 from the old repo
   (`emforge port update`): version and checksum only. Ours on top: the test
   program was a Release build, so every `assert` in it was empty and it
