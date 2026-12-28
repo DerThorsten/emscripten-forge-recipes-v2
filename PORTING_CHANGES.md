@@ -2191,6 +2191,12 @@ per recipe: what was wrong, what the fix is.
   version cmake asks for. Upstream 0.22.1 has no release for xwidgets 1.0;
   it compiles unchanged, nothing runs it (the test only checks the files).
 - **rasterio**: `python` in host and run, C++ compiler.
+- **docling-parse** (new): source from PyPI instead of a git tag (same files);
+  `docling-core >=2.109` as upstream says; `tabulate` dropped from run (only
+  a development dependency). `threads.patch`: the default number of threads
+  is one per core (was 4), and when fewer threads can be started than asked
+  for, those that did start decode all pages; without any `has_tasks` raises
+  and can be called again. Tests: pages decoded and rendered in parallel.
 - **pyogrio, casa-formats-io**: `${PIP_ARGS}` (pip looked at PyPI).
 - **xgboost**: `-include exception` (`xgboost/span.h` calls
   `std::terminate` without the header). 3.0.2 -> 3.0.3 from the old repo
