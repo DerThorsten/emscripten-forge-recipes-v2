@@ -65,6 +65,11 @@ reported.
   host of its author with no mirror (`gitlab.inria.fr` for menhir no longer
   serves scripts, 2026-12-26). Our `build.sh` takes those archives from the
   opam cache.
+- [ ] **symengine**: in xeus-cpp an expression in the same cell as the include
+  fails ("undefined symbol '_ZN9SymEngine3oneE'"): the header loads the
+  library while the cell runs, but its inline functions need data of it. And
+  the include of CppInterOp uses the deprecated path. Our patches (from the
+  old repo): `symengine/patches/wasm-expression.patch`, `cppinterop-2.patch`.
 - [ ] **onnxruntime-web**: WebGPU Softmax gives slightly wrong numbers for a
   tensor above 128 MiB (`maxStorageBufferBindingSize`). No fix; report it.
 - [ ] **onnxruntime**: `mlas/lib/qlutgemm.cpp` uses `std::vector` without

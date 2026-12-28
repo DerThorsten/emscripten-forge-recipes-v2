@@ -3,7 +3,7 @@ context:
   version: 0.16.1
 
 build:
-  number: 0
+  number: 1
 
 outputs:
   - staging:
@@ -24,6 +24,11 @@ outputs:
         version }}.tar.gz
       patches:
       - patches/find-boost.patch
+      # for the xeus-cpp kernel: the header path (the old one is deprecated), and
+      # an expression in the same cell as the include, which loads the library
+      # while the cell runs ("undefined symbol '_ZN9SymEngine3oneE'")
+      - patches/cppinterop-2.patch
+      - patches/wasm-expression.patch
 
   - package:
       name: ${{ name }}
@@ -61,6 +66,18 @@ outputs:
         files:
         - include/symengine/mp_class.h
         - lib/cmake/symengine/SymEngineConfig.cmake
+    - script:
+      - export XEUS_TESTER_TIMEOUT=120
+      - xeus-tester --shim split-cells
+      files:
+        recipe:
+        - xeus_test_symengine.cpp
+      requirements:
+        build:
+        - xeus-tester
+        - playwright 1.62.*  # the kernel with threads only runs in a browser
+        run:
+        - xeus-cpp
     - script: generic-testing
       requirements:
         build:

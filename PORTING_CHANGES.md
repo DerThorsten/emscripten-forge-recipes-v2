@@ -2183,6 +2183,11 @@ per recipe: what was wrong, what the fix is.
   is compatible with requested version 0.16.0", found 0.15.0), so the
   library is updated in the same pull request; python-symengine's pins are
   `symengine-dev` / `symengine` `>=0.16.0,<0.17`.
+  Build 1: the two xeus-cpp patches of the old repo (9400).
+  `WITH_SYMENGINE_THREAD_SAFE` (atomic reference counts) follows the flavor;
+  python-symengine is rebuilt, since the counting is inline in the headers.
+  The kernel test reports through stderr instead of `assert`, and uses one
+  expression from two threads in the threads flavor.
 - **libaom**: `-DENABLE_APPS=OFF`: 3.15 builds `aomdec` / `aomenc` under
   that option, no longer under `ENABLE_EXAMPLES`, and they do not link as
   side modules (duplicate symbols). The cmake calls pass `${CMAKE_ARGS}`.
