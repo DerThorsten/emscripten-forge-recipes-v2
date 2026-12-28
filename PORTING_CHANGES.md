@@ -745,6 +745,12 @@ not listed.
   ported): the web page's files come from a fixed commit, not from the newest
   one. polymake itself starts no threads (`--without-openmp`), in both
   flavors.
+- **soplex, scip, pyscipopt** (build 1): soplex was built without Boost, so
+  without its rational solver ("rational solve without Boost not defined!",
+  found by polymake's configure): it looks for Boost's cmake files, and
+  `libboost-headers` ships none. Both builds get a stand-in
+  (`boost-cmake/`, as arrow). scip is built with `EXACTSOLVE=ON` (it
+  switched itself off). Tests for both added.
 
 - **llvmlite** (build 3): the linker inputs of `WasmExecutionEngine` are
   shipped as `clang_rt.builtins.wasmlib` and `crtbegin-mt.wasmobj` (were
