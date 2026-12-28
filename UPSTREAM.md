@@ -57,6 +57,9 @@ reported.
 - [ ] **gfanlib**: `Matrix * Matrix` does not compile; a thread that cannot be
   started ends the program; bare `ar` in the Makefile. Our patches:
   `gfanlib/patches` 0001 to 0003.
+- [ ] **Macaulay2**: aborts if a thread cannot be started (supervisor, and
+  `cytools/computeGV.cpp` with an exception). Our patch: `macaulay2/patches`
+  0002.
 - [ ] **cysignals**: `sig_on` without the trampoline on emscripten.
 - [ ] **tabicl**: make `psutil` optional; two fixes for the ONNX export.
 - [ ] **huggingface_hub**: ask the hub for the file info of xet files.

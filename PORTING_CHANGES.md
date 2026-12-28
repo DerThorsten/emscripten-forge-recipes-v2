@@ -1514,6 +1514,22 @@ not listed.
   threads used freed memory). Patch `0003`: the library was made with the `ar`
   of the build machine (empty on a Mac). Compiled with `-O2`. The test also
   computes a mixed volume, serial and with 4 to 0 threads that can be started.
+- **macaulay2**: with threads (the old recipe took them out).
+  - About 40 `sed`/`awk` edits are now patch `0001` (build) and `0002`
+    (threads). The generated `__prepare()` calls in `main.cpp` are gone:
+    upstream's constructors work once nothing can collect before `main`.
+  - `gc_malloc.c` stands in for libgc, whose collection had to be switched off
+    (it cannot see local variables) and which is not safe with threads here.
+  - Threads: the interpreter stays in the main thread; `schedule` runs tasks
+    in as many threads as there are cores, or fewer if they do not start (it
+    aborted). Without threads `schedule` gives Macaulay2's own error. TBB and
+    the `cytools` code have threads too.
+  - Memory starts small and grows (was 2 GB from the start).
+  - The large files are only in `bin/macaulay2/` (were in `bin/` a second
+    time, under the same names as those of macaulay2-vanilla). The page's
+    files are pinned to a commit.
+  - New tests: known results for each large library; two tasks that wait for
+    each other; not more than 4 threads if a page reports 2 cores.
 - **onetbb** (`onetbb-static`) 2023.2.0 -> 2023.3.0 from the old repo
   (`emforge port update`): version and checksum only. Ours on top: the test
   program was a Release build, so every `assert` in it was empty and it

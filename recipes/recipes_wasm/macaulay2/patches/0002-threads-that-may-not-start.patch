@@ -1,0 +1,294 @@
+diff --git a/M2/Macaulay2/bin/main.cpp b/M2/Macaulay2/bin/main.cpp
+index f03d2a4..709d9d5 100644
+--- a/M2/Macaulay2/bin/main.cpp
++++ b/M2/Macaulay2/bin/main.cpp
+@@ -1,5 +1,8 @@
++#ifdef __EMSCRIPTEN__ /* a program cannot see its own stack */
++#define BOOST_STACKTRACE_USE_NOOP /* disable stacktrace */
++#else
+ #define BOOST_STACKTRACE_USE_ADDR2LINE /* show source file and line number */
+-// #define BOOST_STACKTRACE_USE_NOOP /* disable stacktrace */
++#endif
+ 
+ #include <M2/gc-include.h>
+ 
+@@ -107,6 +110,13 @@ int main(/* const */ int argc, /* const */ char *argv[], /* const */ char *env[]
+ #endif
+     // testFunc(M2_vargs);
+     interpFunc(M2_vargs);
++#ifdef __EMSCRIPTEN__
++  } else if (true) {
++    /* The interpreter stays in the main thread, which has the large stack and
++       owns the files; the other threads are for tasks. */
++    initializeThreadSupervisor();
++    interpFunc(M2_vargs);
++#endif
+   } else {
+     initializeThreadSupervisor();
+ #if PROFILING
+diff --git a/M2/Macaulay2/e/cytools/computeGV.cpp b/M2/Macaulay2/e/cytools/computeGV.cpp
+index b239ad1..27a5bd6 100644
+--- a/M2/Macaulay2/e/cytools/computeGV.cpp
++++ b/M2/Macaulay2/e/cytools/computeGV.cpp
+@@ -27,6 +27,33 @@ along with CYTools.  If not, see <https://www.gnu.org/licenses/>.
+ #include <algorithm>
+ #include <unordered_map>
+ #include <unordered_set>
++#include <functional>
++#include <system_error>
++
++// A thread or, if no thread can be started, the same work done right away. The
++// functions below share their work through a counter, so the result is the same.
++class Worker
++{
++  std::thread mThread;
++
++ public:
++  template <typename F, typename... Args>
++  explicit Worker(F f, Args... args)
++  {
++    try
++      {
++        mThread = std::thread(f, args...);
++    } catch (const std::system_error &)
++      {
++        std::invoke(f, args...);
++    }
++  }
++  Worker(Worker &&) = default;
++  void join()
++  {
++    if (mThread.joinable()) mThread.join();
++  }
++};
+ 
+ // Sample input for the following function (for h11=3 example).
+ // {{-1, -1, 0}, {1, 0, 1}, {1, 2, 0}}
+@@ -234,7 +261,7 @@ int gvcompute(
+   }
+   //std::cerr << "#threads: " << n_threads << std::endl;
+ 
+-  std::vector<std::thread> thread_vec;
++  std::vector<Worker> thread_vec;
+   std::mutex task_mut, mut0, mut1, mut2;
+   int curr_task;
+ 
+@@ -326,7 +353,7 @@ int gvcompute(
+     curr_task = 0;
+     IntMatrix vecs_to_remove;
+     for (int i = 0; i < n_threads; i++) {
+-      thread_vec.push_back(std::thread(RemoveNonGensThr,
++      thread_vec.push_back(Worker(RemoveNonGensThr,
+                            std::ref(hilbert_set), std::ref(tmp_all_curves),
+                            std::ref(vecs_to_remove), std::ref(grading_vec),
+                            max_deg, std::ref(curr_task), tmp_n_curves,
+@@ -356,7 +383,7 @@ int gvcompute(
+   while (mode==0) {
+     curr_task = 0;
+     for (int i = 0; i < (n_threads <= 4 ? n_threads : 4); i++) {
+-      thread_vec.push_back(std::thread(CheckCompletenessThr,
++      thread_vec.push_back(Worker(CheckCompletenessThr,
+                            std::ref(curves_set), std::ref(tmp_check_curves),
+                            std::ref(tmp_new_curves), std::ref(hilbert_basis),
+                            std::ref(grading_vec), max_deg, std::ref(curr_task),
+@@ -399,7 +426,7 @@ int gvcompute(
+   // Now we construct the past light cones for the necessary curves
+   std::unordered_set<std::vector<int>,VectorHash> lightcone_curves_set;
+   for (unsigned int i = 0; i < lightcone_curves.size(); i++) {
+-    thread_vec.push_back(std::thread(HalfPastLightConeThr,
++    thread_vec.push_back(Worker(HalfPastLightConeThr,
+                          std::ref(curves_set), std::ref(lightcone_curves_set),
+                          std::ref(lightcone_curves[i]), std::ref(mut0)));
+   }
+@@ -414,7 +441,7 @@ int gvcompute(
+   while (mode==0) {
+     curr_task = 0;
+     for (int i = 0; i < (n_threads <= 4 ? n_threads : 4); i++) {
+-      thread_vec.push_back(std::thread(FillPastLightConeThr,
++      thread_vec.push_back(Worker(FillPastLightConeThr,
+                            std::ref(curves_set), std::ref(tmp_check_curves),
+                            std::ref(lightcone_curves_set),
+                            std::ref(tmp_new_curves), std::ref(hilbert_basis),
+@@ -443,7 +470,7 @@ int gvcompute(
+   // curves.
+   VectorSet final_curves_set;
+   for (unsigned int i = 0; i < lightcone_curves.size(); i++) {
+-    thread_vec.push_back(std::thread(TrimPastLightConeThr,
++    thread_vec.push_back(Worker(TrimPastLightConeThr,
+                          std::ref(curves_set), std::ref(final_curves_set),
+                          std::ref(lightcone_curves[i]), std::ref(mut0)));
+   }
+@@ -589,7 +616,7 @@ int gvcompute(
+   // 0 negative
+   curr_task = 0;
+   for (int i = 0; i < n_threads; i++) {
+-    thread_vec.push_back(std::thread(computeC_0neg, std::ref(c0), std::ref(c1),
++    thread_vec.push_back(Worker(computeC_0neg, std::ref(c0), std::ref(c1),
+                         std::ref(c2), std::ref(neg0), std::ref(Q),
+                         std::ref(Q0s), std::ref(curves_dot_Q),
+                         std::ref(curves_dot_Q0s), prec, std::ref(mut0),
+@@ -606,14 +633,14 @@ int gvcompute(
+   // Start computing c0inv while we compute derivatives
+   PolyCleanUp(c0, zero_cutoff, true);
+   Polynomial c0inv;
+-  std::thread c0inv_thr = std::thread(ComputeInvC0Thr, std::ref(c0inv),
++  Worker c0inv_thr =Worker(ComputeInvC0Thr, std::ref(c0inv),
+                                       std::ref(c0), std::ref(curves),
+                                       std::ref(degs), std::ref(curve_dict),
+                                       prec);
+   // 1 negative
+   curr_task = 0;
+   for (int i = 0; i < n_threads; i++) {
+-    thread_vec.push_back(std::thread(computeC_1neg, std::ref(c1), std::ref(c2),
++    thread_vec.push_back(Worker(computeC_1neg, std::ref(c1), std::ref(c2),
+                         std::ref(neg1), std::ref(Q), std::ref(Q0s),
+                         std::ref(curves_dot_Q), std::ref(curves_dot_Q0s), prec,
+                         std::ref(mut1), std::ref(mut2),
+@@ -632,7 +659,7 @@ int gvcompute(
+   // 2 negative
+   curr_task = 0;
+   for (int i = 0; i < n_threads; i++) {
+-    thread_vec.push_back(std::thread(computeC_2neg, std::ref(c2),
++    thread_vec.push_back(Worker(computeC_2neg, std::ref(c2),
+                         std::ref(neg2), std::ref(Q), std::ref(Q0s),
+                         std::ref(curves_dot_Q), std::ref(curves_dot_Q0s), prec,
+                         std::ref(mut2), h11, h11pd, min_mem,
+@@ -655,7 +682,7 @@ int gvcompute(
+   std::vector<Polynomial> alpha(h11);
+   curr_task = 0;
+   for (int i = 0; i < n_threads; i++) {
+-    thread_vec.push_back(std::thread(ComputeAlphaThr, std::ref(alpha),
++    thread_vec.push_back(Worker(ComputeAlphaThr, std::ref(alpha),
+                          std::ref(c0inv), std::ref(c1), std::ref(curves),
+                          std::ref(degs), std::ref(curve_dict), prec,
+                          std::ref(curr_task), std::ref(task_mut),
+@@ -671,7 +698,7 @@ int gvcompute(
+   VectorList beta_pairs_vec = VectorList(beta_pairs.begin(),beta_pairs.end());
+   curr_task = 0;
+   for (int i = 0; i < n_threads; i++) {
+-    thread_vec.push_back(std::thread(ComputeBetaThr, std::ref(beta),
++    thread_vec.push_back(Worker(ComputeBetaThr, std::ref(beta),
+                          std::ref(c0inv), std::ref(c2), std::ref(curves),
+                          std::ref(degs), std::ref(curve_dict), prec,
+                          std::ref(curr_task), std::ref(beta_pairs_vec),
+@@ -688,7 +715,7 @@ int gvcompute(
+   VecToPolyDict F;
+   curr_task = 0;
+   for (int i = 0; i < n_threads; i++) {
+-    thread_vec.push_back(std::thread(ComputeFThr, std::ref(F),
++    thread_vec.push_back(Worker(ComputeFThr, std::ref(F),
+                          std::ref(alpha), std::ref(beta), std::ref(curves),
+                          std::ref(degs), std::ref(curve_dict), prec,
+                          std::ref(curr_task), std::ref(beta_pairs_vec),
+@@ -711,7 +738,7 @@ int gvcompute(
+   std::vector<Polynomial> inst(h22);
+   curr_task = 0;
+   for (int i = 0; i < n_threads; i++) {
+-    thread_vec.push_back(std::thread(ComputeInstThr, std::ref(inst),
++    thread_vec.push_back(Worker(ComputeInstThr, std::ref(inst),
+                         std::ref(F), std::ref(intnums), std::ref(curves),
+                         std::ref(degs), std::ref(curve_dict),
+                         prec, std::ref(curr_task), std::ref(task_mut),
+@@ -732,7 +759,7 @@ int gvcompute(
+   std::vector<Polynomial> expalpha_pos(h11), expalpha_neg(h11);
+   curr_task = 0;
+   for (int i = 0; i < n_threads; i++) {
+-    thread_vec.push_back(std::thread(ComputeExpAlphaThr,
++    thread_vec.push_back(Worker(ComputeExpAlphaThr,
+                          std::ref(expalpha_pos), std::ref(expalpha_neg),
+                          std::ref(alpha), std::ref(curves), std::ref(degs),
+                          std::ref(curve_dict), prec, std::ref(curr_task),
+@@ -910,7 +937,7 @@ int gvcompute(
+     // compute qN and Li2(qN) in parallel
+     curr_task = 0;
+     for (int i = 0; i < n_threads; i++) {
+-      thread_vec.push_back(std::thread(ComputeLi2qNThr,
++      thread_vec.push_back(Worker(ComputeLi2qNThr,
+                            std::ref(qN_to_compute), std::ref(computed_qN),
+                            std::ref(computed_Li2qN), std::ref(previous_qN),
+                            std::ref(previous_qN_ind), std::ref(expalpha_pos),
+diff --git a/M2/Macaulay2/system/supervisor.cpp b/M2/Macaulay2/system/supervisor.cpp
+index 04e2e7d..397f3e3 100644
+--- a/M2/Macaulay2/system/supervisor.cpp
++++ b/M2/Macaulay2/system/supervisor.cpp
+@@ -12,8 +12,14 @@ using std::lock_guard;
+ 
+ // The maximum number of concurrent threads
+ const static unsigned int numCores = std::thread::hardware_concurrency();
++#ifdef __EMSCRIPTEN__
++// One thread for each core: a web page has few, TBB and the libraries need some
++// of them too, and the interpreter runs in the main thread.
++const static int maxNumThreads = (numCores < 1) ? 1 : (16 < numCores ? 16 : numCores);
++#else
+ // We allocate between 5 and 17 threads initially, to save trouble with memory allocation.
+ const static int maxNumThreads = ((numCores < 4) ? 4 : (16 < numCores ? 16 : numCores)) + 1;
++#endif
+ 
+ // The number of compute-bound threads allowed at any given time should be the number of cores and pseudocores.
+ // There may be I/O bound threads, such as the main interpreter thread.  So a good thing to set currentAllowedThreads to is the
+@@ -282,9 +288,15 @@ void ThreadSupervisor::initialize()
+       SupervisorThread* thread = new (GC) SupervisorThread(i);
+       //critical -- we MUST push back before we start.
+       m_Threads.push_back(thread);
+-      thread->start();
++      if(!thread->start())
++	{
++	  //go on with the threads that did start
++	  m_Threads.pop_back();
++	  break;
++	}
+     }
+-  is_initialized = true;
++  m_TargetNumThreads = m_Threads.size();
++  is_initialized = !m_Threads.empty();
+ }
+ // done or canceled; task's mutex is locked by caller
+ void ThreadSupervisor::_i_finished(struct ThreadTask* task)
+@@ -390,7 +402,7 @@ SupervisorThread::SupervisorThread(int localThreadId):m_KeepRunning(true),m_Loca
+   m_ThreadLocal = new (GC) void*[ThreadSupervisor::s_MaxThreadLocalIdCounter];
+   std::atomic_signal_fence(std::memory_order_seq_cst);
+ }
+-void SupervisorThread::start()
++bool SupervisorThread::start()
+ {
+   const size_t min_stackSize = 8 * 1024 * 1024;
+   size_t stackSize = 0;
+@@ -402,8 +414,7 @@ void SupervisorThread::start()
+   if (stackSize < min_stackSize && pthread_attr_setstacksize (&stackSizeAttribute, min_stackSize))
+     abort();
+   #define StackSizeParameter &stackSizeAttribute
+-  if (pthread_create(&m_ThreadId,StackSizeParameter,SupervisorThread::threadEntryPoint,this))
+-    perror("pthread_create: failed"), abort();
++  return 0 == pthread_create(&m_ThreadId,StackSizeParameter,SupervisorThread::threadEntryPoint,this);
+ }
+ void SupervisorThread::threadEntryPoint()
+ {
+diff --git a/M2/Macaulay2/system/supervisor.hpp b/M2/Macaulay2/system/supervisor.hpp
+index e0a16b6..49fbd3f 100644
+--- a/M2/Macaulay2/system/supervisor.hpp
++++ b/M2/Macaulay2/system/supervisor.hpp
+@@ -83,7 +83,8 @@ class SupervisorThread
+ public:
+   SupervisorThread(int localThreadId);
+   pthread_t ThreadId() { return m_ThreadId; }
+-  void start();
++  ///Returns false if the thread cannot be started
++  bool start();
+   void shutdown() { m_KeepRunning = false; }
+   // the next function, I believe, doesn't ever return. The return statement is here to shut up the compiler warnings.
+   static void* threadEntryPoint(void* st) { ((SupervisorThread*)st)->threadEntryPoint(); return 0;}
+diff --git a/M2/include/M2/gc-include.h b/M2/include/M2/gc-include.h
+index e87878c..0f8d477 100644
+--- a/M2/include/M2/gc-include.h
++++ b/M2/include/M2/gc-include.h
+@@ -32,7 +32,9 @@
+    #define GC_IGNORE_WARN 1
+   #endif
+ 
+-  #define GC_THREADS 1
++  #ifndef __EMSCRIPTEN__ /* no collector there that has to know the threads */
++    #define GC_THREADS 1
++  #endif
+ 
+   /*
+    * these two macros affect the definition of GC_INIT, but have
