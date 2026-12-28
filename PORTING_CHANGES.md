@@ -320,6 +320,10 @@ not listed.
   boosting and a random forest with `n_jobs` None, 2, -1 and 64. joblib
   reports 1 CPU on emscripten and runs every job in the calling thread
   (`prefer="threads"` too), so `n_jobs` changes nothing.
+- **umap-learn** 0.6.1: needs **numba** build 4 (same pull request);
+  `num_threads.patch` is gone, umap runs on the threads of numba in the
+  threads flavor (old repo: one thread always). Run requirements as
+  upstream; a test (there was none).
 - **statsmodels**: tests fit an OLS and an ARIMA model (was: import only).
 - **pywavelets**: 1.4.1 to 1.10.0 (meson; the old one does not build with
   numpy 2); patch for `setup.py` dropped.
@@ -602,6 +606,13 @@ not listed.
 - **gsl** (`gsl-static`): a test that compiles and runs a program (Bessel
   function, normal distribution, integration, BLAS dot product) in node;
   `set -e` in `build.sh`.
+- **csdp** (`csdp`, `libcsdp-static`): the headers are in `include/csdp/` (were
+  in `include/` itself, with names like `index.h`). The programs export `FS`,
+  so that a problem can be put into their file system. The library is made
+  with `emar` (patch `0002`). New tests: upstream's two tests (`theta1`,
+  `g50`, both with the optimum 23) and its example for the library. CSDP's
+  only threads are OpenMP, for which we have no runtime: one thread in both
+  flavors.
 - **xsimd, cli11**: header-only, so one build for both ABI flavors (no
   threaded variant, no `emscripten-abi` pin), as nlohmann_json. **xsimd**:
   no longer builds its test suite into the package (`bin/test_xsimd.js`,
@@ -1488,6 +1499,15 @@ not listed.
   parallel code, one at a time. `test_threads_more_than_free.py`
   (`NUMBA_NUM_THREADS=64`): `RuntimeError` while Python has every thread,
   afterwards numba takes the whole pool and warns.
+- **numba** (build 4), for umap-learn 0.6.1 (patches 0014, 0015):
+  - wasm64 without threads: `n = a.shape[0]` with `n` declared `int32` in
+    `locals` did not compile ("Storing i64 to ptr of i32"; upstream too, but
+    only in serial code; pynndescent has it in parallel code, which is
+    compiled as serial code here).
+  - wasm32, threads flavor: `prange` over 64 bit bounds did not compile
+    ("invalid cast opcode for cast from 'i64' to 'i32'").
+  - without threads `get_num_threads()` and `set_num_threads(1)` raised "the
+    runtime has no thread left"; the number of threads is 1 there.
 
 - **pytorch**, **libtorch** (build 4), threads flavor: torch fits into the
   thread pool of the runtime (4 threads in a kernel in the browser, fixed).
@@ -1547,6 +1567,41 @@ not listed.
   threads used freed memory). Patch `0003`: the library was made with the `ar`
   of the build machine (empty on a Mac). Compiled with `-O2`. The test also
   computes a mixed volume, serial and with 4 to 0 threads that can be started.
+- **macaulay2**: with threads (the old recipe took them out).
+  - About 40 `sed`/`awk` edits are now patch `0001` (build) and `0002`
+    (threads). The generated `__prepare()` calls in `main.cpp` are gone:
+    upstream's constructors work once nothing can collect before `main`.
+  - `gc_malloc.c` stands in for libgc, whose collection had to be switched off
+    (it cannot see local variables) and which is not safe with threads here.
+  - Threads: the interpreter stays in the main thread; `schedule` runs tasks
+    in as many threads as there are cores, or fewer if they do not start (it
+    aborted). Without threads `schedule` gives Macaulay2's own error. TBB and
+    the `cytools` code have threads too.
+  - Memory starts small and grows (was 2 GB from the start).
+  - The large files are only in `bin/macaulay2/` (were in `bin/` a second
+    time, under the same names as those of macaulay2-vanilla). The page's
+    files are pinned to a commit.
+  - In a page a pool of 4 workers starts with the program
+    (`Module.pthreadPoolSize`). With 2 cores the task threads, TBB and mpsolve
+    ask for 5 threads at the same time; mpsolve goes on with those it gets.
+  - New tests: known results for each large library; two tasks that wait for
+    each other; both in node and in Chromium.
+- **cocoa5**
+  - Normaliz, Frobby, gfan and GSL were found, but none of them was in the
+    interpreter: `normaliz-static` brings `cocoalib-static`, whose headers
+    (without these libraries) came before those of the source. `$PREFIX/include`
+    is `-isystem` now.
+  - The `sed` edits of configure are patch `0001`; the version of Normaliz is
+    asked from the library. The header of gfanlib is not changed any more.
+  - Patch `0002`: the interpreter prints its prompt itself. Upstream does it in
+    a thread, the only one outside the Qt GUI. Tried with threads: it never
+    came, as the thread's output waits for the main thread, which reads.
+  - `EXIT_RUNTIME=1`: output without a newline at the end was lost. No JSPI:
+    the page's input blocks the worker. Memory starts at 128 MB (was 512).
+  - New tests: the 42 tests of the interpreter that upstream has, one function
+    of each library, a session that types when the prompt is there.
+- **macaulay2-vanilla**: as macaulay2, with its build script and tests (the
+  folder is a source of the recipe). Only the patches are its own.
 - **onetbb** (`onetbb-static`) 2023.2.0 -> 2023.3.0 from the old repo
   (`emforge port update`): version and checksum only. Ours on top: the test
   program was a Release build, so every `assert` in it was empty and it
@@ -2057,6 +2112,11 @@ per recipe: what was wrong, what the fix is.
   `passagemath-abi` must match). `--ignore-requires-python` and no version
   updates by the bot, as passagemath-nauty. No run dependency on
   `libhomfly-static`: the library is linked into the module.
+- **libopus** (new in the old repo): static only, no thread code.
+  Built from the release archive, as libogg. `sed -i.bak` in the script (works on macOS too). The test encodes and
+  decodes a second of stereo sound and compares it. It is linked with
+  `-sSTACK_SIZE=2mb`: opus has its buffers on the stack, with emscripten's
+  default of 64 KB it ends with "memory access out of bounds".
 - **grobx** (new in the old repo, 9333): as the Rust packages above
   (`${{ compiler("c") }}`, no `MATURIN_PYTHON_SYSCONFIGDATA_DIR`). Both
   flavors are built without the engine's `threads` feature, as in the old
@@ -2081,6 +2141,13 @@ per recipe: what was wrong, what the fix is.
   stays). Kept: the worker pool and the worker start of the threaded flavor.
 - **skia-pathops** (new in the old repo, 9348): `python` in host (added by
   `port add`), nothing else.
+- **libvpx** (new in the old repo): with threads in the threads flavor
+  (`--enable-multithread`; the old repo turned them off everywhere). The
+  caller asks for them (`g_threads`, `threads`; default: none), and libvpx
+  itself returns an error when one cannot start. The test encodes and
+  decodes with VP8 and VP9 and compares the pictures; with threads also that
+  they are started, that VP9 gives the same bytes as without, and that an
+  empty pool is an error, not a hang.
 - **openexr** (`openexr-static`) 3.4.18 -> 3.4.19 from the old repo (9357,
   `emforge port update`): version and checksum only. Threading stays off
   (`OPENEXR_ENABLE_THREADING=OFF`) in both flavors. Nothing depends on it.
@@ -2140,6 +2207,17 @@ per recipe: what was wrong, what the fix is.
   `link_test/`: a call with structs, a variadic call and two closures, in
   node, linked statically and as a side module loaded with `dlopen`.
   Nothing uses the new library before `python` is built again.
+- **primecount** build 1: the threads flavor uses primecount's threads now.
+  `ThreadPool.cpp` of the recipe, which does everything in the calling
+  thread, replaced the thread pool in both flavors; it is only for the
+  flavor without threads now. Patch `0001`: when a thread cannot start, the
+  others do its work (it ended the program). New test: the same counts with
+  one thread, with two, and with a pool that is empty.
+- **primecountpy** (new in the old repo): `primecount-static` with threads:
+  one per core, the calling one included, so one is taken from the pool of a
+  kernel and kept. The test checks this, `prime_pi_128` with numbers above
+  32 bit, and a call in a Python thread. The first import has to be in the
+  main thread, on every platform: cysignals sets a signal handler.
 - **logbook** 1.10.1 (version update, 2026-12-26): since 1.9 the compiled
   module `logbook._speedups` is Rust (pyo3), not Cython. Build requirements
   `setuptools-rust`, `rust-nightly` and `cargo-bundle-licenses` instead of

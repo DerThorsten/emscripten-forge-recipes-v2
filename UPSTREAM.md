@@ -56,18 +56,30 @@ reported.
 - [ ] **numba**: parallel threading layer on emscripten with threads.
   `workqueue.c` ignores a failed `pthread_create` (the first parallel call
   then waits forever). `ir_utils.mk_range_block` / `mk_loop_header` use the
-  64 bit range types for intp (breaks any 32 bit platform with parfors).
+  64 bit range types for intp (breaks any 32 bit platform with parfors);
+  `call_parallel_gufunc` only widens the range bounds (int64 bounds on a 32
+  bit platform). `static_getitem` of a tuple ignores another integer type
+  given in `locals` (any platform, serial code). Our patches:
+  `numba/patches` 0011 to 0015.
 - [ ] **MPSolve**: a thread that cannot be started is ignored (the pool then
   waits forever); the parser calls the lexer with a wrong signature. Our
   patches: `mpsolve/patches` 0001, 0002.
 - [ ] **gfanlib**: `Matrix * Matrix` does not compile; a thread that cannot be
   started ends the program; bare `ar` in the Makefile. Our patches:
   `gfanlib/patches` 0001 to 0003.
+- [ ] **Macaulay2**: aborts if a thread cannot be started (supervisor, and
+  `cytools/computeGV.cpp` with an exception). Our patch: `macaulay2/patches`
+  0002.
+- [ ] **CoCoA**: configure cannot be told what static external libraries need;
+  looks for `libboost_system`, which Boost no longer has. Our patch:
+  `cocoa5/patches` 0001.
 - [ ] **cysignals**: `sig_on` without the trampoline on emscripten.
 - [ ] **xgboost** (3.5.0): `ThreadPool` ends the program when a later thread
   of a new pool cannot be started (the started ones are not joined), and
   needs all threads it asks for. **dmlc-core**: `TextParserBase::FillData`
   starts a thread for a single block. Our patches: `xgboost` 0001, 0002.
+- [ ] **primecount**: ends the program when a thread of its pool cannot start.
+  Our patch: `primecount/patches/0001`.
 - [ ] **tabicl**: make `psutil` optional; two fixes for the ONNX export.
 - [ ] **BRiAl**: the cache key of an operation is the address of a function
   that only returns NULL; where equal functions are merged, operations share
