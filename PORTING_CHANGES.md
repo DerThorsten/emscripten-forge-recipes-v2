@@ -72,6 +72,11 @@ not listed.
   unversioned library by itself (`CMAKE_PLATFORM_NO_VERSIONED_SONAME` from the
   compiler package), and the block failed because there was nothing to rename.
   The backup file of the remaining sed is no longer packaged.
+  1.4: that sed is gone, patch `0001-cmake-config-with-one-library` instead.
+  The cmake config of 1.4 wants both libraries when `find_package(ZLIB
+  CONFIG)` names no component; we ship them in two packages, so either one is
+  enough now. The source comes from the GitHub release (same file, same
+  checksum): one of four CI jobs got something else from zlib.net.
 - **sqlite**: built from the amalgamation (pull request 8716). Dropped the
   unused `zlib-static` dependency. Thread safe in the threaded flavor
   (`SQLITE_THREADSAFE` was hardcoded to 0).
