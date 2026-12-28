@@ -11,15 +11,6 @@ cd "${M2_DIR}/BUILD/build"
 emcc ${CFLAGS:-} -O2 -I"${PREFIX}/include" -c "${RECIPE_DIR}/gc_malloc.c" -o gc_malloc.o
 emar rcs libgc_malloc.a gc_malloc.o
 
-# fflas-ffpack.pc names openblas, a shared library; M2-binary is one wasm file
-# with the static reference BLAS
-mkdir -p pkgconfig
-sed -e 's/-lopenblas/-lcblas -lblas/' -e "s|\${pcfiledir}|${PREFIX}/lib/pkgconfig|" \
-  "${PREFIX}/lib/pkgconfig/fflas-ffpack.pc" > pkgconfig/fflas-ffpack.pc
-grep -F -- '-lcblas -lblas' pkgconfig/fflas-ffpack.pc
-export PKG_CONFIG_PATH="${PWD}/pkgconfig:${PREFIX}/lib/pkgconfig"
-export EM_PKG_CONFIG_PATH="${PKG_CONFIG_PATH}"
-
 # Stand-ins for programs that cmake, and packages as they load, ask for their
 # version only
 mkdir -p fake-bin
@@ -36,8 +27,8 @@ if [[ "${target_platform}" == "emscripten-wasm64" ]]; then
 fi
 
 # GFTABLESDIR: factory's tables, from singular-data
-# HAVE_FFI_CALL: cmake's test program is so small that emscripten's stack
-# functions, which libffi's JavaScript needs, are not linked
+# HAVE_FFI_*: cmake's test programs do not link without the options libffi
+# needs (see libffi's link_test/run.sh; M2-binary has them)
 emcmake cmake ${CMAKE_ARGS} -S ../.. -B . \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_PREFIX_PATH="${PREFIX}" \
@@ -45,10 +36,12 @@ emcmake cmake ${CMAKE_ARGS} -S ../.. -B . \
   -DM2_EMSCRIPTEN_MAXIMUM_MEMORY="${MAXIMUM_MEMORY}" \
   -DM2_EMSCRIPTEN_RUNTIME_BUNDLE=OFF \
   -DBDWGC_FOUND=TRUE \
+  -DBDWGC_VERSION_OK=TRUE \
   -DBDWGC_INCLUDE_DIR="${PREFIX}/include" \
   -DBDWGC_LIBRARIES="${PWD}/libgc_malloc.a" \
   -DGFTABLESDIR="${PREFIX}/share/factory" \
   -DHAVE_FFI_CALL=TRUE \
+  -DHAVE_FFI_GET_STRUCT_OFFSETS=TRUE \
   -DBLA_VENDOR=Generic \
   -DBLAS_LIBRARIES="${PREFIX}/lib/libcblas.a;${PREFIX}/lib/libblas.a" \
   -DLAPACK_LIBRARIES="${PREFIX}/lib/liblapack.a;${PREFIX}/lib/libcblas.a;${PREFIX}/lib/libblas.a;${PREFIX}/lib/libflang_rt.runtime.a" \
@@ -64,6 +57,10 @@ emcmake cmake ${CMAKE_ARGS} -S ../.. -B . \
   -DNAUTY_VERSION_OK=ON \
   -DNORMALIZ_EXECUTABLE="${PWD}/fake-bin/normaliz" \
   -DBUILD_NATIVE=OFF
+
+# cmake's find module replaces a library it does not accept by libgc.a, which
+# frees memory that is still used
+grep "^BDWGC_LIBRARIES:.*/libgc_malloc.a$" CMakeCache.txt
 
 make build-libraries
 make -j"${CPU_COUNT}" M2-binary

@@ -19,7 +19,7 @@ index bf19931..46e2715 100644
 -export(TARGETS mathicgb mathic memtailor
 -  NAMESPACE MathicGB:: FILE MathicGBConfig.cmake)
 diff --git a/M2/Macaulay2/bin/CMakeLists.txt b/M2/Macaulay2/bin/CMakeLists.txt
-index ef452d8..83a04f8 100644
+index ef452d8..dc7f8e1 100644
 --- a/M2/Macaulay2/bin/CMakeLists.txt
 +++ b/M2/Macaulay2/bin/CMakeLists.txt
 @@ -74,19 +74,7 @@ install(TARGETS M2-binary EXPORT Macaulay2
@@ -43,7 +43,7 @@ index ef452d8..83a04f8 100644
  
  # TODO: strip args
  # objdump -x M2-binary | grep RPATH
-@@ -104,9 +92,40 @@ else()
+@@ -104,9 +92,45 @@ else()
  endif()
  
  string(CONFIGURE "#!/bin/sh\n${EXPORT_STRING} exec `dirname \"$0\"`/M2@EXE@ \"$@\"" M2_CONTENT @ONLY)
@@ -67,10 +67,15 @@ index ef452d8..83a04f8 100644
 +if(EMSCRIPTEN)
 +  target_link_options(M2-binary PRIVATE
 +    "-sSTACK_SIZE=32mb"
++    "-sINITIAL_HEAP=64mb"
 +    "-sALLOW_MEMORY_GROWTH=1"
 +    "-sMAXIMUM_MEMORY=${M2_EMSCRIPTEN_MAXIMUM_MEMORY}"
 +    "-sFORCE_FILESYSTEM=1"
 +    "-sEXIT_RUNTIME=1"
++    # what the JavaScript of libffi calls
++    "-sDEFAULT_LIBRARY_FUNCS_TO_INCLUDE=\$stackSave,\$stackRestore,\$stackAlloc"
++    "-sEXPORTED_FUNCTIONS=_main,_malloc,_free"
++    "-sALLOW_TABLE_GROWTH=1"
 +  )
 +
 +  if(M2_EMSCRIPTEN_RUNTIME_BUNDLE)
@@ -552,6 +557,18 @@ index 0545ef1..b40bdcc 100644
              int *cols,      // columns
              int *nhrs,      // number right hand sides
              double *A,      // input matrix for least squares
+diff --git a/M2/Macaulay2/e/monomials/ExponentList.hpp b/M2/Macaulay2/e/monomials/ExponentList.hpp
+index 43243b8..3ce5bb5 100644
+--- a/M2/Macaulay2/e/monomials/ExponentList.hpp
++++ b/M2/Macaulay2/e/monomials/ExponentList.hpp
+@@ -3,6 +3,7 @@
+ #define M2_MONOMIALS_EXPONENTLIST_HPP
+ 
+ #include <cstdio>  // for FILE
++#include <iterator>  // for back_inserter
+ #include <vector>  // for vector
+ 
+ #include "engine-includes.hpp"  // for M2_arrayint, M2_ArrayString
 diff --git a/M2/Macaulay2/m2/programs.m2 b/M2/Macaulay2/m2/programs.m2
 index 02a0b6f..e714261 100644
 --- a/M2/Macaulay2/m2/programs.m2
@@ -624,7 +641,7 @@ index cd59919..53dcb6e 100644
 +# the static libraries that normaliz needs
 +list(APPEND NORMALIZ_LIBRARIES "${CMAKE_PREFIX_PATH}/lib/libcocoa.a" "${CMAKE_PREFIX_PATH}/lib/libeanticxx.a" "${CMAKE_PREFIX_PATH}/lib/libeantic.a")
 diff --git a/M2/cmake/check-libraries.cmake b/M2/cmake/check-libraries.cmake
-index e676fe5..9b4a82d 100644
+index e676fe5..5875c08 100644
 --- a/M2/cmake/check-libraries.cmake
 +++ b/M2/cmake/check-libraries.cmake
 @@ -11,7 +11,7 @@
@@ -653,3 +670,15 @@ index e676fe5..9b4a82d 100644
  
  ###############################################################################
  ## Multi-precision arithmetic requirements:
+@@ -177,6 +174,11 @@ find_package(GTest	1.16)
+ find_package(GLPK      4.59.0)
+ 
+ pkg_search_module(FFLAS_FFPACK	IMPORTED_TARGET	fflas-ffpack>=2.4.3)
++if(TARGET PkgConfig::FFLAS_FFPACK)
++  # only headers; its .pc file names openblas, which here is a shared library
++  set_target_properties(PkgConfig::FFLAS_FFPACK PROPERTIES
++    INTERFACE_LINK_LIBRARIES "${LAPACK_LIBRARIES}")
++endif()
+ pkg_search_module(GIVARO	IMPORTED_TARGET	givaro>=4.1.1)
+ # TODO: add FindModules for these two as well
+ 

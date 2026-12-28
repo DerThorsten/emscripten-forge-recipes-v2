@@ -21,6 +21,8 @@ int GC_expand_hp(size_t n) { return 1; }
 void GC_start_performance_measurement(void) {}
 unsigned long GC_get_full_gc_total_time(void) { return 0; }
 GC_word GC_get_free_space_divisor(void) { return 0; }
+void GC_ignore_warn_proc(char *msg, GC_word arg) {}
+void GC_set_warn_proc(GC_warn_proc p) {}
 size_t GC_get_heap_size(void) { return mallinfo().arena; }
 
 unsigned GC_get_version(void) {
