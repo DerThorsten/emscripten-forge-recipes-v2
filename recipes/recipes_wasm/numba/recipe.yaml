@@ -30,9 +30,12 @@ source:
   # a loop over an array inside prange ("Cannot cast range_iter_int64 to
   # range_iter_int32")
   - patches/0013-fix-wasm32-range-in-parallel-loops.patch
+  # prange over int64 bounds on wasm32 ("invalid cast opcode"); without threads
+  # get_num_threads is 1 (it raised)
+  - patches/0014-64-bit-prange-bounds-and-num-threads-without-threads.patch
 
 build:
-  number: 3
+  number: 4
   script: bash $RECIPE_DIR/build.sh
   files:
     exclude:

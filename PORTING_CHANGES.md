@@ -314,6 +314,10 @@ not listed.
   boosting and a random forest with `n_jobs` None, 2, -1 and 64. joblib
   reports 1 CPU on emscripten and runs every job in the calling thread
   (`prefer="threads"` too), so `n_jobs` changes nothing.
+- **umap-learn** 0.6.1: needs **numba** build 4 (same pull request);
+  `num_threads.patch` is gone, umap runs on the threads of numba in the
+  threads flavor (old repo: one thread always). Run requirements as
+  upstream; a test (there was none).
 - **statsmodels**: tests fit an OLS and an ARIMA model (was: import only).
 - **pywavelets**: 1.4.1 to 1.10.0 (meson; the old one does not build with
   numpy 2); patch for `setup.py` dropped.
@@ -1446,6 +1450,11 @@ not listed.
   parallel code, one at a time. `test_threads_more_than_free.py`
   (`NUMBA_NUM_THREADS=64`): `RuntimeError` while Python has every thread,
   afterwards numba takes the whole pool and warns.
+- **numba** (build 4), for umap-learn 0.6.1 (patch 0014):
+  - wasm32, threads flavor: `prange` over 64 bit bounds did not compile
+    ("invalid cast opcode for cast from 'i64' to 'i32'").
+  - without threads `get_num_threads()` and `set_num_threads(1)` raised "the
+    runtime has no thread left"; the number of threads is 1 there.
 
 - **pytorch**, **libtorch** (build 4), threads flavor: torch fits into the
   thread pool of the runtime (4 threads in a kernel in the browser, fixed).

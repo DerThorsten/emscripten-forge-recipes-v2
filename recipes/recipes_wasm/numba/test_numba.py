@@ -361,6 +361,25 @@ def test_array_method_in_prange():
 
 
 @pytest.mark.threads
+def test_prange_over_int64():
+    # ("invalid cast opcode for cast from 'i64' to 'i32'" on wasm32)
+    from numba import njit, prange
+
+    require_global_nrt()
+
+    @njit("void(i8, i8, f8[::1])", parallel=True)
+    def fill(start, stop, out):
+        for i in prange(start, stop):
+            out[i] = i
+
+    out = np.zeros(1000)
+    fill(100, 900, out)
+    expected = np.zeros(1000)
+    expected[100:900] = np.arange(100, 900)
+    np.testing.assert_array_equal(out, expected)
+
+
+@pytest.mark.threads
 def test_set_num_threads(thread_pool):
     import numba
 
@@ -433,6 +452,24 @@ def test_njit_parallel_falls_back_to_serial_pipeline():
     assert sum_squares.targetoptions["parallel"] is False
     llvm_ir = sum_squares.inspect_llvm(sum_squares.signatures[0])
     assert "__numba_parfor_gufunc" not in llvm_ir
+
+
+@pytest.mark.no_threads
+def test_number_of_threads_without_threads():
+    # (raised "the runtime has no thread left"; pynndescent asks)
+    import numba
+
+    require_global_nrt()
+
+    @numba.njit
+    def jitted():
+        return numba.get_num_threads()
+
+    assert numba.get_num_threads() == jitted() == 1
+    numba.set_num_threads(1)
+    assert numba.get_num_threads() == 1
+    with pytest.raises(ValueError, match="between 1 and 1"):
+        numba.set_num_threads(2)
 
 
 def test_forceobj_object_mode():
