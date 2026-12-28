@@ -1,0 +1,69 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 399095e..ec07e2b 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -105,7 +105,8 @@ ENDIF()
+ IF(PTHREADPOOL_ALLOW_DEPRECATED_API)
+   SET(PTHREADPOOL_SRCS src/legacy-api.c)
+ ENDIF()
+-IF(EMSCRIPTEN)
++OPTION(PTHREADPOOL_EMSCRIPTEN_THREADS "Use threads on Emscripten (needs -pthread)" OFF)
++IF(EMSCRIPTEN AND NOT PTHREADPOOL_EMSCRIPTEN_THREADS)
+   LIST(APPEND PTHREADPOOL_SRCS src/shim.c)
+ ELSE()
+   LIST(APPEND PTHREADPOOL_SRCS src/portable-api.c src/memory.c src/pthreads.c)
+diff --git a/src/pthreads.c b/src/pthreads.c
+index 8443353..2d81135 100644
+--- a/src/pthreads.c
++++ b/src/pthreads.c
+@@ -645,8 +645,16 @@ struct pthreadpool* pthreadpool_create_v2(struct pthreadpool_executor* executor,
+        * starting with worker #1. */
+       pthreadpool_register_threads(threadpool, num_threads - 1);
+       for (size_t tid = 1; tid < num_threads; tid++) {
+-        pthreadpool_thread_create(&threadpool->threads[tid].thread_object,
+-                                  &thread_main, &threadpool->threads[tid]);
++        if (pthreadpool_thread_create(&threadpool->threads[tid].thread_object,
++                                      &thread_main,
++                                      &threadpool->threads[tid]) != 0) {
++          /* No more threads: go on with the caller and those that started. */
++          pthreadpool_fetch_add_acquire_release_uint32_t(
++              &threadpool->num_recruited_threads, tid - num_threads);
++          threadpool->max_num_threads = tid;
++          pthreadpool_store_release_size_t(&threadpool->threads_count, tid);
++          break;
++        }
+       }
+     }
+   }
+diff --git a/src/threadpool-atomics.h b/src/threadpool-atomics.h
+index 514224c..03676a1 100644
+--- a/src/threadpool-atomics.h
++++ b/src/threadpool-atomics.h
+@@ -85,10 +85,11 @@ static inline void pthreadpool_cond_signal(pthreadpool_cond_t* cond) {
+ static inline void pthreadpool_cond_broadcast(pthreadpool_cond_t* cond) {
+   pthread_cond_broadcast(cond);
+ }
+-static inline void pthreadpool_thread_create(
++/* Returns 0 if the thread was started. */
++static inline int pthreadpool_thread_create(
+     pthreadpool_thread_t* thread, pthreadpool_thread_return_t(fun)(void*),
+     void* arg) {
+-  pthread_create(thread, NULL, fun, arg);
++  return pthread_create(thread, NULL, fun, arg);
+ }
+ static inline void pthreadpool_thread_join(
+     pthreadpool_thread_t thread, pthreadpool_thread_return_t* return_value) {
+@@ -127,10 +128,11 @@ static inline void pthreadpool_cond_signal(pthreadpool_cond_t* cond) {
+ static inline void pthreadpool_cond_broadcast(pthreadpool_cond_t* cond) {
+   cnd_broadcast(cond);
+ }
+-static inline void pthreadpool_thread_create(
++/* Returns 0 if the thread was started. */
++static inline int pthreadpool_thread_create(
+     pthreadpool_thread_t* thread, pthreadpool_thread_return_t(fun)(void*),
+     void* arg) {
+-  thrd_create(thread, (thrd_start_t)fun, arg);
++  return thrd_success != thrd_create(thread, (thrd_start_t)fun, arg);
+ }
+ static inline void pthreadpool_thread_join(
+     pthreadpool_thread_t thread, pthreadpool_thread_return_t* return_value) {

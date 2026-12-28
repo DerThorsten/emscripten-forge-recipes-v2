@@ -94,3 +94,21 @@ test_5()
 cat("Running test_6\n")
 test_6()
 
+# known values
+stopifnot(Bell(6) == 203, Stirling2(6, 3) == 90, multinom(c(1, 1, 2, 2)) == 6)
+p <- allPerm(initMC(c(1, 1, 2, 2)))
+stopifnot(identical(dim(p), c(6L, 4L)), nrow(unique(p)) == 6, all(rowSums(p) == 6))
+
+# threads are only used for 100000 permutations and more, at most one per
+# core; the rows must be those of one thread, in the same order (without
+# threads both are computed on one core)
+m <- initMC(1:9)
+p1 <- allPerm(m)
+stopifnot(identical(dim(p1), c(362880L, 9L)))
+for (n in c(1, 2, 4, 64)) {
+  # (the fastest of ten: the first calls are slower)
+  t <- min(replicate(10, system.time(pn <<- allPerm(m, nThreads = n))[["elapsed"]]))
+  print(sprintf("nThreads=%d: %.4f s", n, t))
+  stopifnot(identical(p1, pn))
+}
+

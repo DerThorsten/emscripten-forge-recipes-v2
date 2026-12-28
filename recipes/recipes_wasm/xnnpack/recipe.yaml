@@ -1,0 +1,91 @@
+context:
+  name: xnnpack
+  version: "d89bf2f383ea5005b4dee58d45079ae5c9a22ef8"
+  # the commit in XNNPACK's cmake/DownloadPThreadPool.cmake
+  pthreadpool_version: "9003ee6c137cea3b94161bd5c614fb43be523ee1"
+
+package:
+  name: ${{ name }}-static
+  version: ${{ version }}
+
+source:
+- url: https://github.com/google/XNNPACK/archive/${{ version }}.tar.gz
+  sha256: 8ef965a96447a3f6cf713a453ec881cecb0d61858116f70cbf914c1fc60a2e60
+- url: https://github.com/google/pthreadpool/archive/${{ pthreadpool_version }}.zip
+  sha256: 00a9a1c633f62290a22ea1db42c4401dffe9f05645fb66d6609ae46a05333a2a
+  target_directory: pthreadpool
+  patches:
+  # An option for real threads on emscripten (upstream always takes the
+  # single-threaded version there), and a pool that works with fewer threads
+  # when not all can be started (upstream ignored the error and waited forever)
+  - patches/0001-pthreadpool-threads-on-emscripten.patch
+
+build:
+  number: 0
+  script: build.sh
+
+requirements:
+  build:
+  - ${{ compiler('c') }}
+  - ${{ compiler('cxx') }}
+  - cmake
+  - ninja
+  - python >=3.12
+  host:
+  - cpuinfo-static
+  - fxdiv
+  run:
+  # libXNNPACK.a needs libcpuinfo.a
+  - ${{ pin_compatible('cpuinfo-static', upper_bound='x.x.x') }}
+
+tests:
+- package_contents:
+    include:
+    - xnnpack.h
+    - pthreadpool.h
+    lib:
+    - libXNNPACK.a
+    - libxnnpack-microkernels-prod.a
+    - libpthreadpool.a
+    files:
+    - lib/cmake/xnnpack/XNNPACKConfig.cmake
+- script:
+  - build_tests.sh
+  requirements:
+    build:
+    - ${{ compiler("c") }}
+    - ${{ compiler("cxx") }}
+    - cmake
+    - ninja
+    - nodejs
+  files:
+    recipe:
+    - build_tests.sh
+    - tests/
+# XNNPACK's one-time initialisation calls pthread_once in both flavors
+- script: generic-testing --allow-pthread
+  requirements:
+    build:
+    - generic-testing
+
+about:
+  homepage: https://github.com/google/XNNPACK
+  license: BSD-3-Clause AND BSD-2-Clause
+  license_file:
+  - LICENSE
+  - pthreadpool/LICENSE
+  summary: Highly optimized neural network inference library
+  description: |
+    XNNPACK is a highly optimized library of floating-point neural network
+    inference operators for ARM, WebAssembly, and x86 platforms. It is used
+    as a backend by TensorFlow Lite, PyTorch, ONNX Runtime, and other ML
+    frameworks for accelerating inference on mobile and web.
+  documentation: https://github.com/google/XNNPACK
+  repository: https://github.com/google/XNNPACK
+
+extra:
+  version-updates:
+    allow: none
+    reason: XNNPACK has no releases, the version is a commit
+  recipe-maintainers:
+  - Alex-PLACET

@@ -1,0 +1,57 @@
+diff --git a/docling_parse/pdf_parser.py b/docling_parse/pdf_parser.py
+index b64f41a..0a46d49 100644
+--- a/docling_parse/pdf_parser.py
++++ b/docling_parse/pdf_parser.py
+@@ -3,6 +3,7 @@
+ import hashlib
+ import logging
+ import math
++import os
+ from enum import IntEnum
+ from io import BytesIO
+ from pathlib import Path
+@@ -1463,7 +1464,7 @@ class ThreadedPdfParserConfig(BaseModel):
+     model_config = ConfigDict(arbitrary_types_allowed=True)
+ 
+     loglevel: str = "fatal"
+-    threads: int = 4
++    threads: int = Field(default_factory=lambda: os.cpu_count() or 1)
+     max_concurrent_results: int = 32
+     boundary_type: PdfPageBoundaryType = PdfPageBoundaryType.CROP_BOX
+     render_config: RenderConfig | None = None
+diff --git a/src/pybind/docling_threaded_base.h b/src/pybind/docling_threaded_base.h
+index e68133b..2ac2a7e 100644
+--- a/src/pybind/docling_threaded_base.h
++++ b/src/pybind/docling_threaded_base.h
+@@ -749,10 +749,27 @@ namespace docling
+     int num_workers = std::min(num_threads, static_cast<int>(task_queue.size()));
+     for(int i = 0; i < num_workers; i++)
+       {
+-        workers.emplace_back([this]() {
+-          static_cast<Derived*>(this)->worker_loop();
+-          finish_worker();
+-        });
++        try
++          {
++            workers.emplace_back([this]() {
++              static_cast<Derived*>(this)->worker_loop();
++              finish_worker();
++            });
++          }
++        catch(const std::system_error&)
++          {
++            // No more threads to be had: the ones that started do all pages.
++            if(not workers.empty())
++              {
++                break;
++              }
++            // Without any the batch did not start.
++            task_queue.clear();
++            claimed_pages.clear();
++            tasks_remaining = 0;
++            started = false;
++            throw std::runtime_error("can't start a worker thread to decode pages");
++          }
+         ++active_workers;
+       }
+   }
