@@ -785,6 +785,17 @@ not listed.
     nothing links.
   - The test was a shared library that never ran. Now a program computes a
     matrix product serial and with pools of 4 to 1 threads.
+- **polymake** (new, 2026-12-28; the line above named it before it was
+  ported): the web page's files come from a fixed commit, not from the newest
+  one. polymake itself starts no threads (`--without-openmp`), in both
+  flavors. Patches 0005 and 0015 include `<exception>` and `<vector>`, which
+  other headers of our libc++ do not bring in.
+- **soplex, scip, pyscipopt** (build 1): soplex was built without Boost, so
+  without its rational solver ("rational solve without Boost not defined!",
+  found by polymake's configure): it looks for Boost's cmake files, and
+  `libboost-headers` ships none. Both builds get a stand-in
+  (`boost-cmake/`, as arrow). scip is built with `EXACTSOLVE=ON` (it
+  switched itself off). Tests for both added.
 
 - **llvmlite** (build 3): the linker inputs of `WasmExecutionEngine` are
   shipped as `clang_rt.builtins.wasmlib` and `crtbegin-mt.wasmobj` (were
@@ -2385,6 +2396,11 @@ per recipe: what was wrong, what the fix is.
   is compatible with requested version 0.16.0", found 0.15.0), so the
   library is updated in the same pull request; python-symengine's pins are
   `symengine-dev` / `symengine` `>=0.16.0,<0.17`.
+  Build 1: the two xeus-cpp patches of the old repo (9400).
+  `WITH_SYMENGINE_THREAD_SAFE` (atomic reference counts) follows the flavor;
+  python-symengine is rebuilt, since the counting is inline in the headers.
+  The kernel test reports through stderr instead of `assert`, and uses one
+  expression from two threads in the threads flavor.
 - **libaom**: `-DENABLE_APPS=OFF`: 3.15 builds `aomdec` / `aomenc` under
   that option, no longer under `ENABLE_EXAMPLES`, and they do not link as
   side modules (duplicate symbols). The cmake calls pass `${CMAKE_ARGS}`.
