@@ -10,8 +10,10 @@ assert(ideal gens gb(J, Algorithm => LinearAlgebra) == ideal gens gb ideal J_*);
 T = ZZ/32003[s_0..s_3];
 C = res minors(2, matrix{{s_0,s_1,s_2},{s_1,s_2,s_3}});
 assert(apply(3, i -> rank C_i) == {1,3,2});
-C = res(ideal random(T^1, T^{4:-2}), FastNonminimal => true);
+-- (with TBB, if there are threads)
+C = freeResolution(ideal random(T^1, T^{4:-2}), Strategy => Nonminimal, ParallelizeByDegree => true);
 assert(C.dd^2 == 0);
+assert(sum(5, i -> (-1)^i * rank C_i) == 0);
 -- factory
 assert(#factor(x^6-y^6) == 4);
 assert(value factor(x^6-y^6) == x^6-y^6);

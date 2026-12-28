@@ -19,7 +19,7 @@ index bf19931..46e2715 100644
 -export(TARGETS mathicgb mathic memtailor
 -  NAMESPACE MathicGB:: FILE MathicGBConfig.cmake)
 diff --git a/M2/Macaulay2/bin/CMakeLists.txt b/M2/Macaulay2/bin/CMakeLists.txt
-index ef452d8..dc7f8e1 100644
+index ef452d8..7656d6d 100644
 --- a/M2/Macaulay2/bin/CMakeLists.txt
 +++ b/M2/Macaulay2/bin/CMakeLists.txt
 @@ -74,19 +74,7 @@ install(TARGETS M2-binary EXPORT Macaulay2
@@ -67,7 +67,7 @@ index ef452d8..dc7f8e1 100644
 +if(EMSCRIPTEN)
 +  target_link_options(M2-binary PRIVATE
 +    "-sSTACK_SIZE=32mb"
-+    "-sINITIAL_HEAP=64mb"
++    "-sINITIAL_MEMORY=128mb"
 +    "-sALLOW_MEMORY_GROWTH=1"
 +    "-sMAXIMUM_MEMORY=${M2_EMSCRIPTEN_MAXIMUM_MEMORY}"
 +    "-sFORCE_FILESYSTEM=1"
