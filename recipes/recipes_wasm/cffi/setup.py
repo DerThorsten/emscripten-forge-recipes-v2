@@ -11,7 +11,7 @@ PREFIX = os.environ["PREFIX"]
 
 
 sources = ['src/c/_cffi_backend.c']
-libraries = ['$PREFIX/lib/libffi.a']
+libraries = ['ffi']
 include_dirs = [f'{PREFIX}/include/',
                 f'{PREFIX}/include/libffi']    # may be changed by pkg-config
 define_macros = [('FFI_BUILDING', '1')]   # for linking with libffi static library

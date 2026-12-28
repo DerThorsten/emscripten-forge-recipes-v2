@@ -10,11 +10,13 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 FLAGS=(-O2 -fwasm-exceptions -sSUPPORT_LONGJMP=wasm -I"$PREFIX/include")
 MAIN=(-sALLOW_MEMORY_GROWTH=1 -sNODERAWFS=1 -sENVIRONMENT=node -sEXIT_RUNTIME=1)
 
+export PKG_CONFIG_LIBDIR="$PREFIX/lib/pkgconfig" PKG_CONFIG_PATH=
+
 # (the stack functions: libffi asks for them with EM_JS_DEPS, which the
 # linker reads too late to export what they need from the C library; malloc
 # and free: its JS calls them; a closure takes a new slot of the table)
 emcc "${FLAGS[@]}" "${MAIN[@]}" -DSTATIC "$HERE/main.c" "$HERE/test.c" \
-    "$PREFIX/lib/libffi.a" -o ffi_static.js \
+    $(pkg-config --cflags --libs libffi) -o ffi_static.js \
     '-sDEFAULT_LIBRARY_FUNCS_TO_INCLUDE=$stackSave,$stackRestore,$stackAlloc' \
     -sEXPORTED_FUNCTIONS=_main,_malloc,_free -sALLOW_TABLE_GROWTH=1
 node ffi_static.js
