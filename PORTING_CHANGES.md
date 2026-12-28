@@ -85,6 +85,7 @@ not listed.
   `-pthread` of the threaded flavor); `--disable-threads` follows the flavor.
 - **zstd**: multi-threading was hardcoded off; it follows the flavor, and the
   test compresses with worker threads in the threaded flavor.
+  Build 1: `zstdConfig.cmake` can be read twice (as in the old repo).
 - **generic-testing**: version 0.4.0 from pull request 8716, plus three checks:
   a package with compiled files depends on exactly one `emscripten-abi`; a
   package pinned to `pthreads` is really compiled with `-pthread` (and the
