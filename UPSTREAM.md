@@ -57,6 +57,9 @@ reported.
 - [ ] **gfanlib**: `Matrix * Matrix` does not compile; a thread that cannot be
   started ends the program; bare `ar` in the Makefile. Our patches:
   `gfanlib/patches` 0001 to 0003.
+- [ ] **CoCoA**: configure cannot be told what static external libraries need;
+  looks for `libboost_system`, which Boost no longer has. Our patch:
+  `cocoa5/patches` 0001.
 - [ ] **cysignals**: `sig_on` without the trampoline on emscripten.
 - [ ] **tabicl**: make `psutil` optional; two fixes for the ONNX export.
 - [ ] **huggingface_hub**: ask the hub for the file info of xet files.

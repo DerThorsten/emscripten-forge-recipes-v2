@@ -319,6 +319,10 @@
     "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
     "source": "recipes/recipes_wasm/cockle_fs"
   },
+  "recipes/recipes_wasm/cocoa5": {
+    "commit": "421a3ae7a8458436af2eb9162eafb6a32d0de805",
+    "source": "recipes/recipes_wasm/cocoa5"
+  },
   "recipes/recipes_wasm/cocoalib": {
     "commit": "274abc9cd5e2fe916ee95ff7032d6317ddf33449",
     "source": "recipes/recipes_wasm/cocoalib"

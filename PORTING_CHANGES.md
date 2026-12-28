@@ -1514,6 +1514,20 @@ not listed.
   threads used freed memory). Patch `0003`: the library was made with the `ar`
   of the build machine (empty on a Mac). Compiled with `-O2`. The test also
   computes a mixed volume, serial and with 4 to 0 threads that can be started.
+- **cocoa5**
+  - Normaliz, Frobby, gfan and GSL were found, but none of them was in the
+    interpreter: `normaliz-static` brings `cocoalib-static`, whose headers
+    (without these libraries) came before those of the source. `$PREFIX/include`
+    is `-isystem` now.
+  - The `sed` edits of configure are patch `0001`; the version of Normaliz is
+    asked from the library. The header of gfanlib is not changed any more.
+  - Patch `0002`: the interpreter prints its prompt itself. Upstream does it in
+    a thread, the only one outside the Qt GUI. Tried with threads: it never
+    came, as the thread's output waits for the main thread, which reads.
+  - `EXIT_RUNTIME=1`: output without a newline at the end was lost. No JSPI:
+    the page's input blocks the worker. Memory starts at 128 MB (was 512).
+  - New tests: the 42 tests of the interpreter that upstream has, one function
+    of each library, a session that types when the prompt is there.
 - **onetbb** (`onetbb-static`) 2023.2.0 -> 2023.3.0 from the old repo
   (`emforge port update`): version and checksum only. Ours on top: the test
   program was a Release build, so every `assert` in it was empty and it

@@ -1,0 +1,25 @@
+diff --git a/src/CoCoA-5/LineProviders.C b/src/CoCoA-5/LineProviders.C
+index 426d0f2..26bfd90 100644
+--- a/src/CoCoA-5/LineProviders.C
++++ b/src/CoCoA-5/LineProviders.C
+@@ -112,6 +112,12 @@ bool GetlineLineProvider::doReadNextLine(const LexerStatus &ls, const ParserNS::
+         {
+           const string CurrPrompt = prompt(ls, ps);  // if-stmt below decides whether to print the prompt
+           const unsigned long BeforeGetline = GetlineCanary;
++#ifdef __EMSCRIPTEN__
++          // The output of a thread goes through the main thread, which is
++          // blocked while it reads the line: the prompt would come too late.
++          (void)BeforeGetline;
++          cout << CurrPrompt << flush;
++#else
+           std::thread([CurrPrompt, BeforeGetline]
+                       {
+                         constexpr int WAIT_TIME = 100; // (millisec) time limit determining whether to print prompt
+@@ -119,6 +125,7 @@ bool GetlineLineProvider::doReadNextLine(const LexerStatus &ls, const ParserNS::
+                         if (GetlineCanary != BeforeGetline) return;
+                         cout << CurrPrompt << flush; // print prompt
+                       }).detach();
++#endif
+         }
+         std::getline(std::cin, chars);
+         ++GetlineCanary;
