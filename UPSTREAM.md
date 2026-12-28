@@ -52,6 +52,10 @@ reported.
   then waits forever). `ir_utils.mk_range_block` / `mk_loop_header` use the
   64 bit range types for intp (breaks any 32 bit platform with parfors).
 - [ ] **cysignals**: `sig_on` without the trampoline on emscripten.
+- [ ] **xgboost** (3.5.0): `ThreadPool` ends the program when a later thread
+  of a new pool cannot be started (the started ones are not joined), and
+  needs all threads it asks for. **dmlc-core**: `TextParserBase::FillData`
+  starts a thread for a single block. Our patches: `xgboost` 0001, 0002.
 - [ ] **tabicl**: make `psutil` optional; two fixes for the ONNX export.
 - [ ] **huggingface_hub**: ask the hub for the file info of xet files.
 - [ ] **logbook**, **tinyarray**: object layout on wasm.

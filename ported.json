@@ -184,7 +184,7 @@
     "source": "recipes/recipes_wasm/bioconductor-rsamtools"
   },
   "recipes/recipes_wasm/bioconductor-s4vectors": {
-    "commit": "f68d794fe24b292ed92b7c88183c91d265e964fd",
+    "commit": "421a3ae7a8458436af2eb9162eafb6a32d0de805",
     "source": "recipes/recipes_wasm/bioconductor-s4vectors"
   },
   "recipes/recipes_wasm/bioconductor-seqinfo": {

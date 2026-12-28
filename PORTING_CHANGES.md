@@ -363,6 +363,9 @@ not listed.
   `REQUIRE_SQLALCHEMY_CEXT=1` makes that an error now; the test asserts
   `sqlalchemy.util.has_compiled_ext()` and uses sqlite databases in memory
   (`python-sqlite3` in the test environment; was: import only).
+  2.1.10: the extensions are modules such as `sqlalchemy.engine._row_cy`,
+  with a Python file of the same name as fallback, so the test looks at the
+  file that was loaded, not at the module name.
 - **xeus-r** (threads): the thread workers start from the kernel's own
   source, as in xeus-python. Emscripten starts them from "its own URL",
   which for a kernel is the URL of whatever loaded it.
@@ -1962,6 +1965,7 @@ per recipe: what was wrong, what the fix is.
   compiled for each cell is built for shared memory too (`+atomics`,
   `+bulk-memory`, `wasm-ld --shared-memory`); loading it failed with
   "mismatch in shared state of memory" (109 of 112 test cases).
+  0.71.0: patch `0002` (float128 on wasm64) is dropped, upstream handles it.
 - **xeus-octave** 1.0.0: patches `0001` (libraries) and `0003` (C++17) are
   upstream now; `0002` stays.
 - **octave-statistics**: two demo texts are not installed
@@ -2174,6 +2178,9 @@ per recipe: what was wrong, what the fix is.
   pointers). These recipes pass `-DCMAKE_C_FLAGS="${CFLAGS} ..."` after
   `${CMAKE_ARGS}` (`CFLAGS` has `-m64` on wasm64). jasper, proxsuite
   (tests) and git2cpp: the cmake call passes `${CMAKE_ARGS}`.
+- **jasper** 4.3.0: no CPS file (`JAS_ENABLE_CMAKE_PACKAGE_CONFIG_CPS=OFF`,
+  as in the old repo). cmake prefers it to the cmake config, and it asks for
+  a config file of `JPEG`, which our jpeg package does not have.
 - **cdshealpix, mocpy**: as the Rust packages above (C compiler,
   `PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1`, no
   `MATURIN_PYTHON_SYSCONFIGDATA_DIR`).
@@ -2204,6 +2211,15 @@ per recipe: what was wrong, what the fix is.
   also asserts the first import and a training in a Python thread, that
   `build_info()` says no OpenMP, and that a training takes no thread and
   gives the same result with `nthread` unset, 1 and 64.
+  3.5.0: uses threads in the threads flavor, through the thread pool that
+  upstream has now as another choice than OpenMP (`USE_THREADPOOL`), and
+  `DMLC_ENABLE_STD_THREAD=1`; one worker per reported core, less the caller,
+  kept. New patch `0001-threadpool-takes-the-threads-it-gets`: fewer free
+  threads (or none) is no error. Upstream builds with scikit-build-core, so
+  the packager patch is gone, and so is `-include exception` (fixed
+  upstream). Without threads still serial; patch
+  `0002-text-parser-one-block-needs-no-thread` makes reading a text file
+  work there ("thread constructor failed").
 - **tokenizers-cpp**: `python` in build is a tool only (`python >=3.12`),
   so the library is not built once per Python.
 - **geogram**: `-include alloca.h -include cstdlib` (nanobind calls
