@@ -2258,6 +2258,15 @@ per recipe: what was wrong, what the fix is.
   Not taken yet: duckdb 1.5.3, xgboost 3.0.3, onetbb 2023.3.0, openexr
   3.4.19 (merge cleanly; long builds), coreutils 9.13 and rapidfuzz 4.0.0
   (conflicts in `recipe.yaml`).
+- **xtensor-blas** (build 1): it could not be linked or run with our
+  openblas ("function signature mismatch"). The build script turned the
+  `void` return types into `int` (right for the f2c based openblas of the
+  6.x channel; ours, built with flang, returns `void`): gone, with it
+  `shared.patch`, which upstream has. Patch `0001` declares the hidden string
+  lengths of the LAPACK functions that xtensor-blas calls (as default
+  arguments, 1). Patch `0002`: the header path of CppInterOp 2, for xeus-cpp.
+  Tests: products, solvers, decompositions in node, and in the kernel, with
+  threads also from two threads at once.
 - **cohomcalg-static** 0.50 (version update, 2026-12-26): the patch
   `0001-run-traverse-worker-inline-without-threads.patch` is gone. Upstream
   changed its threading in 0.42: no thread is started unless `--threads=N`
