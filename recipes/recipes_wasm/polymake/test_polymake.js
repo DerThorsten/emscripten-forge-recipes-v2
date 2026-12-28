@@ -18,14 +18,14 @@ if (!dir) {
 const args = ['--application', 'polytope', '-e', 'print cube(3)->F_VECTOR, "\\n";'];
 
 let output = '';
-const originalLog = console.log;
-console.log = (...parts) => { output += parts.join(' ') + '\n'; };
 process.argv = [process.argv[0], path.join(dir, 'polymake.js'), ...args];
 global.require = require;
 global.__dirname = dir;
 global.__filename = path.join(dir, 'polymake.js');
 global.Module = {
   noInitialRun: true,
+  // (with threads, emscripten does not print through console.log)
+  print: (text) => { output += text + '\n'; },
   locateFile: (name) => path.join(dir, name),
   onRuntimeInitialized: async () => {
     try {
@@ -45,9 +45,9 @@ global.Module = {
       if (!output.includes('8 12 6')) {
         throw new Error(`unexpected polymake output: ${JSON.stringify(output)}`);
       }
-      originalLog('polymake smoke test passed');
+      console.log('polymake smoke test passed');
     } catch (e) {
-      originalLog(`FAIL: ${e.stack || e}`);
+      console.log(`FAIL: ${e.stack || e}`);
       process.exitCode = 1;
     }
   },
