@@ -2048,7 +2048,7 @@
     "source": "recipes/recipes_wasm/r-kernsmooth"
   },
   "recipes/recipes_wasm/r-ks": {
-    "commit": "a3bf904e2cc55d2a821580bd6a7ebf8bbc15dd09",
+    "commit": "421a3ae7a8458436af2eb9162eafb6a32d0de805",
     "source": "recipes/recipes_wasm/r-ks"
   },
   "recipes/recipes_wasm/r-later": {
@@ -2136,7 +2136,7 @@
     "source": "recipes/recipes_wasm/r-minqa"
   },
   "recipes/recipes_wasm/r-multicool": {
-    "commit": "8d24352f4c8681a526e4eda96fdcff3c28be1202",
+    "commit": "421a3ae7a8458436af2eb9162eafb6a32d0de805",
     "source": "recipes/recipes_wasm/r-multicool"
   },
   "recipes/recipes_wasm/r-mvtnorm": {

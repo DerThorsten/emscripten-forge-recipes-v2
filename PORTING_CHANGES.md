@@ -455,6 +455,13 @@ not listed.
   workers. Second patch: `vine(cores = 2)` fits the margins in forked
   processes since 1.0, which emscripten does not have; they are fitted one
   after the other, as on Windows.
+- **r-multicool** 1.0.2 (build 1), **r-ks** 1.15.4 (build 1): built for R 4.6
+  too (both had `skip: r_base >= 4.6.0`; r-ks therefore had 4 packages
+  instead of 8). r-multicool: the patch that removes `-pthread` from
+  `src/Makevars` is gone: the compiler of the flavor without threads drops
+  the flag, the other one needs it (`allPerm(nThreads = )` starts threads).
+  Its test checks results now, also with several threads against one; C++
+  compiler listed.
 - **libtiff**: cmake was called without `${CMAKE_ARGS}` (on wasm64 its config
   files then claimed 4-byte pointers), and `LDFLAGS` was overwritten.
 - **xeus-r** (build 3), with threads. Found in the browser; the recipe test
