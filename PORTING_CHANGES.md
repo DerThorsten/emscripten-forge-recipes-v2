@@ -816,6 +816,9 @@ not listed.
   (`version-updates`) until conda-forge moves. The 3.0.0 builds on the
   channel have to be deleted, or the next build of r-gert takes them again.
   **r-gert**, **r-usethis**: unchanged, they build with it.
+- **r-usethis** 3.2.2 (version update, 2026-12-28): imports `pak` now, which
+  does not exist for wasm. A third patch removes it, as for curl and gh; only
+  `create_from_github()` uses it, which needs gh.
 - **r-dtwclust** 6.0.1 (version update, 2026-12-26): the native recipe
   (`recipes_native`) and the wasm recipe are updated together, they must have
   the same version (the bump bot had changed the native one only).
