@@ -65,6 +65,11 @@ reported.
   host of its author with no mirror (`gitlab.inria.fr` for menhir no longer
   serves scripts, 2026-12-26). Our `build.sh` takes those archives from the
   opam cache.
+- [ ] **xtensor-blas**: `cxxlapack` declares the LAPACK functions without the
+  hidden string lengths (`potrf`, `potrs`, `trtrs`, `geev`, `gesdd`, `syevd`,
+  `sygvd`, `heevd`): wrong everywhere, fatal on wasm. The kernel header
+  includes `clang/Interpreter/CppInterOp.h`, which CppInterOp 2 has moved.
+  Our patches: `xtensor-blas/patches` 0001, 0002.
 - [ ] **onnxruntime-web**: WebGPU Softmax gives slightly wrong numbers for a
   tensor above 128 MiB (`maxStorageBufferBindingSize`). No fix; report it.
 - [ ] **onnxruntime**: `mlas/lib/qlutgemm.cpp` uses `std::vector` without
