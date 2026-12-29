@@ -9,6 +9,9 @@ package:
 source:
   url: https://github.com/westes/flex/releases/download/v${{ version }}/flex-${{ version }}.tar.gz
   sha256: f879034ee6878327c88efd6f61a715437113d5a6e072644a652f5461e13a97b3
+  patches:
+  # the flex for the build machine rejected every number when cross-compiling
+  - patches/0001-INT_MAX-without-limits.h.patch
 
 build:
   number: 0
