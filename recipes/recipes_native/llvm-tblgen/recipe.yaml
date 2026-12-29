@@ -39,6 +39,7 @@ about:
   homepage: https://llvm.org
 
 extra:
+  test-with: [llvm-tools]
   version-updates:
     group: llvm
     allow: none
