@@ -91,5 +91,6 @@ about:
   summary: Native code generators for cross-compiling IREE with LLVM/MLIR 23.1.2
 
 extra:
+  test-with: [iree-base-runtime]
   recipe-maintainers:
   - anutosh491
