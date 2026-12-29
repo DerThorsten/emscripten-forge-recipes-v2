@@ -1,9 +1,10 @@
 # Known issues and limits
 
 State of 2026-12-24, channel `emscripten-forge/7x-experimental` (emscripten
-7.0.5). What was changed and why is in `PORTING_CHANGES.md`; what should go
-upstream is in `UPSTREAM.md`. This file only lists what does not work, works
-only within limits, or was never checked.
+7.0.5). This file lists what does not work, works only within limits, or was
+never checked, as far as it is not about one recipe. That is in
+`notes/<recipe>.md`, together with what was changed and what should go upstream
+(all open upstream points: `grep -rn -- "- \[ \]" notes`).
 
 Each item says where it stands: **open** (nobody works on it), **in a pull
 request** (fix written, not on the channel yet), **by design** (a limit we
@@ -143,34 +144,14 @@ need no rebuild.
 
 ## Threads: packages
 
-Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
-
-| Package | State in the threads flavor |
-|---|---|
-| rustworkx | build 1: rayon's pool has one thread per reported core (or `RAYON_NUM_THREADS`), started at import and kept (`import rustworkx` takes 2 of the 4 threads of a kernel); fewer when fewer are free. Open: imported while no thread is free, the importing thread is the only worker, and a parallel function called from another thread later waits forever (as build 0 always did). Not run in a real kernel |
-| numexpr | build 2: one thread per reported core, started at import and kept (`import numexpr`, or `import pandas` with numexpr installed, takes 2 of the 4 threads of a kernel); no `exit` when a thread cannot start |
-| primecount, primecountpy | primecount build 1: a thread per reported core with the caller as one (1 in a kernel), started by the first larger count and kept; it takes what it gets. Not run in a real kernel |
-| scipy | build 3: `scipy.fft` keeps (reported cores - 1) threads from its first transform on (1 in a kernel) and takes what it gets; HiGHS keeps a worker per two reported cores less the caller (none in a kernel, 1 with 4 cores; per Python thread that solves); `mmread` / `mmwrite` take a thread per reported core during a call, or what is free, or none. HiGHS option `threads` above what is free: no abort any more, but no solve (status 4), and the scheduler holds every free thread for the rest of the session (scipy has no reset) |
-| pytorch, libtorch | build 5: both pools sized by the reported cores; in a kernel 1 thread kept after the first parallel operation, 2 more after the first `jit.fork`, none by `torch.compile`; one Python thread fits next to it |
-| numba | build 2: the default number of threads is the reported core count, kept from the first parallel call; parallel mode works with scipy installed. Open: parallel code called from two Python threads at the same time. numba's threading layer here (workqueue) is not made for that, upstream too: it prints "Concurrent access has been detected" and aborts the runtime (seen with 8 threads; with 4 it went on with wrong results). Not run in a real kernel yet |
-| umap-learn | 0.6.1: runs on the threads of numba (above); its progress bar (tqdm, also when it is not shown) keeps one more: 3 of the 4 threads of a kernel are taken after a fit. Not run in a real kernel |
-| highspy | 1.16.1 build 1: HiGHS's own default, a worker per two reported cores with the caller as one (no thread in a kernel; 1 kept with 4 cores, per Python thread that solves, given back when that thread ends or by `Highs.resetGlobalScheduler(True)`). Option `threads` above what is free: no abort any more, but no solve either (model status `kNotset`), and the scheduler holds every free thread until `resetGlobalScheduler` |
-| cdshealpix | build 3: serial on every wasm target (wasm64 had thread pool errors): takes no thread, `num_threads` is accepted and not used |
-| x264 | per encoder, by default 3 frame threads for 2 reported cores and one for the lookahead: all 4 of a kernel, until the encoder is closed. With fewer free `x264_encoder_open` returns NULL; `i_threads = 1` takes none. Not run in a real kernel |
-| mocpy | build 2: serial on every wasm target (wasm64 had thread pool errors) |
-| jax, jaxlib | build 3 works; one code path in XLA (`SchedClosure`) still starts a thread directly and would abort with no free worker (not reached by any test) |
-| numcodecs | build 1: Blosc keeps one thread per reported core (at most 8) from its first larger call on the main thread (2 of the 4 threads of a kernel), until `numcodecs.blosc.set_nthreads(1)`; in other Python threads it takes none. It takes what it gets. The other codecs have no threads. Not run in a real kernel |
-| libvpx | no threads unless the caller asks (`g_threads`, `threads`); an error, no abort, when one cannot start. Not run in a real kernel |
-| numpy | no threads of its own; correct from Python threads |
-| xgboost | 3.5.0: keeps (reported cores - 1) threads from its first parallel call on (1 in a kernel), whatever `nthread` says; takes what it gets, also none. Reading a text file or external memory takes more threads during the call. Not run in a real kernel |
-| openblas, scikit-learn, lightgbm, python-duckdb, pyarrow, opencv | serial: threading is compiled out. They work but never use a thread. pyarrow still reports 8 CPU threads (`pa.cpu_count()`, `pa.io_thread_count()`): Arrow built without threads takes that as its number of tasks at a time (upstream's fixed 8), no thread is behind it, and `set_cpu_count` only changes the number. In an environment that also has pandas and numexpr the same pyarrow work left 2 of 4 threads taken (presumably pyarrow imports pandas there, and pandas numexpr) |
-| onetbb-static | not checked: nothing uses it |
-| joblib | no threads in either flavor: on emscripten joblib reports 1 CPU and runs every job in the calling thread, also with `prefer="threads"`; `n_jobs` of scikit-learn changes nothing (open: its thread backend could work in the threads flavor) |
+How a package uses threads is in `notes/<recipe>.md`, under "Known issues"
+(`grep -rn "Threads flavor" notes`). Checked on 2026-12-24 in a real
+JupyterLite kernel, wasm32, pool of 4, unless it says otherwise.
 
 - **Not checked for any package:** wasm64 and Python 3.15 in a real kernel,
   machines with other core counts, Firefox and WebKit.
 - **Not audited:** every other package with a threads build. The audit covered
-  the packages above only.
+  the packages with such a line only.
 - **An explicit HiGHS `threads` option above 1** still creates threads that
   stay.
 - **torch after `torch.jit.fork` leaves one thread** of the pool (3 of 4
@@ -195,71 +176,6 @@ Checked on 2026-12-24 in a real JupyterLite kernel, wasm32, pool of 4.
   a threads build says nothing about its threading unless the test uses it.
 - **pyjs's own suite preloads all shared libraries**, so an `import` there is
   not a real library load; only the tests written for it are.
-
-## xeus-cpp
-
-- **A lambda written directly as a template argument in a top-level statement
-  of a cell can stop the kernel** ("memory access out of bounds"; both
-  flavors; open). The compiler in the kernel crashes in name mangling;
-  whether it does depends on unrelated text. Works: the lambda in a variable
-  first, or the code inside a function. The recipe's thread test still has
-  one such cell.
-- **Rebuild xeus-cpp when `emscripten-core` or `clangdev-static` changes**:
-  its headers are copied from both at build time.
-- **xeus links with `EXIT_RUNTIME=1`**; xeus-cpp keeps the runtime alive
-  itself. Not checked: whether other threaded xeus kernels need the same.
-- **Not checked:** the wasm64 threads kernel and the no-threads kernels in a
-  real JupyterLite site (recipe tests only).
-- **`bin/emnm` of the compiler package is a broken symlink** (open).
-
-## Packages
-
-- **onnxruntime** is on the channel in all four variants. What a user must know:
-  - The threads flavor is onnxruntime's threads build: the env must be
-    created with `CreateEnvWithGlobalThreadPools`; with a plain `CreateEnv`,
-    `CreateSession` fails ("the env must be created with ...").
-  - A program that uses the WebGPU provider must be linked with `-sJSPI=1`
-    or `-sASYNCIFY=1`. Only JSPI is tested (headless Chromium, software GPU;
-    the test model runs 582 of its nodes on WebGPU, 318 stay on the CPU
-    provider). Not tested: ASYNCIFY, a real GPU, WebGPU in a worker.
-  - The runtime does not exit when `main` returns after a WebGPU session
-    (the device keeps it alive).
-- **passagemath on Python 3.15:** on the channel (28 recipes).
-  passagemath-qepcad and passagemath-symbolics exist for 3.14 only (not
-  looked at). The version is 10.8.16; 10.8.17 is not taken yet.
-- **pytensor-base: not for Python 3.15** (upstream asks for `<3.15`).
-- **numpy has no openblas:** `np.linalg` and `@` are slower than in the old
-  channel.
-- **A variadic call through ctypes can pass a wrong `int`** (gone with
-  libffi 3.8.3: cffi has it since its build 1, ctypes gets it when `python`
-  is built again): a 32-bit variadic argument that is the last one
-  and directly follows a 64-bit one arrives as garbage. `printf("%.1f %d")`
-  on both platforms; on wasm64 also `"%s %d"` and `"%ld %d"` (pointers and
-  `long` are 64-bit there). Fine: `"%d %s"`, `"%s %s"`, `"%s %ld"`,
-  `"%d %d %d"`, `"%s %d %d"`. Both flavors. Calls that are not variadic are
-  fine. cffi's recipe tests it.
-- **opencv** (build 7 with our gdcm and openjpeg):
-  `imencode` / `imdecode` of JPEG 2000 and DICOM fail (no temporary files on
-  emscripten; files work); the DICOM reader fails for images that are not
-  square; OpenJPEG refuses very small images.
-- **arpack:** its C interface cannot be called (hidden string lengths of our
-  flang); call the Fortran routines.
-- **flang:** a COMMON block declared with different sizes in different files
-  is not safe (weak instead of common symbols). `flang-weak-common` and the
-  `FFLAGS` lines in lapack, slicot and arpack are no longer needed and still
-  there.
-- **xleaflet:** built against xwidgets 1.0 with a patched version check;
-  nothing runs it.
-- **Python 3.15 warns at every start** when `lib/python3.15/lib-dynload` does
-  not exist; embedders must create it.
-- **`cross-python` has version 3.14.3** but serves every Python version.
-- **Rust:** a recipe that sets plain `RUSTFLAGS` loses the thread flags; use
-  `CARGO_TARGET_<TARGET>_RUSTFLAGS`.
-- **Users of anyio** (pycrdt) need `python-ssl` in run.
-- **Older notes not rechecked:** slicot test, boost cmake config, `-fopenmp`
-  not stripped, `zstd-static` without a version file, `lua-static` paths,
-  variant pins of `fftw-static` and `libgeogram`, r-base findings.
-- **reticulate with a shared libpython:** branches exist, not reviewed.
 
 ## Terminal (cockle)
 
