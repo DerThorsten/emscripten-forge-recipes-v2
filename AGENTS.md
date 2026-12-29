@@ -86,6 +86,42 @@ makes new environments, unpacks the sources again and compiles everything.
   many as it can (`ninja -k 0`), and download the packages and logs of a
   pull request check (`gh run download <run id>`) instead of building again.
 
+## Tests with threads
+
+`pytester` starts the threads flavor as a kernel in the browser does: a pool
+of 4 threads that never grows, 2 reported cores. A thread asked for when the
+pool is empty raises `RuntimeError: can't start new thread`. Details and the
+user's side: `docs/development/threads.md`. Example:
+`recipes/recipes_wasm/numexpr/test_numexpr.py`.
+
+- Tests with and without threads are in the same file. Markers:
+  `@pytest.mark.threads` (only in the threads flavor),
+  `@pytest.mark.no_threads` (only without), `@pytest.mark.in_thread` (the
+  test runs in a new Python thread that is joined afterwards; threads flavor
+  only).
+- Fixture `thread_pool`: `size`, `cores`, and `free()`, the number of threads
+  that can still be started.
+- Every package with compiled code should have one `in_thread` test that
+  imports it and computes something: a kernel may run user code in a thread.
+  A test of the first import is the first test of the file, and the file does
+  not import the library at its top.
+- A package that starts threads of its own also tests that:
+  - the threaded path really ran (a large enough input; a small one is often
+    computed without threads), and
+  - how many threads it keeps afterwards, compared with `==`:
+    `assert thread_pool.free() == thread_pool.size - thread_pool.cores`.
+    A library that did not start its threads must fail too.
+  - asking for more threads than are free gives an error or fewer threads,
+    not an abort.
+- Its default number of threads is the number of cores the runtime reports.
+  No number of threads in a patch, no thread environment variables.
+- A package has to work with the pool of 4. `pytester --pool 4 8/4` adds a
+  run with a pool of 8 and 4 cores; never raise the first number to make a
+  test pass. Fix the package or the test. An exception (numpy's own test
+  suite starts 16 threads) needs a comment with the reason.
+- "Tested" means the flavor was exercised: before a threads build counts as
+  tested, its test must have run the threaded code.
+
 ## Rules
 
 - Emscripten ABI: packages with compiled code are pinned through the
@@ -156,6 +192,14 @@ makes new environments, unpacks the sources again and compiles everything.
   `docs/development/ci.md`).
 - Update this file in the same commit as the change it describes.
 
-## Skills (planned)
+## Skills
 
-`.claude/skills/`: `author-recipe`, `port-recipe`, `debug-build`, `run-migration`.
+In `.claude/skills/<name>/SKILL.md`; each is the order of work for one task
+and points to the docs for the details. An agent that does not load skills
+reads the file when it starts such a task.
+
+- `author-recipe`: add a package, or take one over from the old repo.
+- `fix-build`: find the cause of a failed build or test and fix the recipe.
+- `review-bump`: judge a version-update pull request of the bot.
+
+Planned: `run-migration`.
