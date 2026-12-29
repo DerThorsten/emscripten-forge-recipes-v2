@@ -1,6 +1,6 @@
 context:
   name: maturin
-  version: 1.17.1
+  version: 1.17.3
 
 package:
   name: ${{ name }}
@@ -8,7 +8,7 @@ package:
 
 source:
   url: https://pypi.org/packages/source/m/maturin/maturin-${{ version }}.tar.gz
-  sha256: 329324a2607b5d17a45c10642e8df224e0ba1821f55d3aa4f5cc4cd596a64c51
+  sha256: 0c3eb43b2bdabbb9b2038730b7c0a6ceb1f476c396a9321aa96efa5e41067669
   patches:
   - patches/0001-support-wasm64-unknown-emscripten.patch
   - patches/0002-accept-a-crossenv-python-as-the-interpreter-of-a-cross-build.patch
