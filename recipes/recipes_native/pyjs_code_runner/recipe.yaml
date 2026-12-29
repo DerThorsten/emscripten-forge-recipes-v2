@@ -63,5 +63,6 @@ about:
   summary: Run python code with pyjs in a browser, from an emscripten-forge conda env
 
 extra:
+  test-with: [markupsafe]  # its test runs in pytester, which uses this
   recipe-maintainers:
     - DerThorsten

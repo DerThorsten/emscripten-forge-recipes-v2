@@ -45,5 +45,6 @@ about:
   license_file: node_modules/@jupyterlite/cockle/LICENSE
 
 extra:
+  test-with: [gzip]
   recipe-maintainers:
   - ianthomas23

@@ -80,3 +80,6 @@ about:
   license_file: LICENSE.txt
   summary: test meta pkg
 
+extra:
+  test-with: [markupsafe, numexpr]  # numexpr: with threads
+

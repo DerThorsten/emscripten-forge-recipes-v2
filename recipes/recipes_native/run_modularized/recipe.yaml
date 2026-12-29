@@ -26,5 +26,6 @@ tests:
     - bin/run_modularized
 
 extra:
+  test-with: [sed]
   recipe-maintainers:
     - DerThorsten
