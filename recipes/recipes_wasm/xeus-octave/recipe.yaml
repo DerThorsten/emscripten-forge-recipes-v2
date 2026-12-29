@@ -22,8 +22,8 @@ requirements:
   - make
   - pkg-config
   host:
-  - xeus
-  - xeus-lite-static
+  - xeus >=7.0,<8
+  - xeus-lite-static >=6.0,<7
   - nlohmann_json
   - nlohmann_json-abi
   - octave
