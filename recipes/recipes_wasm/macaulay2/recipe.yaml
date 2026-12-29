@@ -1,6 +1,6 @@
 context:
   name: Macaulay2
-  version: 1.26.06
+  version: 1.26.11
 
 package:
   name: ${{ name | lower }}
@@ -8,7 +8,7 @@ package:
 
 source:
 - url: https://github.com/Macaulay2/M2/releases/download/release-${{ version }}/Macaulay2-${{ version }}.tar.gz
-  sha256: 9ba54041626f6364036f84b4168704d74136d1bec2dbe08d9d0fb3fef2a0c854
+  sha256: 2a79d8d01a200a122659142b4ffeff70fc54951aab27fe112b3633679957a972
   patches:
   # our static libraries, no readline, no pipes (they need fork()), the LAPACK
   # prototypes that flang's code has
