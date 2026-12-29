@@ -2,7 +2,7 @@ name: Migrate
 
 # After a pin in variant.yaml changed: opens pull requests that rebuild what
 # the channel is missing (build number + 1), one per recipe that can be built
-# now, at most `limit` per run. merge-bumps.yaml merges the green ones; each
+# now, at most `limit` per run. automerge.yaml merges the green ones; each
 # publish starts this again, until nothing is missing. Of the native packages
 # it sees linux-64 and noarch, not that only an osx-arm64 one is missing.
 # All logic is in emforge (`emforge migrate --help`); this file only calls it.

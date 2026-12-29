@@ -8,11 +8,10 @@ All logic is in `emforge`; the workflows only call it.
 |---|---|---|
 | Test recipes | on every pull request | builds and tests the recipes the pull request changes; uploads nothing to the channel |
 | Comment sizes | after every "Test recipes" run | writes the sizes of the built packages as a comment on the pull request |
-| Publish packages | on every push to `main` | builds the changed recipes again, tests them and uploads them to the channel |
+| Publish packages | on every push to `main` | builds the changed recipes again, tests them and uploads them to the channel; by hand with `missing`: builds what the channel does not have, without pull requests |
 | Migrate | every 4 hours and after every publish | opens pull requests that rebuild the packages the channel does not have |
-| Port recipes | by hand | ports old recipes, or (mode `missing`) builds what the channel does not have without pull requests |
 | Bump recipes | once a day | opens pull requests for newer upstream versions |
-| Merge bumps | every 2 hours | merges the pull requests with the label `automerge` when all checks are green |
+| Automerge | every 2 hours | merges the pull requests with the label `automerge` when all checks are green |
 | Build website | on a schedule | this documentation and the status page |
 
 ## A pull request
@@ -147,7 +146,7 @@ patches have to be fixed first, or if the package is pinned in
 request that is ready; that says you looked at it. To keep one from being
 merged, remove the label.
 
-The workflow "Merge bumps" runs `emforge merge-bumps` every 2 hours (and by
+The workflow "Automerge" runs `emforge merge-bumps` every 2 hours (and by
 hand, with a `limit` and a `dry-run` input). It merges all that are ready,
 oldest first, each as one commit; "Publish packages" then
 builds, tests and uploads as after any merge. The log of the run lists all
@@ -208,7 +207,7 @@ and what it cannot tell, with the reason.
    packages built with that pin now have other file names, which are not on
    the channel. For each recipe that can be built now it opens a pull request that
    raises the build number by 1: labels `migration` and `automerge`, branch
-   `migrate/<package>-<hash>`, the pins that changed in the title. "Merge bumps"
+   `migrate/<package>-<hash>`, the pins that changed in the title. "Automerge"
    merges the green ones, and after each publish the next recipes follow.
 4. When `pixi run emforge migrate` says that nothing is missing, delete the old
    builds.
@@ -225,7 +224,7 @@ and what it cannot tell, with the reason.
 - One that was merged but not published is not opened again; the log of
   "Migrate" names it. Look at its publish run.
 - An added value (a new Python next to the old ones) would rebuild all
-  variants this way. Run "Port recipes" by hand in the mode `missing` instead, right after
+  variants this way. Run "Publish packages" by hand with `missing` instead, right after
   the merge; it builds only the new ones. ("Migrate" stops with an error if
   more than 200 recipes have missing packages, as after a new Python.)
 - Nobody else raises build numbers for a rebuild; a new version sets it to 0.

@@ -1,14 +1,14 @@
 context:
   name: tree-sitter
-  version: 0.25.2
+  version: 0.27.0
 
 package:
   name: ${{ name }}
   version: ${{ version }}
 
 source:
-  url: https://pypi.io/packages/source/${{ name[0] }}/${{ name|replace('-','_') }}/${{ name }}-${{ version }}.tar.gz
-  sha256: fe43c158555da46723b28b52e058ad444195afd1db3ca7720c59a254544e9c20
+  url: https://pypi.io/packages/source/${{ name[0] }}/${{ name|replace('-','_') }}/tree_sitter-${{ version }}.tar.gz
+  sha256: 5ac47f29033af9c01b034f79f0234cde40d73a36976bce05256b3dbf05a2db4b
 
 build:
   number: 0

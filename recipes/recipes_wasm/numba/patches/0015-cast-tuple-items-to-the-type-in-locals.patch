@@ -1,0 +1,14 @@
+diff --git a/numba/cpython/tupleobj.py b/numba/cpython/tupleobj.py
+index 2b1e6fe..1c73ceb 100644
+--- a/numba/cpython/tupleobj.py
++++ b/numba/cpython/tupleobj.py
+@@ -357,6 +357,9 @@ def static_getitem_tuple(context, builder, sig, args):
+         if not 0 <= idx < len(tupty):
+             raise IndexError("cannot index at %d in %s" % (idx, tupty))
+         res = builder.extract_value(tup, idx)
++        # `locals` may give the target another type than the item has
++        if res.type != context.get_value_type(sig.return_type):
++            res = context.cast(builder, res, tupty[idx], sig.return_type)
+     elif isinstance(idx, slice):
+         items = cgutils.unpack_tuple(builder, tup)[idx]
+         res = context.make_tuple(builder, sig.return_type, items)

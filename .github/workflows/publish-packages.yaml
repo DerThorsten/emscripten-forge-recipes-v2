@@ -21,6 +21,16 @@ on:
       since:
         description: Build the recipes that changed between this git ref and HEAD
         default: HEAD~1
+      missing:
+        description: >-
+          Instead: build what the channel is missing, with the build numbers as
+          they are. For added variants (a new Python); for everything else
+          migrate.yaml opens pull requests
+        type: boolean
+        default: false
+      recipes:
+        description: "missing: only these recipes (package names or folders, space separated); empty means all"
+        default: ""
       delete:
         description: >-
           Instead of building: permanently delete these files from the channel,
@@ -51,8 +61,28 @@ jobs:
       - name: Delete packages
         run: pixi run emforge delete $PACKAGES
 
+  missing:
+    if: inputs.missing && inputs.delete == ''
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [emscripten-wasm32, emscripten-wasm64, native]
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    environment: upload
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      RECIPES: ${{ inputs.recipes }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: prefix-dev/setup-pixi@v0.11.3
+      - name: Build and upload what is missing
+        run: pixi run emforge build $RECIPES --missing --platform ${{ matrix.platform }} --keep-going --extra=--skip-existing=all --upload all --attestation
+
   plan:
-    if: inputs.delete == ''
+    if: inputs.delete == '' && !inputs.missing
     runs-on: ubuntu-latest
     outputs:
       native: ${{ steps.plan.outputs.native }}
@@ -69,7 +99,7 @@ jobs:
           echo "native=$(jq -c 'if .platforms == [] then [] elif .platforms == ["noarch"] then ["ubuntu-latest"] else ["ubuntu-latest", "macos-latest"] end' plan.json)" >> "$GITHUB_OUTPUT"
 
   linux:
-    if: inputs.delete == ''
+    if: inputs.delete == '' && !inputs.missing
     # One job per wasm platform and flavor: pytorch for all fills the runner's
     # disk, and a failure in one does not stop the others. A job also builds
     # packages of the other jobs if it needs them, but uploads only its own.

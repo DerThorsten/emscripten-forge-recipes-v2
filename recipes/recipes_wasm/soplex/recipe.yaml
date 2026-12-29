@@ -13,7 +13,7 @@ source:
   - patches/0001-no-shared-lib-on-emscripten.patch
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -43,6 +43,20 @@ tests:
     - bin/soplex.js
     - bin/soplex.wasm
     - lib/cmake/soplex/soplex-config.cmake
+- script:
+  # scip's exact mode needs it
+  - grep "define SOPLEX_WITH_MPFR" $PREFIX/include/soplex/config.h
+  - em++ $CXXFLAGS -std=c++14 test_soplex.cpp -o test_soplex.js -I$PREFIX/include -L$PREFIX/lib -lsoplex -lmpfr -lgmp -lz -fwasm-exceptions -sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=1 $LDFLAGS
+  - node test_soplex.js
+  requirements:
+    build:
+    - ${{ compiler("cxx") }}
+    - nodejs
+    run:
+    - libboost-headers
+  files:
+    recipe:
+    - test_soplex.cpp
 - script: generic-testing
   requirements:
     build:
