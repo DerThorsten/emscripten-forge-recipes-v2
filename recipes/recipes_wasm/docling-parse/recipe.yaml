@@ -1,6 +1,6 @@
 context:
   name: docling-parse
-  version: 7.29.0
+  version: 7.29.1
 
 package:
   name: ${{ name }}
@@ -8,7 +8,7 @@ package:
 
 source:
   url: https://pypi.org/packages/source/d/docling-parse/docling_parse-${{ version }}.tar.gz
-  sha256: c69d63f1383a69bd476202698eb56844284196be18c7f32effc3d72ed1faac6a
+  sha256: ba75177b38aecae9849e1bb7d8b0b078017e54abc6e6df349035dcd89d995ec9
   patches:
   - patches/emscripten.patch
   - patches/threads.patch
