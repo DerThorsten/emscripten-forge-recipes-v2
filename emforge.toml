@@ -8,7 +8,7 @@ upload_channel = "emscripten-forge/7x-experimental"
 variant_config = "variant.yaml"
 
 # The account that opens the version updates and migrations; `emforge
-# merge-bumps` is stricter with its pull requests, as nobody looked at them.
+# automerge` is stricter with its pull requests, as nobody looked at them.
 bot = "emscripten-forge-bot"
 
 # Packages in a wasm recipe folder that may be noarch, because nothing in them is

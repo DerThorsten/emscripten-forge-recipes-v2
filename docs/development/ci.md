@@ -147,7 +147,7 @@ patches have to be fixed first, or if the package is pinned in
 request that is ready; that says you looked at it. To keep one from being
 merged, remove the label.
 
-The workflow "Automerge" runs `emforge merge-bumps` every 2 hours (and by
+The workflow "Automerge" runs `emforge automerge` every 2 hours (and by
 hand, with a `limit` and a `dry-run` input). It merges all that are ready,
 oldest first, each as one commit; "Publish packages" then
 builds, tests and uploads as after any merge. The log of the run lists all
