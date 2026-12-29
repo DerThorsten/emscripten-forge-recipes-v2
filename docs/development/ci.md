@@ -52,6 +52,7 @@ recipe can list a wasm one: the wasm jobs build it.
 - It is only a test. The packages go to `output/test-with/`: they are not in
   the package sizes of the report nor in the artifact, and "Publish packages" does not build
   them. A listed package that has to be rebuilt still needs a new build number.
+- Every native recipe must list something; `emforge lint` fails otherwise.
 - What a listed recipe lists itself is not built.
 - A listed recipe that asks for an exact version of the changed package fails
   when that version changes.
