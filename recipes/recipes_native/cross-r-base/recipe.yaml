@@ -46,5 +46,6 @@ about:
   license_file: LICENSE
 
 extra:
+  test-with: [r-base64enc, r-quadprog]  # C, Fortran
   recipe-maintainers:
   - IsabelParedes

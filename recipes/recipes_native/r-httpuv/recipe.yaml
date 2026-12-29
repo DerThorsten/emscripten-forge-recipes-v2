@@ -54,5 +54,6 @@ about:
   summary: Experimental version of httpuv for WebAssembly.
 
 extra:
+  test-with: [r-shiny]
   recipe-maintainers:
   - IsabelParedes
