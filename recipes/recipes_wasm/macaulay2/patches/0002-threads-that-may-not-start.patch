@@ -1,18 +1,8 @@
 diff --git a/M2/Macaulay2/bin/main.cpp b/M2/Macaulay2/bin/main.cpp
-index f03d2a4..709d9d5 100644
+index de65b48..2a174a1 100644
 --- a/M2/Macaulay2/bin/main.cpp
 +++ b/M2/Macaulay2/bin/main.cpp
-@@ -1,5 +1,8 @@
-+#ifdef __EMSCRIPTEN__ /* a program cannot see its own stack */
-+#define BOOST_STACKTRACE_USE_NOOP /* disable stacktrace */
-+#else
- #define BOOST_STACKTRACE_USE_ADDR2LINE /* show source file and line number */
--// #define BOOST_STACKTRACE_USE_NOOP /* disable stacktrace */
-+#endif
- 
- #include <M2/gc-include.h>
- 
-@@ -107,6 +110,13 @@ int main(/* const */ int argc, /* const */ char *argv[], /* const */ char *env[]
+@@ -101,6 +101,13 @@ int main(/* const */ int argc, /* const */ char *argv[], /* const */ char *env[]
  #endif
      // testFunc(M2_vargs);
      interpFunc(M2_vargs);
