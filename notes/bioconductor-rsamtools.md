@@ -1,0 +1,11 @@
+# bioconductor-rsamtools
+
+## Changes
+
+- **bioconductor-rsamtools**: no `bioconductor-genomicranges` in `build:`.
+  Ours is noarch, so the build environment took it too (first channel), and
+  it asks for IRanges >= 2.47.3 while bioconda's native one is 2.46 ("no
+  candidates were found"). It is not needed there: the build environment
+  only gives the native libraries of the packages R loads, and
+  GenomicRanges has none. The same will happen to every recipe that has a
+  noarch package of ours with compiled dependencies in `build:`.

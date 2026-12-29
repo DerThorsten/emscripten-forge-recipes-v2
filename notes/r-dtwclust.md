@@ -1,0 +1,10 @@
+# r-dtwclust
+
+## Changes
+
+- **r-dtwclust** 6.0.1 (version update, 2026-12-26): the native recipe
+  (`recipes_native`) and the wasm recipe are updated together, they must have
+  the same version (the bump bot had changed the native one only).
+  `no_thread_usage.patch`, the same file in both, is made again for 6.0.1
+  (`NAMESPACE` is written in another form there, and the sources include
+  `R-gateways.h`); it does what it did.
