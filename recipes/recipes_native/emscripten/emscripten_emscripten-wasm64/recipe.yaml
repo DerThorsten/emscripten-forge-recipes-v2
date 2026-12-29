@@ -52,5 +52,6 @@ about:
   documentation: https://emscripten.org/
 
 extra:
+  test-with: [fmt-static, numexpr]  # a C++ library, a Python extension with threads
   recipe-maintainers:
     - DerThorsten
