@@ -15,7 +15,7 @@ source:
   - patches/0002-Link-xmlwf-with-static-libs.patch
 
 build:
-  number: 0
+  number: 1
 
 outputs:
 - staging:
