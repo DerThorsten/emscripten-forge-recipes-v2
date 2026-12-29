@@ -1,5 +1,5 @@
 diff --git a/M2/Macaulay2/CMakeLists.txt b/M2/Macaulay2/CMakeLists.txt
-index bf19931..46e2715 100644
+index ec4bdf4..a3503a9 100644
 --- a/M2/Macaulay2/CMakeLists.txt
 +++ b/M2/Macaulay2/CMakeLists.txt
 @@ -37,6 +37,9 @@ add_compile_options(
@@ -12,17 +12,17 @@ index bf19931..46e2715 100644
  add_subdirectory(c) # rename to scc?
  add_subdirectory(d) # rename to interpreter?
  add_subdirectory(e) # rename to engine?
-@@ -143,5 +146,3 @@ install(EXPORT Macaulay2 NAMESPACE Macaulay2::
+@@ -155,5 +158,3 @@ install(EXPORT Macaulay2 NAMESPACE Macaulay2::
    COMPONENT devel EXCLUDE_FROM_ALL)
  export(TARGETS M2-binary M2-engine M2-interpreter M2-supervisor
    NAMESPACE Macaulay2:: FILE Macaulay2Config.cmake)
 -export(TARGETS mathicgb mathic memtailor
 -  NAMESPACE MathicGB:: FILE MathicGBConfig.cmake)
 diff --git a/M2/Macaulay2/bin/CMakeLists.txt b/M2/Macaulay2/bin/CMakeLists.txt
-index ef452d8..4283734 100644
+index 52d48b7..468b653 100644
 --- a/M2/Macaulay2/bin/CMakeLists.txt
 +++ b/M2/Macaulay2/bin/CMakeLists.txt
-@@ -74,19 +74,7 @@ install(TARGETS M2-binary EXPORT Macaulay2
+@@ -71,19 +71,7 @@ install(TARGETS M2-binary EXPORT Macaulay2
  ###############################################################################
  ## After linking, print a list of all shared libraries M2-binary uses
  
@@ -43,7 +43,7 @@ index ef452d8..4283734 100644
  
  # TODO: strip args
  # objdump -x M2-binary | grep RPATH
-@@ -104,9 +92,55 @@ else()
+@@ -101,9 +89,55 @@ else()
  endif()
  
  string(CONFIGURE "#!/bin/sh\n${EXPORT_STRING} exec `dirname \"$0\"`/M2@EXE@ \"$@\"" M2_CONTENT @ONLY)
@@ -135,129 +135,34 @@ index 73d7ba8..57eb480 100644
 +install(TARGETS M2-interpreter EXPORT Macaulay2 COMPONENT devel EXCLUDE_FROM_ALL)
 \ No newline at end of file
 diff --git a/M2/Macaulay2/d/M2lib.c b/M2/Macaulay2/d/M2lib.c
-index 15c5df7..b106168 100644
+index 4bc952a..421602d 100644
 --- a/M2/Macaulay2/d/M2lib.c
 +++ b/M2/Macaulay2/d/M2lib.c
-@@ -7,8 +7,6 @@
+@@ -7,8 +7,10 @@
  #include <interface/m2-mem.h>
  #include "supervisorinterface.h"
  
--#include <readline/readline.h>
--#include <readline/history.h>
++#ifndef __EMSCRIPTEN__
+ #include <readline/readline.h>
+ #include <readline/history.h>
++#endif
  
  extern struct JumpCell abort_jmp;
  extern struct JumpCell interrupt_jmp;
-@@ -96,110 +94,22 @@ extern void fatalarrayindex(int indx, int len, const char *file, int line, int c
- extern void fatalarraylen(int len, const char *file, int line, int column);
- 
+@@ -99,6 +101,27 @@ extern void fatalarraylen(int len, const char *file, int line, int column);
+ /*  Functions dealing with libreadline and completion                         */
  /******************************************************************************/
--/*  Functions dealing with libreadline and completion                         */
--/******************************************************************************/
--
--static char *M2_completion_generator(const char *text, int state) {
--  static int i;
--  static char **v;
--  char *p;
--  if (state == 0) {
--    M2_string s;
--    M2_ArrayString ret;
--    i = 0;
--#ifdef free
--#warning "'free' defined as macro, but we want to use the libc function"
--#define free x
--#endif
--    if (v != NULL) free(v);
--    s = M2_tostring(text);
--    ret = expr_completions(s);
--    freemem(s);
--    v = M2_tocharstarstarmalloc(ret); /* readline will use free() to free these strings */
--    freemem(ret);
--  }
--  p = v[i];
--  if (p != NULL) i++;
--  return p;
--}
--
--static char **M2_completion(const char *text, int start, int end) {
--  (void)start; (void)end;
--  rl_attempted_completion_over = TRUE;
--  /* if (start > 0 && rl_line_buffer[start-1] == '"') ... filename completion ... */
--  return rl_completion_matches(text, M2_completion_generator);
--}
--
--int system_readHistory(char *filename) { return read_history(filename); }
--int system_appendHistory(int n, char *filename)
--{
--  return append_history(n, filename);
--}
  
--void system_addHistory(char *buf) { add_history(buf); }
--char *system_getHistory(const int n)
--{
--  HIST_ENTRY *entry = history_get(n);
--  if (entry != NULL) return entry->line;
--  return NULL;
--}
--
--int system_historyLength() { return history_length; }
--
--void system_initReadlineVariables(void) {
--  static char readline_name[] = "M2";
--  static char basic_word_break_characters[] = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~ \t\n\r";
--  rl_catch_signals = FALSE; /* tell readline not to catch signals, such as SIGINT */
--  rl_readline_name = readline_name;
--  rl_attempted_completion_function = M2_completion;
--  rl_basic_word_break_characters = basic_word_break_characters;
--  using_history();		/* this might also initialize readine, by calling rl_readline, on Mac OS X */
--}
--
--static int read_via_readline(char *buf,int len,char *prompt) {
--  static char *p;		/* buffer, NULL if newline has already been returned */
--  static int plen;		/* number of chars in p */
--  static int i;			/* number of chars in p already returned */
--  int r;			/* number of chars to return this time */
--  if (len == 0) return 0;
--  if (p == NULL) {
--    interrupt_jmp.is_set = TRUE; /* for the interrupt handler */
--    if (SETJMP(interrupt_jmp.addr)) { /* long jump occurred */
--	 fprintf(stderr,"^C\n");
--	 interrupt_jmp.is_set = FALSE;
--	 rl_cleanup_after_signal();
--	 rl_free_line_state();
--	 return ERROR;
--	 }
--    p = readline(prompt);
--    interrupt_jmp.is_set = FALSE;
--    if (p == NULL) return 0;	/* EOF */
--    i = 0;
--    plen = strlen(p);
--    add_history(p);
--  }
--  r = plen - i;
--  if (r > len) r = len;
--  memmove(buf,p+i,r), i+=r;
--  if (i == plen && r < len) {
--    free(p), p = NULL;
--    buf[r++] = '\n';		/* readline() doesn't include the \n at the end */
--  }
--  return r;
--}
++#ifdef __EMSCRIPTEN__ /* no readline */
++
 +#include <stdio.h>
 +#include <string.h>
- 
++
 +int system_readHistory(char *filename) { return 0; }
 +int system_appendHistory(int n, char *filename) { return 0; }
-+void system_addHistory(char *buf) { }
-+char *system_getHistory(const int n) { return NULL; }
 +int system_historyLength() { return 0; }
 +void system_initReadlineVariables(void) { }
- int system_readline(M2_string buffer, int len, int offset, M2_string prompt) {
--  char *p = M2_tocharstar(prompt);
--  int r;
--  if (offset < 0 || (int)buffer->len - offset < len) fatalarrayindex(len,buffer->len,__FILE__,__LINE__,-1);
--  r = read_via_readline((char *)buffer->array + offset,len,p);
--  freemem(p);
--  return r;
++int system_readline(M2_string buffer, int len, int offset, M2_string prompt) {
 +    char *p = M2_tocharstar(prompt);
 +    printf("%s", p);
 +    fflush(stdout);
@@ -265,16 +170,24 @@ index 15c5df7..b106168 100644
 +    char *buf_ptr = (char *)buffer->array + offset;
 +    if (fgets(buf_ptr, len, stdin) == NULL) return 0;
 +    return (int)strlen(buf_ptr);
++}
++
++#else
++
+ static char *M2_completion_generator(const char *text, int state) {
+   static int i;
+   static char **v;
+@@ -189,6 +212,8 @@ int system_readline(M2_string buffer, int len, int offset, M2_string prompt) {
+   return r;
  }
--
--/*
--// Local Variables:
--// compile-command: "echo \"make: Entering directory \\`$M2BUILDDIR/Macaulay2/d'\" && make -C $M2BUILDDIR/Macaulay2/d M2lib.o "
--// tags-file-name: "TAGS"
--// End:
--*/
+ 
++#endif
++
+ /*
+ // Local Variables:
+ // compile-command: "echo \"make: Entering directory \\`$M2BUILDDIR/Macaulay2/d'\" && make -C $M2BUILDDIR/Macaulay2/d M2lib.o "
 diff --git a/M2/Macaulay2/d/scclib.c b/M2/Macaulay2/d/scclib.c
-index 80c7baf..4dbf319 100644
+index 4f0d22c..287db43 100644
 --- a/M2/Macaulay2/d/scclib.c
 +++ b/M2/Macaulay2/d/scclib.c
 @@ -10,7 +10,7 @@
@@ -308,7 +221,7 @@ index f4d249c..e90b36d 100644
     "mpfi version" => Ccode(constcharstar,"MPFI_VERSION_STRING"),
     "tbb version" => Ccode(constcharstar,"
 diff --git a/M2/Macaulay2/e/CMakeLists.txt b/M2/Macaulay2/e/CMakeLists.txt
-index b58d5c1..7848b7a 100644
+index 5186924..0efc3ed 100644
 --- a/M2/Macaulay2/e/CMakeLists.txt
 +++ b/M2/Macaulay2/e/CMakeLists.txt
 @@ -5,14 +5,7 @@
@@ -326,7 +239,7 @@ index b58d5c1..7848b7a 100644
  
  if(CMAKE_BUILD_TYPE MATCHES "Debug") # Debugging
    add_compile_definitions(MEMT_DEBUG MATHIC_DEBUG MATHICGB_DEBUG)
-@@ -371,7 +364,7 @@ target_include_directories(M2-engine PUBLIC
+@@ -372,7 +365,7 @@ target_include_directories(M2-engine PUBLIC
    $<INSTALL_INTERFACE:include/Macaulay2>)
  
  # TODO: make engine independent of interpreter headers
@@ -335,7 +248,7 @@ index b58d5c1..7848b7a 100644
  
  if(EIGEN3_FOUND)
    target_link_libraries(M2-engine PUBLIC Eigen3::Eigen)
-@@ -395,6 +388,9 @@ foreach(LIB IN LISTS LIBRARIES_LIST)
+@@ -396,6 +389,9 @@ foreach(LIB IN LISTS LIBRARIES_LIST)
    endif()
  endforeach()
  
@@ -345,7 +258,7 @@ index b58d5c1..7848b7a 100644
  # Compiler warning flags
  target_compile_options(M2-engine PRIVATE
    -Wno-cast-qual # FIXME
-@@ -420,7 +416,7 @@ target_compile_options(M2-engine PRIVATE
+@@ -421,7 +417,7 @@ target_compile_options(M2-engine PRIVATE
  ## Export the target
  
  # TODO: change ARCHIVE to LIBRARY once M2-engine can be used independently
@@ -355,22 +268,23 @@ index b58d5c1..7848b7a 100644
    COMPONENT devel EXCLUDE_FROM_ALL
    PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/Macaulay2
 diff --git a/M2/Macaulay2/e/basic-mutable-matrices/lapack.hpp b/M2/Macaulay2/e/basic-mutable-matrices/lapack.hpp
-index 0545ef1..b40bdcc 100644
+index 0c329b6..b5e665b 100644
 --- a/M2/Macaulay2/e/basic-mutable-matrices/lapack.hpp
 +++ b/M2/Macaulay2/e/basic-mutable-matrices/lapack.hpp
-@@ -18,8 +18,10 @@ typedef DMat<M2::ARingCC> DMatCC;
+@@ -18,9 +18,11 @@ typedef DMat<M2::ARingCC> DMatCC;
  /* MES, On my mac, 10.12.4, lapack include file is at
    /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/Headers/clapack.h
  */
 +#include <stddef.h>
 +/* M2_WASM_OPENBLAS_ABI_PATCH */
+ #ifndef _MKL_LAPACK_H_
  extern "C" {
 -int dgesv_(int *n,      // number of rows in A
 +void dgesv_(int *n,      // number of rows in A
             int *nrhs,   // number of right hand sides
             double *a,   // n by n matrix A, on exit L&U from A=PLU
             int *lda,    // n
-@@ -28,7 +30,7 @@ int dgesv_(int *n,      // number of rows in A
+@@ -29,7 +31,7 @@ int dgesv_(int *n,      // number of rows in A
             int *ldb,    // n
             int *info);  // error info
  
@@ -379,7 +293,7 @@ index 0545ef1..b40bdcc 100644
             char *n2,    // whether to compute right eigenvectors
             int *size,   // rows
             double *M,   // input matrix A
-@@ -41,9 +43,9 @@ int dgeev_(char *n,     // whether to compute left eigenvectors
+@@ -42,9 +44,9 @@ int dgeev_(char *n,     // whether to compute left eigenvectors
             int *,       // rows
             double *,    // workspace
             int *,       // size of workspace
@@ -391,7 +305,7 @@ index 0545ef1..b40bdcc 100644
             char *n2,      // how to store A (upper or lower)
             int *size,     // rows
             double *M,     // symmetric matrix A
-@@ -51,7 +53,7 @@ int dsyev_(char *n,       // whether to compute eigenvectors
+@@ -52,7 +54,7 @@ int dsyev_(char *n,       // whether to compute eigenvectors
             double *eig,   // becomes eigenvalues
             double *work,  // workspace
             int *wsize,    // size of workspace
@@ -400,7 +314,7 @@ index 0545ef1..b40bdcc 100644
  
  void dgetrf_(const int *rows,  // rows
               const int *cols,  // columns
-@@ -60,7 +62,7 @@ void dgetrf_(const int *rows,  // rows
+@@ -61,7 +63,7 @@ void dgetrf_(const int *rows,  // rows
               int *ipiv,        // becomes permutation indices of P
               int *info);       // error info
  
@@ -409,7 +323,7 @@ index 0545ef1..b40bdcc 100644
              char *jobV,     // amount of V to return
              int *rows,      // rows
              int *cols,      // columns
-@@ -73,9 +75,9 @@ int dgesvd_(char *jobU,     // amount of U to return
+@@ -74,9 +76,9 @@ int dgesvd_(char *jobU,     // amount of U to return
              int *ldVT,      // cols
              double *work,   // workspace
              int *lwork,     // size of workspace
@@ -421,7 +335,7 @@ index 0545ef1..b40bdcc 100644
              int *rows,      // rows
              int *cols,      // columns
              double *A,      // input matrix for SVD
-@@ -88,9 +90,9 @@ int dgesdd_(char *jobU,     // amount of U to return
+@@ -89,9 +91,9 @@ int dgesdd_(char *jobU,     // amount of U to return
              double *work,   // workspace
              int *lwork,     // size of workspace
              int *iwork,     // integer workspace
@@ -433,7 +347,7 @@ index 0545ef1..b40bdcc 100644
             int *rows,     // rows
             int *cols,     // columns
             int *nhrs,     // number right hand sides
-@@ -100,9 +102,9 @@ int dgels_(char *job,     // type of least squares problem
+@@ -101,9 +103,9 @@ int dgels_(char *job,     // type of least squares problem
             int *ldb,      // rows of right hand side
             double *work,  // workspace
             int *lwork,    // size of workspace
@@ -445,7 +359,7 @@ index 0545ef1..b40bdcc 100644
              int *cols,      // columns
              int *nhrs,      // number right hand sides
              double *A,      // input matrix for least squares
-@@ -137,7 +139,7 @@ int dgelss_(int *rows,      // rows
+@@ -138,7 +140,7 @@ int dgelss_(int *rows,      // rows
  // dormqr: to instead multiply by this Q without creating it:
  //   https://docs.oracle.com/cd/E19422-01/819-3691/dormqr.html
  
@@ -454,7 +368,7 @@ index 0545ef1..b40bdcc 100644
              int *n,     // #columns (input)
              double *A,  // input matrix, in row or column major order? (inout)
              // on output: the top part of A, min(m,n) x n, is R
-@@ -150,7 +152,7 @@ int dgeqrf_(int *m,     // #rows (input)
+@@ -151,7 +153,7 @@ int dgeqrf_(int *m,     // #rows (input)
              int *lwork,    // size of workspace?
              int *info);  // error info: ==0: successful, ==-i, i-th argument had
                           // illegal value
@@ -463,7 +377,7 @@ index 0545ef1..b40bdcc 100644
              int *n,      // #cols of Q, m >= n >= 0
              int *k,      // number of elementary reflectors (n >= k >= 0)
              double *A,   // on input: i-th column contains the v_i defining the
-@@ -179,7 +181,7 @@ int dorgqr_(int *m,      // #rows m >= 0
+@@ -180,7 +182,7 @@ int dorgqr_(int *m,      // #rows m >= 0
  //  f. add in a routine in interface.dd
  //  g. add in a routine in m2/mutablemat.m2
  //  h. document and test QR, ReturnQR.
@@ -472,7 +386,7 @@ index 0545ef1..b40bdcc 100644
              int *n,     // #columns (input)
              double *A,  // input matrix, in row or column major order? (inout)
              // on output: the top part of A, min(m,n) x n, is R
-@@ -192,7 +194,7 @@ int zgeqrf_(int *m,     // #rows (input)
+@@ -193,7 +195,7 @@ int zgeqrf_(int *m,     // #rows (input)
              int *lwork,    // size of workspace?
              int *info);  // error info: ==0: successful, ==-i, i-th argument had
                           // illegal value
@@ -481,16 +395,16 @@ index 0545ef1..b40bdcc 100644
              int *n,      // #cols of Q, m >= n >= 0
              int *k,      // number of elementary reflectors (n >= k >= 0)
              double *A,   // on input: i-th column contains the v_i defining the
-@@ -257,7 +259,7 @@ void cblas_dscal(const int n,      // length of vectors
-                  double *x,        // vector x
-                  const int incx);  // increment of x
+@@ -262,7 +264,7 @@ void cblas_dscal(const int n,      // length of vectors
+ #endif /* __MKL_CBLAS_H__ */
  
+ #ifndef _MKL_LAPACK_H_
 -int zgesv_(int *n,      // number of rows in A
 +void zgesv_(int *n,      // number of rows in A
             int *nrhs,   // number of right hand sides
             double *a,   // n by n matrix A, on exit L&U from A=PLU
             int *lda,    // n
-@@ -266,7 +268,7 @@ int zgesv_(int *n,      // number of rows in A
+@@ -271,7 +273,7 @@ int zgesv_(int *n,      // number of rows in A
             int *ldb,    // n
             int *info);  // error info
  
@@ -499,7 +413,7 @@ index 0545ef1..b40bdcc 100644
             char *n2,       // whether to compute right eigenvectors
             int *size,      // rows
             double *M,      // n by n input matrix
-@@ -279,9 +281,9 @@ int zgeev_(char *n,        // whether to compute left eigenvectors
+@@ -284,9 +286,9 @@ int zgeev_(char *n,        // whether to compute left eigenvectors
             double *w,      // workspace
             int *wsize,     // size of workspace
             double *rwork,  // another workspace
@@ -511,7 +425,7 @@ index 0545ef1..b40bdcc 100644
             char *n2,       // how to store A (upper or lower)
             int *size,      // rows
             double *M,      // hermitian matrix A
-@@ -290,16 +292,16 @@ int zheev_(char *n,        // whether to compute eigenvectors
+@@ -295,16 +297,16 @@ int zheev_(char *n,        // whether to compute eigenvectors
             double *w,      // workspace
             int *wsize,     // size of workspace
             double *rwork,  // another workspace
@@ -531,7 +445,7 @@ index 0545ef1..b40bdcc 100644
              char *jobV,     // amount of V to return
              int *rows,      // rows
              int *cols,      // columns
-@@ -313,9 +315,9 @@ int zgesvd_(char *jobU,     // amount of U to return
+@@ -318,9 +320,9 @@ int zgesvd_(char *jobU,     // amount of U to return
              double *w,      // workspace
              int *lwork,     // size of workspace
              double *rwork,  // another workspace
@@ -543,7 +457,7 @@ index 0545ef1..b40bdcc 100644
              int *rows,      // rows
              int *cols,      // columns
              double *A,      // input matrix for SVD
-@@ -329,9 +331,9 @@ int zgesdd_(char *jobU,     // amount of U to return
+@@ -334,9 +336,9 @@ int zgesdd_(char *jobU,     // amount of U to return
              int *lwork,     // size of workspace
              double *rwork,  // another workspace
              int *iwork,     // integer workspace
@@ -555,7 +469,7 @@ index 0545ef1..b40bdcc 100644
             int *rows,     // rows
             int *cols,     // columns
             int *nhrs,     // number right hand sides
-@@ -341,9 +343,9 @@ int zgels_(char *job,     // type of least squares problem
+@@ -346,9 +348,9 @@ int zgels_(char *job,     // type of least squares problem
             int *ldb,      // rows of right hand side
             double *work,  // workspace
             int *lwork,    // size of workspace
@@ -567,18 +481,6 @@ index 0545ef1..b40bdcc 100644
              int *cols,      // columns
              int *nhrs,      // number right hand sides
              double *A,      // input matrix for least squares
-diff --git a/M2/Macaulay2/e/monomials/ExponentList.hpp b/M2/Macaulay2/e/monomials/ExponentList.hpp
-index 43243b8..3ce5bb5 100644
---- a/M2/Macaulay2/e/monomials/ExponentList.hpp
-+++ b/M2/Macaulay2/e/monomials/ExponentList.hpp
-@@ -3,6 +3,7 @@
- #define M2_MONOMIALS_EXPONENTLIST_HPP
- 
- #include <cstdio>  // for FILE
-+#include <iterator>  // for back_inserter
- #include <vector>  // for vector
- 
- #include "engine-includes.hpp"  // for M2_arrayint, M2_ArrayString
 diff --git a/M2/Macaulay2/m2/programs.m2 b/M2/Macaulay2/m2/programs.m2
 index 02a0b6f..e714261 100644
 --- a/M2/Macaulay2/m2/programs.m2
@@ -651,7 +553,7 @@ index cd59919..53dcb6e 100644
 +# the static libraries that normaliz needs
 +list(APPEND NORMALIZ_LIBRARIES "${CMAKE_PREFIX_PATH}/lib/libcocoa.a" "${CMAKE_PREFIX_PATH}/lib/libeanticxx.a" "${CMAKE_PREFIX_PATH}/lib/libeantic.a")
 diff --git a/M2/cmake/check-libraries.cmake b/M2/cmake/check-libraries.cmake
-index e676fe5..5875c08 100644
+index 91258e7..dd992f1 100644
 --- a/M2/cmake/check-libraries.cmake
 +++ b/M2/cmake/check-libraries.cmake
 @@ -11,7 +11,7 @@
@@ -663,15 +565,18 @@ index e676fe5..5875c08 100644
  
  message(CHECK_START " Checking for existing libraries and programs")
  
-@@ -49,7 +49,6 @@ if(STATIC_BOOST)
- endif()
- set(Boost_USE_STATIC_LIBS ${STATIC_BOOST})
- if(UNIX)
--  cmake_policy(SET CMP0167 OLD) # load CMake's FindBoost module
-   find_package(Boost	REQUIRED QUIET COMPONENTS regex OPTIONAL_COMPONENTS stacktrace_addr2line)
- else()
-   find_package(Boost	REQUIRED QUIET COMPONENTS regex OPTIONAL_COMPONENTS stacktrace_backtrace)
-@@ -106,8 +105,6 @@ endif()
+@@ -55,7 +55,9 @@ find_package(Boost	REQUIRED QUIET COMPONENTS regex
+ check_library_exists(backtrace backtrace_create_state "" LIBBACKTRACE)
+ find_program(ADDR2LINE	NAMES	addr2line llvm-addr2line)
+ 
+-if(Boost_STACKTRACE_BACKTRACE_FOUND AND LIBBACKTRACE)
++if(EMSCRIPTEN) # a program cannot see its own stack
++  set(Boost_stacktrace_definitions BOOST_STACKTRACE_USE_NOOP)
++elseif(Boost_STACKTRACE_BACKTRACE_FOUND AND LIBBACKTRACE)
+   set(Boost_stacktrace_lib Boost::stacktrace_backtrace backtrace)
+   set(Boost_stacktrace_definitions BOOST_STACKTRACE_LINK)
+ elseif(ADDR2LINE)
+@@ -108,8 +110,6 @@ endif()
  #    (provided by libreadline-dev on Ubuntu and readline )
  
  # TODO: replace these two with libedit, see https://github.com/Macaulay2/M2/issues/825
@@ -680,7 +585,7 @@ index e676fe5..5875c08 100644
  
  ###############################################################################
  ## Multi-precision arithmetic requirements:
-@@ -177,6 +174,11 @@ find_package(GTest	1.16)
+@@ -193,6 +193,11 @@ find_package(GTest	1.16)
  find_package(GLPK      4.59.0)
  
  pkg_search_module(FFLAS_FFPACK	IMPORTED_TARGET	fflas-ffpack>=2.4.3)
