@@ -27,7 +27,7 @@ index f9160bc..fe77e95 100644
 +ifeq ($(UNAME), Emscripten)
 +PKG_LIBS = ./$(LIBUV)/.libs/libuv.pa
 +PKG_CPPFLAGS = -I./$(LIBUV)/include -I.
-+CONFIGURE = emconfigure ./configure --build=$(BUILD_PLATFORM) --host=wasm32-unknown-emscripten
++CONFIGURE = emconfigure ./configure --build=$(BUILD_PLATFORM) --host=$(HOST)
 +STD =
 +endif
 +
