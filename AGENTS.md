@@ -146,7 +146,8 @@ makes new environments, unpacks the sources again and compiles everything.
   `rattler-build` directly in CI.
 - `extra: test-with: [maturin-test]` in a recipe: packages of other recipes
   that the check of a pull request also builds and tests when this recipe
-  changes (a test: not uploaded, its package sizes are not reported). Add it where the
+  changes (a test: not uploaded, its package sizes are not reported). Every
+  native recipe must have it (`emforge lint` checks that); add it to others where the
   recipe's own tests cannot show that it works for the packages that use it.
   List one or two small packages, not a heavy one such as pytorch. See
   `docs/development/ci.md`.
