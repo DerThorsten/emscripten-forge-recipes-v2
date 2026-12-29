@@ -74,8 +74,7 @@ try; for a recipe that builds in a few minutes a restart is fine.
   pool, a hard-coded number of threads. If a variant really cannot work, skip
   it with a comment that says why, and add a row to `KNOWN_ISSUES.md`.
 - Then one clean `pixi run emforge build` of the final recipe, and
-  `pixi run emforge verify`. The build continued by hand shows that the fix
-  works, not that the recipe does.
+  `pixi run emforge verify`.
 
 ## 6. Hand it to CI
 

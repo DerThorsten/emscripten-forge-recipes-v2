@@ -25,7 +25,8 @@ anything. This file is the order of work.
 
 ## 2. Write the recipe
 
-Start from an existing recipe of the same kind, not from an empty file:
+One can copy paste from an existing recipe of the same kind and make 
+the needed changses:
 
 | Kind | Example |
 |---|---|
@@ -55,7 +56,10 @@ What a recipe must have:
 A recipe that cannot be built with threads, or for one platform, says so with
 `build: skip:` and a comment with the reason. Do not skip to make CI green.
 
-## 3. Check it locally, one variant
+## 3. Check it locally, start with one variant
+
+The following would build the threadded version of the package and would only
+build for python 3.14
 
 ```bash
 pixi run emforge lint
@@ -66,9 +70,9 @@ pixi run emforge build <name> --platform emscripten-wasm32 \
 pixi run emforge verify
 ```
 
-Build the threads flavor locally: it is the one that finds more. Leave the
-full matrix (two platforms, two flavors, every Python or R version) to CI.
-When a build fails, use the skill `fix-build`; do not start over each time.
+Build the threads flavor locally: it is the one that finds more.
+When the one variant is building clean, try to build the other variants locally.
+Once everthing is passing locally, make the PR.
 
 ## 4. Open the pull request
 
@@ -83,7 +87,6 @@ When a build fails, use the skill `fix-build`; do not start over each time.
 - Say in the description what was built and tested locally and what only CI
   has checked.
 - Nothing is uploaded from a pull request; the merge builds again and uploads.
-  Do not upload by hand, except osx-arm64 native packages
   (`docs/development/ci.md`).
 
 ## Do not
