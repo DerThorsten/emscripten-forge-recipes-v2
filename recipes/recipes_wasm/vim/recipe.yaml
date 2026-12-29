@@ -1,6 +1,6 @@
 context:
   name: vim
-  version: 9.2.1611
+  version: 9.2.1620
 
 package:
   name: ${{ name }}
@@ -8,7 +8,7 @@ package:
 
 source:
   url: https://github.com/vim/vim/archive/refs/tags/v${{ version }}.tar.gz
-  sha256: a4478176d1fc0d3adcef3ccdb32c72c8fd6179773253508d359e293613376be4
+  sha256: ec9ff77a615d7a70d5d3f40929e0f103ab2cfa06e53a52db4ff7b4f5ebe0764f
   patches:
   - patches/0001-const-char-args.patch
   - patches/0002-clamp-negative-wait-time.patch
