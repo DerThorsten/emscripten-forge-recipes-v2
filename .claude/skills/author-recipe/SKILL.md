@@ -25,8 +25,8 @@ anything. This file is the order of work.
 
 ## 2. Write the recipe
 
-One can copy paste from an existing recipe of the same kind and make 
-the needed changses:
+One can copy and paste from an existing recipe of the same kind and make the
+needed changes:
 
 | Kind | Example |
 |---|---|
@@ -50,6 +50,10 @@ What a recipe must have:
   that files exist is not enough. For threads see "Tests with threads" in
   `AGENTS.md`.
 - `about` with license and license file, `extra: recipe-maintainers`.
+- `extra: test-with: [<package>]`, one or two small packages that use this
+  one: the pull request check builds and tests them too. Required for a
+  native recipe; for others if their own tests cannot show that they work (a
+  static library).
 - If updates need a limit or belong together with other recipes:
   `extra: version-updates` (`docs/development/ci.md`).
 
@@ -58,40 +62,43 @@ A recipe that cannot be built with threads, or for one platform, says so with
 
 ## 3. Check it locally, start with one variant
 
-The following would build the threadded version of the package and would only
-build for python 3.14
+The following builds the threaded version of the package, only for wasm32 and
+Python 3.14 (for an R package: `--variant r_base=4.5`):
 
 ```bash
 pixi run emforge lint
 pixi run emforge build <name> --dry-run          # what would be built
 pixi run emforge build <name> --platform emscripten-wasm32 \
-    --extra=--variant=c_compiler=emscripten-mt --extra=--variant=cxx_compiler=emscripten-mt \
-    "--extra=--variant=python=3.14.* *_cp314"
+    --flavor emscripten-mt --variant python=3.14
 pixi run emforge verify
 ```
 
 Build the threads flavor locally: it is the one that finds more.
 When the one variant is building clean, try to build the other variants locally.
-Once everthing is passing locally, make the PR.
+Once everything is passing locally, make the PR. When a build fails, use the
+skill `fix-build`.
 
 ## 4. Open the pull request
 
 - One recipe (or one group that only works together) per pull request, as a
   draft until CI is green.
-- CI builds every variant of the changed recipes and comments the package
-  sizes. Read that comment: a package far larger than expected usually ships
-  tests, static libraries or a bundled dependency.
-- A ported recipe that differs from the old one on purpose gets an entry in
-  `PORTING_CHANGES.md` in the same commit. A problem that stays gets a row in
-  `KNOWN_ISSUES.md`.
+- CI builds every variant of the changed recipes and comments a report. Read
+  its "Worth a look" and the package sizes: a package far larger than
+  expected usually ships tests, static libraries or a bundled dependency.
+- What is special about the recipe goes into `notes/<recipe folder name>.md`
+  in the same commit: a ported recipe that differs from the old one on
+  purpose ("Changes"), a problem that stays ("Known issues"), what is to be
+  fixed in the project itself ("Upstream").
 - Say in the description what was built and tested locally and what only CI
   has checked.
-- Nothing is uploaded from a pull request; the merge builds again and uploads.
+- When it is ready, take it out of draft and set the label `automerge`: it is
+  merged when all checks are green.
+- Nothing is uploaded from a pull request; the merge builds again and uploads
   (`docs/development/ci.md`).
 
 ## Do not
 
-- Edit `ported.json`.
+- Edit the files in `ported/`.
 - Mark a package `noarch` that only works on wasm.
 - Raise the thread pool of a test to make it pass.
 - Remove `-pthread` or other flags from a project's build files; the compiler

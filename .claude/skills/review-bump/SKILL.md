@@ -10,14 +10,20 @@ version, checksums and build number, nothing else. A green check says the new
 version builds and passes the recipe's tests. This list is what the check
 does not say.
 
+The bot sets the label `automerge` on most of them: such a pull request is
+merged by itself when all checks are green. To look at one first, remove the
+label. Those without it wait for a person: a patch does not apply, or the
+package is pinned in `variant.yaml`.
+
 ## 1. The pull request itself
 
 - The description. If it starts with "Patches to fix before this can build",
   fix those on the bot's branch first.
 - The checks on both wasm platforms. A pull request with a merge conflict
   runs no checks at all, without a message.
-- The size comment: the new build next to the one on the channel. A jump in
-  size needs a reason (new bundled dependency, tests or docs shipped).
+- The report comment: "Worth a look" (compiled files or dependencies that
+  changed) and the sizes next to the build on the channel. A jump in size
+  needs a reason (new bundled dependency, tests or docs shipped).
 
 ## 2. What the new version changes
 
@@ -64,8 +70,8 @@ merge comment that the update is untested beyond the build.
 
 | Result | Do |
 |---|---|
-| fine | merge; the publish run on `main` builds and uploads it |
-| needs a fix | push the fix to the bot's branch (patch, requirement, test), wait for the checks |
+| fine | set the label `automerge`; after the merge the publish run on `main` builds and uploads it |
+| needs a fix | push the fix to the bot's branch (patch, requirement, test) and set the label `automerge` |
 | pinned in `variant.yaml` | merge it, then change the pin in a pull request of its own (step 3) |
 | not wanted | close it (that declines this version) and set `extra: version-updates: allow` with a `reason`, so the next version is not proposed either |
 

@@ -3,7 +3,7 @@
 To add a new package to emscripten-forge, open a Pull Request in the recipes repository.
 The recipe format is described in the [rattler-build recipe file reference](https://rattler-build.prefix.dev/latest/reference/recipe_file/).
 
-This page describes the **7x** generation (channel `emscripten-forge/7x-experimental`, emscripten 7). It is still in development. T
+This page describes the **7x** generation (channel `emscripten-forge/7x-experimental`, emscripten 7). It is still in development.
 
 ## Where to put recipes
 

@@ -10,7 +10,8 @@ description: Find the cause of a failed emscripten-forge build or test (local or
 - CI: `gh run view <run id> --json jobs`, then the log of the failed job
   (`gh api repos/<owner>/<repo>/actions/jobs/<job id>/logs`). Every job also
   keeps its packages and logs as an artifact, also when it failed:
-  `gh run download <run id> --name packages-emscripten-wasm32`. The log of
+  `gh run download <run id> --name packages-emscripten-wasm32-emscripten-mt`
+  (`packages-<platform>-<flavor>`). The log of
   one recipe is `logs/<recipe folder>-<platform>.log`.
 - Local: `output/logs/<recipe folder>-<platform>.log`;
   `pixi run emforge build <name> --json` has the last lines as `log_tail`.
@@ -18,13 +19,18 @@ description: Find the cause of a failed emscripten-forge build or test (local or
   failed: platform (wasm32, wasm64), flavor (`emscripten`, `emscripten-mt`),
   Python or R version. A failure in one variant only is the main clue.
 - `not run` means a package this recipe needs failed. Fix that one.
+- `test-with of <recipe>`: a package that uses the changed recipe failed. The
+  cause is usually in the changed recipe, not in the one that failed.
+- The check of a native recipe can be red only because GitHub cancelled the
+  macOS job: nothing to fix (`docs/development/ci.md`).
 
 ## 2. Check whether it is known
 
 - `docs/development/troubleshooting.md`: common errors and their fix.
-- `KNOWN_ISSUES.md`: known limits per package and for threads.
-- `PORTING_CHANGES.md`: search for the error text or a similar package; most
-  kinds of failure were fixed once already, and the entry says how.
+- `KNOWN_ISSUES.md`: limits that are not of one recipe (threads, CI, browsers).
+- `notes/`: one file per recipe with its known issues and changes. Search all
+  of them for the error text or a similar package; most kinds of failure were
+  fixed once already, and the entry says how.
 
 Typical causes:
 
@@ -42,8 +48,7 @@ Typical causes:
 
 ```bash
 pixi run emforge build <name> --platform emscripten-wasm32 \
-    --extra=--variant=c_compiler=emscripten-mt --extra=--variant=cxx_compiler=emscripten-mt \
-    "--extra=--variant=python=3.14.* *_cp314"
+    --flavor emscripten-mt --variant python=3.14
 ```
 
 Pick the variant that failed. If a build under the same file name was done
@@ -72,15 +77,17 @@ try; for a recipe that builds in a few minutes a restart is fine.
   compiler package (`EM_FORGE_REMOVE_FLAGS`), not in each recipe.
 - Not a fix: skipping the variant, dropping the failing test, a larger thread
   pool, a hard-coded number of threads. If a variant really cannot work, skip
-  it with a comment that says why, and add a row to `KNOWN_ISSUES.md`.
+  it with a comment that says why, and add it to "Known issues" in
+  `notes/<recipe folder name>.md`.
 - Then one clean `pixi run emforge build` of the final recipe, and
   `pixi run emforge verify`.
 
 ## 6. Hand it to CI
 
 - Push to a branch and open a draft pull request; CI builds all variants.
-- Entry in `PORTING_CHANGES.md` for every deliberate change to a ported
-  recipe, in the same commit.
+- Every deliberate change to a ported recipe is noted under "Changes" in
+  `notes/<recipe folder name>.md`, in the same commit. A bug to be fixed in
+  the project itself goes under "Upstream" there.
 - If the failed run was a publish run on `main`: after the fix is merged,
   check that the next publish run is green, and that recipes the failed run
   left as `not run` were built too.
