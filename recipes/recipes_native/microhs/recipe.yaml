@@ -40,5 +40,7 @@ about:
   summary: MicroHs host compiler, precompiled base and runtime sources for cross compilation
 
 extra:
+  # its only user; pinned to 0.17.11.0, so it tests a new version only once that pin is raised
+  test-with: [xeus-haskell-mhs]
   recipe-maintainers:
   - tani
