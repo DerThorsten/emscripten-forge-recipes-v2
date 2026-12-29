@@ -54,6 +54,8 @@ jobs:
   publish:
     if: github.event_name != 'pull_request'
     needs: website
+    # (GitHub refuses a deployment while another one runs)
+    concurrency: pages
     runs-on: ubuntu-latest
     permissions:
       pages: write

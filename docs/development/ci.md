@@ -8,28 +8,77 @@ All logic is in `emforge`; the workflows only call it.
 |---|---|---|
 | Test recipes | on every pull request | builds and tests the recipes the pull request changes; uploads nothing to the channel |
 | Comment sizes | after every "Test recipes" run | writes the sizes of the built packages as a comment on the pull request |
-| Publish packages | on every push to `main` | builds the changed recipes again, tests them and uploads them to the channel |
-| Port recipes | once a day | builds what the recipes define and the channel does not have, per platform |
+| Publish packages | on every push to `main` | builds the changed recipes again, tests them and uploads them to the channel; by hand with `missing`: builds what the channel does not have, without pull requests |
+| Migrate | every 4 hours and after every publish | opens pull requests that rebuild the packages the channel does not have |
 | Bump recipes | once a day | opens pull requests for newer upstream versions |
+| Automerge | every 2 hours | merges the pull requests with the label `automerge` when all checks are green |
 | Build website | on a schedule | this documentation and the status page |
 
 ## A pull request
 
-- One linux job per wasm platform (`emscripten-wasm32`, `emscripten-wasm64`);
-  a macOS job only if a native package changed.
+- Four linux jobs: one per wasm platform (`emscripten-wasm32`,
+  `emscripten-wasm64`) and flavor (`emscripten`: without threads,
+  `emscripten-mt`: with threads). Native jobs (linux, macOS) only if a native
+  recipe changed. "Publish packages" has the same jobs.
+- Each package belongs to one of the jobs. One without a flavor (noarch, or no
+  compiler) goes with the first job that makes it, `emscripten`. The other jobs
+  build it too if a changed package of theirs needs it, but do not upload it.
+- Each job has only its own flavor of the packages it built. A test of a
+  package that both flavor jobs build (`jax`: noarch, but from the same recipe
+  as `jaxlib`) must not name a flavor (`emscripten-abi * pthreads_*`): it runs
+  with the one of its job. A package that only one job builds (`psutil`) has to
+  name both to be tested with both.
 - A changed recipe is built even if its build number was not raised. Raise
   the build number when the channel already has that build.
 - A pull request with a merge conflict runs no checks, without a message.
 - The packages are never uploaded from a pull request. A merge builds them
   again on `main` and uploads those.
 
-### The size comment
+### Test a recipe with the packages that use it
 
-When "Test recipes" has ended, one comment on the pull request lists every
-package it built: the size of the `.conda` file, the size of the files it
-installs, and both for the build on the channel it replaces ("new" if there is
-none). The next run updates the same comment. Locally, after a build:
-`pixi run emforge sizes`.
+The check builds only what a pull request changes. A recipe can name packages
+of other recipes that are to be built and tested with it:
+
+```yaml
+extra:
+  test-with: [maturin-test]   # package names
+```
+
+When this recipe changes, by hand or by the bump bot, the check builds the
+listed recipes after the changed ones, against the packages it just built. If
+one fails, the check fails; the result says `test-with of <recipe>`. A native
+recipe can list a wasm one: the wasm jobs build it.
+
+- It is only a test. The packages go to `output/test-with/`: they are not in
+  the package sizes of the report nor in the artifact, and "Publish packages" does not build
+  them. A listed package that has to be rebuilt still needs a new build number.
+- Every native recipe must list something; `emforge lint` fails otherwise.
+- What a listed recipe lists itself is not built.
+- A listed recipe that asks for an exact version of the changed package fails
+  when that version changes.
+
+To see what would be built: `pixi run emforge build --since origin/main
+--platform emscripten-wasm32 --dry-run`.
+
+### The build report
+
+When "Test recipes" has ended, one comment on the pull request reports on it,
+and the next run updates the same comment. The page of the run shows the same
+report. It has, in this order:
+
+- how many recipe builds passed, failed or were not run;
+- each failed build with the end of its log;
+- "Worth a look": a package without a compiled file although its recipe uses a
+  compiler, fewer compiled files than before, new, gone or changed
+  dependencies, a `.conda` file more than 20 % larger or smaller. These are
+  hints, no check fails because of them;
+- build times;
+- package sizes: the `.conda` file and the files it installs, and both for the
+  build on the channel it replaces ("new" if there is none).
+
+Locally: `pixi run emforge build <package> --json > build.json`, then
+`pixi run emforge sizes --json > sizes.json` and
+`pixi run emforge report build.json sizes.json`.
 
 - The comment is written by `comment-sizes.yaml`, which has write access and
   runs nothing of the pull request, so it works for pull requests from forks
@@ -42,12 +91,13 @@ none). The next run updates the same comment. Locally, after a build:
 
 ### Try the packages of a pull request
 
-Each linux job keeps its packages, their index and the build logs as an
-artifact for 5 days (`packages-emscripten-wasm32`,
-`packages-emscripten-wasm64`), also when a build failed:
+Each job keeps its packages, their index and the build logs as an artifact for
+5 days (`packages-<platform>-<flavor>`, for example
+`packages-emscripten-wasm32-emscripten-mt` with threads;
+`packages-native-ubuntu-latest`), also when a build failed:
 
 ```bash
-gh run download <run id> --name packages-emscripten-wasm32 --dir /tmp/pr-channel
+gh run download <run id> --name packages-emscripten-wasm32-emscripten --dir /tmp/pr-channel
 ```
 
 The folder works as a local channel, for example in the `environment.yml` of
@@ -86,7 +136,41 @@ newer upstream release it opens one pull request, at most 15 per run:
   that pull request was closed. Closing it declines the version.
 
 A failed check usually means a patch of the recipe no longer applies. Fix it
-on the bot's branch.
+on the bot's branch and set the label `automerge` if it is not there.
+
+### Automatic merges
+
+**A pull request with the label `automerge` is merged by itself when all its
+checks are green.** The bot sets the label on its version updates (not if
+patches have to be fixed first, or if the package is pinned in
+`variant.yaml`) and migrations. Set it on any other pull
+request that is ready; that says you looked at it. To keep one from being
+merged, remove the label.
+
+The workflow "Automerge" runs `emforge automerge` every 2 hours (and by
+hand, with a `limit` and a `dry-run` input). It merges all that are ready,
+oldest first, each as one commit; "Publish packages" then
+builds, tests and uploads as after any merge. The log of the run lists all
+others with the label and the reason why they wait.
+
+One is merged when all of this holds:
+
+- it is no draft, not from a fork and has no conflict;
+- every check succeeded or was skipped, and the jobs for both wasm platforms
+  succeeded. If the macOS job of a native recipe was cancelled, build on a
+  Mac and merge by hand (see above);
+- the packages it needs are on the channel, and no other one with the label
+  changes one of them. Such a pull request waits until the other one
+  is merged and published. Its check is not run again then: it is built and
+  tested with the new dependency when it is published. If it needs a new
+  recipe of another pull request, set the label when that is published;
+- only for those the bot opened: no other recipe asks for a version that
+  excludes the new one, and there is no newer pull request for the same recipe.
+
+It needs the secret `BOT_TOKEN` (with write access to contents and pull
+requests): GitHub does not start "Publish packages" after a merge made with the
+workflow's own token. Without the secret the workflow only prints what it
+would merge.
 
 A recipe says what it allows:
 
@@ -107,12 +191,44 @@ the channel; until the last wave the channel has the group in both versions.
 Closing the pull request of a wave stops the group until the next version.
 
 Not done by the bot: the LLVM packages (`allow: none`: they take too long to
-build on CI, update them by hand in one pull request), rebuilding what depends
-on an updated package, and the pins in `variant.yaml`. It cannot update a
+build on CI, update them by hand in one pull request) and the pins in
+`variant.yaml` (see below). It cannot update a
 recipe whose version is computed.
 
 `pixi run emforge bump --dry-run` lists what is out of date, what is skipped
 and what it cannot tell, with the reason.
+
+## Migrations: changing a pin
+
+1. Merge the update of the library alone. What depends on it stays on the old
+   version, whose builds must stay on the channel.
+2. When the new version is on the channel, replace the pin in `variant.yaml`
+   in a pull request of its own.
+3. The workflow "Migrate" (`emforge migrate --pull-requests`) does the rest. The
+   packages built with that pin now have other file names, which are not on
+   the channel. For each recipe that can be built now it opens a pull request that
+   raises the build number by 1: labels `migration` and `automerge`, branch
+   `migrate/<package>-<hash>`, the pins that changed in the title. "Automerge"
+   merges the green ones, and after each publish the next recipes follow.
+4. When `pixi run emforge migrate` says that nothing is missing, delete the old
+   builds.
+
+- A red one: fix it on its branch; it is merged when it is green. Only what needs that
+  recipe waits.
+- One for a native recipe is only merged by itself if its macOS job succeeded.
+  If GitHub cancelled that job, build on a Mac and merge by hand (see
+  "Native packages for macOS" above). Missing osx-arm64 packages alone are not noticed: `pixi run emforge
+  migrate` on a Mac lists them.
+- Closing one leaves the recipe out until its version or a pin changes again.
+- While a version update of a recipe is open, its migration waits: the
+  update builds with the new pin too. So merge or close it.
+- One that was merged but not published is not opened again; the log of
+  "Migrate" names it. Look at its publish run.
+- An added value (a new Python next to the old ones) would rebuild all
+  variants this way. Run "Publish packages" by hand with `missing` instead, right after
+  the merge; it builds only the new ones. ("Migrate" stops with an error if
+  more than 200 recipes have missing packages, as after a new Python.)
+- Nobody else raises build numbers for a rebuild; a new version sets it to 0.
 
 ## Fixing a failed build
 

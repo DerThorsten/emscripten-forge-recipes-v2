@@ -57,5 +57,6 @@ about:
   license: MIT
 
 extra:
+  test-with: [fmt-static, numexpr]  # a C++ library, a Python extension with threads
   recipe-maintainers:
     - DerThorsten

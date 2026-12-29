@@ -104,9 +104,11 @@ outputs:
   - package_contents:
       site_packages:
       - jax
-  # jax is noarch and built once, so each test names the jaxlib it runs with:
-  # the python version and the ABI flavor (no threads, threads). Without
-  # that only the default, no threads, is tested.
+  # jax is noarch: one package for every jaxlib, so there is a test per python
+  # version. The ABI flavor (no threads, threads) must not be named: CI builds
+  # each flavor in a job of its own, and there only the jaxlib of that flavor
+  # can be installed. A local build of both flavors tests no threads only: use
+  # `emforge build jax --flavor emscripten-mt` to test threads.
   - script: pytester --mode worker
     files:
       recipe:
@@ -117,18 +119,6 @@ outputs:
       run:
       - pytester-run
       - python 3.14.*
-      - emscripten-abi * nothreads_*
-  - script: pytester --mode worker
-    files:
-      recipe:
-      - test_jax.py
-    requirements:
-      build:
-      - pytester
-      run:
-      - pytester-run
-      - python 3.14.*
-      - emscripten-abi * pthreads_*
   - script: pytester --mode worker
     files:
       recipe:
@@ -139,18 +129,6 @@ outputs:
       run:
       - pytester-run
       - python 3.15.*
-      - emscripten-abi * nothreads_*
-  - script: pytester --mode worker
-    files:
-      recipe:
-      - test_jax.py
-    requirements:
-      build:
-      - pytester
-      run:
-      - pytester-run
-      - python 3.15.*
-      - emscripten-abi * pthreads_*
 
 about:
   homepage: https://github.com/jax-ml/jax

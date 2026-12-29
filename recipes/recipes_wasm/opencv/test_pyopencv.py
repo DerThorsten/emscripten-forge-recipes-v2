@@ -1,9 +1,40 @@
 import re
 import struct
+import sys
 
-import cv2
 import numpy as np
 import pytest
+
+cv2 = None  # imported by the first test, in a thread
+
+
+@pytest.fixture(autouse=True)
+def cv2_imported(request):
+    # without threads the first test is skipped
+    global cv2
+    if cv2 is None and request.node.name != "test_first_import_in_a_thread":
+        import cv2
+
+
+def blur_and_resize():
+    """Functions that go through cv::parallel_for_."""
+    img = np.zeros((400, 600, 3), dtype=np.uint8)
+    img[100:300, 200:400] = 255
+    blurred = cv2.GaussianBlur(img, (9, 9), 0)
+    small = cv2.resize(blurred, (300, 200), interpolation=cv2.INTER_AREA)
+    return small.shape == (200, 300, 3) and small[100, 150].tolist() == [255, 255, 255]
+
+
+# (the first test: the other ones use what this thread imported)
+@pytest.mark.in_thread
+def test_first_import_in_a_thread(thread_pool):
+    global cv2
+    assert "cv2" not in sys.modules
+    import cv2
+
+    assert blur_and_resize()
+    # only this thread is taken
+    assert thread_pool.free() == thread_pool.size - 1
 
 
 def test_version():
@@ -106,12 +137,20 @@ def test_read_with_gdal(tmp_path):
     assert np.array_equal(decoded, img)
 
 
-def test_parallel_for_is_serial():
+def test_parallel_for_is_serial(request):
     # built without a parallel framework (WITH_PTHREADS_PF=OFF), also in the
-    # threads flavor: cv::parallel_for_ runs in the calling thread
+    # threads flavor: cv::parallel_for_ runs in the calling thread. When
+    # that changes this test has to say how many threads are kept.
     info = cv2.getBuildInformation()
     assert re.search(r"Parallel framework:\s+none", info)
     assert cv2.getNumThreads() == 1
+    # asking for more is not an error and changes nothing
+    cv2.setNumThreads(64)
+    assert cv2.getNumThreads() == 1
+    assert blur_and_resize()
+    if sys._emscripten_info.pthreads:
+        thread_pool = request.getfixturevalue("thread_pool")
+        assert thread_pool.free() == thread_pool.size
 
 
 def test_mat_creation():

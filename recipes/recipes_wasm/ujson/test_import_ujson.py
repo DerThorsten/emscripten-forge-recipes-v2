@@ -1,4 +1,74 @@
-def test_import_ujson():
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+import pytest
+
+# ujson is not imported at the top of this file: the first test has to be the
+# first import, and it runs in a Python thread (threads flavor)
+
+
+def work(n):
+    """Encode and decode a nested document; returns plain data."""
+    import ujson
+
+    document = {
+        "items": [
+            {"id": i, "name": f"item {i} \u00e4\u273f", "value": i / 7, "tags": [str(i)] * (i % 5)}
+            for i in range(n)
+        ],
+        "big": 2**63 - 1,
+        "none": None,
+        "flags": [True, False],
+    }
+    text = ujson.dumps(document, sort_keys=True)
+    pretty = ujson.dumps(document, indent=2, ensure_ascii=False)
+    with pytest.raises(ujson.JSONDecodeError):
+        ujson.loads(text[:-1])
+    return text, len(pretty), ujson.loads(text) == document, ujson.loads(pretty) == document
+
+
+def check_work():
+    import json
+
+    text, length, same, same_pretty = work(50)
+    assert same and same_pretty
+    assert json.loads(text)["items"][49] == {
+        "id": 49,
+        "name": "item 49 \u00e4\u273f",
+        "value": 7.0,
+        "tags": ["49"] * 4,
+    }
+    assert text.startswith('{"big":9223372036854775807,"flags":[true,false],"items":[{"id":0,')
+    assert length > len(text)
+
+
+@pytest.mark.in_thread
+def test_first_import_in_a_thread():
+    assert "ujson" not in sys.modules
+    known_results()
+    check_work()
+
+
+def test_on_the_main_thread():
+    known_results()
+    check_work()
+
+
+@pytest.mark.threads
+def test_two_threads_at_the_same_time():
+    sizes = [200, 300, 400, 500]
+    serial = [work(n) for n in sizes]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        assert list(pool.map(work, sizes)) == serial
+
+
+@pytest.mark.threads
+def test_keeps_no_thread(thread_pool):
+    work(50)
+    assert thread_pool.free() == thread_pool.size
+
+
+def known_results():
     import decimal
     import json
     import math

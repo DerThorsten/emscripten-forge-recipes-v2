@@ -1,0 +1,62 @@
+diff --git a/numba/np/ufunc/workqueue.c b/numba/np/ufunc/workqueue.c
+index 18bfcf7..87639de 100644
+--- a/numba/np/ufunc/workqueue.c
++++ b/numba/np/ufunc/workqueue.c
+@@ -595,7 +595,9 @@ void thread_worker(void *arg)
+     }
+ }
+ 
+-#ifdef __EMSCRIPTEN__
++/* (Built without threads for emscripten: no thread starts, and none is needed,
++   parallel code is compiled as serial code. The number of threads stays 1.) */
++#ifdef __EMSCRIPTEN_PTHREADS__
+ static void nop_task(void *args, void *dims, void *steps, void *data) {}
+ #endif
+ 
+@@ -628,7 +630,7 @@ static void launch_threads(int count)
+         for (i = 0; i < count; ++i)
+         {
+             queue_condition_init(&queues[i].cond);
+-#ifdef __EMSCRIPTEN__
++#ifdef __EMSCRIPTEN_PTHREADS__
+             /* The runtime has a fixed number of threads (web workers) and
+                fewer than `count` may be left: the threads that did start are
+                all there are. (A queue without a thread never finishes its
+@@ -641,7 +643,7 @@ static void launch_threads(int count)
+             numba_new_thread(thread_worker, &queues[i]);
+ #endif
+         }
+-#ifdef __EMSCRIPTEN__
++#ifdef __EMSCRIPTEN_PTHREADS__
+         /* Wait until every thread is up (it ran a task). A new thread first
+            loads all libraries of the program and needs the calling thread
+            for that. If the calling thread goes on instead and loads another
+diff --git a/numba/parfors/parfor_lowering.py b/numba/parfors/parfor_lowering.py
+index 68da250..deaf15a 100644
+--- a/numba/parfors/parfor_lowering.py
++++ b/numba/parfors/parfor_lowering.py
+@@ -1760,14 +1760,17 @@ def call_parallel_gufunc(lowerer, cres, gu_signature, outer_sig, expr_args, expr
+     dim_stops = cgutils.alloca_once(
+         builder, sched_type, size=context.get_constant(
+             types.uintp, num_dim), name="dim_stops")
++
++    def to_intp(value):
++        # a 64 bit bound is wider than intp on a 32 bit platform
++        if value.type.width > one_type.width:
++            return builder.trunc(value, one_type)
++        if value.type.width < one_type.width:
++            return builder.sext(value, one_type)
++        return value
++
+     for i in range(num_dim):
+-        start, stop, step = loop_ranges[i]
+-        if start.type != one_type:
+-            start = builder.sext(start, one_type)
+-        if stop.type != one_type:
+-            stop = builder.sext(stop, one_type)
+-        if step.type != one_type:
+-            step = builder.sext(step, one_type)
++        start, stop, step = [to_intp(v) for v in loop_ranges[i]]
+         # substract 1 because do-scheduling takes inclusive ranges
+         stop = builder.sub(stop, one)
+         builder.store(

@@ -81,6 +81,7 @@ about:
   documentation: https://www.rust-lang.org/en-US/documentation.html
 
 extra:
+  test-with: [ripgrep, jiter]  # a program, a Python extension
   recipe-maintainers:
     - DerThorsten
     - IsabelParedes

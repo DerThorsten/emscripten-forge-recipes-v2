@@ -12,9 +12,14 @@ source:
   patches:
   - 0001-clear-static-libpython.patch
   - 0002-no-x87-sse-flags-on-emscripten.patch
+  # Threads flavor: a thread that could not start (the pthread pool of the
+  # runtime is fixed) ended the program. The scheduler of HiGHS takes the
+  # threads it gets. Its size is HiGHS's own: a thread per two cores the
+  # runtime reports, or the option `threads`.
+  - 0003-executor-takes-the-threads-it-gets.patch
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
   files:
@@ -49,22 +54,12 @@ requirements:
   - numpy
 
 tests:
-- script: pytester
+# Threads flavor: with the 4 threads (2 cores) a kernel in the browser has,
+# and once more with 8 threads and 4 cores (HiGHS then keeps a thread).
+- script: pytester --pool 4 8/4
   files:
     recipe:
     - test_highspy.py
-  requirements:
-    build:
-    - pytester
-    run:
-    - pytester-run
-
-# With 4 free threads, as in a kernel in the browser (the test keeps the
-# others of the runtime busy).
-- script: pytester --mode worker
-  files:
-    recipe:
-    - test_highspy_threads.py
   requirements:
     build:
     - pytester

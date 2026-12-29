@@ -1,0 +1,126 @@
+context:
+  name: csdp
+  version: 6.2.0
+
+source:
+  url: https://github.com/coin-or/Csdp/archive/refs/tags/releases/${{ version }}.tar.gz
+  sha256: 3d341974af1f8ed70e1a37cc896e7ae4a513375875e5b46db8e8f38b7680b32f
+  patches:
+  # prototypes with the hidden Fortran string length arguments for the BLAS /
+  # LAPACK routines (the flang-built openblas expects them)
+  - patches/0001-hidden-string-length-prototypes.patch
+  # a bare `ar` is the one of the build machine
+  - patches/0002-Makefile-use-AR.patch
+
+build:
+  number: 0
+
+outputs:
+- staging:
+    name: csdp-build
+  requirements:
+    build:
+    - make
+    - ${{ compiler("c") }}
+    host:
+    - openblas-dev
+  build:
+    script: build.sh
+
+#==============================================================================#
+
+# libsdp.a + headers
+- package:
+    name: libcsdp-static
+    version: ${{ version }}
+  inherit: csdp-build
+  build:
+    files:
+      include:
+      - lib/libsdp.a
+      - include/csdp/**
+  requirements:
+    host:
+    # libsdp.a calls BLAS/LAPACK: openblas-dev's run_exports add openblas
+    - openblas-dev
+  tests:
+  - package_contents:
+      files:
+      - lib/libsdp.a
+      - include/csdp/declarations.h
+  # upstream's example: three blocks, so all kinds of matrix products
+  - script:
+    - emcc example/example.c -o example.js -I${PREFIX}/include/csdp -L${PREFIX}/lib -lsdp -lopenblas -lm -sALLOW_MEMORY_GROWTH -sSTACK_SIZE=5MB
+    - cp ${PREFIX}/lib/libopenblas.so .
+    - node example.js | tee example.txt
+    - grep "The objective value is 2.7500000e+00" example.txt
+    requirements:
+      build:
+      - ${{ compiler("c") }}
+      - nodejs
+    files:
+      source:
+      - example/example.c
+  - script: generic-testing
+    requirements:
+      build:
+      - generic-testing
+
+#==============================================================================#
+
+# the csdp solver and the theta programs
+- package:
+    name: csdp
+    version: ${{ version }}
+  inherit: csdp-build
+  build:
+    files:
+      include:
+      - bin/**
+  requirements:
+    host:
+    - openblas-dev
+  tests:
+  - package_contents:
+      files:
+      - bin/csdp
+      - bin/csdp.wasm
+      - bin/theta
+      - bin/theta.wasm
+  # upstream's two tests, both have the optimum 23; under node, emscripten
+  # looks for the shared openblas next to the program's .js file
+  - script:
+    - mkdir run
+    - cp ${PREFIX}/bin/csdp ${PREFIX}/bin/csdp.wasm ${PREFIX}/bin/theta ${PREFIX}/bin/theta.wasm ${PREFIX}/lib/libopenblas.so run/
+    - cd test
+    - node ../run_program.js ../run/csdp theta1.dat-s | tee theta1.txt
+    - grep "Success" theta1.txt
+    - grep "Primal objective value. 2.3000000e+01" theta1.txt
+    - grep "Dual objective value. 2.3000000e+01" theta1.txt
+    - node ../run_program.js ../run/theta g50 | tee g50.txt
+    - grep "The Lovasz Theta Number is 2.3000000e+01" g50.txt
+    requirements:
+      build:
+      - nodejs
+    files:
+      recipe:
+      - run_program.js
+      source:
+      - test/theta1.dat-s
+      - test/g50
+  - script: generic-testing
+    requirements:
+      build:
+      - generic-testing
+
+#==============================================================================#
+
+about:
+  homepage: https://github.com/coin-or/Csdp/wiki
+  license: CPL-1.0
+  license_file: LICENSE
+  summary: CSDP is a solver for semidefinite programming problems.
+
+extra:
+  recipe-maintainers:
+  - wangyenshu

@@ -34,6 +34,7 @@ tests:
     - generic-testing
 ```
 
+- If only a package that uses yours can show that it works (a static library, a build tool), name a small one: `extra: test-with: [<package>]`. Pull requests that change your recipe then build and test that one too, see {doc}`ci`.
 - Both `emscripten-wasm32` and `emscripten-wasm64` are built.
 - Check the recipes before opening the pull request: `pixi run emforge lint`.
 

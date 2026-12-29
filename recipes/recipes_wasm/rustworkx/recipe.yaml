@@ -9,9 +9,14 @@ package:
 source:
 - url: https://github.com/Qiskit/rustworkx/archive/refs/tags/${{ version }}.tar.gz
   sha256: 901e3161100834877c84b3a301da658c1153399d478667b1a0bbb9c2190d6d4f
+  patches:
+  # upstream makes the importing thread rayon's only worker on emscripten
+  # (for Pyodide): a parallel call from another thread waited for it
+  # forever. With threads: a pool of the threads that can be started.
+  - patches/0001-rayon-pool-of-the-threads-that-start.patch
 
 build:
-  number: 0
+  number: 1
 
   files:
     exclude:
@@ -24,6 +29,9 @@ build:
     - '**/*.py'
 requirements:
   build:
+  # the Python of the variant (cross-python stops at "Version mismatch:
+  # host=3.15, build=3.14" otherwise)
+  - python
   - pip
   - cross-python_${{ target_platform }}
   - ${{ compiler("c") }}
@@ -38,7 +46,9 @@ requirements:
   - numpy
 
 tests:
-- script: pytester
+# Threads flavor: with the 4 threads (2 cores) a kernel in the browser has,
+# and once more with 8 threads and 4 cores (rayon keeps a thread per core).
+- script: pytester --pool 4 8/4
   requirements:
     build:
     - pytester
@@ -47,6 +57,25 @@ tests:
   files:
     recipe:
     - test_rustworkx.py
+# rayon's pool is made once, at import: a runtime for each case
+- script: pytester --mode worker
+  requirements:
+    build:
+    - pytester
+    run:
+    - pytester-run
+  files:
+    recipe:
+    - test_threads_more_than_free.py
+- script: pytester --mode worker
+  requirements:
+    build:
+    - pytester
+    run:
+    - pytester-run
+  files:
+    recipe:
+    - test_no_thread_left.py
 - script: generic-testing
   requirements:
     build:

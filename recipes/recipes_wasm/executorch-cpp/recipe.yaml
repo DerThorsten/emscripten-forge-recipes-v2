@@ -13,7 +13,7 @@ source:
   - patches/cmakelists.patch
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -23,7 +23,7 @@ requirements:
   - cmake
   # flatc: the version of our flatbuffers-static (the generated headers
   # refuse another one)
-  - flatbuffers 25.9.23.*
+  - flatbuffers 26.12.11.*
   - make
   - ninja
   - python >=3.12

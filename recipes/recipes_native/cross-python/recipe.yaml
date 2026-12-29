@@ -63,6 +63,8 @@ about:
   license_file: LICENSE
 
 extra:
+  # a small C extension built through pip with it
+  test-with: [ruamel.yaml.clib]
   recipe-maintainers:
     - DerThorsten
     - IsabelParedes

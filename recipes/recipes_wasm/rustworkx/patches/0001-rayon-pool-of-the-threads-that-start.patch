@@ -1,0 +1,46 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -747,9 +747,40 @@
+ #[cfg(target_os = "emscripten")]
+ pub fn setup_rayon_for_pyodide() {
+     PYODIDE_INIT.call_once(|| {
+-        rayon::ThreadPoolBuilder::new()
+-            .num_threads(1)
+-            .use_current_thread()
++        // The runtime has a fixed pool of threads, or none. rayon's own
++        // default fails when one of its threads does not start, so count
++        // first how many of them (one per core, or RAYON_NUM_THREADS) can
++        // be started now.
++        let wanted = std::env::var("RAYON_NUM_THREADS")
++            .ok()
++            .and_then(|value| value.parse::<usize>().ok())
++            .filter(|&number| number > 0)
++            .or_else(|| std::thread::available_parallelism().ok().map(|n| n.get()))
++            .unwrap_or(1);
++        let mut started = Vec::new();
++        for _ in 0..wanted {
++            let (stop, wait) = std::sync::mpsc::channel::<()>();
++            match std::thread::Builder::new().spawn(move || {
++                let _ = wait.recv();
++            }) {
++                Ok(thread) => started.push((stop, thread)),
++                Err(_) => break,
++            }
++        }
++        let free = started.len();
++        for (stop, thread) in started {
++            drop(stop);
++            let _ = thread.join();
++        }
++        let builder = rayon::ThreadPoolBuilder::new();
++        let builder = if free > 0 {
++            builder.num_threads(free)
++        } else {
++            // No thread: the importing thread does the work. (A call from
++            // another thread would wait for it forever.)
++            builder.num_threads(1).use_current_thread()
++        };
++        builder
+             .build_global()
+             .expect("failing setting up threads for pyodide");
+     });

@@ -31,6 +31,10 @@ Run from the repo root; `pixi run emforge --help` is the reference.
   release. `bump-recipes.yaml` opens a pull request for each such update (a few
   per day); close one to decline that version, or limit the recipe with
   `extra: version-updates`. Dependents and pins in `variant.yaml` are not updated.
+- `pixi run emforge automerge --dry-run`: which of the pull requests with the
+  label `automerge` `automerge.yaml` would merge (every 2 hours, only if all
+  checks are green), and why the others wait. The bot labels its own; label
+  yours when it is ready. Rules: `docs/development/ci.md`.
 - `pixi run emforge port add <old folder> --to <new folder>` and
   `pixi run emforge port update --all`: copy a recipe, merge later old-repo fixes.
 
@@ -38,7 +42,15 @@ Run from the repo root; `pixi run emforge --help` is the reference.
 
 - `emforge.toml`: channels, upload channel, recipe folders and their platforms,
   and where the old repo is.
-- `ported.json`: written by `emforge port`; never edit by hand.
+- `ported/`: one file per ported recipe, written by `emforge port`; never edit by hand.
+- `notes/<recipe folder name>.md`: what is special about a recipe, one file per
+  recipe so that pull requests do not conflict. Sections, each only if needed:
+  "Known issues" (does not work, or only within limits), "Upstream" (`- [ ]`:
+  to be fixed there; ticked when merged), "Changes" (where the recipe differs
+  from the old repo's and why; not version bumps). What concerns several
+  recipes goes to the main one, the rest to `notes/general.md`. Not inside the
+  recipe folder: that is copied into the package, and a change there starts a build.
+- `KNOWN_ISSUES.md`: only limits that are not of one recipe (threads, CI, browsers).
 - `recipes/recipes_native/`: packages that run on the build machine (compilers, cross tools, testers).
 - `recipes/recipes_wasm/`: packages for the wasm platforms (planned, empty so far).
 - Recipes can be nested at any depth, e.g. `recipes_wasm/python/python3.14/recipe.yaml`.
@@ -158,7 +170,7 @@ user's side: `docs/development/threads.md`. Example:
   it. Keep a bundled copy only when the library is not usable on its own
   (e.g. HACL* in CPython) and say so in a comment.
 - When a ported recipe is wrong or problematic, fix it; do not carry the
-  problem over. Record every such change in `PORTING_CHANGES.md` in the same
+  problem over. Record every such change in `notes/<recipe>.md` in the same
   commit.
 - A ported recipe keeps its changes from the old repo flowing in through
   `emforge port update`; do not re-copy files by hand.
@@ -168,11 +180,16 @@ user's side: `docs/development/threads.md`. Example:
   Build it per wasm platform. `noarch` is only for packages usable on any platform.
 - Do all work through `pixi run emforge ...` (planned). Do not call
   `rattler-build` directly in CI.
-- A pull request that changes `recipes_native/maturin` by hand also raises
-  the build number of `recipes_wasm/maturin-test`: only that recipe builds
-  through pip with the cross python, and the check builds only changed
-  recipes. Version updates do it on their own (update group `maturin`).
-- Do not edit build numbers by hand for rebuilds; migrations do that.
+- `extra: test-with: [maturin-test]` in a recipe: packages of other recipes
+  that the check of a pull request also builds and tests when this recipe
+  changes (a test: not uploaded, its package sizes are not reported). Every
+  native recipe must have it (`emforge lint` checks that); add it to others where the
+  recipe's own tests cannot show that it works for the packages that use it.
+  List one or two small packages, not a heavy one such as pytorch. See
+  `docs/development/ci.md`.
+- Do not edit build numbers by hand for rebuilds; migrations do that: change the
+  pin in `variant.yaml`, the workflow "Migrate" opens the pull requests (see
+  `docs/development/ci.md`).
 - Update this file in the same commit as the change it describes.
 
 ## Skills

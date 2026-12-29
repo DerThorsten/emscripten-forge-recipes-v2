@@ -1,6 +1,6 @@
 context:
   name: rpds-py
-  version: 0.30.0
+  version: 2026.12.2
 
 package:
   name: ${{ name }}
@@ -8,10 +8,10 @@ package:
 
 source:
 - url: https://files.pythonhosted.org/packages/source/r/rpds_py/rpds_py-${{ version }}.tar.gz
-  sha256: dd8ff7cf90014af0c0f787eea34794ebf6415242ee1d6fa91eaba725cc441e84
+  sha256: 25ef24f80492d603a231817ccbbb31c89807cc871b4cc092f326eb16d2682f81
 
 build:
-  number: 1
+  number: 0
 
 requirements:
   build:

@@ -80,6 +80,7 @@ about:
     Several cluster validity indices are included.
 
 extra:
+  test-with: [r-sensitivity]
   recipe-maintainers:
   - DerThorsten
   - IsabelParedes

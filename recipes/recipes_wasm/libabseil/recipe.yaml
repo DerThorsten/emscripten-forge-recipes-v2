@@ -66,6 +66,7 @@ about:
   repository: https://github.com/abseil/abseil-cpp
 
 extra:
+  test-with: [re2-static]
   version-updates:
     allow: minor
     reason: >-

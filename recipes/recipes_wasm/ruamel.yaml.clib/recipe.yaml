@@ -1,14 +1,14 @@
 context:
   name: ruamel.yaml.clib
-  version: 0.2.14
+  version: 0.2.15
 
 package:
   name: ${{ name }}
   version: ${{ version }}
 
 source:
-- url: https://pypi.io/packages/source/${{ name[0] }}/${{ name }}/${{ name }}-${{ version }}.tar.gz
-  sha256: 803f5044b13602d58ea378576dd75aa759f52116a0232608e8fdada4da33752e
+- url: https://pypi.io/packages/source/${{ name[0] }}/${{ name }}/ruamel_yaml_clib-${{ version }}.tar.gz
+  sha256: 46e4cc8c43ef6a94885f72512094e482114a8a706d3c555a34ed4b0d20200600
 
 build:
   number: 0
@@ -56,5 +56,6 @@ about:
     This package provides the C extension that gives ruamel.yaml its performance.
 
 extra:
+  test-with: [ruamel.yaml]
   recipe-maintainers:
   - Copilot

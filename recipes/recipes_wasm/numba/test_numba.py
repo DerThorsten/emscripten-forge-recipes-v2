@@ -28,6 +28,62 @@ def require_global_helperlib():
         pytest.skip("pytester eagerly preloaded Numba's helperlib locally")
 
 
+def parallel_functions():
+    import numba
+    from numba import njit, prange
+
+    @njit(parallel=True)
+    def sum_squares(values):
+        total = 0.0
+        for i in prange(values.size):
+            total += values[i] * values[i]
+        return total
+
+    @njit(parallel=True)
+    def thread_ids(n):
+        ids = np.zeros(n, dtype=np.int64)
+        for i in prange(n):
+            ids[i] = numba.get_thread_id()
+        return ids
+
+    return sum_squares, thread_ids
+
+
+def numba_threads(thread_pool):
+    """numba starts a thread per core at the first parallel call and keeps
+    them"""
+    return thread_pool.cores
+
+
+VALUES = np.arange(100000.0)
+
+
+# (the first test: the other ones use what this thread imported)
+@pytest.mark.in_thread
+def test_first_import_in_a_thread(thread_pool):
+    assert "numba" not in sys.modules
+    import numba
+    from numba import njit
+
+    # scipy is installed: numba imports scipy.linalg while it compiles
+    assert ("scipy.linalg" in sys.modules) is False
+
+    @njit
+    def scalar_add(a, b):
+        return a + b
+
+    assert scalar_add(1.0, 2.5) == 3.5
+    assert ("scipy.linalg" in sys.modules) is True
+    # the import and the compiler keep no thread: only this one is taken
+    assert thread_pool.free() == thread_pool.size - 1
+    require_global_nrt()
+    # the first parallel call
+    sum_squares, thread_ids = parallel_functions()
+    np.testing.assert_allclose(sum_squares(VALUES), np.sum(VALUES * VALUES))
+    assert len(set(thread_ids(100000))) == numba.get_num_threads() == thread_pool.cores
+    assert thread_pool.free() == thread_pool.size - 1 - numba_threads(thread_pool)
+
+
 def test_import_numba():
     import numba
 
@@ -65,6 +121,24 @@ def test_array_jit_and_specialization_cache():
     # Second call must reuse the existing specialization.
     np.testing.assert_array_equal(vector_add(a, b), [5.0, 7.0, 9.0])
     assert len(vector_add.signatures) == 1
+
+
+def test_tuple_item_with_another_type_in_locals():
+    # ("Storing i64 to ptr of i32" on wasm64)
+    import numba
+
+    require_global_nrt()
+
+    @numba.njit(locals={"narrow": numba.int32, "wide": numba.int64})
+    def count(matrix):
+        total = 0
+        for i in range(matrix.shape[0]):
+            narrow = matrix.shape[1]
+            wide = matrix.shape[1]
+            total += narrow + wide
+        return total
+
+    assert count(np.zeros((3, 5))) == 30
 
 
 def test_array_slice_assignment_on_wasm32():
@@ -235,10 +309,6 @@ def test_wasm_simd_autovectorization():
     assert '"simd128"' in assembly
 
 
-# a Python with threads (the pthreads flavor): numba's parallel mode is real
-THREADS = bool(getattr(sys._emscripten_info, "pthreads", False))
-
-
 def test_parallel_guvectorize():
     # without threads this falls back to the serial cpu target
     from numba import guvectorize
@@ -258,43 +328,25 @@ def test_parallel_guvectorize():
     np.testing.assert_array_equal(add_one(np.arange(4.0)), np.arange(1.0, 5.0))
 
 
-def test_njit_parallel_uses_threads():
+@pytest.mark.threads
+def test_njit_parallel_keeps_a_thread_per_core(thread_pool):
     import numba
     from numba import config, njit, prange
 
     require_global_nrt()
-    if not THREADS:
-        pytest.skip("no threads in this flavor")
-
     # by default the number of cores the runtime reports (half its threads)
-    import os
+    assert config.NUMBA_NUM_THREADS == thread_pool.cores
 
-    assert config.NUMBA_NUM_THREADS == os.cpu_count()
-
-    @njit(parallel=True)
-    def sum_squares(values):
-        total = 0.0
-        for i in prange(values.size):
-            total += values[i] * values[i]
-        return total
-
-    @njit(parallel=True)
-    def thread_ids(n):
-        ids = np.zeros(n, dtype=np.int64)
-        for i in prange(n):
-            ids[i] = numba.get_thread_id()
-        return ids
-
-    values = np.arange(100000.0)
-    np.testing.assert_allclose(sum_squares(values), np.sum(values * values))
+    sum_squares, thread_ids = parallel_functions()
+    np.testing.assert_allclose(sum_squares(VALUES), np.sum(VALUES * VALUES))
     assert sum_squares.targetoptions["parallel"] is True
     llvm_ir = sum_squares.inspect_llvm(sum_squares.signatures[0])
     # the loop body is a function of its own, handed to the threads
     assert "__numba_parfor_gufunc" in llvm_ir
     assert numba.threading_layer() == "workqueue"
-    # the iterations really ran in several threads
-    if config.NUMBA_NUM_THREADS > 1:
-        assert len(set(thread_ids(100000))) > 1
+    # the iterations really ran in a thread per core
+    assert len(set(thread_ids(100000))) == numba.get_num_threads() == thread_pool.cores
+    assert thread_pool.free() == thread_pool.size - numba_threads(thread_pool)
 
     # a function compiled after the threads were started runs in them too
     @njit(parallel=True)
@@ -304,15 +356,101 @@ def test_njit_parallel_uses_threads():
             out[i] = values[i] * factor
         return out
 
-    np.testing.assert_allclose(scale(values, 3.0), values * 3.0)
+    np.testing.assert_allclose(scale(VALUES, 3.0), VALUES * 3.0)
+    assert thread_pool.free() == thread_pool.size - numba_threads(thread_pool)
 
 
+@pytest.mark.threads
+def test_array_method_in_prange():
+    # ("Cannot cast range_iter_int64 to range_iter_int32" on wasm32)
+    from numba import njit, prange
+
+    require_global_nrt()
+
+    @njit(parallel=True)
+    def row_means(matrix):
+        out = np.zeros(matrix.shape[0])
+        for i in prange(matrix.shape[0]):
+            out[i] = matrix[i].mean()
+        return out
+
+    matrix = np.arange(20000.0).reshape(200, 100)
+    np.testing.assert_allclose(row_means(matrix), matrix.mean(axis=1))
+
+
+@pytest.mark.threads
+def test_prange_over_int64():
+    # ("invalid cast opcode for cast from 'i64' to 'i32'" on wasm32)
+    from numba import njit, prange
+
+    require_global_nrt()
+
+    @njit("void(i8, i8, f8[::1])", parallel=True)
+    def fill(start, stop, out):
+        for i in prange(start, stop):
+            out[i] = i
+
+    out = np.zeros(1000)
+    fill(100, 900, out)
+    expected = np.zeros(1000)
+    expected[100:900] = np.arange(100, 900)
+    np.testing.assert_array_equal(out, expected)
+
+
+@pytest.mark.threads
+def test_set_num_threads(thread_pool):
+    import numba
+
+    require_global_nrt()
+    sum_squares, thread_ids = parallel_functions()
+    cores = thread_pool.cores
+    # more than numba has is an error, as everywhere
+    for count in (0, cores + 1, 64):
+        with pytest.raises(ValueError, match=f"between 1 and {cores}"):
+            numba.set_num_threads(count)
+    for count in range(1, cores + 1):
+        numba.set_num_threads(count)
+        assert len(set(thread_ids(100000))) == count
+    assert thread_pool.free() == thread_pool.size - numba_threads(thread_pool)
+
+
+@pytest.mark.threads
+def test_python_threads_afterwards(thread_pool):
+    import threading
+
+    require_global_nrt()
+    sum_squares, thread_ids = parallel_functions()
+    assert len(set(thread_ids(100000))) == thread_pool.cores
+    # numba keeps its threads; Python gets the other ones, and they can call
+    # parallel code too. One at a time: numba's threading layer here
+    # (workqueue) is not made for two callers at once, the results were
+    # wrong then (KNOWN_ISSUES.md).
+    left = thread_pool.size - numba_threads(thread_pool)
+    barrier = threading.Barrier(left)
+    one_at_a_time = threading.Lock()
+    results = []
+
+    def work():
+        barrier.wait(60)
+        with one_at_a_time:
+            results.append(len(set(thread_ids(100000))))
+
+    threads = [threading.Thread(target=work) for _ in range(left)]
+    for thread in threads:
+        thread.start()
+    with pytest.raises(RuntimeError, match="can't start new thread"):
+        threading.Thread(target=print).start()
+    for thread in threads:
+        thread.join(120)
+    assert results == [thread_pool.cores] * left
+    assert thread_pool.free() == left
+
+
+@pytest.mark.no_threads
 def test_njit_parallel_falls_back_to_serial_pipeline():
     from numba import config, njit, prange
 
     require_global_nrt()
-    if THREADS:
-        pytest.skip("with threads the parallel pipeline is used")
 
     assert config.NUMBA_DEFAULT_NUM_THREADS == 1
     assert config.NUMBA_NUM_THREADS == 1
@@ -332,6 +470,24 @@ def test_njit_parallel_falls_back_to_serial_pipeline():
     assert sum_squares.targetoptions["parallel"] is False
     llvm_ir = sum_squares.inspect_llvm(sum_squares.signatures[0])
     assert "__numba_parfor_gufunc" not in llvm_ir
+
+
+@pytest.mark.no_threads
+def test_number_of_threads_without_threads():
+    # (raised "the runtime has no thread left"; pynndescent asks)
+    import numba
+
+    require_global_nrt()
+
+    @numba.njit
+    def jitted():
+        return numba.get_num_threads()
+
+    assert numba.get_num_threads() == jitted() == 1
+    numba.set_num_threads(1)
+    assert numba.get_num_threads() == 1
+    with pytest.raises(ValueError, match="between 1 and 1"):
+        numba.set_num_threads(2)
 
 
 def test_forceobj_object_mode():

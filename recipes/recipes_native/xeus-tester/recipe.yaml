@@ -39,5 +39,6 @@ about:
   license_file: xeus-runner/LICENSE
 
 extra:
+  test-with: [xeus-lua]
   recipe-maintainers:
   - ianthomas23

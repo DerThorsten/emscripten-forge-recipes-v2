@@ -1,6 +1,6 @@
 context:
   name: xgboost
-  version: 3.0.3
+  version: 3.5.0
 
 # Package names as on conda-forge: the Python package is `py-xgboost`,
 # `xgboost` is a metapackage that installs it.
@@ -10,9 +10,12 @@ recipe:
 
 source:
 - url: https://pypi.io/packages/source/${{ name[0] }}/${{ name }}/${{ name }}-${{ version }}.tar.gz
-  sha256: 5cd13796b4eb8ca72c994f1f76aae74a977082c0dee6b4af5ab7c2826ad6045d
+  sha256: fe9fc8385e1857db2aa06c80f5f572295cabed4bf4f8d3ed2bb7b04cc3731926
   patches:
-  - 0001-Build-libxgboost-on-emscripten.patch
+  # threads flavor: fewer free threads than cores is no error
+  - 0001-threadpool-takes-the-threads-it-gets.patch
+  # without threads: reading a text file
+  - 0002-text-parser-one-block-needs-no-thread.patch
 
 build:
   number: 0
@@ -31,8 +34,7 @@ outputs:
     - cmake >=3.18
     - make
     - pip
-    - hatchling
-    - packaging
+    - scikit-build-core >=0.11.0
     host:
     - python
     - python-dev
@@ -42,10 +44,23 @@ outputs:
     - numpy
     - scipy
   tests:
-  - script: pytester
+  # Threads flavor: with the 4 threads (2 cores) a kernel in the browser has,
+  # and once more with 8 threads and 4 cores (xgboost keeps
+  # one per core, less the caller).
+  - script: pytester --pool 4 8/4
     files:
       recipe:
       - test_xgboost.py
+    requirements:
+      build:
+      - pytester
+      run:
+      - pytester-run
+  # xgboost keeps its threads: a runtime of its own for "no thread left".
+  - script: pytester --mode worker
+    files:
+      recipe:
+      - test_no_thread_left.py
     requirements:
       build:
       - pytester

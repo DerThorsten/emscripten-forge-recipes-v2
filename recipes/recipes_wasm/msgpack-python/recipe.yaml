@@ -7,15 +7,18 @@ source:
   sha256: 4624fc187bac8ecca2cb6234bcda64dde7183c190087c3b9d0ab108718dfb043
 
 build:
-  number: 0
+  number: 1
 
 outputs:
 - package:
     name: ${{ name }}
     version: ${{ version }}
   build:
+    # with the C extension (msgpack._cmsgpack; build 0 set
+    # MSGPACK_PUREPYTHON and was the pure Python fallback). The source is
+    # the git archive, which has no generated .c file.
     script:
-    - export MSGPACK_PUREPYTHON=1
+    - cython msgpack/_cmsgpack.pyx
     - ${PYTHON} -m pip install . ${PIP_ARGS}
     files:
       exclude:
@@ -32,6 +35,7 @@ outputs:
     - python
     - pip
     - cython
+    - setuptools
     host:
     - python
     - python-dev

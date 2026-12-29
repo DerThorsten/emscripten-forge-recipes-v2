@@ -1,0 +1,40 @@
+diff --git a/c++lib/CMakeLists.txt b/c++lib/CMakeLists.txt
+index fcf0a63..81d6df3 100644
+--- a/c++lib/CMakeLists.txt
++++ b/c++lib/CMakeLists.txt
+@@ -24,10 +24,7 @@ endif()
+ # build the samples.
+ set(CMAKE_SKIP_INSTALL_ALL_DEPENDENCY TRUE)
+ 
+-find_package(Python REQUIRED COMPONENTS Interpreter Development)
+-message(STATUS "Found python library: ${Python_LIBRARIES}")
+-message(STATUS "Found python headers: ${Python_INCLUDE_DIRS}")
+-message(STATUS "Python version is ${Python_VERSION_MAJOR}.${Python_VERSION_MINOR}.")
++# Python is not needed: with NO_SYMPY none of the sources below uses it.
+ 
+ #---------------------------------------------------------------------------
+ # User options.
+diff --git a/core/algorithms/nevaluate.hh b/core/algorithms/nevaluate.hh
+index 6fe2135..a878bee 100644
+--- a/core/algorithms/nevaluate.hh
++++ b/core/algorithms/nevaluate.hh
+@@ -4,7 +4,6 @@
+ #include "Algorithm.hh"
+ #include "NTensor.hh"
+ #include "NEvaluator.hh"
+-#include <pybind11/stl.h>
+ 
+ namespace cadabra {
+ 
+diff --git a/core/algorithms/nval.hh b/core/algorithms/nval.hh
+index c85c69d..065615b 100644
+--- a/core/algorithms/nval.hh
++++ b/core/algorithms/nval.hh
+@@ -4,7 +4,6 @@
+ #include "Algorithm.hh"
+ #include "NTensor.hh"
+ #include "NEvaluator.hh"
+-#include <pybind11/stl.h>
+ 
+ namespace cadabra {
+ 

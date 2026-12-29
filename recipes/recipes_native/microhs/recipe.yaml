@@ -1,5 +1,5 @@
 context:
-  version: 0.18.3.0
+  version: 0.18.7.0
 
 package:
   name: microhs
@@ -7,7 +7,7 @@ package:
 
 source:
   url: https://github.com/augustss/MicroHs/archive/refs/tags/v${{ version }}.tar.gz
-  sha256: bdb1484ead0e18fc88c81abd3ef0606ef965a758d035e501b9e4ae5602b58f47
+  sha256: ee63f676346cb844cafc4bc35a2085686b265561df8fb30e73c63f691efcb48e
 
 build:
   number: 0
@@ -40,5 +40,7 @@ about:
   summary: MicroHs host compiler, precompiled base and runtime sources for cross compilation
 
 extra:
+  # its only user; pinned to 0.17.11.0, so it tests a new version only once that pin is raised
+  test-with: [xeus-haskell-mhs]
   recipe-maintainers:
   - tani

@@ -11,8 +11,13 @@ source:
   sha256: ffe34ab51a0d37e6d1c661a5672df00d2d5e18804e38eac07abffb83fa5ec3d7
 
 build:
-  number: 0
-  script: ${PYTHON} -m pip install . ${PIP_ARGS}
+  number: 1
+  # REQUIRE_SPEEDUPS: a C extension that cannot be built is an error, not a
+  # pure Python package
+  script:
+    env:
+      REQUIRE_SPEEDUPS: "1"
+    content: ${PYTHON} -m pip install . ${PIP_ARGS}
 
   files:
     exclude:
@@ -25,17 +30,16 @@ build:
     - '**/*.py'
 requirements:
   build:
-  - ${{ compiler("cxx") }}
+  - ${{ compiler("c") }}
   - cross-python_${{ target_platform }}
   - python
-  - cython
-  - numpy
   - pip
-  - extension-helpers
+  - setuptools
   host:
   - python
-  - numpy
   - python-dev
+  run:
+  - python
 tests:
 - script: pytester
   requirements:

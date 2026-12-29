@@ -152,23 +152,24 @@ def _write_status_page():
 
 
 # Run in the browser: the numbers above are from the daily build; this
-# updates the porting numbers from ported.json on main, as it is now. If the
+# updates the porting numbers from the files in ported/ on main, as it is now. If the
 # fetch fails, the daily numbers stay.
 _LIVE = """<script>
 (async () => {
   const total = TOTAL;
-  const repo = "https://raw.githubusercontent.com/DerThorsten/emscripten-forge-recipes-v2/main/";
+  const files = "https://api.github.com/repos/DerThorsten/emscripten-forge-recipes-v2/git/trees/main:ported?recursive=1";
   const pct = (a, b) => Math.floor(100 * a / b);
   const bar = document.getElementById("live-bar"), text = document.getElementById("live-text");
   bar.removeAttribute("value");  // (moving until done)
   try {
-    const ported = await (await fetch(repo + "ported.json", {cache: "no-store"})).json();
-    const p = Object.keys(ported).length;
+    const {tree} = await (await fetch(files, {cache: "no-store"})).json();
+    // ported/<folder in the old repo>.json
+    const sources = new Set(tree.filter(f => f.type === "blob").map(f => f.path.replace(/\\.json$/, "")));
+    const p = sources.size;
     document.getElementById("port-bar").value = p;
     document.getElementById("port-text").textContent = `${p} of ${total} recipes ported (${pct(p, total)} %).`;
     document.getElementById("port-left").textContent = total - p;
     // what was ported since: out of the list (it shows the old repo's folders)
-    const sources = new Set(Object.values(ported).map(entry => entry.source));
     for (const code of document.querySelectorAll("td code"))
       if (sources.has(code.textContent)) code.closest("tr").remove();
     document.getElementById("live").remove();

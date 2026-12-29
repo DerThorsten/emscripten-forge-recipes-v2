@@ -1,18 +1,24 @@
 context:
   name: sqlalchemy
-  version: 2.0.32
+  version: 2.1.10
 
 package:
   name: ${{ name }}
   version: ${{ version }}
 
 source:
-  url: https://pypi.io/packages/source/S/SQLAlchemy/SQLAlchemy-${{ version }}.tar.gz
-  sha256: c1b88cc8b02b6a5f0efb0345a03672d4c897dc7d92585176f88c67346f565ea8
+  url: https://pypi.io/packages/source/S/SQLAlchemy/sqlalchemy-${{ version }}.tar.gz
+  sha256: fea5643722303be9cd9a9bb18924fb451046522d3a83d9b1dea118411575b182
 
 build:
   number: 0
-  script: ${PYTHON} -m pip install . ${PIP_ARGS}
+  # REQUIRE_SQLALCHEMY_CEXT: without it the Cython extensions are left out
+  # without an error when they cannot be built (build 0 was pure Python: no
+  # cython)
+  script:
+    env:
+      REQUIRE_SQLALCHEMY_CEXT: "1"
+    content: ${PYTHON} -m pip install . ${PIP_ARGS}
 
   files:
     exclude:
@@ -30,6 +36,8 @@ requirements:
   - cross-python_${{ target_platform }}
   - ${{ compiler('c') }}
   - pip
+  - cython
+  - setuptools
   host:
   - python
   - python-dev
@@ -47,6 +55,8 @@ tests:
     - pytester
     run:
     - pytester-run
+    # the test uses sqlite databases in memory; sqlite3 is its own package
+    - python-sqlite3
 
 - script: generic-testing
   requirements:

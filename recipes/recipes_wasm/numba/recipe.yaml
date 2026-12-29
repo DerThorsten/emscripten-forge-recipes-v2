@@ -30,9 +30,15 @@ source:
   # a loop over an array inside prange ("Cannot cast range_iter_int64 to
   # range_iter_int32")
   - patches/0013-fix-wasm32-range-in-parallel-loops.patch
+  # prange over int64 bounds on wasm32 ("invalid cast opcode"); without threads
+  # get_num_threads is 1 (it raised)
+  - patches/0014-64-bit-prange-bounds-and-num-threads-without-threads.patch
+  # `n = a.shape[0]` with locals={"n": int32} on wasm64 ("Storing i64 to ptr of
+  # i32")
+  - patches/0015-cast-tuple-items-to-the-type-in-locals.patch
 
 build:
-  number: 2
+  number: 4
   script: bash $RECIPE_DIR/build.sh
   files:
     exclude:
@@ -69,7 +75,10 @@ requirements:
   - llvmlite ==0.50.0
 
 tests:
-- script: pytester
+# Threads flavor: with the 4 threads (2 cores) a kernel in the browser has,
+# and once more with 8 threads and 4 cores. scipy is installed: numba
+# imports scipy.linalg if it is there.
+- script: pytester --pool 4 8/4
   files:
     recipe:
     - test_numba.py
@@ -78,20 +87,10 @@ tests:
     - pytester
     run:
     - pytester-run
-# With threads, as in a kernel in the browser: 4 of them (the default of
-# pytester) and scipy installed (numba imports scipy.linalg if it is there).
-# Each file needs a runtime of its own: numba starts its threads once.
-- script: pytester --mode worker
-  files:
-    recipe:
-    - test_threads.py
-  requirements:
-    build:
-    - pytester
-    run:
-    - pytester-run
     - scipy
-- script: pytester --mode worker
+# numba is asked for more threads than there are. A runtime of its own:
+# numba starts its threads once.
+- script: pytester --mode worker --pool 4 8/4
   files:
     recipe:
     - test_threads_more_than_free.py

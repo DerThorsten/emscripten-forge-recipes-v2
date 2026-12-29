@@ -4,10 +4,12 @@ name: Publish packages
 # channel. Registered as trusted publisher on prefix.dev (no API key needed).
 # All logic is in emforge; this file only calls it.
 #
-# Who uploads what, so nothing is uploaded twice:
-#   linux: one job per wasm platform; each also builds noarch and linux-64,
-#          and uploads only what the channel does not have yet
-#   macos: osx-arm64 only; the job only starts if a native package changed
+# Who uploads what, so nothing is uploaded twice (emforge decides that, see
+# `emforge build --help`):
+#   linux:  one job per wasm platform and flavor (without, with threads); a wasm
+#           package without a flavor is uploaded by one of them
+#   native: linux-64 and noarch on linux, osx-arm64 on macOS; the jobs only
+#           start if a native recipe changed
 
 on:
   push:
@@ -19,6 +21,16 @@ on:
       since:
         description: Build the recipes that changed between this git ref and HEAD
         default: HEAD~1
+      missing:
+        description: >-
+          Instead: build what the channel is missing, with the build numbers as
+          they are. For added variants (a new Python); for everything else
+          migrate.yaml opens pull requests
+        type: boolean
+        default: false
+      recipes:
+        description: "missing: only these recipes (package names or folders, space separated); empty means all"
+        default: ""
       delete:
         description: >-
           Instead of building: permanently delete these files from the channel,
@@ -49,33 +61,53 @@ jobs:
       - name: Delete packages
         run: pixi run emforge delete $PACKAGES
 
+  missing:
+    if: inputs.missing && inputs.delete == ''
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [emscripten-wasm32, emscripten-wasm64, native]
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    environment: upload
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      RECIPES: ${{ inputs.recipes }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: prefix-dev/setup-pixi@v0.11.3
+      - name: Build and upload what is missing
+        run: pixi run emforge build $RECIPES --missing --platform ${{ matrix.platform }} --keep-going --extra=--skip-existing=all --upload all --attestation
+
   plan:
-    if: inputs.delete == ''
+    if: inputs.delete == '' && !inputs.missing
     runs-on: ubuntu-latest
     outputs:
-      macos: ${{ steps.plan.outputs.macos }}
+      native: ${{ steps.plan.outputs.native }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: prefix-dev/setup-pixi@v0.11.3
-      - name: Is a macOS build needed?
+      - name: Which native builds are needed?
         id: plan
-        # true if a changed native recipe produces a package that is not noarch
+        # none, linux (changed native recipes, all noarch), or linux and macOS
         run: |
           pixi run emforge build --since "$SINCE" --platform native --dry-run --json > plan.json
-          echo "macos=$(jq '.platforms - ["noarch"] != []' plan.json)" >> "$GITHUB_OUTPUT"
+          echo "native=$(jq -c 'if .platforms == [] then [] elif .platforms == ["noarch"] then ["ubuntu-latest"] else ["ubuntu-latest", "macos-latest"] end' plan.json)" >> "$GITHUB_OUTPUT"
 
   linux:
-    if: inputs.delete == ''
-    # One job per wasm platform: pytorch for both fills the runner's disk, and
-    # a failure on one platform does not stop the other. A changed native or
-    # noarch recipe is built by both jobs; the upload asks the channel for each
-    # file first, so the second job skips what the first one uploaded.
+    if: inputs.delete == '' && !inputs.missing
+    # One job per wasm platform and flavor: pytorch for all fills the runner's
+    # disk, and a failure in one does not stop the others. A job also builds
+    # packages of the other jobs if it needs them, but uploads only its own.
     strategy:
       fail-fast: false
       matrix:
         platform: [emscripten-wasm32, emscripten-wasm64]
+        flavor: [emscripten, emscripten-mt]
     runs-on: ubuntu-latest
     environment: upload
     permissions:
@@ -86,23 +118,20 @@ jobs:
         with:
           fetch-depth: 0
       - uses: prefix-dev/setup-pixi@v0.11.3
-      # (each recipe's packages are checked and uploaded as soon as it is built)
-      - name: Build changed recipes
-        run: pixi run emforge build --since "$SINCE" --platform ${{ matrix.platform }} --extra=--skip-existing=all --upload all --attestation
-      # (the two steps below are a second check: they upload what is in the
-      # output folder and not on the channel, which should be nothing.)
-      - name: Verify the built packages
-        id: verify
-        if: ${{ !cancelled() }}
-        run: pixi run emforge verify
-      - name: Upload packages
-        if: ${{ !cancelled() && steps.verify.outcome == 'success' }}
-        run: pixi run emforge upload --attestation
+      # (each recipe's packages are checked and uploaded as soon as it is built.
+      # No `emforge upload` after it: the output folder also has packages that
+      # another job uploads. If an upload failed, run the job again.)
+      - name: Build and upload changed recipes
+        run: pixi run emforge build --since "$SINCE" --platform ${{ matrix.platform }} --flavor ${{ matrix.flavor }} --extra=--skip-existing=all --upload all --attestation
 
-  macos:
+  native:
     needs: plan
-    if: needs.plan.outputs.macos == 'true'
-    runs-on: macos-latest
+    if: needs.plan.outputs.native != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: ${{ fromJSON(needs.plan.outputs.native) }}
+    runs-on: ${{ matrix.runner }}
     environment: upload
     permissions:
       contents: read
@@ -112,12 +141,5 @@ jobs:
         with:
           fetch-depth: 0
       - uses: prefix-dev/setup-pixi@v0.11.3
-      - name: Build changed native recipes
-        run: pixi run emforge build --since "$SINCE" --platform native --extra=--skip-existing=all --upload osx-arm64 --attestation
-      - name: Verify the built packages
-        id: verify
-        if: ${{ !cancelled() }}
-        run: pixi run emforge verify
-      - name: Upload packages
-        if: ${{ !cancelled() && steps.verify.outcome == 'success' }}
-        run: pixi run emforge upload --attestation osx-arm64
+      - name: Build and upload changed native recipes
+        run: pixi run emforge build --since "$SINCE" --platform native --extra=--skip-existing=all --upload ${{ matrix.runner == 'macos-latest' && 'osx-arm64' || 'all' }} --attestation

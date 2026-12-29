@@ -1,3 +1,9 @@
+# reference counts that several threads may change, in the threaded flavor
+THREAD_SAFE=OFF
+if [ "${EM_FORGE_THREADS:-0}" = "1" ]; then
+    THREAD_SAFE=ON
+fi
+
 # Create build directory
 mkdir -p build
 cd build
@@ -15,7 +21,7 @@ emcmake cmake ${CMAKE_ARGS} \
     -DCMAKE_INSTALL_PREFIX=$PREFIX \
     -DCMAKE_INSTALL_LIBDIR=lib \
     -DBUILD_FOR_DISTRIBUTION=yes \
-    -DWITH_SYMENGINE_THREAD_SAFE=OFF \
+    -DWITH_SYMENGINE_THREAD_SAFE=$THREAD_SAFE \
     -DWITH_SYMENGINE_RCP=ON \
     -DWITH_FLINT=OFF \
     -DWITH_PIRANHA=OFF \

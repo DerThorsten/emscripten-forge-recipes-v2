@@ -629,3 +629,53 @@ def test_parquet_batch_reading():
         # Reconstruct table from batches
         reconstructed = pa.Table.from_batches(batches)
         assert reconstructed.equals(table)
+
+
+def threaded_work():
+    """what uses the thread pools of Arrow elsewhere, each asked to"""
+    import pyarrow.compute as pc
+
+    count = 1_000_000
+    table = pa.table({"key": np.arange(count) % 100, "value": np.arange(count, dtype=np.float64)})
+    grouped = table.group_by("key", use_threads=True).aggregate([("value", "sum")])
+    assert grouped.num_rows == 100
+    assert pc.sum(grouped["value_sum"]).as_py() == count * (count - 1) / 2
+    assert pc.sort_indices(table, sort_keys=[("value", "descending")])[0].as_py() == count - 1
+    sink = io.BytesIO()
+    pq.write_table(table, sink, row_group_size=100_000)
+    assert pq.read_table(io.BytesIO(sink.getvalue()), use_threads=True).equals(table)
+    text = io.BytesIO()
+    small = table.slice(0, 100_000)
+    write_csv(small, text)
+    back = read_csv(io.BytesIO(text.getvalue()), read_options=ReadOptions(use_threads=True))
+    assert back.cast(small.schema).equals(small)
+
+
+def test_serial(request):
+    # (also without threads) Arrow is built without threads here, in either
+    # flavor (ARROW_ENABLE_THREADING=OFF): what asks for threads runs on the
+    # calling thread, and nothing is taken from the pool. When that changes
+    # this test has to say how many threads are kept.
+    threads = sys._emscripten_info.pthreads
+    thread_pool = request.getfixturevalue("thread_pool") if threads else None
+    threaded_work()
+    # The thread counts are numbers only (how many tasks Arrow starts at a
+    # time, 8 unless set): any is accepted, none starts a thread.
+    cpu_count, io_thread_count = pa.cpu_count(), pa.io_thread_count()
+    try:
+        pa.set_cpu_count(64)
+        pa.set_io_thread_count(64)
+        assert (pa.cpu_count(), pa.io_thread_count()) == (64, 64)
+        threaded_work()
+    finally:
+        pa.set_cpu_count(cpu_count)
+        pa.set_io_thread_count(io_thread_count)
+    if threads:
+        assert thread_pool.free() == thread_pool.size
+
+
+@pytest.mark.in_thread
+def test_in_a_thread(thread_pool):
+    threaded_work()
+    # only this thread is taken
+    assert thread_pool.free() == thread_pool.size - 1
