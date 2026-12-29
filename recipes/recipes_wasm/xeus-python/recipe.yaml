@@ -1,21 +1,19 @@
 context:
-  version: 0.19.2
+  version: 1.0.0
 
 package:
   name: xeus-python
   version: ${{ version }}
 
 source:
-  # The state of https://github.com/jupyter-xeus/xeus-python/pull/721
-  # (pyjs >= 7), not released yet: a fixed commit of its branch.
-  git: https://github.com/DerThorsten/xeus-python.git
-  rev: 6028179aaa5a3351c51c3a359726d46bbc33b375
+  url: https://github.com/jupyter-xeus/xeus-python/archive/refs/tags/${{ version }}.tar.gz
+  sha256: d49ecd5340ede60d1aa46549d43405a0d53d98f19f713a20f8e3ee1d2efb1df0
   patches:
   # threads: the kernel does not keep the GIL while it is in the event loop
   - patches/0001-wasm-release-the-GIL-when-back-in-the-event-loop.patch
 
 build:
-  number: 16
+  number: 0
 
 requirements:
   build:
@@ -46,7 +44,7 @@ requirements:
   - mpdecimal-static
   run:
   - python
-  - xeus-python-shell-lite >=0.8,<0.9
+  - xeus-python-shell-lite >=0.9,<0.10
 
 
 tests:
