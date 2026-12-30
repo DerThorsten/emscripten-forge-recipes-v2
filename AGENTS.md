@@ -30,7 +30,8 @@ Run from the repo root; `pixi run emforge --help` is the reference.
 - `pixi run emforge bump <name>`: update a recipe to the newest upstream
   release. `bump-recipes.yaml` opens a pull request for each such update (a few
   per day); close one to decline that version, or limit the recipe with
-  `extra: version-updates`. Dependents and pins in `variant.yaml` are not updated.
+  `extra: version-updates`. Dependents and pins in `variant.yaml` are not
+  updated; every library needs a pin that takes its version (`emforge lint`).
 - `pixi run emforge automerge --dry-run`: which of the pull requests with the
   label `automerge` `automerge.yaml` would merge (every 2 hours, only if all
   checks are green), and why the others wait. The bot labels its own; label

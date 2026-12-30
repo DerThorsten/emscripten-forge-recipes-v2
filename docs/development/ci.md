@@ -142,7 +142,7 @@ on the bot's branch and set the label `automerge` if it is not there.
 
 **A pull request with the label `automerge` is merged by itself when all its
 checks are green.** The bot sets the label on its version updates (not if
-patches have to be fixed first, or if the package is pinned in
+patches have to be fixed first, or if the new version does not fit the pin in
 `variant.yaml`) and migrations. Set it on any other pull
 request that is ready; that says you looked at it. To keep one from being
 merged, remove the label.
@@ -200,10 +200,15 @@ and what it cannot tell, with the reason.
 
 ## Migrations: changing a pin
 
-1. Merge the update of the library alone. What depends on it stays on the old
-   version, whose builds must stay on the channel.
-2. When the new version is on the channel, replace the pin in `variant.yaml`
-   in a pull request of its own.
+Every library has a pin in `variant.yaml`, and the pin takes the version we
+build; `emforge lint` fails otherwise. A new version that fits the pin
+(1.5 for `1.*`) needs no migration: each recipe uses it from its next build on.
+
+1. If the new version does not fit, replace the pin in the pull request that
+   updates the library. To rebuild everything with a version that does fit
+   (a security fix), change the pin too: `[">=1.4,<2"]`.
+2. Merge it. "Publish packages" uploads the library. Keep the builds of the
+   old version until the migration is done: what is not rebuilt yet may need them.
 3. The workflow "Migrate" (`emforge migrate --pull-requests`) does the rest. The
    packages built with that pin now have other file names, which are not on
    the channel. For each recipe that can be built now it opens a pull request that
@@ -227,7 +232,7 @@ and what it cannot tell, with the reason.
 - An added value (a new Python next to the old ones) would rebuild all
   variants this way. Run "Publish packages" by hand with `missing` instead, right after
   the merge; it builds only the new ones. ("Migrate" stops with an error if
-  more than 200 recipes have missing packages, as after a new Python.)
+  more than 300 recipes have missing packages, as after a new Python.)
 - Nobody else raises build numbers for a rebuild; a new version sets it to 0.
 
 ## Fixing a failed build

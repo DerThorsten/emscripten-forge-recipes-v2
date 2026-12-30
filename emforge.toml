@@ -20,6 +20,10 @@ noarch_allowed = [
   "fricas0-data", "jax",
 ]
 
+# Libraries without a pin in variant.yaml (`emforge lint` wants one for every
+# other library): these follow the pin of `python`.
+no_pin = ["libpython-static", "python-dev"]
+
 # Built for the machine that runs the build (compilers, cross tools, testers).
 [[recipe_dirs]]
 path = "recipes/recipes_native"

@@ -13,7 +13,7 @@ does not say.
 The bot sets the label `automerge` on most of them: such a pull request is
 merged by itself when all checks are green. To look at one first, remove the
 label. Those without it wait for a person: a patch does not apply, or the
-package is pinned in `variant.yaml`.
+new version does not fit the pin in `variant.yaml`.
 
 ## 1. The pull request itself
 
@@ -44,12 +44,12 @@ Read the upstream changelog between the two versions. Look for:
 pixi run emforge dependents <name>
 ```
 
-- Is the package pinned in `variant.yaml`? The bot does not change pins and
-  does not merge this one by itself. Merge the bump alone: the dependents stay
-  on the old version, so keep its builds on the channel. When the new version
-  is there, replace the pin in a pull request of its own. The workflow
-  "Migrate" then opens the pull requests that rebuild the dependents (see
-  "Migrations" in `docs/development/ci.md`).
+- Does the new version fit the pin in `variant.yaml`? If not, `emforge lint`
+  fails: replace the pin in the same pull request. After the publish the
+  workflow "Migrate" opens the pull requests that rebuild the dependents (see
+  "Migrations" in `docs/development/ci.md`). Keep the builds of the old
+  version until then. If it fits but breaks something for the dependents, the
+  pin is too wide: make it narrower.
 - Does a dependent pin it tighter than the new version (`<2`, `==1.11`)?
   Update the dependent in the same pull request or limit the update.
 - Recipes that only work together belong in one update group
@@ -72,7 +72,7 @@ merge comment that the update is untested beyond the build.
 |---|---|
 | fine | set the label `automerge`; after the merge the publish run on `main` builds and uploads it |
 | needs a fix | push the fix to the bot's branch (patch, requirement, test) and set the label `automerge` |
-| pinned in `variant.yaml` | merge it, then change the pin in a pull request of its own (step 3) |
+| does not fit the pin in `variant.yaml` | replace the pin on the bot's branch (step 3) and set the label `automerge` |
 | not wanted | close it (that declines this version) and set `extra: version-updates: allow` with a `reason`, so the next version is not proposed either |
 
 After a merge:
@@ -81,8 +81,8 @@ After a merge:
   comes after is `not run` and must be built again once the cause is fixed.
 - While the channel is `7x-experimental`: delete the replaced build with the
   `delete` input of `publish-packages.yaml`. Always for a `pthreads` build,
-  or the old one may be preferred. Not if the package is pinned in
-  `variant.yaml`: the old version stays until its migration is done.
+  or the old one may be preferred. Not if the pin in
+  `variant.yaml` changed: the old version stays until the migration is done.
 - A wave of an update group: the next wave opens on its own when the
   packages of this one are on the channel.
 

@@ -15,12 +15,9 @@ Package pins are specified as:
 
 ```yaml
 # ...
-openblas:
-- 0.3.*
-zlib-static:
-- 1.3
-zstd-static:
-- 1.6
+libboost-headers: [1.92.*]
+openblas: [0.3.*]
+zlib-static: [1.*]
 # ...
 ```
 
@@ -42,7 +39,12 @@ requirements:
   - zlib-static
 ```
 
-A pin is added when the recipe that needs it is added, not before.
+Every static library has a pin, and so has every other library or header package that a recipe builds against.
+Add it together with the recipe; `pixi run emforge lint` fails if it is missing, or if it does not take the version we build.
+Python and R packages have none, and `no_pin` in `emforge.toml` lists the exceptions.
+
+A pin is as wide as the library stays compatible: `1.*`, or `1.92.*` if a minor version may break something.
+A new version inside the pin is used by the next build of each recipe. Changing a pin rebuilds all of them (see "Migrations" in {doc}`ci`).
 
 conda-forge's pinning lives in [`conda-forge-pinning`](https://github.com/conda-forge/conda-forge-pinning-feedstock/blob/main/recipe/conda_build_config.yaml). Emscripten-forge maintains its own `variant.yaml` to include emscripten-specific toolchain entries.
 
