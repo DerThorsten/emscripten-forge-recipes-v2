@@ -12,7 +12,7 @@ source:
   - patches/0001-no-lto.patch
 
 build:
-  number: 1
+  number: 2
   script:
     file: build.sh
 
