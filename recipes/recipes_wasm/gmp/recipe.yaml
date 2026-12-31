@@ -15,7 +15,7 @@ source:
   - patches/0001-scanf-callbacks-have-the-type-they-are-called-with.patch
 
 build:
-  number: 2
+  number: 3
 
 requirements:
   build:
