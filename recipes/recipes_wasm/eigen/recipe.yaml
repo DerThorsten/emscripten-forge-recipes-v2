@@ -10,7 +10,7 @@ source:
   sha256: e9c326dc8c05cd1e044c71f30f1b2e34a6161a3b6ecf445d56b53ff1669e3dec
 
 build:
-  number: 1
+  number: 2
   # header-only: one build fits both ABI flavors
   skip: cxx_compiler == "emscripten-mt"
 
@@ -34,6 +34,7 @@ tests:
     - include/eigen3/signature_of_eigen3_matrix_library
     - share/eigen3/cmake/Eigen3Config.cmake
     - share/eigen3/cmake/Eigen3Targets.cmake
+    - share/licenses/eigen/COPYING.MPL2
 - script: target_platform=${{ host_platform }} generic-testing
   requirements:
     build:

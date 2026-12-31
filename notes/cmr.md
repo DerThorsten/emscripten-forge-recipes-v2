@@ -11,3 +11,5 @@
   pointers). These recipes pass `-DCMAKE_C_FLAGS="${CFLAGS} ..."` after
   `${CMAKE_ARGS}` (`CFLAGS` has `-m64` on wasm64). jasper, proxsuite
   (tests) and git2cpp: the cmake call passes `${CMAKE_ARGS}`.
+- **cmr** (build 1): installs its license into `share/licenses/cmr-static`, so
+  that packages linked with it can ship it.

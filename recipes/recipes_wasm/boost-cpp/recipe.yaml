@@ -1,6 +1,6 @@
 context:
   version: 1.92.0
-  build_number: 2
+  build_number: 3
 
 build:
   number: ${{ build_number }}
@@ -32,6 +32,7 @@ outputs:
       files:
         include:
           - include/boost/**
+          - share/licenses/libboost-headers/**
     tests:
       - package_contents:
           include:
@@ -231,6 +232,7 @@ outputs:
           - lib/libboost_url.a
           - lib/libboost_wave.a
           - lib/libboost_wserialization.a
+          - share/licenses/libboost-static/**
     tests:
       - package_contents:
           lib:
@@ -298,8 +300,8 @@ outputs:
         - zlib-static
       run:
         - ${{ pin_subpackage('libboost-headers', upper_bound='x.x') }}
-        - ${{ pin_compatible('libbzip2-static', lower_bound='x.x', upper_bound='x.x') }}
-        - ${{ pin_compatible('zlib-static', lower_bound='x.x', upper_bound='x.x') }}
+        - ${{ pin_compatible('libbzip2-static', lower_bound='x.x', upper_bound='x') }}
+        - ${{ pin_compatible('zlib-static', lower_bound='x.x', upper_bound='x') }}
 # <<< generated
 
 about:

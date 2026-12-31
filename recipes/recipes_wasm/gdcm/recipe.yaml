@@ -10,7 +10,7 @@ source:
   - patches/0001-swig-python3-api.patch
 
 build:
-  number: 1
+  number: 2
 
 outputs:
 # the C++ library alone: no python here, so it is built once per flavor and
@@ -85,6 +85,7 @@ outputs:
       - lib/*.a
       - lib/gdcm-*/**
       - include/gdcm-*/**
+      - share/licenses/gdcm-static/**
   requirements:
     # what a program that links the gdcm libraries has to link too
     run:
@@ -113,6 +114,7 @@ outputs:
         - include/gdcm-*/gdcmImage.h
         - lib/gdcm-*/GDCMConfig.cmake
         - lib/gdcm-*/GDCMTargets.cmake
+        - share/licenses/gdcm-static/Copyright.txt
         not_exists:
         - '**/*.so'
         - lib/python*/**
@@ -145,6 +147,11 @@ outputs:
     version: ${{ version }}
   inherit: gdcm-python
   build:
+    # for license_file: the static libraries are only in the host environment
+    # of the staging build (build.sh kept their licenses)
+    script:
+    - mkdir -p $PREFIX/share/licenses
+    - cp -r library-licenses/. $PREFIX/share/licenses/
     files:
       include:
       - lib/python*/site-packages/gdcm.py
@@ -192,7 +199,9 @@ about:
   homepage: https://github.com/malaterre/GDCM
   license: BSD-3-Clause
   license_family: BSD
-  license_file: Copyright.txt
+  license_file:
+  - Copyright.txt
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Grassroots DICOM library
   description: |
     GDCM (Grassroots DICOM) is a C++ library for reading, writing and

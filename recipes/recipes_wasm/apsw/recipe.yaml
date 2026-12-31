@@ -10,7 +10,7 @@ source:
   sha256: 767303c3103d579aac8e4133a3b45ed2bf1eb92333460bf40c265fd8bf56dfb9
 
 build:
-  number: 0
+  number: 1
   script: ${{ PYTHON }} -m pip install . ${{ PIP_ARGS }}
 
   files:
@@ -54,7 +54,9 @@ tests:
 about:
   homepage: https://github.com/rogerbinns/apsw
   license: any-OSI
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Another Python SQLite Wrapper
   description: |
     APSW provides an SQLite 3 wrapper that provides the thinnest layer over

@@ -11,7 +11,7 @@ source:
   sha256: 1f763c5bcb70bd3edcf94ba085ea576de3e1f8ca77703b7c06838a67762d7483
 
 build:
-  number: 1
+  number: 2
   script:
     # the cffi part (_openssl.c) is compiled by the cc crate, which needs the target Python headers
   - export CFLAGS="${CFLAGS} -I${PREFIX}/include/python${PY_VER}"
@@ -66,4 +66,6 @@ about:
   homepage: https://cryptography.io
   license: Apache-2.0 AND BSD-3-Clause AND PSF-2.0 AND MIT
   license_family: BSD
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*

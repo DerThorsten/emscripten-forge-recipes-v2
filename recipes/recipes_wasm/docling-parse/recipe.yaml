@@ -14,7 +14,7 @@ source:
   - patches/threads.patch
 
 build:
-  number: 0
+  number: 1
   script: build.sh
   python:
     skip_pyc_compilation:
@@ -76,6 +76,7 @@ about:
   - LICENSE
   # the character maps that are installed with it
   - docling_parse/pdf_resources/cmap-resources/LICENSE.md
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Simple package to extract text with coordinates from programmatic PDFs
   description: |
     PDF parser of the docling project (qpdf + blend2d based), used by docling

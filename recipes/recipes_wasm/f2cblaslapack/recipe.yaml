@@ -14,7 +14,7 @@ source:
 - path: LICENSE
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -30,6 +30,7 @@ tests:
     - lib/libf2clapack.a
     - lib/pkgconfig/f2cblas.pc
     - lib/pkgconfig/f2clapack.pc
+    - share/licenses/f2cblaslapack-static/LICENSE
 - script: test_f2cblaslapack.sh
   files:
     recipe:

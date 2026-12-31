@@ -14,3 +14,6 @@ mkdir -p "${PREFIX}/lib" "${PREFIX}/include"
 
 cp libbz2.a "${PREFIX}/lib/"
 cp bzlib.h "${PREFIX}/include/"
+
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/LICENSE" "${PREFIX}/share/licenses/${PKG_NAME}/"

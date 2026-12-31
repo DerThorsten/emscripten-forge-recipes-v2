@@ -18,3 +18,6 @@ emmake ninja install
 
 # Copy wasm file also
 cp ./flatc.wasm $PREFIX/bin/
+
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/LICENSE" "${PREFIX}/share/licenses/${PKG_NAME}/"

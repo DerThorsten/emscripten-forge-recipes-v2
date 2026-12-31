@@ -10,3 +10,5 @@
 ## Changes
 
 - **flex** (2.7.27), patch `0001`: the right `INT_MAX`, see above.
+- **flex** (build 1): installs its license into `share/licenses/flex-static`,
+  so that packages linked with it can ship it.

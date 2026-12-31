@@ -9,3 +9,6 @@
   `g50`, both with the optimum 23) and its example for the library. CSDP's
   only threads are OpenMP, for which we have no runtime: one thread in both
   flavors.
+- **csdp** (build 1): `libcsdp-static` installs its license into
+  `share/licenses/libcsdp-static`, so that packages linked with it can ship it.
+  `csdp` ships the licenses of the libraries it is built with (`license_file`).

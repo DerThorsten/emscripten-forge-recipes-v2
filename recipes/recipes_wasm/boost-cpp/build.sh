@@ -18,3 +18,8 @@ WITH_ARGS=""; for m in $BOOST_BUILD_MODULES; do WITH_ARGS="$WITH_ARGS --with-$m"
   --layout=system  \
   --prefix=${PREFIX} \
   install
+
+for name in libboost-headers libboost-static; do
+  mkdir -p "${PREFIX}/share/licenses/${name}"
+  cp "${SRC_DIR}/LICENSE_1_0.txt" "${PREFIX}/share/licenses/${name}/"
+done

@@ -10,3 +10,7 @@
   The tests also get `cmake` in their requirements (and the generator
   `scripts/gen_boost_deps.py` writes it): they used whatever cmake was on the
   machine.
+- **boost-cpp** (build 3): `libboost-headers` and `libboost-static` install the
+  license into `share/licenses/<their name>`, so that packages built with them
+  can ship it. The pins of bzip2 and zlib are as wide as those in
+  `variant.yaml`. The generator writes both.

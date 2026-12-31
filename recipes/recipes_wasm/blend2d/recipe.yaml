@@ -16,7 +16,7 @@ source:
   - patches/wasm-no-threads.patch
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -32,6 +32,7 @@ tests:
     - include/blend2d/blend2d.h
     - lib/libblend2d.a
     - lib/cmake/blend2d/blend2d-config.cmake
+    - share/licenses/blend2d-static/LICENSE.md
 - script: generic-testing
   requirements:
     build:

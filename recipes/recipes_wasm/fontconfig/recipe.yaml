@@ -9,7 +9,7 @@ source:
   - patches/0001-disable-threads.patch
 
 build:
-  number: 3
+  number: 4
 
 outputs:
 - staging:
@@ -47,6 +47,7 @@ outputs:
       - include/fontconfig/fcprivate.h
       - include/fontconfig/fontconfig.h
       - lib/libfontconfig.a
+      - share/licenses/libfontconfig-static/COPYING
   - script: generic-testing
     requirements:
       build:

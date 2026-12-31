@@ -12,7 +12,7 @@ source:
   target_directory: web
 
 build:
-  number: 3
+  number: 4
   script: build.sh
 
 requirements:
@@ -30,7 +30,7 @@ requirements:
   - zlib-static
   run:
   - ${{ pin_compatible('gmp-static', lower_bound='x', upper_bound='x') }}
-  - ${{ pin_compatible('zlib-static', lower_bound='x.x', upper_bound='x.x') }}
+  - ${{ pin_compatible('zlib-static', lower_bound='x.x', upper_bound='x') }}
 
 tests:
 - package_contents:
@@ -39,6 +39,7 @@ tests:
     - include/gap/gap.h
     - bin/gapwasm/gap.js
     - bin/gapwasm/gap.wasm
+    - share/licenses/gap-static/LICENSE
 - script: generic-testing
   requirements:
     build:

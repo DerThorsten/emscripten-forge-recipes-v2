@@ -11,3 +11,6 @@
   `__wasm_call_ctors` (now `-sSIDE_MODULE=1`: the 88 `XML_*` functions).
   `generic-testing` passed that empty library, so the `libexpat` test also
   looks for `XML_ParserCreate` in the file.
+- **expat** (build 2): `libexpat-dev` and `libexpat-static` install the
+  license into `share/licenses/<their name>`, so that packages built with them
+  can ship it.

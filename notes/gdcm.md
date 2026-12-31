@@ -16,3 +16,8 @@
   `libgdcmopenjp2.a`, `libgdcmuuid.a` and depends on the four static
   packages. charls, the 8/12/16 bit libjpeg and socket++ stay bundled (no
   package of ours; their symbols clash with nothing in opencv's host env).
+- **gdcm** (build 2): `gdcm-static` installs its license into
+  `share/licenses/gdcm-static`, so that packages linked with it can ship it.
+  `python-gdcm` ships the licenses of the static libraries it is linked with
+  (`license_file`); these are only in the host environment of the staging
+  build, so `build.sh` keeps their licenses for it.

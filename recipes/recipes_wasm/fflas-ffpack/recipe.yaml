@@ -13,7 +13,7 @@ source:
   - patches/include-exception.patch
 
 build:
-  number: 1
+  number: 2
 
 requirements:
   build:
@@ -42,6 +42,7 @@ tests:
     - fflas-ffpack/config-blas.h
     files:
     - lib/pkgconfig/fflas-ffpack.pc
+    - share/licenses/fflas-ffpack/COPYING
 - script: generic-testing
   requirements:
     build:

@@ -11,3 +11,6 @@ cmake ${CMAKE_ARGS} ..                    \
 
 # Build step (install headers and cmake config files)
 ninja install
+
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/LICENSE" "${PREFIX}/share/licenses/${PKG_NAME}/"

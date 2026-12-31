@@ -14,7 +14,7 @@ source:
   - patches/0001-INT_MAX-without-limits.h.patch
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -35,6 +35,7 @@ tests:
     files:
     - lib/libfl.a
     - include/FlexLexer.h
+    - share/licenses/flex-static/COPYING
 - script: generic-testing
   requirements:
     build:

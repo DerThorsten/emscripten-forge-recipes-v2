@@ -18,7 +18,7 @@ source:
   - patches/0002-Fix-function-prototypes-for-wasm-signature-checking.patch
 
 build:
-  number: 0
+  number: 1
   script: build.sh
   files:
     exclude:
@@ -106,7 +106,9 @@ about:
   homepage: https://cvxopt.org
   repository: https://github.com/cvxopt/cvxopt
   license: GPL-3.0-or-later
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Convex optimization package
   description: |
     CVXOPT is a Python package for convex optimization. It provides a

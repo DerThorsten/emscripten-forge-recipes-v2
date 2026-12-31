@@ -21,3 +21,6 @@ emmake make
 emmake make install
 
 cp progs/*.wasm $PREFIX/bin
+
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/COPYING" "${PREFIX}/share/licenses/${PKG_NAME}/"

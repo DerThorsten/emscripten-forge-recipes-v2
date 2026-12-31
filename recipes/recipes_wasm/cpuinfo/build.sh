@@ -15,3 +15,6 @@ emcmake cmake . \
 cd cmake-out-wasm
 
 emmake cmake --build . --target install
+
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/LICENSE" "${PREFIX}/share/licenses/${PKG_NAME}/"

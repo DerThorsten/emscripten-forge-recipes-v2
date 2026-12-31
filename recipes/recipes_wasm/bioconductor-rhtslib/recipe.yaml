@@ -19,8 +19,11 @@ source:
   - patches/0003-Disable-soversions.patch
 
 build:
-  number: 0
-  script: $R CMD INSTALL $R_ARGS  .
+  number: 1
+  script:
+  - $R CMD INSTALL $R_ARGS  .
+  - mkdir -p $PREFIX/share/licenses/$PKG_NAME
+  - cp $PREFIX/lib/R/share/licenses/LGPL-2 $PREFIX/share/licenses/$PKG_NAME/
 
 requirements:
   build:

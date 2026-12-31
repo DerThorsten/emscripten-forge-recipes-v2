@@ -11,7 +11,7 @@ source:
   sha256: 6a24504a14de4a744103dcb936be976df6fbe88ccff26065e54c1c47946f4a5e
 
 build:
-  number: 1
+  number: 2
 
 requirements:
   build:
@@ -30,6 +30,7 @@ tests:
     files:
     - lib/libgdbm.a
     - include/gdbm.h
+    - share/licenses/gdbm-static/COPYING
 
 - script: generic-testing
   requirements:

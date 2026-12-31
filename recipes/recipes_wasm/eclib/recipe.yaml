@@ -13,7 +13,7 @@ source:
   - patches/include-functional.patch
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -48,6 +48,7 @@ tests:
     files:
     - lib/pkgconfig/eclib.pc
     - bin/mwrank
+    - share/licenses/eclib-static/COPYING
 - script: generic-testing
   requirements:
     build:

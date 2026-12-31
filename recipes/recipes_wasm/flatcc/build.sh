@@ -20,3 +20,6 @@ flatcc_wasm="$(find . -path "${PREFIX}" -prune -o -name flatcc.wasm -type f -pri
 if [ -n "${flatcc_wasm}" ]; then
   install -Dm644 "${flatcc_wasm}" "${PREFIX}/bin/flatcc.wasm"
 fi
+
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/LICENSE" "${PREFIX}/share/licenses/${PKG_NAME}/"

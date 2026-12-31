@@ -10,7 +10,7 @@ source:
   sha256: 711d60d8ada46a410932cc45587728b4c7f4ea38a9b8d0be061f5ce098632ecd
 
 build:
-  number: 0
+  number: 1
   script: ${PYTHON} -m pip install . ${PIP_ARGS}
 
 requirements:
@@ -55,7 +55,9 @@ about:
   homepage: https://github.com/fplll/fpylll
   summary: A Python interface for https://github.com/fplll/fplll
   license: GPL-2.0-or-later
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
 
 extra:
   emscripten_tests:

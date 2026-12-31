@@ -29,3 +29,8 @@ emcmake cmake .. ${CMAKE_ARGS} \
     -DCMAKE_EXE_LINKER_FLAGS="-fwasm-exceptions"
 
 make install -j${CPU_COUNT}
+
+if [ "$PKG_NAME" = "freetype-static" ]; then
+    mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+    cp "${SRC_DIR}/docs/GPLv2.TXT" "${SRC_DIR}/docs/FTL.TXT" "${PREFIX}/share/licenses/${PKG_NAME}/"
+fi

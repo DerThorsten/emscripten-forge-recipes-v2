@@ -13,3 +13,5 @@
   all but eclib's `mat.cc` are installed headers, so users of the packages
   had the same error. **fflas-ffpack**: build 1 (linbox includes its
   header). The same cause as boost-cpp above.
+- **fplll** (build 1): installs its license into `share/licenses/fplll-static`,
+  so that packages linked with it can ship it.

@@ -14,3 +14,6 @@ emcmake cmake ${CMAKE_ARGS} -S . -B build -G Ninja \
     -DEIGEN_BUILD_DEMOS=OFF
 
 emmake ninja -C build install
+
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/COPYING.MPL2" "${PREFIX}/share/licenses/${PKG_NAME}/"

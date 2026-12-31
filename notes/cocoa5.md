@@ -22,3 +22,5 @@
     the page's input blocks the worker. Memory starts at 128 MB (was 512).
   - New tests: the 42 tests of the interpreter that upstream has, one function
     of each library, a session that types when the prompt is there.
+  - Build 1: ships the licenses of the static libraries it is linked with
+    (`license_file`).

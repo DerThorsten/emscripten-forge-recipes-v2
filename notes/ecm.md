@@ -12,3 +12,5 @@
   (`--with-gmp`), so no side module could link it. With threads, the
   temporary number of `schoen_strass.c` is one per thread again
   (`THREAD_SAFE_GT=0` was set in both flavors).
+- **ecm** build 3: installs its license into `share/licenses/ecm-static`, so
+  that packages linked with it can ship it.

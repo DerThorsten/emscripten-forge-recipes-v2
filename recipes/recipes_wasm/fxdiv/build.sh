@@ -10,3 +10,6 @@ emcmake cmake ${CMAKE_ARGS} -S . -B build \
   -DFXDIV_BUILD_BENCHMARKS=OFF
 
 ninja -C build install
+
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/LICENSE" "${PREFIX}/share/licenses/${PKG_NAME}/"

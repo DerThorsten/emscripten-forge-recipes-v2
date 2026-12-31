@@ -31,3 +31,7 @@
   top-level statement now arrives at the caller of the interpreter (xeus-cpp
   reports it), where `dlopen` swallowed it before ("Failed to load
   incremental module").
+- **clang** (build 8): `clangdev-static` and `clang-interpreter-static`
+  install the license into `share/licenses/<their name>`; `libclang` and
+  `libclang-cpp` ship the licenses of the static libraries they are linked
+  with (`license_file`).
