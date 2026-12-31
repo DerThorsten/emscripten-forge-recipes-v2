@@ -14,7 +14,7 @@ source:
   sha256: 70c0787d6d3762c89bb68218fbee19e861fcb5d4c05b787a9692055d95dd3061
 
 build:
-  number: 0
+  number: 1
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -49,6 +49,7 @@ about:
   license_family: GPL
   license_file:
   - ${{ PREFIX }}/lib/R/share/licenses/GPL-2
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Kernel-Based Machine Learning Lab
   description: |-
     Kernel-based machine learning methods for classification,

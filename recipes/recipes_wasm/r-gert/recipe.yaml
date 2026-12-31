@@ -16,7 +16,7 @@ source:
   - patches/0001-Disable-network-operations.patch
 
 build:
-  number: 0
+  number: 1
   skip: ${{ r_base >= '4.6.0' }}
   script: $R CMD INSTALL $R_ARGS .
 
@@ -73,7 +73,9 @@ about:
     values. User credentials are shared with command line 'git' through the
     git-credential store and ssh keys stored on disk or ssh-agent.
   license_family: MIT
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
 
 extra:
   recipe-maintainers:

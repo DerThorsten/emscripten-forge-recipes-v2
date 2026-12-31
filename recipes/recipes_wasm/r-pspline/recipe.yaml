@@ -14,7 +14,7 @@ source:
   sha256: 7f5739b9cf378dda6cd33d152b5f84ae2afa728f7dac0729dab565264138abca
 
 build:
-  number: 0
+  number: 1
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -46,7 +46,9 @@ about:
   documentation: https://cran.r-project.org/web/packages/${{ name }}/refman/${{ name }}.html
   repository: https://cran.r-project.org/package=${{ name }}
   license: LicenseRef-Unlimited
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Penalized Smoothing Splines
   description: |-
     Smoothing splines with penalties on order m derivatives.

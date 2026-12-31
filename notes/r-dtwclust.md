@@ -8,3 +8,5 @@
   `no_thread_usage.patch`, the same file in both, is made again for 6.0.1
   (`NAMESPACE` is written in another form there, and the sources include
   `R-gateways.h`); it does what it did.
+- **r-dtwclust**: ships the licenses of the static libraries it is linked
+  with (`license_file`).

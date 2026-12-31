@@ -14,7 +14,7 @@ source:
   sha256: ecad7ba2129fd48b7ebb825558d38492ed1f3a8934959e27fcd6688175e542bb
 
 build:
-  number: 1
+  number: 2
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -48,7 +48,9 @@ about:
   homepage: https://dirk.eddelbuettel.com/code/rcpp.eigen.html
   repository: https://github.com/RcppCore/RcppEigen
   license: GPL-2.0-or-later
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Rcpp Integration for the Eigen Templated Linear Algebra Library
   description: |
     R and 'Eigen' integration using 'Rcpp'. 'Eigen' is a C++ template library

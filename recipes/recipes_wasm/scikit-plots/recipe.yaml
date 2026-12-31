@@ -19,7 +19,7 @@ source:
   - patches/0002-remove-annoy-static-library-duplicate-pyinit-wasm32.patch
 
 build:
-  number: 10  # match PyPI version 0.4.0.post10
+  number: 11  # at least 10: match PyPI version 0.4.0.post10
   # Removing tests and `__pycache__` from the source directory
   # halves the size of the decompressed package and reduces
   # the number of files to extract and to link in the prefix.
@@ -109,6 +109,7 @@ about:
   license_file:
     - LICENSE.txt    
     - LICENSES/  # folder
+    - ${{ PREFIX }}/share/licenses/*/*
     # - LICENSE_NumCpp
     # - LICENSE_annoy
     # - LICENSE_appdirs

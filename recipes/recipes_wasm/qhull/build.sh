@@ -17,3 +17,6 @@ cp qconvex.wasm $PREFIX/bin/qconvex.wasm
 cp qdelaunay.wasm $PREFIX/bin/qdelaunay.wasm
 cp qvoronoi.wasm $PREFIX/bin/qvoronoi.wasm
 cp qhalf.wasm $PREFIX/bin/qhalf.wasm
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/COPYING.txt $PREFIX/share/licenses/$PKG_NAME/

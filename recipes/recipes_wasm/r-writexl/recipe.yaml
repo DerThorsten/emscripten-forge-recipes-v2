@@ -14,7 +14,7 @@ source:
   sha256: 7226fe9238e84cc52f0473fb1d55ddd9f38cc03b2228474e331a1a5ea2a51908
 
 build:
-  number: 0
+  number: 1
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -46,7 +46,9 @@ about:
   documentation: https://docs.ropensci.org/writexl/
   license: BSD-2-Clause
   license_family: BSD
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Portable, light-weight data frame to xlsx exporter for R
   description: |
     Wraps the libxlsxwriter library to create files in Microsoft Excel 'xlsx'

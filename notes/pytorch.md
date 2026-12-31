@@ -70,3 +70,8 @@
   call on a large tensor is faster than the same work in pieces too small to
   split. `test_threads_more_than_free.py` asks for more threads than the
   pool has (`set_num_threads`, `set_num_interop_threads`).
+- **pytorch**, **libtorch** (build 7): ship the licenses of the static
+  libraries they are linked with (`license_file`). The outputs do not have
+  the host environment of the shared build step, so `build.sh` saves the
+  licenses in `library-licenses` and each output copies them back (not part
+  of its files).

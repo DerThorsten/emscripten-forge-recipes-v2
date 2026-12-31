@@ -14,7 +14,7 @@ source:
   - patches/0001-SetCanvasIdJs-pointer-as-Number-on-wasm64.patch
 
 build:
-  number: 3
+  number: 4
 
 requirements:
   build:
@@ -26,6 +26,7 @@ tests:
     - include/raylib.h
     - include/raymath.h
     - lib/libraylib.a
+    - share/licenses/raylib-static/LICENSE
 # built for OpenGL ES 3: rlgl's default shaders are GLSL ES 3.00
 - script:
   - grep -q "#version 300 es" ${PREFIX}/lib/libraylib.a

@@ -11,7 +11,7 @@ source:
   sha256: 0f194c4a5e837c0930aca0b6315db45d00f76fa0052d841eea94598d390c39d6
 
 build:
-  number: 0
+  number: 1
   noarch: generic
 
 requirements:
@@ -24,6 +24,7 @@ tests:
 - package_contents:
     files:
     - include/raygui.h
+    - share/licenses/raygui/LICENSE
 - script: target_platform=${{ host_platform }} generic-testing
   requirements:
     build:

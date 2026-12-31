@@ -14,7 +14,7 @@ source:
   sha256: d079c68e500708de4df79692e83493636004915dc6689cd7350e226291abd992
 
 build:
-  number: 1
+  number: 2
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -54,6 +54,7 @@ about:
   license: GPL-2.0-or-later
   license_file:
   - ${{ PREFIX }}/lib/R/share/licenses/GPL-2
+  - ${{ PREFIX }}/share/licenses/*/*
   license_family: GPL2
   summary: Mixed GAM Computation Vehicle with Automatic Smoothness Estimation
   description: |

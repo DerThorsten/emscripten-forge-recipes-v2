@@ -10,3 +10,5 @@
   (`version-updates`) until conda-forge moves. The 3.0.0 builds on the
   channel have to be deleted, or the next build of r-gert takes them again.
   **r-gert**, **r-usethis**: unchanged, they build with it.
+- **r-openssl**: ships the licenses of the static libraries it is linked with
+  (`license_file`).

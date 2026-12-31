@@ -12,3 +12,5 @@
   ported. Build number 2 (local rebuilds). Build 4 (3 was local): built for
   wasm64 again (it was skipped there until rust-nightly build 5); the test also checks
   `--max-filesize`, which needs the file sizes from `stat()`.
+- **ripgrep**: ships the licenses of the static libraries it is linked with
+  (`license_file`).
