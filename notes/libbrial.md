@@ -17,3 +17,7 @@
   of an operation; in a side module functions with the same content get one
   address (a program is not affected). Patch 0001 gives each its own content.
   Compiled with `-O2` now; it was built without optimization.
+- **libbrial** build 3 (`libbrial-static`): installs its license into
+  `share/licenses/libbrial-static`, so that packages linked with it can ship
+  it. The upper bound of `m4ri-static` at runtime keeps one version part, as
+  its pin.

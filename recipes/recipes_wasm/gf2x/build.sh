@@ -31,3 +31,6 @@ emconfigure ./configure \
 
 emmake make -j${CPU_COUNT:-4} SUBDIRS="lowlevel . fft"
 emmake make install SUBDIRS="lowlevel . fft"
+
+mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+cp "$SRC_DIR/COPYING" "$PREFIX/share/licenses/$PKG_NAME/"

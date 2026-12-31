@@ -117,5 +117,12 @@ mkdir -p "${PREFIX}/lib/cmake/Graphviz"
 install -Dm644 "${RECIPE_DIR}/GraphvizConfig.cmake" \
     "${PREFIX}/lib/cmake/Graphviz/GraphvizConfig.cmake"
 
+# The licenses of the static libraries, for the outputs (see recipe.yaml)
+cp -r "${PREFIX}/share/licenses" "${SRC_DIR}/library-licenses"
+
+# (no PKG_NAME in a staging build)
+mkdir -p "${PREFIX}/share/licenses/graphviz-static"
+cp "${SRC_DIR}/LICENSE" "${PREFIX}/share/licenses/graphviz-static/"
+
 # Remove .la files if any
 find "${PREFIX}" -name '*.la' -delete 2>/dev/null || true

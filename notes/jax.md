@@ -63,3 +63,5 @@
     (`__xla_functions`), so they are in the module's own function table,
     which every thread fills when it loads the module. The emscripten bug is
     still there for other callers of `dlsym` on wasm64 with threads.
+- **jax** (`jaxlib`, build 4): ships the licenses of the static libraries it
+  is linked with (`license_file`).

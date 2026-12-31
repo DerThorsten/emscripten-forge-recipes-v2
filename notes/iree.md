@@ -13,3 +13,6 @@
   does not take a view of a SharedArrayBuffer; with threads it copies first.
   Without it no WebGPU device could be made with threads
   ("device.createComputePipeline() returned null for builtin shader").
+- **iree** (build 3): ships the licenses of the static libraries it is linked
+  with (`license_file`); the staging build keeps them in the work folder for
+  the outputs.

@@ -11,7 +11,7 @@ source:
   sha256: 19f393877190e346ecbded5df4bbbb9bbfcc5aa57008becafeaacf5ea32d210b
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -25,6 +25,7 @@ tests:
   - test -f $PREFIX/include/date/tz.h
   - test -f $PREFIX/lib/cmake/date/dateConfig.cmake
   - test -f $PREFIX/lib/libdate-tz.a
+  - test -f $PREFIX/share/licenses/howardhinnant_date-static/LICENSE.txt
 
 - script:
   - em++ $CXXFLAGS -std=c++17 test_date.cpp -o test_date.js -I$PREFIX/include $LDFLAGS

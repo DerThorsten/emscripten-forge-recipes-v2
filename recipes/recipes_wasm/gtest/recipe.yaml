@@ -11,7 +11,7 @@ source:
   sha256: 6e3191c1455468b3fc35a417fb565c1c5071aee1b7e7f85e30cf48a98d37d8b5
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -30,6 +30,8 @@ tests:
     include:
     - gtest/gtest.h
     - gmock/gmock.h
+    files:
+    - share/licenses/gtest-static/LICENSE
 - script: generic-testing
   requirements:
     build:

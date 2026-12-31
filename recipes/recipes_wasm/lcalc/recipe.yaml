@@ -11,7 +11,7 @@ source:
   sha256: 65cb7edc88fc2adf5ae85db7de26b3cd27b3b7cbe03acbe6db7610fb1da5a79c
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -38,6 +38,7 @@ tests:
     files:
     - bin/lcalc
     - lib/pkgconfig/lcalc.pc
+    - share/licenses/lcalc-static/README.md
 - script: generic-testing
   requirements:
     build:

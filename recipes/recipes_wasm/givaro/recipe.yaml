@@ -10,7 +10,7 @@ source:
   sha256: 53e9fb290deb0e20799c62d250d65c2226013d60b4cebe6b0b54c73000cb8fff
 
 build:
-  number: 1
+  number: 2
 
 requirements:
   build:
@@ -26,6 +26,7 @@ tests:
     files:
     - lib/libgivaro.a
     - include/givaro-config.h
+    - share/licenses/givaro-static/Licence_CeCILL-B_V1-en.txt
 
 - script: generic-testing
   requirements:

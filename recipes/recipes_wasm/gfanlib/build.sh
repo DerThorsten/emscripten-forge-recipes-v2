@@ -20,3 +20,6 @@ emconfigure ./configure \
 
 emmake make -j${CPU_COUNT}
 emmake make install MKINSTALLDIRS="mkdir -p"
+
+mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+cp "$SRC_DIR/LICENSE" "$PREFIX/share/licenses/$PKG_NAME/"

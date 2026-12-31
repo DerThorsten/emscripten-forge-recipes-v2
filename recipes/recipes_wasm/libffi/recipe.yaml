@@ -18,7 +18,7 @@ source:
   - patches/0001-wasm-EM_JS-functions-work-in-a-side-module.patch
 
 build:
-  number: 1
+  number: 2
 
 requirements:
   build:
@@ -32,6 +32,7 @@ tests:
 - script:
     - test -f $PREFIX/include/ffi.h
     - test -f $PREFIX/lib/libffi.a
+    - test -f $PREFIX/share/licenses/libffi-static/LICENSE
     - export PKG_CONFIG_LIBDIR="$PREFIX/lib/pkgconfig" PKG_CONFIG_PATH=
     - test "$(pkg-config --variable=includedir libffi)" -ef "$PREFIX/include"
     - test "$(pkg-config --variable=toolexeclibdir libffi)" -ef "$PREFIX/lib"

@@ -27,7 +27,7 @@ source:
   target_directory: llvm-project
 
 build:
-  number: 3
+  number: 4
 
 outputs:
 - package:
@@ -78,6 +78,12 @@ outputs:
       files:
         not_exists:
         - '**/*.a'
+  about:
+    # (not for jax: nothing in its host installs a license)
+    license_file:
+    - LICENSE
+    - jaxlib/tools/LICENSE.txt
+    - ${{ PREFIX }}/share/licenses/*/*
 
 - package:
     name: jax

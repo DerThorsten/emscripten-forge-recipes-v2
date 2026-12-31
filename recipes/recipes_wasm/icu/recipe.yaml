@@ -12,7 +12,7 @@ source:
   sha256: 588e431f77327c39031ffbb8843c0e3bc122c211374485fa87dc5f3faff24061
 
 build:
-  number: 0
+  number: 1
 
   files:
     exclude:
@@ -33,6 +33,7 @@ tests:
     - lib/libicutest.a
     - lib/libicutu.a
     - lib/libicuuc.a
+    - share/licenses/icu-static/LICENSE
 - script:
   - node $PREFIX/bin/genbrk --help
   - node $PREFIX/bin/gencfu --help

@@ -13,7 +13,7 @@ source:
   - disable-x86-flags-on-emscripten.patch
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -31,6 +31,7 @@ tests:
     files:
     - bin/highs.js
     - bin/highs.wasm
+    - share/licenses/highs-static/LICENSE.txt
 - script:
   - bash test_highs.sh
   requirements:

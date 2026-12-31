@@ -15,7 +15,7 @@ source:
   - patches/libffi-wasm32-unaligned-64bit.patch
 
 build:
-  number: 0
+  number: 1
   # only for programs with threads (its JavaScript needs stackSave, which a
   # program without -pthread does not have); libffi 3.5.1 has no wasm64 port
   skip: ${{ c_compiler != "emscripten-mt" or target_platform != "emscripten-wasm32" }}
@@ -32,7 +32,7 @@ tests:
     - include/libffi-pthread/ffitarget.h
     - lib/libffi-pthread/libffi.a
     - lib/pkgconfig/libffi-pthread.pc
-    - share/licenses/libffi-pthread/LICENSE
+    - share/licenses/libffi-pthread-static/LICENSE
   # links into a shared-memory (-pthread) program through the pkg-config file
   # and calls with unaligned 64-bit values, on the main thread and a pthread
 - script:

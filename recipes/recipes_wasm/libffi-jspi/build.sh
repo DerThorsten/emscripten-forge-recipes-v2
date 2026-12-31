@@ -34,11 +34,11 @@ emmake make install
 # package go into the prefix (no lib/libffi.a, include/ffi.h, libffi.pc or
 # man pages that could clash with the libffi package).
 install -d "${PREFIX}/include/${VARIANT}" "${PREFIX}/lib/${VARIANT}" \
-           "${PREFIX}/lib/pkgconfig" "${PREFIX}/share/licenses/${VARIANT}"
+           "${PREFIX}/lib/pkgconfig" "${PREFIX}/share/licenses/${PKG_NAME}"
 install -m 644 "${STAGE}"/include/*.h "${PREFIX}/include/${VARIANT}/"
 install -m 644 "${STAGE}/lib/libffi.a" "${PREFIX}/lib/${VARIANT}/libffi.a"
 # programs that link the archive in (statically) ship this notice
-install -m 644 LICENSE "${PREFIX}/share/licenses/${VARIANT}/LICENSE"
+install -m 644 LICENSE "${PREFIX}/share/licenses/${PKG_NAME}/LICENSE"
 
 cat > "${PREFIX}/lib/pkgconfig/${VARIANT}.pc" <<EOF
 prefix=${PREFIX}

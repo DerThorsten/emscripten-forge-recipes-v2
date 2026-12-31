@@ -25,3 +25,10 @@ emmake make install
 
 cp src/lfortran/tests/test_lfortran.js $PREFIX/bin/test_lfortran.js
 cp src/lfortran/tests/test_lfortran.wasm $PREFIX/bin/test_lfortran.wasm
+
+# The licenses of the static libraries, for the output lfortran (see recipe.yaml)
+cp -r $PREFIX/share/licenses $SRC_DIR/library-licenses
+
+# (no PKG_NAME in a staging build)
+mkdir -p $PREFIX/share/licenses/lfortran-static
+cp $SRC_DIR/LICENSE $PREFIX/share/licenses/lfortran-static/

@@ -15,3 +15,6 @@ emcmake cmake ${CMAKE_ARGS} \
   -DCMAKE_BUILD_TYPE=Release \
   ..
 ninja install
+
+mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+cp "$SRC_DIR/LICENSE" "$PREFIX/share/licenses/$PKG_NAME/"

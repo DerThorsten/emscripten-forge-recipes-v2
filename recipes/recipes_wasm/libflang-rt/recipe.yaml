@@ -17,7 +17,7 @@ source:
   - patches/0007-Disable-pthread-support.patch
 
 build:
-  number: 0
+  number: 1
 
 outputs:
 - staging:
@@ -46,9 +46,11 @@ outputs:
       exclude:
       - lib/*.a
       - lib/*.so
+      - share/licenses/libflang-rt-static/**
   tests:
   - package_contents:
       files:
+      - share/licenses/libflang-rt-headers/LICENSE.TXT
       - include/flang-rt/runtime/*.h
       - lib/clang/*/finclude/flang/*/__fortran_builtins.mod
       - lib/clang/*/finclude/flang/*/__fortran_type_info.mod
@@ -67,10 +69,12 @@ outputs:
     files:
       include:
       - lib/libflang_rt.runtime.a
+      - share/licenses/libflang-rt-static/**
   tests:
   - package_contents:
       files:
       - lib/libflang_rt.runtime.a
+      - share/licenses/libflang-rt-static/LICENSE.TXT
   - script: test_libflang.sh
     files:
       recipe:

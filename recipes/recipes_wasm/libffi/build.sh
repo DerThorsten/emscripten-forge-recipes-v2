@@ -33,3 +33,6 @@ emconfigure ./configure --host=$CHOST --prefix="$PREFIX" --enable-static --disab
   --disable-builddir --disable-multi-os-directory --disable-raw-api --disable-docs
 make install
 cp fficonfig.h include/ffi_common.h "$PREFIX/include/"
+
+mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+cp "$SRC_DIR/LICENSE" "$PREFIX/share/licenses/$PKG_NAME/"

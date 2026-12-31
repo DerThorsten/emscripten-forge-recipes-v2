@@ -11,7 +11,7 @@ source:
   sha256: 1dad666850895a5709b00b97422e2273f293cfadea7697a9f90b90953e847c2a
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -34,6 +34,7 @@ tests:
     files:
     - lib/libiml.a
     - include/iml.h
+    - share/licenses/iml-static/COPYING
 
 - script: generic-testing
   requirements:

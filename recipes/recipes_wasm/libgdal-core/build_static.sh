@@ -77,3 +77,6 @@ emmake make install
 # Python bytecode post-processing tries to compile them and emits parser
 # warnings. bash-completion is useless in a WebAssembly target anyway.
 rm -rf "$PREFIX/share/bash-completion"
+
+mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+cp "$SRC_DIR/LICENSE.TXT" "$PREFIX/share/licenses/$PKG_NAME/"

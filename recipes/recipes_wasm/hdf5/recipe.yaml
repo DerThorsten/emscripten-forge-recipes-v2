@@ -15,7 +15,7 @@ source:
   - patches/0002-drop-soversion.patch
 
 build:
-  number: 1
+  number: 2
 
 requirements:
   build:
@@ -40,7 +40,9 @@ about:
   homepage: https://www.hdfgroup.org/solutions/hdf5/
   license: BSD-3-Clause
   license_family: BSD
-  license_file: COPYING
+  license_file:
+  - COPYING
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: HDF5 is a data model, library, and file format for storing and managing data
   repository: https://github.com/HDFGroup/hdf5
   documentation: https://portal.hdfgroup.org/display/HDF5/HDF5

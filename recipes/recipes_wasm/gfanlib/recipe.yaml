@@ -21,7 +21,7 @@ source:
   - patches/0003-Makefile-use-AR.patch
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -41,6 +41,7 @@ tests:
     files:
     - include/gfanlib.h
     - lib/libgfan.a
+    - share/licenses/gfanlib-static/LICENSE
 - script:
   - em++ test_gfanlib.cpp -o test_gfanlib.js -I${PREFIX}/include -I${PREFIX}/include/cddlib -L${PREFIX}/lib -lgfan -lcddgmp -lgmp -sALLOW_MEMORY_GROWTH -Wl,--wrap=pthread_create
   - node test_gfanlib.js

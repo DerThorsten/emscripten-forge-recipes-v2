@@ -13,7 +13,7 @@ source:
   - patches/0001-Support-wasm64.patch
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -28,6 +28,7 @@ tests:
     - include/gc.h
     - lib/libgc.a
     - lib/pkgconfig/bdw-gc.pc
+    - share/licenses/libgc-static/README.md
 
 - script: generic-testing
   requirements:

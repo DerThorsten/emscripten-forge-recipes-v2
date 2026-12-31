@@ -50,7 +50,7 @@ source:
   submodules: false
   target_directory: third_party/spirv-tools
 build:
-  number: 2
+  number: 3
 
 outputs:
 - staging:
@@ -88,6 +88,11 @@ outputs:
     version: ${{ version }}
   inherit: iree-build
   build:
+    # (the host packages of the staging build are not installed here; their
+    # licenses are for `license_file`)
+    script:
+    - mkdir -p $PREFIX/share/licenses
+    - cp -r library-licenses/. $PREFIX/share/licenses/
     python:
       skip_pyc_compilation:
       - '**/*.py'
@@ -143,6 +148,9 @@ outputs:
     version: ${{ version }}
   inherit: iree-build
   build:
+    script:
+    - mkdir -p $PREFIX/share/licenses
+    - cp -r library-licenses/. $PREFIX/share/licenses/
     python:
       skip_pyc_compilation:
       - '**/*.py'
@@ -201,6 +209,7 @@ about:
   - third_party/abseil/LICENSE
   - third_party/spirv-headers/LICENSE
   - third_party/spirv-tools/LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: MLIR-based end-to-end compiler and runtime
   description: |
     IREE (Intermediate Representation Execution Environment, pronounced as "eerie")

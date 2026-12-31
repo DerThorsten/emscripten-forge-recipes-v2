@@ -15,7 +15,7 @@ source:
   - patches/skip-daos-emscripten.patch
 
 build:
-  number: 0
+  number: 1
 
   files:
     exclude:
@@ -33,7 +33,7 @@ requirements:
   # hdf5 is a shared library (libhdf5.so) without run_exports
   - hdf5
   - ${{ pin_compatible('libxml2-static', lower_bound='x.x', upper_bound='x.x') }}
-  - ${{ pin_compatible('zlib-static', lower_bound='x.x', upper_bound='x.x') }}
+  - ${{ pin_compatible('zlib-static', lower_bound='x.x', upper_bound='x') }}
 
 tests:
 - package_contents:
@@ -41,6 +41,7 @@ tests:
     - include/netcdf.h
     - lib/libnetcdf.a
     - lib/pkgconfig/netcdf.pc
+    - share/licenses/libnetcdf-static/COPYRIGHT
 - script: generic-testing
   requirements:
     build:

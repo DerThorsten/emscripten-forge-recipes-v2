@@ -11,7 +11,7 @@ source:
   sha256: f42f07e6ebe9ae10d36ba234bfa233c9f8d46f54b0298956ee373b42baaac6e8
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -26,6 +26,7 @@ tests:
     files:
     - lib/libatomic_ops.a
     - include/atomic_ops.h
+    - share/licenses/libatomic_ops-static/LICENSE
 
 - script: generic-testing
   requirements:

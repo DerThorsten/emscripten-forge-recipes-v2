@@ -17,3 +17,7 @@
   `libffi-pthread-static`, `libffi-jspi-static` and `gthread-jspi-static`
   (they ship static libraries). The files in them keep their names
   (`lib/libffi-jspi/libffi.a`, `libffi-jspi.pc`).
+- **libffi-pthread** (`libffi-pthread-static`): its license is in
+  `share/licenses/libffi-pthread-static` (it was in
+  `share/licenses/libffi-pthread`), so that packages linked with it can ship
+  it.

@@ -7,7 +7,7 @@ source:
   sha256: 2b4f979c1f0862245c85c2d283957de92c8f15b3d625fde46e15dae5c25df961
 
 build:
-  number: 0
+  number: 1
 
 outputs:
 
@@ -34,6 +34,11 @@ outputs:
     version: ${{ version }}
   inherit: lfortran-build
   build:
+    # (the host packages of the staging build are not installed here; their
+    # licenses are for `license_file`)
+    script:
+    - mkdir -p $PREFIX/share/licenses
+    - cp -r library-licenses/. $PREFIX/share/licenses/
     files:
       include:
       - bin/**
@@ -83,6 +88,7 @@ outputs:
       include:
       - lib/liblfortran_runtime_static.a
       - include/lfortran/**
+      - share/licenses/lfortran-static/**
   tests:
   - package_contents:
       lib:
@@ -92,6 +98,7 @@ outputs:
       - lfortran/impure/lfortran_intrinsics.h
   - script:
     - test ! -e ${PREFIX}/lib/liblfortran_runtime.so
+    - test -f ${PREFIX}/share/licenses/lfortran-static/LICENSE
   - script: generic-testing
     requirements:
       build:
@@ -100,7 +107,9 @@ outputs:
 about:
   license: BSD-3-Clause
   license_family: BSD
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Modern interactive LLVM-based Fortran compiler
   description: |
     LFortran is a modern open-source (BSD licensed) interactive Fortran

@@ -28,3 +28,6 @@ emcmake cmake ${CMAKE_ARGS} -S . -B build \
 # nothing links it (static build), but `install` wants its library
 emmake ninja -C build all libzstd_static
 emmake ninja -C build install
+
+mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+cp "$SRC_DIR/LICENSE" "$SRC_DIR/NOTICE" "$PREFIX/share/licenses/$PKG_NAME/"

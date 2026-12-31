@@ -15,7 +15,7 @@ source:
   - patches/0002-emscripten-drop-process-object-thread-id.patch
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -32,7 +32,7 @@ requirements:
   - libexpat-static
   - libexpat-dev
   run:
-  - ${{ pin_compatible('libzlib-static', lower_bound='x.x', upper_bound='x.x') }}
+  - ${{ pin_compatible('libzlib-static', lower_bound='x.x', upper_bound='x') }}
   - ${{ pin_compatible('libpng-static', lower_bound='x.x', upper_bound='x.x') }}
   - ${{ pin_compatible('jpeg-static', lower_bound='x', upper_bound='x') }}
   - ${{ pin_compatible('libtiff-static', lower_bound='x', upper_bound='x') }}
@@ -52,6 +52,7 @@ tests:
     - lib/libITKIOHDF5-${{ major_minor }}.a
     - lib/cmake/ITK-${{ major_minor }}/ITKConfig.cmake
     - lib/cmake/ITK-${{ major_minor }}/UseITK.cmake
+    - share/licenses/libitk-static/LICENSE
 - script:
   - build_tests.sh
   requirements:

@@ -21,3 +21,6 @@ mkdir -p $PREFIX/lib
 mkdir -p $PREFIX/include
 cp INCLUDE/f2c.h $PREFIX/include
 cp F2CLIBS/libf2c.a $PREFIX/lib
+
+mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+cp "$SRC_DIR/CLAPACK-3.2.1/COPYING" "$PREFIX/share/licenses/$PKG_NAME/"
