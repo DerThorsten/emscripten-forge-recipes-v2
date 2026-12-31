@@ -20,9 +20,72 @@ noarch_allowed = [
   "fricas0-data", "jax",
 ]
 
-# Libraries without a pin in variant.yaml (`emforge lint` wants one for every
-# other library): these follow the pin of `python`.
-no_pin = ["libpython-static", "python-dev"]
+# Packages whose code ends up inside what is built with them. A rebuild
+# (`emforge migrate`) and the licenses (`emforge licenses`) follow these two
+# lists through any number of such packages and stop at the first package that
+# is not on them. `emforge verify` checks both against the files of every
+# built package, so a new one cannot be forgotten.
+#
+# Static libraries, and packages without files that only require some. Except
+# for the two that keep theirs inside an R package or a compiler, they are
+# named `-static`: the plain name is left to a shared build.
+static = [
+    "4ti2-static", "antlr-cpp-runtime-static", "arpack-static", "arrow-cpp-acero-static",
+    "arrow-cpp-compute-static", "arrow-cpp-dataset-static", "arrow-cpp-parquet-static", "arrow-cpp-static",
+    "bioconductor-rhtslib", "blend2d-static", "bliss-static", "box2d-static", "brotli-static", "c-ares-static",
+    "cairo-static", "ccluster-static", "cddlib-static", "clang-interpreter-static", "clangdev-static",
+    "cliquer-static", "cmr-static", "cocoalib-static", "cohomcalg-static", "cpuinfo-static", "eclib-static",
+    "ecm-static", "executorch-cpp-static", "f2cblaslapack-static", "ffmpeg-static", "fftw-static",
+    "flatbuffers-static", "flatcc-static", "flex-static", "fmt-static", "fontconfig-static", "fplll-static",
+    "freetype-static", "fribidi-static", "gap-static", "gdbm-static", "gdcm-static", "geos-static", "gf2x-static",
+    "gfanlib-static", "gflags-static", "ggml-static", "givaro-static", "glpk-static", "gmp-static",
+    "graphite2-static", "graphviz-static", "gsl-static", "gtest-static", "gthread-jspi-static",
+    "harfbuzz-static", "highs-static", "howardhinnant_date-static", "iceberg-cpp-static", "icu-static",
+    "igraph-static", "imagemagick-static", "imath-static", "iml-static", "jansson-static", "jasper-static",
+    "jpeg-static", "json-c-static", "jxrlib-static", "kissfft-static", "lcalc-static", "lcms2-static",
+    "leveldb-static", "lfortran-static", "libabseil-static", "libamd-static", "libaom-static",
+    "libarchive-static", "libatomic_ops-static", "libblas-static", "libboost-static", "libbraiding-static",
+    "libbrial-static", "libbtf-static", "libbzip2-static", "libcadabra2-static", "libcairo-static",
+    "libcamd-static", "libcblas-static", "libccolamd-static", "libcholmod-static", "libcolamd-static",
+    "libcsdp-static", "libcxsparse-static", "libdeflate-static", "libeantic-static", "libexpat-static",
+    "libf2c-static", "libffi-jspi-static", "libffi-pthread-static", "libffi-static", "libflang-rt-static",
+    "libflint-static", "libfontconfig-static", "libfrobby-static", "libgc-static", "libgd-static",
+    "libgdal-core-static", "libghostty-vt-static", "libgit2-static", "libheif-static", "libhomfly-static",
+    "libiconv-static", "libitk-static", "libjpeg-turbo-static", "libklu-static", "liblapack-static",
+    "libldl-static", "liblzma-static", "liblzo-static", "libnetcdf-static", "libnlopt-static", "libogg-static",
+    "libopencv-static", "libopenssl-static", "libopus-static", "libparu-static", "libpcre2-static",
+    "libperl-static", "libpixman-static", "libpng-static", "libprotobuf-static", "libpyjs-static",
+    "libpython-static", "libraqm-static", "libraw-static", "librbio-static", "libsingular-static",
+    "libsoxr-static", "libspatialindex-static", "libspex-static", "libspqr-static", "libsqlite-static",
+    "libsuitesparseconfig-static", "libtarski-static", "libtiff-static", "libtopcom-static", "libumfpack-static",
+    "libutf8proc-static", "libuuid-static", "libvorbis-static", "libvpx-static", "libwebp-static",
+    "libxml2-static", "libxslt-static", "libyaml-static", "libzlib-static", "linbox-static", "lld-static",
+    "llvm-static", "loguru-cpp-static", "lpython", "lrcalc-static", "lrslib-static", "lua-static", "lz4-c-static",
+    "m4ri-static", "m4rie-static", "mathic-static", "mathicgb-static", "mathilda-static", "memtailor-static",
+    "miniaudio-c-static", "minizip-ng-static", "mlir-static", "mpc-static", "mpdecimal-static", "mpfi-static",
+    "mpfr-static", "mpsolve-static", "msolve-static", "nanoarrow-static", "nauty-static", "ncurses-static",
+    "nelson-static", "normaliz-static", "ntl-static", "onetbb-static", "onnxruntime-cpp-static",
+    "openexr-static", "openjpeg-static", "osqp-static", "pari-static", "pcre2-static", "petsc-static",
+    "pixman-static", "planarity-static", "polymake-static", "ppl-static", "primecount-static",
+    "primesieve-static", "proj-static", "pugixml-static", "qhull-static", "qpdf-static", "quirc-static",
+    "raylib-static", "re2-static", "readline-static", "rw-static", "scip-static", "sdl3_image-static",
+    "sdl3_mixer-static", "sdl3_ttf-static", "sentencepiece-static", "sheenbidi-static", "sirocco-static",
+    "slicot-static", "snappy-static", "soplex-static", "sparrow-ipc-static", "sparrow-static", "sqlitecpp-static",
+    "stb-static", "suitesparse-mongoose-static", "suitesparse-static", "symmetrica-static", "thrift-cpp-static",
+    "tkrzw-static", "tokenizers-cpp-static", "torch-mlir-static", "udunits2-static", "x11-wasm-static",
+    "x264-static", "xerces-c-static", "xeus-lite-static", "xnnpack-static", "xvega-static", "xxhash-static",
+    "zenoh-pico-static", "zlib-static", "zstd-static",
+]
+
+# Packages that are only headers.
+header_only = [
+    "cgal-cpp", "clapack-dev", "cli11", "cpp-argparse", "cpp-expected", "cpp-tabulate", "cxxopts", "doctest",
+    "eigen", "eventpp", "ewah_bool_utils", "fflas-ffpack", "fxdiv", "highfive", "libboost-headers",
+    "libexpat-dev", "libflang-rt-headers", "libghostty-vt-dev", "libxml2-dev", "minja", "msgpack-cpp",
+    "nlohmann_json", "openblas-dev", "proxsuite-cpp", "pybind11_json", "rapidjson", "raygui", "simde",
+    "symengine-dev", "treedec", "tsl_ordered_map", "utfcpp", "xplugin", "xproperty", "xsimd", "xtensor",
+    "xtensor-blas", "xtensor-r", "xtl", "xvega-bindings",
+]
 
 # Built for the machine that runs the build (compilers, cross tools, testers).
 [[recipe_dirs]]
