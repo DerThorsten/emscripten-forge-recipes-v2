@@ -16,3 +16,6 @@ emcmake cmake ${CMAKE_ARGS} ..      \
 # Build step
 emmake make
 emmake make install
+
+mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+cp "$SRC_DIR/LICENSE" "$PREFIX/share/licenses/$PKG_NAME/"

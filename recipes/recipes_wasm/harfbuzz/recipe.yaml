@@ -11,7 +11,7 @@ source:
   sha256: e2ec49090744383cdbe7df808c1cedaafba06a97be8dc4211fe546ba585f12cb
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -32,6 +32,8 @@ tests:
     - harfbuzz/hb-version.h
     lib:
     - libharfbuzz.a
+    files:
+    - share/licenses/harfbuzz-static/COPYING
 - script:
   - generic-testing
   requirements:

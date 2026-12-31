@@ -11,7 +11,7 @@ source:
   sha256: 11bcf98b620c60c2ee3b4460b02b7be741f14cfdc26b542f22c92950926575e0
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -27,6 +27,7 @@ tests:
     files:
     - lib/libgf2x.a
     - include/gf2x.h
+    - share/licenses/gf2x-static/COPYING
 - script:
   - emcc test_gf2x.c -o test_gf2x.js -I${PREFIX}/include -L${PREFIX}/lib -lgf2x
   - node test_gf2x.js

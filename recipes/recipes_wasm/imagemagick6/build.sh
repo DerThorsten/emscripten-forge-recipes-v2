@@ -50,3 +50,7 @@ emconfigure ./configure \
     --without-threads
 
 emmake make install
+
+mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+cp "$SRC_DIR/LICENSE" "$PREFIX/share/licenses/$PKG_NAME/"
+

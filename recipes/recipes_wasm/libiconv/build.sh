@@ -19,3 +19,6 @@ emconfigure ../configure \
 emmake make -j ${CPU_COUNT:-3} install
 
 find . -iname "iconv.wasm" -exec cp {} $PREFIX/bin/ \;
+
+mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+cp "$SRC_DIR/COPYING.LIB" "$PREFIX/share/licenses/$PKG_NAME/"

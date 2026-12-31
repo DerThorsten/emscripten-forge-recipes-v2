@@ -15,7 +15,7 @@ source:
   - patches/0001-library-does-not-need-Python.patch
 
 build:
-  number: 0
+  number: 1
 
 # One thread in both flavors: the two loops that can be parallel use the C++17
 # execution policies of libstdc++ (with TBB), which emscripten's libc++ lacks.
@@ -36,6 +36,7 @@ tests:
     files:
     - lib/libcadabra2++_static.a
     - include/cadabra2++/include/cadabra2++.hh
+    - share/licenses/libcadabra2-static/LICENSE
 - script:
   - em++ -std=c++17 test_libcadabra2.cc -o test_libcadabra2.js -I${PREFIX}/include -I${PREFIX}/include/cadabra2++/include -I${PREFIX}/include/cadabra2++/include/cadabra2++ -L${PREFIX}/lib -lcadabra2++_static -lgmpxx -lgmp -sALLOW_MEMORY_GROWTH -sSTACK_SIZE=1MB
   - node test_libcadabra2.js

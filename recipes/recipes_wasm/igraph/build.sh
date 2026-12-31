@@ -40,3 +40,6 @@ emcmake cmake ${CMAKE_ARGS} -S . -B _build \
 
 emmake make -C _build -j${CPU_COUNT:-3}
 emmake make -C _build install
+
+mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+cp "$SRC_DIR/COPYING" "$PREFIX/share/licenses/$PKG_NAME/"

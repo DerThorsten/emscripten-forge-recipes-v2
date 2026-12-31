@@ -11,7 +11,7 @@ source:
   sha256: 6e1aee535473414164bf83e4ebc40240dec71a4701f8a642d906e95bea1aea0c
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -33,6 +33,8 @@ tests:
     - absl/strings/string_view.h
     - absl/status/status.h
     - absl/synchronization/mutex.h
+    files:
+    - share/licenses/libabseil-static/LICENSE
 - script:
   - bash build_tests.sh
   requirements:

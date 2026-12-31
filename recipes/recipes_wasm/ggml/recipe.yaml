@@ -13,7 +13,7 @@ source:
   - patches/0001-add-emscripten-webgpu-interface-options.patch
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -38,6 +38,7 @@ tests:
     files:
     - lib/cmake/ggml/ggml-config.cmake
     - lib/pkgconfig/ggml.pc
+    - share/licenses/ggml-static/LICENSE
 
 - script: generic-testing --allow-pthread
   requirements:

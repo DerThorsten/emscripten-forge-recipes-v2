@@ -20,7 +20,7 @@ source:
   - 0008-do-not-repeat-bundled-libraries-at-link.patch
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
   files:
@@ -77,7 +77,9 @@ about:
   homepage: https://github.com/healpy/healpy
   summary: Healpix tools package for Python
   license: GPL-2.0-only
-  license_file: COPYING
+  license_file:
+  - COPYING
+  - ${{ PREFIX }}/share/licenses/*/*
   description: |
     healpy is a Python package to handle pixelated data on the sphere. It is
     based on the HEALPix pixelisation scheme.

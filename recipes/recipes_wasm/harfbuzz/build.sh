@@ -42,3 +42,6 @@ meson setup builddir \
 
 ninja -v -C builddir -j ${CPU_COUNT}
 ninja -C builddir install -j ${CPU_COUNT}
+
+mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+cp "$SRC_DIR/COPYING" "$PREFIX/share/licenses/$PKG_NAME/"

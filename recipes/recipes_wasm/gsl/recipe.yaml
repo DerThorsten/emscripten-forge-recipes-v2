@@ -11,7 +11,7 @@ source:
   sha256: 9af74cd9f2dde82f36eb9bab12b6c56e408f2f635f56e0b117cb29ba6dd1b31e
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -25,6 +25,7 @@ tests:
     - include/gsl/gsl_cdf.h
     - lib/libgsl.a
     - lib/libgslcblas.a
+    - share/licenses/gsl-static/COPYING
 - script:
   - emcc $CFLAGS test_gsl.c -o test_gsl.js -I$PREFIX/include -L$PREFIX/lib -lgsl -lgslcblas -lm $LDFLAGS
   - node test_gsl.js

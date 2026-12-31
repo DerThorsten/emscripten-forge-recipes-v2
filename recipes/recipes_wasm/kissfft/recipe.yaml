@@ -10,7 +10,7 @@ source:
   sha256: 205a8f6a448ef12b091f8ac6a514b5091bb5f6b0b543431ed75f673116cf5cbf
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -32,6 +32,7 @@ tests:
     - lib/cmake/kissfft/kissfft-config.cmake
     - lib/cmake/kissfft/kissfft-config-version.cmake
     - lib/cmake/kissfft/kissfft-float-static-targets.cmake
+    - share/licenses/kissfft-static/COPYING
 - script:
   - build_tests.sh
   requirements:

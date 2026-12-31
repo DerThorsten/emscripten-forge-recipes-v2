@@ -13,7 +13,7 @@ source:
   - patches/flint-3.6.patch
 
 build:
-  number: 1
+  number: 2
 
 requirements:
   build:
@@ -38,6 +38,7 @@ tests:
     files:
     - lib/libeantic.a
     - include/e-antic/e-antic.h
+    - share/licenses/libeantic-static/COPYING
 - script: generic-testing
   requirements:
     build:

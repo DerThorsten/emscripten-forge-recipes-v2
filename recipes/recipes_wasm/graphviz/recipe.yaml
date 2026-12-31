@@ -1,7 +1,7 @@
 context:
   name: graphviz
   version: 16.1.3
-  build_number: 0
+  build_number: 1
 
 build:
   number: ${{ build_number }}
@@ -77,13 +77,14 @@ outputs:
           - lib/pkgconfig/libpathplan.pc
           - lib/pkgconfig/libxdot.pc
           - include/graphviz/**
+          - share/licenses/graphviz-static/**
     requirements:
       host:
         - zlib-static
         - libwebp-static
       run:
-        - ${{ pin_compatible('zlib-static', lower_bound='x.x', upper_bound='x.x') }}
-        - ${{ pin_compatible('libwebp-static', lower_bound='x.x', upper_bound='x.x') }}
+        - ${{ pin_compatible('zlib-static', lower_bound='x.x', upper_bound='x') }}
+        - ${{ pin_compatible('libwebp-static', lower_bound='x.x', upper_bound='x') }}
     tests:
       - package_contents:
           lib:
@@ -120,6 +121,7 @@ outputs:
               - lib/pkgconfig/libgvpr.pc
               - lib/pkgconfig/libpathplan.pc
               - lib/pkgconfig/libxdot.pc
+              - share/licenses/graphviz-static/LICENSE
             not_exists:
               - '**/*.so*'
               - bin/**
@@ -147,7 +149,11 @@ outputs:
     inherit: build-cache
     build:
       string: h${{ hash }}_${{ build_number }}
-      script: echo "Collecting CLI files from cache"
+      # (the host packages of the staging build are not installed here; their
+      # licenses are for `license_file`)
+      script:
+        - mkdir -p $PREFIX/share/licenses
+        - cp -r library-licenses/. $PREFIX/share/licenses/
       files:
         include:
           - bin/dot.js
@@ -179,7 +185,9 @@ outputs:
       version: ${{ version }}
     inherit: build-cache
     build:
-      script: echo "Collecting Python files from cache"
+      script:
+        - mkdir -p $PREFIX/share/licenses
+        - cp -r library-licenses/. $PREFIX/share/licenses/
       files:
         include:
           - lib/python*/site-packages/_gv_python3.so
@@ -223,7 +231,9 @@ outputs:
 about:
   homepage: https://graphviz.org
   license: EPL-2.0
-  license_file: LICENSE
+  license_file:
+    - LICENSE
+    - ${{ PREFIX }}/share/licenses/*/*
   summary: Graph visualization software
   description: |
     Graphviz is open source graph visualization software. Graph visualization

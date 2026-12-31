@@ -25,3 +25,8 @@ emmake make install
 
 # We can remove this when we start using the new conda-build.
 find $PREFIX -name '*.la' -delete
+
+if [ "$BUILD_STATIC_LIBS" = "ON" ]; then
+    mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+    cp "$SRC_DIR/COPYING" "$PREFIX/share/licenses/$PKG_NAME/"
+fi

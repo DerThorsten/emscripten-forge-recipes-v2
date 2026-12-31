@@ -13,3 +13,5 @@
   threads used freed memory). Patch `0003`: the library was made with the `ar`
   of the build machine (empty on a Mac). Compiled with `-O2`. The test also
   computes a mixed volume, serial and with 4 to 0 threads that can be started.
+- **gfanlib** (`gfanlib-static`): installs its license into
+  `share/licenses/gfanlib-static`, so that packages linked with it can ship it.

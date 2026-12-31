@@ -28,7 +28,7 @@ source:
   - patches/0007-add-singlecomplex.patch
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -39,6 +39,7 @@ tests:
     files:
     - include/f2c.h
     - lib/libf2c.a
+    - share/licenses/libf2c-static/COPYING
 - script: generic-testing
   requirements:
     build:

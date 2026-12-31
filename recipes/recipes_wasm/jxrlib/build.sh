@@ -18,3 +18,6 @@ make install
 
 cp ./JxrEncApp.wasm $PREFIX/bin/
 cp ./JxrDecApp.wasm $PREFIX/bin/
+
+mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+cp "$RECIPE_DIR/LICENSE" "$PREFIX/share/licenses/$PKG_NAME/"

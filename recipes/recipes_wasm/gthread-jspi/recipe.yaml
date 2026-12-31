@@ -11,7 +11,7 @@ source:
   sha256: d2dd4d5fc20192ce71beceaa11ca3beb53571a71725a8888c7ee1f33f27bfea3
 
 build:
-  number: 0
+  number: 1
   script: build.sh
   # gthread.c static_asserts a 32-bit layout
   skip: ${{ target_platform != "emscripten-wasm32" }}
@@ -29,6 +29,7 @@ tests:
     - lib/libgthread-jspi.a
     - share/gthread-jspi/gthread-library.js
     - lib/pkgconfig/gthread-jspi.pc
+    - share/licenses/gthread-jspi-static/LICENSE
 - script:
   - export PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig
   - emcc -O2 -include gthread_compat.h test/test_basic.c -o test_basic.js $(pkg-config --cflags --libs gthread-jspi) -sJSPI_EXPORTS=gt_thread_entry,main

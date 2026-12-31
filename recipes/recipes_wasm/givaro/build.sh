@@ -14,3 +14,6 @@ emconfigure ./configure \
 
 emmake make -j8
 emmake make install
+
+mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+cp "$SRC_DIR/Licence_CeCILL-B_V1-en.txt" "$PREFIX/share/licenses/$PKG_NAME/"

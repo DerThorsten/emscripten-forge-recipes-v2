@@ -22,3 +22,9 @@ emcmake cmake -S . -B _build \
 
 $(which cmake) --build _build
 $(which cmake) --install _build
+
+# one folder per output, see `files` in recipe.yaml
+for name in libblas-static libcblas-static liblapack-static; do
+    mkdir -p "$PREFIX/share/licenses/$name"
+    cp "$SRC_DIR/LICENSE" "$PREFIX/share/licenses/$name/"
+done

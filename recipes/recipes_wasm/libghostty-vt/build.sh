@@ -55,3 +55,9 @@ Libs: $libs
 Cflags: $includes
 EOF
 done
+
+# one folder per output, see `files` in recipe.yaml
+for name in libghostty-vt-dev libghostty-vt-static; do
+    mkdir -p "$PREFIX/share/licenses/$name"
+    cp "$SRC_DIR/LICENSE" "$PREFIX/share/licenses/$name/"
+done

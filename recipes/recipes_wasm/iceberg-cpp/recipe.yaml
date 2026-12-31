@@ -14,7 +14,7 @@ source:
   - emscripten-single-thread.patch
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -29,7 +29,7 @@ requirements:
   run:
   - ${{ pin_compatible('nanoarrow-static', lower_bound='x.x', upper_bound='x.x') }}
   - nlohmann_json
-  - ${{ pin_compatible('zlib-static', lower_bound='x.x', upper_bound='x.x') }}
+  - ${{ pin_compatible('zlib-static', lower_bound='x.x', upper_bound='x') }}
 
 tests:
 - package_contents:
@@ -42,6 +42,7 @@ tests:
     - lib/libiceberg_vendored_croaring.a
     - lib/cmake/iceberg/iceberg-config.cmake
     - lib/cmake/iceberg/iceberg-targets.cmake
+    - share/licenses/iceberg-cpp-static/LICENSE
 - script:
   - build_tests.sh
   requirements:

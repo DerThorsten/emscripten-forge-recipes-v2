@@ -108,3 +108,6 @@ fi
 touch "${SP_DIR}/iree/__init__.py" \
       "${SP_DIR}/iree/compiler/dialects/__init__.py" \
       "${SP_DIR}/iree/compiler/extras/__init__.py"
+
+# The licenses of the static libraries, for the outputs (see recipe.yaml)
+cp -r "${PREFIX}/share/licenses" "${SRC_DIR}/library-licenses"

@@ -10,7 +10,7 @@ source:
   sha256: db46f2dd921728a445ecbe278b4e7e4781fd05fded093744474aadb02835f2ec
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -37,6 +37,7 @@ tests:
     - lib/cmake/JasPer/JasPerConfig.cmake
     - lib/cmake/JasPer/JasPerConfigVersion.cmake
     - lib/cmake/JasPer/JasPerTargets.cmake
+    - share/licenses/jasper-static/LICENSE.txt
 - script:
   - build_tests.sh
   requirements:

@@ -22,3 +22,6 @@ emcmake cmake ${CMAKE_ARGS} .. \
     -DZLIB_LIBRARY=${PREFIX}/lib/libz.a
 
 emmake make install -j$CPU_COUNT
+
+mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+cp "$SRC_DIR/COPYING" "$PREFIX/share/licenses/$PKG_NAME/"

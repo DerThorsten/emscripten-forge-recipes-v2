@@ -54,3 +54,6 @@ make install
 # Copy .wasm files as well
 cp ./bin/*.wasm $PREFIX/bin/
 cp ./tools/icuinfo/icuinfo.wasm $PREFIX/bin
+
+mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+cp "$SRC_DIR/LICENSE" "$PREFIX/share/licenses/$PKG_NAME/"

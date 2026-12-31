@@ -11,7 +11,7 @@ source:
   sha256: 371390bd4a18510e34829fcc3e8cebf916e52647515a5088dccffa56f8494919
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -31,6 +31,7 @@ tests:
     - include/homfly.h
     - lib/libhomfly.a
     - lib/pkgconfig/libhomfly.pc
+    - share/licenses/libhomfly-static/LICENSE
 
 - script: generic-testing
   requirements:

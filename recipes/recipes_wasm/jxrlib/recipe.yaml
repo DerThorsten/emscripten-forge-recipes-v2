@@ -13,7 +13,7 @@ source:
   - patches/0001-Update-secdec-and-JXRGlueJxr.patch
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -27,6 +27,7 @@ tests:
     - lib/libjpegxr.a
     - lib/libjxrglue.a
     - include/jxrlib/JXRGlue.h
+    - share/licenses/jxrlib-static/LICENSE
 - script: generic-testing
   requirements:
     build:
