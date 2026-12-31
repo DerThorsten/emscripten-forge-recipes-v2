@@ -3,7 +3,7 @@ context:
   version: 4.1.1
 
 build:
-  number: 0
+  number: 1
 
 source:
   url: https://www.openssl.org/source/${{ name }}-${{ version }}.tar.gz
@@ -30,6 +30,7 @@ outputs:
       - include/openssl/crypto.h
       - include/openssl/ssl.h
       - lib/cmake/OpenSSL/OpenSSLConfig.cmake
+      - share/licenses/libopenssl-static/LICENSE.txt
 
   - script:
     - generic-testing

@@ -55,3 +55,6 @@ rm -f "$PREFIX"/lib/petsc/conf/configure-hash \
       "$PREFIX"/lib/petsc/conf/pkg.conf.f2cblaslapack
 rm -rf "$PREFIX"/share/petsc/examples/src
 find "$PREFIX" -name '*.pyc' -delete
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE $PREFIX/share/licenses/$PKG_NAME/

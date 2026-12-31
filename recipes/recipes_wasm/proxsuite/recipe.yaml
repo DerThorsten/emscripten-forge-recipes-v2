@@ -11,7 +11,7 @@ source:
   sha256: 1178721869898401e0a9d7c46803486c87d6ede3356770507dfb1022500a442b
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -40,6 +40,7 @@ tests:
     - lib/cmake/proxsuite/proxsuiteConfig.cmake
     - lib/cmake/proxsuite/proxsuiteConfigVersion.cmake
     - lib/cmake/proxsuite/proxsuiteTargets.cmake
+    - share/licenses/proxsuite-cpp/LICENSE
 - script:
   - build_tests.sh
   requirements:

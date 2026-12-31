@@ -11,3 +11,5 @@
   Boolean polynomials and a Groebner basis. No thread code in either;
   `groebner_basis_first_finished` of brial starts processes, which do not
   exist here. The new tests showed errors in both libraries:
+- Ships the licenses of the static libraries it is linked with
+  (`license_file`).

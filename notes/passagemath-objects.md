@@ -46,3 +46,5 @@
   **passagemath-lcalc**: `-lpari` (liblcalc.a is built with pari, the
   extension linked only lcalc: "undefined symbol 'avma'" when it is
   loaded); the test also finds the first zero of the zeta function.
+- **passagemath-objects** ships the licenses of the static libraries it is
+  linked with (`license_file`).

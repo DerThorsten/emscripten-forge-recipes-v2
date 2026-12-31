@@ -14,3 +14,6 @@ emmake make -C build install
 
 # cmake only installs primesieve.js
 cp build/primesieve.wasm "${PREFIX}/bin/"
+
+mkdir -p $PREFIX/share/licenses/primesieve-static
+cp $SRC_DIR/COPYING $PREFIX/share/licenses/primesieve-static/

@@ -7,7 +7,7 @@ source:
   sha256: e671f2925cc30efbdee3849bb6a8dacfe6b3402955e307577590091f7dbf811d
 
 build:
-  number: 0
+  number: 1
 
 outputs:
 - staging:
@@ -60,6 +60,7 @@ outputs:
       - lib/*.a
       - lib/cmake/primesieve/
       - lib/pkgconfig/primesieve.pc
+      - share/licenses/primesieve-static/**
   tests:
   - package_contents:
       files:
@@ -67,6 +68,7 @@ outputs:
       - include/primesieve.hpp
       - lib/libprimesieve.a
       - lib/cmake/primesieve/primesieveConfig.cmake
+      - share/licenses/primesieve-static/COPYING
   # ParallelSieve uses std::async, so libprimesieve.a references
   # pthread_create. Nothing is compiled with -pthread and without pthreads
   # hardware_concurrency() is 1, so it sieves in the calling thread (the

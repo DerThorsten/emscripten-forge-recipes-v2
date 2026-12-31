@@ -16,3 +16,6 @@ cmake ${CMAKE_ARGS} .. \
     -DPython_INCLUDE_DIR=$BUILD_PREFIX/include/python3.14
 
 ninja install
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE $PREFIX/share/licenses/$PKG_NAME/

@@ -50,3 +50,6 @@ CFLAGS="-fPIC -fvisibility=hidden $MEM_FLAGS" emconfigure ./Configure $OPENSSL_T
 
 emmake make -j 8 build_libs
 emmake make -j 8 install_dev
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE.txt $PREFIX/share/licenses/$PKG_NAME/

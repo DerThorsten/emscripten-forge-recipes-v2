@@ -76,7 +76,7 @@ source:
     target_directory: cpan-dists/Moo
 
 build:
-  number: 2
+  number: 3
 
 outputs:
 - staging:
@@ -120,6 +120,7 @@ outputs:
       exclude:
       - lib/perl5/*/core_perl/CORE/**
       - lib/perl5/**/*.a
+      - share/licenses/libperl-static/**
   tests:
   # plain perl sources, no generic-testing
   - package_contents:
@@ -160,6 +161,7 @@ outputs:
       include:
       - lib/perl5/*/core_perl/CORE/**
       - lib/perl5/**/*.a
+      - share/licenses/libperl-static/**
   requirements:
     run:
     # Config.pm & co. are needed when building an embedder (ExtUtils::Embed)
@@ -174,6 +176,7 @@ outputs:
       - lib/perl5/${{ series }}/core_perl/CORE/perl.h
       - lib/perl5/${{ series }}/core_perl/auto/POSIX/POSIX.a
       - lib/perl5/${{ series }}/core_perl/auto/List/Util/Util.a
+      - share/licenses/libperl-static/Copying
   - script: generic-testing
     requirements:
       build:

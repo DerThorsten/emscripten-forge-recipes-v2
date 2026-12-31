@@ -7,3 +7,4 @@
   one. polymake itself starts no threads (`--without-openmp`), in both
   flavors. Patches 0005 and 0015 include `<exception>` and `<vector>`, which
   other headers of our libc++ do not bring in.
+- Pins zlib and ppl as wide as `variant.yaml` does.

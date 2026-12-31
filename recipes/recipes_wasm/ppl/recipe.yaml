@@ -14,7 +14,7 @@ source:
   - patches/include-functional.patch
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -34,6 +34,7 @@ tests:
     files:
     - include/ppl.hh
     - lib/libppl.a
+    - share/licenses/ppl-static/COPYING
 - script:
   - em++ -std=c++11 -fwasm-exceptions test_ppl.cpp -o test_ppl.js -I${PREFIX}/include -L${PREFIX}/lib -lppl -lgmpxx -lgmp
   - node test_ppl.js

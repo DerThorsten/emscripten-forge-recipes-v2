@@ -10,7 +10,7 @@ source:
   - patches/0001-skip-rpath-for-static-petsc.patch
 
 build:
-  number: 0
+  number: 1
 
 outputs:
 # PETSc itself: serial and static. BLAS/LAPACK comes from f2cblaslapack-static,
@@ -44,6 +44,7 @@ outputs:
       - include/petscconf.h
       - lib/libpetsc.a
       - lib/pkgconfig/PETSc.pc
+      - share/licenses/petsc-static/LICENSE
   - script: test_petsc.sh
     files:
       recipe:
@@ -146,7 +147,9 @@ outputs:
     homepage: https://petsc.org/
     repository: https://gitlab.com/petsc/petsc
     license: BSD-2-Clause
-    license_file: src/binding/petsc4py/LICENSE.rst
+    license_file:
+    - src/binding/petsc4py/LICENSE.rst
+    - ${{ PREFIX }}/share/licenses/*/*
     summary: PETSc for Python
     description: |
       petsc4py is a Python binding for PETSc, the Portable, Extensible Toolkit for
