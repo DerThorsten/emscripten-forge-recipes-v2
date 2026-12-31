@@ -13,7 +13,7 @@ source:
   - patches/0001-Support-wasm64.patch
 
 build:
-  number: 1
+  number: 2
   script: build.sh
 
 requirements:
