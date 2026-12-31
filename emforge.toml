@@ -39,4 +39,7 @@ source = "../recipes"
 ref = "upstream/emscripten-6x"
 paths = ["recipes/recipes_native", "recipes/recipes_wasm"]
 # Old recipes that are not wanted here; `port status` leaves them out.
-skip = ["recipes/recipes_wasm/r-main-module-abi"]
+skip = [
+  "recipes/recipes_wasm/r-main-module-abi",
+  "recipes/recipes_wasm/xproperty-0.12",  # nothing here needs the 0.12 series
+]

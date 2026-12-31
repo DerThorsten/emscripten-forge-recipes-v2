@@ -370,7 +370,7 @@ xerces-c-static: [3.3.*]
 xeus: [7.*]
 xeus-lite-static: [6.*]
 xnnpack-static: [d89bf2f383ea5005b4dee58d45079ae5c9a22ef8]
-xproperty: [0.13.*]  # (also built: 0.12)
+xproperty: [0.13.*]
 xsimd: [14.*]
 xtensor: [0.28.*]
 xtensor-r: [0.17.*]
