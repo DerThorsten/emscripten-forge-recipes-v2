@@ -14,7 +14,7 @@ source:
   sha256: 56dec6105a882c7d976765b879d0832b436f0371c174e34a3e37bc390c56ed80
 
 build:
-  number: 1
+  number: 2
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -48,6 +48,7 @@ about:
   license_family: GPL
   license_file:
   - ${{ PREFIX }}/lib/R/share/licenses/GPL-3
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Wrapper for the Gnu Scientific Library
   description: |-
     An R wrapper for some of the functionality of the

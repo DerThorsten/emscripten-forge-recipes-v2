@@ -14,7 +14,7 @@ source:
   sha256: f3848f7d85ddfbe2f53687ac0232e943812236f80901a99098496d644c8604d0
 
 build:
-  number: 0
+  number: 1
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -47,6 +47,7 @@ about:
   license_family: GPL2
   license_file:
   - ${{ PREFIX }}/lib/R/share/licenses/GPL-2
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: |
     Computes multivariate normal and t probabilities, quantiles, random
     deviates, and densities. Log-likelihoods for multivariate Gaussian models

@@ -14,7 +14,7 @@ source:
   sha256: c38ea9c377144a01e72c32f7fd30d6548f9795c1be909aab143b0efb26b42d9e
 
 build:
-  number: 0
+  number: 1
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -47,6 +47,7 @@ about:
   license_family: GPL
   license_file:
   - ${{ PREFIX }}/lib/R/share/licenses/GPL-2
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Fractionally Differenced ARIMA aka ARFIMA(P,d,q) Models
   description: |
     Maximum likelihood estimation of the parameters of a fractionally

@@ -14,7 +14,7 @@ source:
   sha256: 64400d4d6cc635316531042971f1783539686e9015c76f5741c07304fa14d997
 
 build:
-  number: 1
+  number: 2
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -51,6 +51,7 @@ about:
   license_family: GPL
   license_file:
   - ${{ PREFIX }}/lib/R/share/licenses/GPL-2
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Testing Linear Regression Models
   description: |
     A collection of tests, data sets, and examples for diagnostic checking in

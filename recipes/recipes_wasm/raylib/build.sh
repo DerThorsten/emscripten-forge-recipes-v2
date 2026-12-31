@@ -17,3 +17,6 @@ mkdir -p $PREFIX/include
 
 cp libraylib.a $PREFIX/lib
 cp src/*.h $PREFIX/include
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE $PREFIX/share/licenses/$PKG_NAME/

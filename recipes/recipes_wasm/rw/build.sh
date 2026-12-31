@@ -24,3 +24,6 @@ emmake make install
 
 # libtool only installs the JS launcher; ship the wasm module next to it
 cp rw.wasm "${PREFIX}/bin/"
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/COPYING $PREFIX/share/licenses/$PKG_NAME/

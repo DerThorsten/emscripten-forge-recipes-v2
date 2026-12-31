@@ -14,7 +14,7 @@ source:
   sha256: e240bebe2aa85f9d9f674cd7addc3dc9023f9e4c3f462eca94e582e22a5ce2e9
 
 build:
-  number: 0
+  number: 1
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -46,6 +46,7 @@ about:
   license: GPL-2.0-or-later
   license_file:
   - ${{ PREFIX }}/lib/R/share/licenses/GPL-2
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: 'Finding Groups in Data: Cluster Analysis Extended Rousseeuw et al.'
 
 extra:

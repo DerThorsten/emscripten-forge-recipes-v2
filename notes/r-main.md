@@ -7,3 +7,5 @@
   package `r-main-module-abi` (see r-reticulate above; without the key the
   old recipe does not render). `make` in build; generic-testing as a test.
   **r-main-module-abi** is not ported: nothing here needs it.
+- **r-main**: ships the licenses of the static libraries it is linked with
+  (`license_file`).

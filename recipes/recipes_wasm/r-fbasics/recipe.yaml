@@ -14,7 +14,7 @@ source:
   sha256: d2af0b19cfc964838f0c8d0f0a0a4416f61c14a733d80c501ca990c264210edd
 
 build:
-  number: 1
+  number: 2
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -66,6 +66,7 @@ about:
   license: GPL-2.0-or-later
   license_file:
   - ${{ PREFIX }}/lib/R/share/licenses/GPL-2
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Rmetrics - Markets and Basic Statistics
   description: |-
     Provides a collection of functions to

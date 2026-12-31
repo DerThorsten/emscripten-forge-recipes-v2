@@ -11,7 +11,7 @@ source:
   sha256: 17e7a1a0db80ed9618a0963c7ae4aecb8fce25c70cf7ebed514daf2b38a0d153
 
 build:
-  number: 4
+  number: 5
 
 requirements:
   build:
@@ -46,6 +46,7 @@ about:
   - COPYING
   - LICENSE-MIT
   - UNLICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: |
     ripgrep recursively searches directories for a regex pattern while
     respecting your gitignore

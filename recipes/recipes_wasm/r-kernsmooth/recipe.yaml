@@ -14,7 +14,7 @@ source:
   sha256: d501066a63959bee97d1ce7c556cb90862b3261fa6fc1c3cf8e5b2cdea2cc70d
 
 build:
-  number: 0
+  number: 1
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -44,7 +44,9 @@ tests:
 about:
   homepage: https://CRAN.R-project.org/package=KernSmooth
   license: LicenseRef-Unlimited
-  license_file: LICENSE-UNLIMITED
+  license_file:
+  - LICENSE-UNLIMITED
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Functions for Kernel Smoothing Supporting Wand & Jones (1995)
   description: |
     Functions for kernel smoothing (and density estimation) corresponding to the

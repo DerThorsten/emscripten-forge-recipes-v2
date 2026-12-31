@@ -18,7 +18,7 @@ source:
     - patches/0001-Avoid-NINT-to-work-around-wasm64-lround-codegen.patch
 
 build:
-  number: 0
+  number: 1
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -52,6 +52,7 @@ about:
   license: GPL-3.0-only
   license_file:
   - ${{ PREFIX }}/lib/R/share/licenses/GPL-3
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Vector Generalized Linear and Additive Models
   description: |-
     An implementation of about 6 major classes of

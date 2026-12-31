@@ -18,7 +18,7 @@ source:
   - patches/0003-Do-not-use-system-xml2-config.patch
 
 build:
-  number: 2
+  number: 3
 
 requirements:
   build:
@@ -80,6 +80,7 @@ about:
   license: GPL-2.0-or-later
   license_file:
   - ${{ PREFIX }}/lib/R/share/licenses/GPL-2
+  - ${{ PREFIX }}/share/licenses/*/*
   license_family: GPL3
   summary: Network Analysis and Visualization
   description: |

@@ -14,7 +14,7 @@ source:
   sha256: e65b518e31421071c806230849be570ee8e7263ead6fddc9845ee3db1f805217
 
 build:
-  number: 0
+  number: 1
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -51,6 +51,7 @@ about:
   license_family: GPL
   license_file:
   - ${{ PREFIX }}/lib/R/share/licenses/GPL-2
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: |
     Gaussian Mixture Modelling for Model-Based Clustering,Classification, and
     Density Estimation

@@ -14,7 +14,7 @@ source:
   sha256: 848ee6a8f4c265df2adb86c76795a01386cdb3802be6bcc4fd73949851655337
 
 build:
-  number: 1
+  number: 2
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -50,7 +50,9 @@ about:
   repository: http://github.com/edzer/hexbin
   license: GPL-2.0-only
   license_family: GPL2
-  license_file: ${{ PREFIX }}/lib/R/share/licenses/GPL-2
+  license_file:
+  - ${{ PREFIX }}/lib/R/share/licenses/GPL-2
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Hexagonal Binning Routines
   description: Binning and plotting functions for hexagonal bins.
 

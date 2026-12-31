@@ -12,7 +12,7 @@ source:
   sha256: 5f5dfdf9ebac93b9e43341392513976b541d01e732f7f436cab0055cf5c8eaf7
 
 build:
-  number: 2
+  number: 3
   # Explicit build string so downstream recipes can require the R version,
   # e.g. `r-main * *r45*`.
   string: ${{ r_build_string ~ "h" ~ hash ~ "_" ~ build_number }}
@@ -61,7 +61,9 @@ about:
   repository: https://github.com/IsabelParedes/r-main
   license: BSD-3-Clause
   license_family: BSD
-  license_file: ${{ PREFIX }}/lib/R/share/licenses/BSD_3_clause
+  license_file:
+  - ${{ PREFIX }}/lib/R/share/licenses/BSD_3_clause
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Embedded R MAIN_MODULE Front-End for WebAssembly
 
 extra:

@@ -16,7 +16,7 @@ source:
   - patches/0001-Change-function-signature.patch
 
 build:
-  number: 0
+  number: 1
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -47,7 +47,9 @@ about:
   homepage: https://dnalytics.com/software/liblinear/
   license: GPL-2.0-only
   license_family: GPL2
-  license_file: COPYING
+  license_file:
+  - COPYING
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Linear Predictive Models Based on the LIBLINEAR C/C++ Library
   description: |
     A wrapper around the LIBLINEAR C/C++ library for machine learning (available

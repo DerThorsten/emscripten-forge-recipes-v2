@@ -22,7 +22,7 @@ source:
   - patches/0004-inductor-compile-in-the-calling-thread-on-emscripten.patch
 
 build:
-  number: 6
+  number: 7
 
 outputs:
 - staging:
@@ -70,6 +70,8 @@ outputs:
     version: ${{ version }}
   inherit: pytorch-build
   build:
+    # for license_file only, not part of the package
+    script: mkdir -p $PREFIX/share/licenses && cp -r library-licenses/. $PREFIX/share/licenses/
     files:
       include:
       - lib/libc10.so
@@ -116,6 +118,8 @@ outputs:
     version: ${{ version }}
   inherit: pytorch-build
   build:
+    # for license_file only, not part of the package
+    script: mkdir -p $PREFIX/share/licenses && cp -r library-licenses/. $PREFIX/share/licenses/
     files:
       include:
       - lib/python*/site-packages/torch/**
@@ -208,6 +212,7 @@ about:
   - third_party/**/LICENSE.txt
   - third_party/**/LICENSE.rst
   - recipe-licenses/*
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: PyTorch CPU tensors, automatic differentiation and Inductor for WebAssembly
 
 extra:

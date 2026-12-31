@@ -14,7 +14,7 @@ source:
   sha256: 238c29536e2b060c888752d794c67ab71e735f779abff1e76f3f00e9d5354b7c
 
 build:
-  number: 0
+  number: 1
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -47,6 +47,7 @@ about:
   license_family: GPL3
   license_file:
   - ${{ PREFIX }}/lib/R/share/licenses/GPL-3
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Statistical Modeling
   description: |
     A collection of algorithms and functions to aid statistical modeling.

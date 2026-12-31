@@ -8,3 +8,5 @@
   environment pyyaml leaves its extension out without an error.
   `PYYAML_FORCE_LIBYAML=1` makes that an error now; the test asserts
   `yaml.__with_libyaml__` (was: import only).
+- **pyyaml**: ships the licenses of the static libraries it is linked with
+  (`license_file`).

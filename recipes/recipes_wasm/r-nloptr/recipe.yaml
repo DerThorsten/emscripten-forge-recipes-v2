@@ -14,7 +14,7 @@ source:
   sha256: 76ba40750b475c8b1ad6a86c9e05f0c1746af16d965235ff9293953920aed7f4
 
 build:
-  number: 0
+  number: 1
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -49,6 +49,7 @@ about:
   license_family: LGPL
   license_file:
   - ${{ PREFIX }}/lib/R/share/licenses/LGPL-3
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: R interface to NLopt
   description: |
     Solve optimization problems using an R interface to NLopt. NLopt is a
