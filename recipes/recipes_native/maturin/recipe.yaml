@@ -26,13 +26,13 @@ requirements:
   - pip
   - setuptools
   - setuptools-rust >=1.4.0
-  - wheel
+  - wheel >=0.40  # (with a version: the pin `wheel` of variant.yaml is for the wasm package)
   host:
   - python
   - pip
   - setuptools
   - setuptools-rust >=1.4.0
-  - wheel
+  - wheel >=0.40  # (with a version: the pin `wheel` of variant.yaml is for the wasm package)
   - openssl
   - pkg-config
   run:

@@ -23,8 +23,9 @@ requirements:
     - r-base ==${{ r_base }} h15dba0b_1
     else:
     - r-base ==${{ r_base }}
-  - r-jsonlite
-  - r-mime
+  # (with a version: the pins of these names in variant.yaml are for the wasm packages)
+  - r-jsonlite >=1
+  - r-mime >=0.1
   - r-r6
   run:
   - if: not osx

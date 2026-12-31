@@ -47,7 +47,7 @@ outputs:
         - lit ==${{ version }}
         - llvmdev ==${{ version }}
         - mlir ==${{ version }}
-        - zlib
+        - zlib >=1  # (with a version: the pin `zlib` of variant.yaml is for the wasm package)
         # for required run-exports
         - llvm ==${{ version }}
         - libclang-cpp ==${{ version }}
@@ -99,7 +99,7 @@ outputs:
         - lit ==${{ version }}
         - llvmdev ==${{ version }}
         - mlir ==${{ version }}
-        - zlib
+        - zlib >=1  # (with a version: the pin `zlib` of variant.yaml is for the wasm package)
         # for required run-exports
         - llvm ==${{ version }}
         - libclang-cpp ==${{ version }}

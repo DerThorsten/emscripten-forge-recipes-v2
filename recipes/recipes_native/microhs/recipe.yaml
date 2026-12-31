@@ -17,8 +17,9 @@ requirements:
   build:
   - ${{ compiler("c") }}
   - make
-  - sed
-  - coreutils
+  # (with a version: the pins of these names in variant.yaml are for the wasm packages)
+  - sed >=4
+  - coreutils >=9
 
 tests:
 - package_contents:

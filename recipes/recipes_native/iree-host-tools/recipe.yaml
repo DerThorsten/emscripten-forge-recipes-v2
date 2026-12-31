@@ -40,7 +40,7 @@ requirements:
   - mlir ==${{ llvm_version }}
   - clangdev ==${{ llvm_version }}
   - lld ==${{ llvm_version }}
-  - zlib
+  - zlib >=1  # (with a version: the pin `zlib` of variant.yaml is for the wasm package)
   - zstd
   run:
   - libllvm23 ==${{ llvm_version }}
