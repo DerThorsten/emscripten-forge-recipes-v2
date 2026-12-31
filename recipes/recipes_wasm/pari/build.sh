@@ -23,3 +23,6 @@ emmake make install RANLIB=emranlib
 
 cp gp-sta.js "${PREFIX}/bin/"
 cp gp-sta.wasm "${PREFIX}/bin/"
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/COPYING $PREFIX/share/licenses/$PKG_NAME/

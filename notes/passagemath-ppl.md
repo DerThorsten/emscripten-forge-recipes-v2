@@ -9,3 +9,5 @@
   (`cross-python_${{ target_platform }}`, `${PYTHON}`, `${PIP_ARGS}`,
   `setuptools` in build). The test computes the corners of a triangle (it
   only imported).
+- Ships the licenses of the static libraries it is linked with
+  (`license_file`).

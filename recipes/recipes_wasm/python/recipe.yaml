@@ -7,7 +7,7 @@ context:
   version: ${{ "3.15.3" if ver2 == "3.15" else "3.14.3" }}
   sha256: ${{ "56662f9aa410e0477977b21dcda5f81884e5e0083c915e7259d2f4ccde4fb1a8" if ver2 == "3.15" else "a97d5549e9ad81fe17159ed02c68774ad5d266c72f8d9a0b5a9c371fe85d902b" }}
   ver2nd: ${{ version | version_to_buildstring }}
-  build_number: 14
+  build_number: 15
   abi_tag: cp${{ ver2nd }}
   # "this build" of an output, for requirements of outputs whose variant only
   # knows `python 3.14.*`: there pin_subpackage('python') picks the build of
@@ -161,6 +161,7 @@ outputs:
         include:
           - "**/*.a"
           - '**/*.h'
+          - share/licenses/libpython-static/**
       python:
         skip_pyc_compilation:
         - '**/*.py'
@@ -207,12 +208,12 @@ outputs:
       # openssl, lzma and sqlite are not needed: their modules are side
       # modules now (python-ssl, ...); _uuid is disabled (Setup.local).
       # Embedders that still list them on their link line need a rebuild.
-      - ${{ pin_compatible("libffi-static",     lower_bound='x.x', upper_bound='x.x') }}
+      - ${{ pin_compatible("libffi-static",     lower_bound='x.x', upper_bound='x') }}
       - ${{ pin_compatible("zstd-static",       lower_bound='x.x', upper_bound='x.x') }}
-      - ${{ pin_compatible("libbzip2-static",   lower_bound='x.x', upper_bound='x.x') }}
-      - ${{ pin_compatible("libzlib-static",    lower_bound='x.x', upper_bound='x.x') }}
-      - ${{ pin_compatible("mpdecimal-static",  lower_bound='x.x', upper_bound='x.x') }}
-      - ${{ pin_compatible("libexpat-static",   lower_bound='x.x', upper_bound='x.x') }}
+      - ${{ pin_compatible("libbzip2-static",   lower_bound='x.x', upper_bound='x') }}
+      - ${{ pin_compatible("libzlib-static",    lower_bound='x.x', upper_bound='x') }}
+      - ${{ pin_compatible("mpdecimal-static",  lower_bound='x.x', upper_bound='x') }}
+      - ${{ pin_compatible("libexpat-static",   lower_bound='x.x', upper_bound='x') }}
       run_exports:
         weak:
         - python_abi  ${{ ver2 }}.* *_${{ abi_tag }}
@@ -222,6 +223,7 @@ outputs:
           files:
           - include/python${{ver2}}/Python.h
           - lib/libpython${{ver2}}.a
+          - share/licenses/libpython-static/LICENSE
           - lib/python${{ver2}}/static/libHacl_Hash_BLAKE2.a
           - lib/python${{ver2}}/static/libHacl_Hash_MD5.a
           - lib/python${{ver2}}/static/libHacl_Hash_SHA1.a
@@ -269,10 +271,14 @@ outputs:
     inherit: python-build
     build:
       string: h_${{ hash }}_${{ build_number }}_${{ abi_tag }}
-      script: echo "nothing to do here, we take all content from the python-build package"
+      script:
+      - mkdir -p $PREFIX/share/licenses
+      - cp -r library-licenses/. $PREFIX/share/licenses/
 
       files:
         exclude:
+        # (they are in info/licenses, see license_file)
+        - share/licenses/**
         - '**/*.ini'
         - '**/ensurepip/**'
         - '**/idlelib/**'
@@ -326,7 +332,9 @@ outputs:
     inherit: python-build
     build:
       string: h_${{ hash }}_${{ build_number }}_${{ abi_tag }}
-      script: echo "nothing to do here, we take all content from the python-build package"
+      script:
+      - mkdir -p $PREFIX/share/licenses
+      - cp -r library-licenses/. $PREFIX/share/licenses/
       files:
         include:
         - ${{ dynload }}/_ssl.*.so
@@ -348,7 +356,9 @@ outputs:
     inherit: python-build
     build:
       string: h_${{ hash }}_${{ build_number }}_${{ abi_tag }}
-      script: echo "nothing to do here, we take all content from the python-build package"
+      script:
+      - mkdir -p $PREFIX/share/licenses
+      - cp -r library-licenses/. $PREFIX/share/licenses/
       files:
         include:
         - ${{ dynload }}/_sqlite3.*.so
@@ -370,7 +380,9 @@ outputs:
     inherit: python-build
     build:
       string: h_${{ hash }}_${{ build_number }}_${{ abi_tag }}
-      script: echo "nothing to do here, we take all content from the python-build package"
+      script:
+      - mkdir -p $PREFIX/share/licenses
+      - cp -r library-licenses/. $PREFIX/share/licenses/
       files:
         include:
         - ${{ dynload }}/_lzma.*.so
@@ -392,7 +404,9 @@ outputs:
     inherit: python-build
     build:
       string: h_${{ hash }}_${{ build_number }}_${{ abi_tag }}
-      script: echo "nothing to do here, we take all content from the python-build package"
+      script:
+      - mkdir -p $PREFIX/share/licenses
+      - cp -r library-licenses/. $PREFIX/share/licenses/
       files:
         include:
         - ${{ dynload }}/_multibytecodec.*.so
@@ -421,7 +435,9 @@ outputs:
     inherit: python-build
     build:
       string: h_${{ hash }}_${{ build_number }}_${{ abi_tag }}
-      script: echo "nothing to do here, we take all content from the python-build package"
+      script:
+      - mkdir -p $PREFIX/share/licenses
+      - cp -r library-licenses/. $PREFIX/share/licenses/
       files:
         include:
         - ${{ dynload }}/_test*.so
@@ -454,7 +470,9 @@ outputs:
     inherit: python-build
     build:
       string: h_${{ hash }}_${{ build_number }}_${{ abi_tag }}
-      script: echo "Packaging pkg-config files"
+      script:
+      - mkdir -p $PREFIX/share/licenses
+      - cp -r library-licenses/. $PREFIX/share/licenses/
       files:
         include:
           - lib/pkgconfig/**
@@ -523,7 +541,9 @@ outputs:
     inherit: python-build
     build:
       string: h_${{ hash }}_${{ build_number }}_${{ abi_tag }}
-      script: echo "nothing to do here, we take all content from the python-build package"
+      script:
+      - mkdir -p $PREFIX/share/licenses
+      - cp -r library-licenses/. $PREFIX/share/licenses/
       files:
         include:
         - lib/libpython${{ ver2 }}.so
@@ -566,6 +586,8 @@ about:
   - build/${{ version }}/Python-${{ version }}/Doc/license.rst
   # (HACL* has its license only in its source files' headers: copied here)
   - HACL_LICENSE.txt
+  # those of the static libraries (copied there by the script of each output)
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: General purpose programming language
   description: |
     Python is a widely used high-level, general-purpose, interpreted, dynamic

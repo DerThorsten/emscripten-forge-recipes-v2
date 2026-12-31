@@ -9,7 +9,7 @@ source:
   - patches/0001-disable-threads.patch
 
 build:
-  number: 0
+  number: 1
 
 outputs:
 - staging:
@@ -37,6 +37,7 @@ outputs:
       - include/pixman-1/pixman.h
       - lib/libpixman-1.a
       - lib/pkgconfig/pixman-1.pc
+      - share/licenses/libpixman-static/COPYING
   - script: generic-testing
     requirements:
       build:

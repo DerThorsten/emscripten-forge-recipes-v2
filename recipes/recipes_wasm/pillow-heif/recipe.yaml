@@ -13,7 +13,7 @@ source:
   - patches/0001-Do-not-include-system-dirs.patch
 
 build:
-  number: 0
+  number: 1
   script: ${{ PYTHON }} -m pip install . ${{ PIP_ARGS }}
 
   files:
@@ -60,7 +60,9 @@ tests:
 about:
   homepage: https://github.com/bigcat88/pillow_heif
   license: BSD-3-Clause
-  license_file: LICENSE.txt
+  license_file:
+  - LICENSE.txt
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Python interface for libheif library
   description: |
     pillow-heif is a Python interface to libheif library on macOS, Linux and Windows.

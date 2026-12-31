@@ -433,3 +433,7 @@ install -Dm644 \
 install -Dm644 \
     "${SRC_DIR}/Copying" \
     "${LICENSE_DIR}/Copying"
+
+# the output libperl-static ships its own copy
+mkdir -p "${PREFIX}/share/licenses/libperl-static"
+cp "${SRC_DIR}/Copying" "${SRC_DIR}/Artistic" "${PREFIX}/share/licenses/libperl-static/"

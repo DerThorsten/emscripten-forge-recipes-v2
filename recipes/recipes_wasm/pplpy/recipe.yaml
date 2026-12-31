@@ -11,7 +11,7 @@ source:
   sha256: edc53c9bc59a5de51eff05ea752d08d5152b50700576eb1f59ce1e2d7d35917e
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -75,7 +75,9 @@ about:
   homepage: https://www.sagemath.org/pplpy/
   repository: https://github.com/sagemath/pplpy
   license: GPL-3.0-or-later
-  license_file: LICENSE.txt
+  license_file:
+  - LICENSE.txt
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Python wrapper for the Parma Polyhedra Library (PPL)
 
 extra:

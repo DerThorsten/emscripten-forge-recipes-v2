@@ -29,3 +29,6 @@ emmake make -j${CPU_COUNT} #${VERBOSE_CM}
 
 emmake make install -j${CPU_COUNT}
 
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/COPYING $PREFIX/share/licenses/$PKG_NAME/
+

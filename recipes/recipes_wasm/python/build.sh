@@ -521,4 +521,15 @@ chmod +x "${PREFIX}/bin/python${PY_VERSION}"
 ln -sf "python${PY_VERSION}" "${PREFIX}/bin/python"
 ln -sf "python${PY_VERSION}" "${PREFIX}/bin/python3"
 
+# ---------------------------------------------------------------------------
+# Licenses
+# ---------------------------------------------------------------------------
+# those of the static libraries, for the outputs: they do not see the host
+# environment of this script, only the work folder and the new files
+cp -r "${PREFIX}/share/licenses" "${ROOT}/library-licenses"
+
+mkdir -p "${PREFIX}/share/licenses/libpython-static"
+cp "${BUILD}/LICENSE" "${BUILD}/Doc/license.rst" "${RECIPE_DIR}/HACL_LICENSE.txt" \
+   "${PREFIX}/share/licenses/libpython-static/"
+
 echo "Build finished successfully."

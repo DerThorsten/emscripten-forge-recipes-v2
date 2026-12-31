@@ -10,7 +10,7 @@ source:
   sha256: bfc5fa996b467a76bd49ef39ca96d6b03826d723b4cbc0dcfad38f757e1300a1
 
 build:
-  number: 0
+  number: 1
   # the release says python <3.15; it works there (see passagemath-objects)
   script: ${{ PYTHON }} -m pip install . --ignore-requires-python
 
@@ -66,7 +66,9 @@ tests:
 
 about:
   license: GPL-2.0-or-later
-  license_file: README.rst
+  license_file:
+  - README.rst
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: 'passagemath: Convex polyhedra in arbitrary dimension, mixed integer linear optimization'
   description: |
     Distribution of a part of the Sage library for computations with convex polyhedra

@@ -84,3 +84,8 @@
   (patch `0020`, for `prepare_external_wasm.py`; a copy in `patches/3.15`
   because the file moved) instead of a second EM_JS function. Nothing is
   exported for it any more (`_PyEM_SetTrampoline` is gone).
+- **python** (build 15): `libpython-static` installs its licenses into
+  `share/licenses/libpython-static`; every output ships the licenses of the
+  static libraries (`license_file`). `build.sh` saves these for the outputs,
+  which do not see its host environment. `libpython-static` pins its
+  libraries as wide as `variant.yaml` does.

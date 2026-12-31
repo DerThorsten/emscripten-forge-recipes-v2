@@ -10,7 +10,7 @@ source:
   sha256: e0627807d869cf7858331a6ee8ed796e16ee7aa2c7e851e4ea41f88e2f80acaa
 
 build:
-  number: 0
+  number: 1
   # the release says python <3.15; it works there (see passagemath-objects)
   script: |
     export PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig:$PKG_CONFIG_PATH"
@@ -70,7 +70,9 @@ tests:
 
 about:
   license: GPL-2.0-or-later
-  license_file: README.rst
+  license_file:
+  - README.rst
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: 'passagemath: Linear Algebra with m4ri and m4rie'
   description: |
     Distribution of a small part of the Sage library for use with passagemath-modules.
