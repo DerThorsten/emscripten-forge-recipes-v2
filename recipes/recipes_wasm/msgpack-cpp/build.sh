@@ -16,3 +16,6 @@ emcmake cmake ${CMAKE_ARGS} \
   ..
 
 ninja install
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE_1_0.txt $PREFIX/share/licenses/$PKG_NAME/

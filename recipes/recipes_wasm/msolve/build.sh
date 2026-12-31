@@ -18,3 +18,6 @@ emmake make install
 
 cp *.wasm "${PREFIX}/bin/"
 rm -f "${PREFIX}/bin/a.wasm"
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/COPYING $PREFIX/share/licenses/$PKG_NAME/

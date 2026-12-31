@@ -9,7 +9,7 @@ source:
   - patches/0001-Update-cmake-min-version.patch
 
 build:
-  number: 1
+  number: 2
 
 outputs:
 - staging:
@@ -35,6 +35,7 @@ outputs:
       exclude:
       - lib/*.a
       - lib/*.so
+      - share/licenses/**
   tests:
   - package_contents:
       files:
@@ -66,6 +67,7 @@ outputs:
     files:
       include:
       - lib/*.a
+      - share/licenses/liblzo-static/**
   requirements:
     run:
     - ${{ pin_subpackage('liblzo-dev', exact=True) }}
@@ -73,6 +75,7 @@ outputs:
   - package_contents:
       files:
       - lib/liblzo2.a
+      - share/licenses/liblzo-static/COPYING
   - script: generic-testing
     requirements:
       build:

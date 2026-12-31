@@ -1,7 +1,7 @@
 context:
   version: 5.1.0
   name: opencv
-  build_number: 2
+  build_number: 3
 
 build:
   number: ${{ build_number }}
@@ -62,7 +62,9 @@ outputs:
   inherit: build-cache
   build:
     string: h${{ hash }}_${{ build_number }}
-    script: echo "Collecting C++ files from cache"
+    script:
+    - mkdir -p $PREFIX/share/licenses/$PKG_NAME
+    - cp $SRC_DIR/LICENSE $PREFIX/share/licenses/$PKG_NAME/
     files:
       include:
       - lib/libopencv_*.a
@@ -75,6 +77,7 @@ outputs:
       - lib/liblibharfbuzz.a
       - lib/cmake/opencv5/
       - include/opencv2/**
+      - share/licenses/libopencv-static/**
       exclude:
       - include/opencv2/python/**
   requirements:
@@ -127,6 +130,7 @@ outputs:
       files:
         exists:
         - lib/cmake/opencv5/OpenCVConfig.cmake
+        - share/licenses/libopencv-static/LICENSE
         # opencv's bundled openjpeg: ours is used (openjpeg-static)
         not_exists:
         - lib/liblibopenjp2.a
@@ -154,7 +158,10 @@ outputs:
     version: ${{ version }}
   inherit: build-cache
   build:
-    script: echo "Collecting Python files from cache"
+    # the libraries of the staging host are gone here, put their licenses back
+    script:
+    - mkdir -p $PREFIX/share/licenses
+    - cp -r library-licenses/. $PREFIX/share/licenses/
     files:
       include:
       - lib/python*/site-packages/cv2/**
@@ -192,6 +199,10 @@ outputs:
     requirements:
       build:
       - generic-testing
+  about:
+    license_file:
+    - LICENSE
+    - ${{ PREFIX }}/share/licenses/*/*
 - package:
     name: opencv
     version: ${{ version }}

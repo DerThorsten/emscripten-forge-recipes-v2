@@ -51,3 +51,6 @@ emmake ninja -v -j${CPU_COUNT}
 
 # Install step
 ninja install
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE $PREFIX/share/licenses/$PKG_NAME/

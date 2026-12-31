@@ -8,3 +8,5 @@
   depends on `libogg-static` with an upper bound. The tests check data:
   packets through ogg pages and back, and a second of sound encoded and
   decoded with `libvorbisfile`.
+- **libogg**: installs its license into `share/licenses/libogg-static`, so
+  that packages linked with it can ship it.

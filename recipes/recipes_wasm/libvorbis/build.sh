@@ -32,3 +32,6 @@ sed -i.bak -e 's|^prefix=.*|prefix=${pcfiledir}/../..|' \
 
 rm "${PREFIX}"/lib/pkgconfig/*.bak "${PREFIX}"/lib/libvorbis*.la
 rm -r "${PREFIX}"/share/doc/libvorbis*
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/COPYING $PREFIX/share/licenses/$PKG_NAME/

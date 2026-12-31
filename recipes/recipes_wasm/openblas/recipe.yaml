@@ -25,7 +25,7 @@ source:
   - patches/0014-Integer-rounding-workaround-for-wasm64.patch
 
 build:
-  number: 1
+  number: 2
 
 outputs:
 - staging:
@@ -71,6 +71,7 @@ outputs:
       - include/lapack.h
       - include/lapacke.h
       - include/openblas_config.h
+      - share/licenses/openblas-dev/LICENSE
   - script: generic-testing
     requirements:
       build:
@@ -84,6 +85,10 @@ outputs:
     version: ${{ version }}
   inherit: openblas-build
   build:
+    # the libraries of the staging host are gone here, put their licenses back
+    script:
+    - mkdir -p $PREFIX/share/licenses
+    - cp -r library-licenses/. $PREFIX/share/licenses/
     files:
       include:
       - lib/*.so
@@ -107,6 +112,10 @@ outputs:
       - pytester
       run:
       - pytester-run
+  about:
+    license_file:
+    - LICENSE
+    - ${{ PREFIX }}/share/licenses/*/*
 
 # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 # This test block is commented out until we have builds of numpy and scipy using

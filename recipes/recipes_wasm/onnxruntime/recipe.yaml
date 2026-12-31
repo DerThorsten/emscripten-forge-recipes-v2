@@ -12,7 +12,7 @@ source:
   - patches/0001-no-lto.patch
 
 build:
-  number: 0
+  number: 1
   script:
     file: build.sh
 
@@ -36,6 +36,7 @@ tests:
 # GPU) on the CPU and the WebGPU provider, whose results must agree.
 - script:
   - bash build_tests.sh
+  - test -f $PREFIX/share/licenses/onnxruntime-cpp-static/LICENSE
   requirements:
     build:
     - ${{ compiler("cxx") }}

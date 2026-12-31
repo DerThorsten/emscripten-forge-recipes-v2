@@ -10,7 +10,7 @@ source:
   sha256: 838ba55a21c9142adf7b76bdc4351e5cd8b7ae128f46b25ec25f94ae9969c600
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -27,6 +27,7 @@ tests:
     - lib/libminiaudio.a
     - lib/pkgconfig/miniaudio.pc
     - lib/cmake/miniaudio/miniaudioConfig.cmake
+    - share/licenses/miniaudio-c-static/LICENSE
 - script:
   - build_tests.sh
   requirements:

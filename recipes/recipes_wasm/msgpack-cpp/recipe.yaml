@@ -10,7 +10,7 @@ source:
   sha256: a72ff7471eb8adf8470a21aec33d70f184a20e215f167e2d4c38d56d9a377205
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -26,6 +26,7 @@ tests:
     - include/msgpack/object.hpp
     - include/msgpack/version.hpp
     - lib/cmake/msgpack-cxx/msgpack-cxx-config.cmake
+    - share/licenses/msgpack-cpp/LICENSE_1_0.txt
 - script:
   - build_tests.sh
   requirements:

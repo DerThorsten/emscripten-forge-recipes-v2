@@ -18,3 +18,8 @@
   `+atomics,+bulk-memory` and linked with `--shared-memory` and emscripten's
   `crtbegin-mt.o` (shipped in `mlir/_mlir_libs`), as llvmlite does; a
   threaded Python refuses a module without shared memory.
+- **mlir-python-bindings**: `mlir-static` installs its license into
+  `share/licenses/mlir-static`, so that packages linked with it can ship it.
+  `mlir` and `mlir-python-bindings` ship the licenses of LLVM and LLD
+  (`license_file`); the staging script saves them in `library-licenses`,
+  because the outputs do not have the staging host.

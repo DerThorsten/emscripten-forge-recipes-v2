@@ -34,3 +34,6 @@ emmake make install
 # Copy tests
 cp src/lpython/tests/test_lpython.js $PREFIX/bin/test_lpython.js
 cp src/lpython/tests/test_lpython.wasm $PREFIX/bin/test_lpython.wasm
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE $PREFIX/share/licenses/$PKG_NAME/

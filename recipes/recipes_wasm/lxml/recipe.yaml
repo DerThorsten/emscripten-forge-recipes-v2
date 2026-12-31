@@ -11,7 +11,7 @@ source:
   sha256: 6cb01e7459e7a99d0e446ef323ec4e2c50549407d606756d1ed5f3e0dc82b8c6
 
 build:
-  number: 0
+  number: 1
   script: ${PYTHON} -m pip install . ${PIP_ARGS}
 
   files:
@@ -43,10 +43,10 @@ requirements:
   - zlib-static
   run:
   - python
-  - ${{ pin_compatible("libiconv-static", lower_bound='x.x', upper_bound='x.x') }}
+  - ${{ pin_compatible("libiconv-static", lower_bound='x.x', upper_bound='x') }}
   - ${{ pin_compatible("libxml2-static", lower_bound='x.x', upper_bound='x.x') }}
-  - ${{ pin_compatible("libxslt-static", lower_bound='x.x', upper_bound='x.x') }}
-  - ${{ pin_compatible("zlib-static", lower_bound='x.x', upper_bound='x.x') }}
+  - ${{ pin_compatible("libxslt-static", lower_bound='x.x', upper_bound='x') }}
+  - ${{ pin_compatible("zlib-static", lower_bound='x.x', upper_bound='x') }}
 
 tests:
 - script: pytester
@@ -65,7 +65,9 @@ tests:
 
 about:
   license: BSD-3-Clause
-  license_file: LICENSE.txt
+  license_file:
+  - LICENSE.txt
+  - ${{ PREFIX }}/share/licenses/*/*
   license_family: BSD
   summary: Pythonic binding for the C libraries libxml2 and libxslt.
   description: |

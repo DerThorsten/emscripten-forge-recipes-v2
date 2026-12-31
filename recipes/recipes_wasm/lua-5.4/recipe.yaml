@@ -16,7 +16,7 @@ source:
 - path: CMakeLists.txt
 
 build:
-  number: 1
+  number: 2
 
 requirements:
   build:
@@ -28,6 +28,7 @@ tests:
 - script: |
     test -f $PREFIX/lib/liblua.a
     test ! -f $PREFIX/lib/liblua.so
+    test -f $PREFIX/share/licenses/lua-static/readme.html
     OUTPUT=$(run_modularized $PREFIX/bin/lua.js -e "a=1+1;print(a)")
     if [[ "$OUTPUT" != "2" ]]; then
       echo "Unexpected output: $OUTPUT"

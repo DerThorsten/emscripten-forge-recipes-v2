@@ -11,7 +11,7 @@ source:
   sha256: b33cc4934322bcbf6efcbacf49e3ca01aadbea4114ec9589d1b1e9d20f72954b
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -40,6 +40,7 @@ tests:
     - lib/pkgconfig/vorbis.pc
     - lib/pkgconfig/vorbisenc.pc
     - lib/pkgconfig/vorbisfile.pc
+    - share/licenses/libvorbis-static/COPYING
 - script:
   - build_tests.sh
   files:

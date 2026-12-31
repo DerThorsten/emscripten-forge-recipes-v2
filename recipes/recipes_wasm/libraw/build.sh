@@ -17,3 +17,6 @@ emconfigure ./configure --prefix="${PREFIX}" \
 
 emmake make -j${CPU_COUNT}
 emmake make install
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/libraw/LICENSE.LGPL $PREFIX/share/licenses/$PKG_NAME/

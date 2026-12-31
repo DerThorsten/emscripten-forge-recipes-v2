@@ -43,3 +43,6 @@ for f in lrs lrsgmp redund minrep fel *.wasm *.js; do
     fi
 done
 shopt -u nullglob
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/COPYING $PREFIX/share/licenses/$PKG_NAME/

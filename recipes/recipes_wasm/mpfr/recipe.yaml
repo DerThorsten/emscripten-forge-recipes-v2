@@ -11,7 +11,7 @@ source:
   sha256: 826cbb24610bd193f36fde172233fb8c009f3f5c2ad99f644d0dea2e16a20e42
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -32,6 +32,7 @@ tests:
     - include/mpfr.h
     - lib/libmpfr.a
     - lib/pkgconfig/mpfr.pc
+    - share/licenses/mpfr-static/COPYING.LESSER
 - script: generic-testing
   requirements:
     build:

@@ -7,3 +7,5 @@ CFLAGS="-fPIC" emcmake cmake . \
 emmake make -j ${CPU_COUNT:-3}
 emmake make install
 
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/License $PREFIX/share/licenses/$PKG_NAME/

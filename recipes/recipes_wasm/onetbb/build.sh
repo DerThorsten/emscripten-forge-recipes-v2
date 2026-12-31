@@ -44,3 +44,6 @@ ninja install
 
 # Remove .la files if any
 find "${PREFIX}" -name '*.la' -delete 2>/dev/null || true
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE.txt $PREFIX/share/licenses/$PKG_NAME/

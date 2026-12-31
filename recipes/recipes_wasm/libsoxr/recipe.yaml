@@ -13,7 +13,7 @@ source:
   - patches/0001-fix-rdft-callback-signatures.patch
 
 build:
-  number: 1
+  number: 2
 
 requirements:
   build:
@@ -31,6 +31,7 @@ tests:
 - script:
   - emcc test_soxr.c -o test_soxr.js -I${PREFIX}/include -L${PREFIX}/lib -lsoxr -lm
   - node test_soxr.js
+  - test -f $PREFIX/share/licenses/libsoxr-static/LICENCE
   requirements:
     build:
     - ${{ compiler('c') }}

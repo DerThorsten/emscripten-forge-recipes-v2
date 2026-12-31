@@ -11,7 +11,7 @@ source:
   sha256: 86a3e4b501f7f50e392c4e456ea158893e9a595b1c63eb88c7bb9f6cf8772dad
 
 build:
-  number: 2
+  number: 3
 
 requirements:
   build:
@@ -20,7 +20,7 @@ requirements:
   host:
   - libzlib-static
   run:
-  - ${{pin_compatible("libzlib-static", lower_bound="x.x", upper_bound="x.x") }}
+  - ${{pin_compatible("libzlib-static", lower_bound="x.x", upper_bound="x") }}
 
 tests:
 - package_contents:
@@ -29,6 +29,7 @@ tests:
     - bin/png-fix-itxt.wasm
     - lib/libpng16.a
     - include/png.h
+    - share/licenses/libpng-static/LICENSE
 - script:
   - libpng-config --version
   - generic-testing

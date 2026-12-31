@@ -16,3 +16,6 @@ emmake make install PREFIX=${PREFIX} HAVE_MULTITHREAD=0 MULTITHREAD=0 BUILD_SHAR
 # Install CMake config file
 mkdir -p ${PREFIX}/lib/cmake/lz4
 sed "s/@VERSION@/${PKG_VERSION}/g" ${RECIPE_DIR}/lz4Config.cmake > ${PREFIX}/lib/cmake/lz4/lz4Config.cmake
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/lib/LICENSE $PREFIX/share/licenses/$PKG_NAME/

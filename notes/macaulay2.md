@@ -27,3 +27,5 @@
     ask for 5 threads at the same time; mpsolve goes on with those it gets.
   - New tests: known results for each large library; two tasks that wait for
     each other; both in node and in Chromium.
+- **macaulay2**: ships the licenses of the static libraries it is linked with
+  (`license_file`).

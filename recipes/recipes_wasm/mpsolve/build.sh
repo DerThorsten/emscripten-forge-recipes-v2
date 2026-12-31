@@ -31,3 +31,6 @@ emmake make install
 # The package is the static library; the MPSolve command-line program is not
 # part of it.
 rm -rf "${PREFIX}/bin/mpsolve" "${PREFIX}/bin/mpsolve.wasm"
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/COPYING $PREFIX/share/licenses/$PKG_NAME/

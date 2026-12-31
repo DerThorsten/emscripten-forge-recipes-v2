@@ -24,3 +24,6 @@ cp ./lzopack.wasm  $PREFIX/libexec/lzo/examples/
 cp ./lzotest.wasm  $PREFIX/libexec/lzo/examples/
 cp ./simple.wasm   $PREFIX/libexec/lzo/examples/
 cp ./testmini.wasm $PREFIX/libexec/lzo/examples/
+
+mkdir -p $PREFIX/share/licenses/liblzo-static
+cp $SRC_DIR/COPYING $PREFIX/share/licenses/liblzo-static/

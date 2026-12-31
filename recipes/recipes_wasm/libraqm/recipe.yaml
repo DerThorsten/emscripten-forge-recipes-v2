@@ -11,7 +11,7 @@ source:
   sha256: 3d0add115f7d4a9410d3377462ed3c05e86342193ef984183e4380e3787b2d4c
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -37,6 +37,7 @@ tests:
     - libraqm.a
 - script:
   - generic-testing
+  - test -f $PREFIX/share/licenses/libraqm-static/COPYING
   requirements:
     build:
     - generic-testing

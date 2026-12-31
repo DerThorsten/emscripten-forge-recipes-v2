@@ -22,3 +22,6 @@ rm $PREFIX/lib/libpng*.la
 # Copy wasm files
 cp pngfix.wasm $PREFIX/bin/
 cp png-fix-itxt.wasm $PREFIX/bin/
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE $PREFIX/share/licenses/$PKG_NAME/

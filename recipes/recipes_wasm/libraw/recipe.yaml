@@ -15,7 +15,7 @@ source:
   sha256: 3cd218bf6d1254de86e27269541277fbfc5bae57a9002ce0b46fbe2a97088b43
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -30,8 +30,8 @@ requirements:
   - lcms2-static
   - libjpeg-turbo-static
   run:
-  - ${{ pin_compatible('zlib-static', lower_bound='x.x', upper_bound='x.x') }}
-  - ${{ pin_compatible('lcms2-static', lower_bound='x.x', upper_bound='x.x') }}
+  - ${{ pin_compatible('zlib-static', lower_bound='x.x', upper_bound='x') }}
+  - ${{ pin_compatible('lcms2-static', lower_bound='x.x', upper_bound='x') }}
   - ${{ pin_compatible('libjpeg-turbo-static', lower_bound='x', upper_bound='x') }}
 
 tests:
@@ -42,6 +42,7 @@ tests:
     - lib/libraw_r.a
     - lib/pkgconfig/libraw.pc
     - lib/pkgconfig/libraw_r.pc
+    - share/licenses/libraw-static/LICENSE.LGPL
 - script: generic-testing
   requirements:
     build:

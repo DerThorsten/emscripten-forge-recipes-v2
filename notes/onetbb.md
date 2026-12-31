@@ -14,3 +14,5 @@
   reports the cores of the machine under node). Nothing depends on it. What
   oneTBB does when a worker thread cannot start is still not checked
   (KNOWN_ISSUES.md).
+- **onetbb**: installs its license into `share/licenses/onetbb-static`, so
+  that packages linked with it can ship it.

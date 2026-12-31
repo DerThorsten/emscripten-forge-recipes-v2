@@ -10,3 +10,5 @@
   (`libc++-mt-legacyexcept.a`, `libc-mt.a`; wasm-ld: "--shared-memory is
   disallowed by cxxshim/atomic.o because it was not compiled with 'atomics'
   or 'bulk-memory' features").
+- **octave-dynare**: ships the licenses of the static libraries it is linked
+  with (`license_file`).

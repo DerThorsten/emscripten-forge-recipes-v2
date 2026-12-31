@@ -11,3 +11,6 @@ emmake make -j8
 emmake make install
 
 cp *.wasm "${PREFIX}/bin/"
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/COPYRIGHT $PREFIX/share/licenses/$PKG_NAME/

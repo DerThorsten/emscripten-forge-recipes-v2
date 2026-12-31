@@ -23,3 +23,5 @@
   `libclang_rt.builtins.a`, `crtbegin-mt.o`). The notebook.link build
   dropped the `.a`, so numba failed at its first compile (`wasm-ld: cannot
   open .../libclang_rt.builtins.a`). wasm-ld reads them by content.
+- **llvmlite**: ships the licenses of the static libraries it is linked with
+  (`license_file`).

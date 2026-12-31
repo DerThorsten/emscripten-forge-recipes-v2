@@ -19,7 +19,7 @@ source:
   - patches/0002-go-on-with-the-threads-that-start.patch
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -37,6 +37,7 @@ tests:
     files:
     - lib/libmps.a
     - include/mps/mps.h
+    - share/licenses/mpsolve-static/COPYING
 - script:
   - emcc -c test_mpsolve.c -I${PREFIX}/include
   # em++: parts of the library are C++
