@@ -13,7 +13,7 @@ source:
     - patches/0003-Avoid-NINT-IDNINT-to-work-around-wasm64-lround.patch
 
 build:
-  number: 4
+  number: 5
 
 outputs:
 - staging:
