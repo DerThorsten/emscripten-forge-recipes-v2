@@ -21,7 +21,7 @@ source:
   - patches/0003-Makefile-use-AR.patch
 
 build:
-  number: 1
+  number: 2
 
 requirements:
   build:
