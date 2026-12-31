@@ -17,7 +17,7 @@ source:
   - patches/0002-run-background-work-inline-without-threads.patch
 
 build:
-  number: 1
+  number: 2
 
 requirements:
   build:
