@@ -15,7 +15,7 @@ source:
   - patches/wasm-eh-personality-abi.patch
 
 build:
-  number: 6
+  number: 7
 
 outputs:
 - staging:
