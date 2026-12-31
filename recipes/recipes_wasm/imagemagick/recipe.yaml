@@ -9,7 +9,7 @@ source:
   sha256: 963130f248a8282fc5caa3cb65b1dada8cd6092229b08976839a24c9ee5a5f74
 
 build:
-  number: 1
+  number: 2
   files:
     exclude:
     - share/man/man1/**
