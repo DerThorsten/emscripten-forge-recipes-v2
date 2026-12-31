@@ -11,7 +11,7 @@ source:
   sha256: d2dd4d5fc20192ce71beceaa11ca3beb53571a71725a8888c7ee1f33f27bfea3
 
 build:
-  number: 1
+  number: 2
   script: build.sh
   # gthread.c static_asserts a 32-bit layout
   skip: ${{ target_platform != "emscripten-wasm32" }}
