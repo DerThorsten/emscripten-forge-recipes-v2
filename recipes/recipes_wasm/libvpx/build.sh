@@ -39,3 +39,6 @@ sed -i.bak -e 's|^prefix=.*|prefix=${pcfiledir}/../..|' \
   -e 's|^includedir=.*|includedir=${prefix}/include|' \
   "${PREFIX}/lib/pkgconfig/vpx.pc"
 rm "${PREFIX}/lib/pkgconfig/vpx.pc.bak"
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE $PREFIX/share/licenses/$PKG_NAME/

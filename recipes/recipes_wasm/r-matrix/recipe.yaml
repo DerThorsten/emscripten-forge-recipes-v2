@@ -16,7 +16,7 @@ source:
   - patches/0001-Correct-length-checks-in-Matrix_memset-Matrix_memcpy.patch
 
 build:
-  number: 0
+  number: 1
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -49,7 +49,9 @@ tests:
 about:
   homepage: http://Matrix.R-forge.R-project.org/
   license: GPL-2.0-or-later
-  license_file: LICENCE
+  license_file:
+  - LICENCE
+  - ${{ PREFIX }}/share/licenses/*/*
   license_family: GPL3
   summary: Sparse and Dense Matrix Classes and Methods
   description: |

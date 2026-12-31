@@ -28,3 +28,7 @@ meson setup builddir \
 
 ninja -v -C builddir -j ${CPU_COUNT}
 ninja -C builddir install -j ${CPU_COUNT}
+
+mkdir -p "${PREFIX}/share/licenses/libcairo-static"
+cp "${SRC_DIR}/COPYING" "${SRC_DIR}/COPYING-LGPL-2.1" "${SRC_DIR}/COPYING-MPL-1.1" \
+    "${PREFIX}/share/licenses/libcairo-static/"

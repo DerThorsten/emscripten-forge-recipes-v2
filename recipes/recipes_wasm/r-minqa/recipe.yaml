@@ -14,7 +14,7 @@ source:
   sha256: 5941e4b9b01978fc6d9fe24e6ca60cca66883fe9fa6ff3cbfa32aa1ac9db5467
 
 build:
-  number: 1
+  number: 2
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -50,6 +50,7 @@ about:
   license: GPL-2.0-only
   license_file:
   - ${{ PREFIX }}/lib/R/share/licenses/GPL-2
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Derivative-Free Optimization Algorithms by Quadratic Approximation
   description: |
     Derivative-free optimization by quadratic approximation based on an

@@ -17,3 +17,6 @@ make install
 
 # Copy the .wasm file also
 cp gr2fonttest/gr2fonttest.wasm $PREFIX/bin
+
+mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+cp "$SRC_DIR/COPYING" "$PREFIX/share/licenses/$PKG_NAME/"

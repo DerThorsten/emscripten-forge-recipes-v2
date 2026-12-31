@@ -3,7 +3,7 @@ context:
   name: imath
 
 package:
-  name: ${{ name }}
+  name: ${{ name }}-static
   version: ${{ version }}
 
 source:
@@ -11,7 +11,7 @@ source:
   sha256: e10c12b3f21f45bf08e09d4215d9c7691368d747beebd840de0b6fefed2df9f8
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -25,6 +25,7 @@ tests:
     - lib/libImath.a
     - lib/pkgconfig/Imath.pc
     - include/Imath/ImathMath.h
+    - share/licenses/imath-static/LICENSE.md
 
 - script: generic-testing
   requirements:

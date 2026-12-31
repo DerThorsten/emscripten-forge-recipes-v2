@@ -17,7 +17,7 @@ build:
     # ginac/sum.cpp uses std::time without <ctime> (emscripten 7's libc++)
     export CXXFLAGS="$CXXFLAGS -include ctime"
     ${{ PYTHON }} -m pip install .
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -82,7 +82,9 @@ tests:
 
 about:
   license: GPL-2.0-or-later
-  license_file: README.rst
+  license_file:
+  - README.rst
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: 'passagemath: Symbolic calculus'
   description: |
     Distribution of a part of the Sage library.

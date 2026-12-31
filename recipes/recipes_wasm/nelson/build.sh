@@ -26,3 +26,6 @@ cmake ${CMAKE_ARGS} ..                                \
 ninja
 
 ninja install
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE $PREFIX/share/licenses/$PKG_NAME/

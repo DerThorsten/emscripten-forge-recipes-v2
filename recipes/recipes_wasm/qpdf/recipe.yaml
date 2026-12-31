@@ -11,7 +11,7 @@ source:
   sha256: a01a144904e591f075ffb9e9e559efb52996279badd88ac46d662d3bbc5e36ef
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -25,8 +25,8 @@ requirements:
   - libjpeg-turbo-static
   - zlib-static
   run:
-  - ${{ pin_compatible('libjpeg-turbo-static', lower_bound='x.x', upper_bound='x.x') }}
-  - ${{ pin_compatible('zlib-static', lower_bound='x.x', upper_bound='x.x') }}
+  - ${{ pin_compatible('libjpeg-turbo-static', lower_bound='x.x', upper_bound='x') }}
+  - ${{ pin_compatible('zlib-static', lower_bound='x.x', upper_bound='x') }}
 
 tests:
 - package_contents:
@@ -35,6 +35,7 @@ tests:
     - include/qpdf/qpdf-c.h
     - lib/libqpdf.a
     - lib/pkgconfig/libqpdf.pc
+    - share/licenses/qpdf-static/LICENSE.txt
 - script: generic-testing
   requirements:
     build:

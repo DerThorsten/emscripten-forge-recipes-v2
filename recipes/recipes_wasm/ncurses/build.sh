@@ -56,3 +56,6 @@ make install
 
 # Install .wasm files as well
 cp ./progs/*.wasm ${PREFIX}/bin
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/COPYING $PREFIX/share/licenses/$PKG_NAME/

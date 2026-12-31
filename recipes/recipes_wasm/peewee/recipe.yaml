@@ -11,7 +11,7 @@ source:
   sha256: 87e5b50d73371ce4da89a80828b65ec062292ca7336eb3d44f93d3127c739535
 
 build:
-  number: 0
+  number: 1
 
   files:
     exclude:
@@ -54,7 +54,9 @@ tests:
 
 about:
   license: MIT
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   license_family: MIT
   summary: Python Object-Relational Mapping (ORM) library
   description: Peewee is a simple and small ORM. It has few (but expressive) concepts, making it easy to learn and 

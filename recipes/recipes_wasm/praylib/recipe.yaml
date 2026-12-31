@@ -7,7 +7,7 @@ source:
   sha256: 5535154ac9952bbb3c10cedb3494c0906a94575bdf59ed06b7bfa9c251c807d4
 
 build:
-  number: 0
+  number: 1
 
 outputs:
 - package:
@@ -73,7 +73,9 @@ outputs:
 
 about:
   license: MIT
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: pythonic bindings for raylib (with raygui, raymath, rlgl), natively and in the browser
   homepage: https://github.com/DerThorsten/praylib
   documentation: https://derthorsten.github.io/praylib/docs/

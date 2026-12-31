@@ -60,3 +60,5 @@
   running threads load its module, so a thread that never waits (a busy loop
   without a lock, sleep or output) holds up the next cell until it ends;
   values and functions of cells are shared by all threads like any global.
+- **xeus-cpp**: ships the licenses of the static and header-only libraries it
+  is built with (`license_file`).

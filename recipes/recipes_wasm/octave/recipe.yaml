@@ -21,7 +21,7 @@ source:
   - patches/0007-Set-Fortran-char-len-to-size_t.patch
 
 build:
-  number: 5
+  number: 6
   string: h${{ hash }}_${{ build_number }}
   files:
     exclude:
@@ -89,7 +89,9 @@ tests:
 about:
   homepage: https://www.gnu.org/software/octave/
   license: GPL-3.0-or-later
-  license_file: COPYING
+  license_file:
+  - COPYING
+  - ${{ PREFIX }}/share/licenses/*/*
   documentation: https://www.gnu.org/software/octave/doc/interpreter/
   summary: Scientific Programming Language
   description: |

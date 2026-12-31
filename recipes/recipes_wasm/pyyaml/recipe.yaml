@@ -11,7 +11,7 @@ source:
   sha256: 0a4ff1cc504d5eb9d6b29df2b701379809d9a98a6d30c09a0ae135feb9b3b5f4
 
 build:
-  number: 1
+  number: 2
   # PYYAML_FORCE_LIBYAML: without it a C extension that cannot be built is
   # left out without an error (builds 0 were pure Python: no cython)
   script:
@@ -60,7 +60,9 @@ tests:
 
 about:
   homepage: http://pyyaml.org/wiki/PyYAML
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   license: MIT
   license_family: MIT
   summary: YAML parser and emitter for Python

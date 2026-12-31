@@ -29,3 +29,6 @@ emmake make VERBOSE=1
 emmake make install
 
 cp bsd*.wasm $PREFIX/bin/
+
+mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+cp "$SRC_DIR/COPYING" "$PREFIX/share/licenses/$PKG_NAME/"

@@ -18,3 +18,6 @@
   support"). New test in the build: `gc_test.g` holds objects only in C
   locals across forced collections and computes in groups (M12, M24, ...).
   GAP on wasm64 needs `-s 512m` (or less) at start, else it aborts (OOM).
+- **gap** (build 4): installs its license into `share/licenses/gap-static`, so
+  that packages linked with it can ship it. Its pin of zlib is as wide as the
+  one in `variant.yaml`.

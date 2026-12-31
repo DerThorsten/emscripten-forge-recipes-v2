@@ -15,7 +15,7 @@ source:
   - patches/long-coefficients.patch
 
 build:
-  number: 2
+  number: 3
 
 requirements:
   build:
@@ -50,6 +50,7 @@ tests:
     files:
     - lib/pkgconfig/linbox.pc
     - bin/linbox-config
+    - share/licenses/linbox-static/COPYING
 - script: generic-testing
   requirements:
     build:

@@ -17,3 +17,6 @@
   flavor without threads now. Patch `0001`: when a thread cannot start, the
   others do its work (it ended the program). New test: the same counts with
   one thread, with two, and with a pool that is empty.
+- `primecount-static` installs its license into
+  `share/licenses/primecount-static`; the program `primecount` ships the
+  license of the static library it is linked with (`license_file`).

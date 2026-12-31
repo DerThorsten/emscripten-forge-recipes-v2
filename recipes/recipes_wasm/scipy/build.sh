@@ -32,3 +32,7 @@ ${PYTHON} -m pip install . ${PIP_ARGS} --no-build-isolation \
     -Cbuild-dir="_build" \
     -Ccompile-args="--verbose" \
     -Cinstall-args="--tags=runtime,python-runtime,devel,tests"
+
+# the licenses of the static libraries, for the outputs (recipe.yaml): the
+# libraries are not installed any more when an output is packaged
+cp -r "${PREFIX}/share/licenses" "${SRC_DIR}/library-licenses"

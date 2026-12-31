@@ -11,7 +11,7 @@ source:
   sha256: 5e258bbf04d7e496d8d4e4137040478296db84db2ab4476095481c3d94c4dccd
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -33,6 +33,7 @@ tests:
     - lib/libaom.a
     - lib/cmake/AOM/AOMConfig.cmake
     - lib/pkgconfig/aom.pc
+    - share/licenses/libaom-static/LICENSE
 - script:
   - build_tests.sh
   requirements:

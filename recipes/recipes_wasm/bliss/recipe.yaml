@@ -13,7 +13,7 @@ source:
   - patches/0001-fix-gmp-linking.patch
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -31,6 +31,7 @@ tests:
     - lib/libbliss.a
     - include/bliss/graph.hh
     - lib/cmake/Bliss/BlissConfig.cmake
+    - share/licenses/bliss-static/COPYING.LESSER
 
 about:
   license: LGPL-3.0-only AND GPL-3.0-only

@@ -30,7 +30,14 @@ Run from the repo root; `pixi run emforge --help` is the reference.
 - `pixi run emforge bump <name>`: update a recipe to the newest upstream
   release. `bump-recipes.yaml` opens a pull request for each such update (a few
   per day); close one to decline that version, or limit the recipe with
-  `extra: version-updates`. Dependents and pins in `variant.yaml` are not updated.
+  `extra: version-updates`. Dependents and pins in `variant.yaml` are not
+  updated: a version newer than its pin is published, but used only when the
+  pin moves (a migration).
+- `pixi run emforge pin`: write the pin of every package that has none (every
+  wasm package needs one, `emforge lint`); `emforge pin <name>` moves a pin to
+  the newest version.
+- `pixi run emforge licenses`: the licenses of the static and header-only
+  libraries inside each package, and the ones to look at (copyleft).
 - `pixi run emforge automerge --dry-run`: which of the pull requests with the
   label `automerge` `automerge.yaml` would merge (every 2 hours, only if all
   checks are green), and why the others wait. The bot labels its own; label
@@ -188,8 +195,14 @@ user's side: `docs/development/threads.md`. Example:
   List one or two small packages, not a heavy one such as pytorch. See
   `docs/development/ci.md`.
 - Do not edit build numbers by hand for rebuilds; migrations do that: change the
-  pin in `variant.yaml`, the workflow "Migrate" opens the pull requests (see
+  pin in `variant.yaml` (`emforge pin <name>`) and add
+  `migrations/<name>.yaml`, the workflow "Migrate" opens the pull requests (see
   `docs/development/ci.md`).
+- A package with a static library is named `*-static` and is on the list
+  `static` in `emforge.toml` (header-only: `header_only`); it installs its
+  license into `share/licenses/<name>/`, and what is built with it has
+  `${{ PREFIX }}/share/licenses/*/*` in `license_file` (see
+  `docs/development/variant_config.md`).
 - Update this file in the same commit as the change it describes.
 
 ## Skills

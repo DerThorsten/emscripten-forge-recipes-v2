@@ -24,6 +24,9 @@
 
 ## Changes
 
+- **onnxruntime**: installs its license into
+  `share/licenses/onnxruntime-cpp-static`, so that packages linked with it
+  can ship it.
 - **onnxruntime** (`onnxruntime-cpp-static`): new file
   `patches/dawn-emscripten-forge.patch`, a patch for Dawn (onnxruntime
   downloads it for the WebGPU provider while configuring). `build.sh` adds

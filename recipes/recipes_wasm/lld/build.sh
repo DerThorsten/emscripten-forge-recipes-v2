@@ -21,3 +21,6 @@ emcmake cmake ${CMAKE_ARGS} -S "${SRC_DIR}/lld" -B build \
 emmake make -C build -j"${CPU_COUNT:-2}" \
     install-lldCommon install-lldWasm install-lld-headers \
     install-lld-cmake-exports install-lld-static-cmake-exports
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE.TXT $PREFIX/share/licenses/$PKG_NAME/

@@ -34,3 +34,7 @@ find $PREFIX -name '*.la' -delete
 
 # Install custom CMake config files for easier integration
 bash $RECIPE_DIR/install_cmake_config.sh
+
+# the license, for the packages this library is linked into
+mkdir -p $PREFIX/share/licenses/thrift-cpp-static
+cp $SRC_DIR/LICENSE $PREFIX/share/licenses/thrift-cpp-static/

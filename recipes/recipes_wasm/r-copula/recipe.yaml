@@ -14,7 +14,7 @@ source:
   sha256: c988bd6681b5d2ec29682a03d0197298c16258e4e182579f2e97a019abac5b00
 
 build:
-  number: 1
+  number: 2
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -85,6 +85,7 @@ about:
   license_file:
   - ${{ PREFIX }}/lib/R/share/licenses/GPL-3
   - LICENCE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Multivariate Dependence with Copulas
   description: |-
     Classes (S4) of commonly used elliptical, Archimedean,

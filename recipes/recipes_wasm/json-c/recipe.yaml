@@ -7,7 +7,7 @@ source:
   url: https://s3.amazonaws.com/json-c_releases/releases/json-c-${{ version }}.tar.gz
   sha256: 37ad0249902e301bd9052bf712e511fcc6acff4ecaad4b5900aad9ce564e26de
 build:
-  number: 0
+  number: 1
 
 outputs:
   - package:
@@ -29,6 +29,7 @@ outputs:
         files:
         - include/json-c/json.h
         - lib/libjson-c.a
+        - share/licenses/json-c-static/COPYING
     - script: generic-testing
       requirements:
         build:

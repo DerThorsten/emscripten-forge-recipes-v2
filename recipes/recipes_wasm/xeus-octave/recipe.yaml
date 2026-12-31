@@ -13,7 +13,7 @@ source:
   - patches/0002-Remove-libz-from-kernel-spec.patch
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -70,7 +70,9 @@ about:
   documentation: https://xeus-octave.readthedocs.io
   license: GPL-3.0-only
   license_family: GPL
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Jupyter kernel for GNU Octave
 
 extra:

@@ -3,7 +3,7 @@ context:
   version: '1.6'
 
 package:
-  name: ${{ name }}
+  name: ${{ name }}-static
   version: ${{ version }}
 
 source:
@@ -37,6 +37,7 @@ tests:
     - include/mathicgb.h
     - bin/mgb
     - bin/mgb.wasm
+    - share/licenses/mathicgb-static/gpl-2.0.txt
 
 - script: generic-testing
   requirements:

@@ -10,7 +10,7 @@ source:
   - patches/0001-go-on-when-a-thread-cannot-start.patch
 
 build:
-  number: 1
+  number: 2
 
 outputs:
 - staging:
@@ -45,6 +45,10 @@ outputs:
     ignore_run_exports:
       from_package:
       - primesieve-static
+  about:
+    license_file:
+    - COPYING
+    - ${{ PREFIX }}/share/licenses/*/*
   tests:
   - package_contents:
       files:
@@ -73,6 +77,7 @@ outputs:
       - lib/*.a
       - lib/cmake/primecount/
       - lib/pkgconfig/primecount.pc
+      - share/licenses/primecount-static/**
   requirements:
     host:
     - primesieve-static
@@ -85,6 +90,7 @@ outputs:
       - include/primecount.hpp
       - lib/libprimecount.a
       - lib/cmake/primecount/primecountConfig.cmake
+      - share/licenses/primecount-static/COPYING
   - script: build_tests.sh
     requirements:
       build:

@@ -17,3 +17,6 @@ emconfigure ./configure \
 
 emmake make -j8
 emmake make install
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/lgpl-2.0.txt $SRC_DIR/lgpl-2.1.txt $SRC_DIR/lgpl-3.0.txt $PREFIX/share/licenses/$PKG_NAME/

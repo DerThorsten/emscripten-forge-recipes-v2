@@ -13,7 +13,7 @@ source:
   sha256: 9fc4edae04f88a0f5883985be3b39cf7f898fd6cc96e96b9ee25452743cc1b5b
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -30,6 +30,7 @@ tests:
     - include/nauty.h
     - include/traces.h
     - bin/dreadnaut.wasm
+    - share/licenses/nauty-static/COPYRIGHT
 - script: generic-testing
   requirements:
     build:

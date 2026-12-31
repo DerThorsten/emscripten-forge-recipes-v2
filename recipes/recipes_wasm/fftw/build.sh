@@ -23,3 +23,6 @@ for precision in double single; do
   emmake make install
   popd
 done
+
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/COPYING" "${PREFIX}/share/licenses/${PKG_NAME}/"

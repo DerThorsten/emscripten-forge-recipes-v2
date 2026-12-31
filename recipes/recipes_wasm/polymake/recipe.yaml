@@ -38,7 +38,7 @@ source:
     target_directory: web
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -77,7 +77,7 @@ requirements:
     - soplex-static
     - zlib-static
     - ntl-static
-    - mathicgb
+    - mathicgb-static
     - mathic-static
     - memtailor-static
     - libeantic-static
@@ -92,13 +92,13 @@ requirements:
     - ${{ pin_compatible('normaliz-static', lower_bound='x.x', upper_bound='x.x') }}
     - ${{ pin_compatible('cocoalib-static', lower_bound='x.x', upper_bound='x.x') }}
     - ${{ pin_compatible('nauty-static', lower_bound='x.x', upper_bound='x.x') }}
-    - ${{ pin_compatible('ppl-static', lower_bound='x.x', upper_bound='x.x') }}
+    - ${{ pin_compatible('ppl-static', lower_bound='x.x', upper_bound='x') }}
     - ${{ pin_compatible('libsingular-static', lower_bound='x.x', upper_bound='x.x') }}
     - ${{ pin_compatible('scip-static', lower_bound='x.x', upper_bound='x.x') }}
     - ${{ pin_compatible('soplex-static', lower_bound='x.x', upper_bound='x.x') }}
-    - ${{ pin_compatible('zlib-static', lower_bound='x.x', upper_bound='x.x') }}
+    - ${{ pin_compatible('zlib-static', lower_bound='x.x', upper_bound='x') }}
     - ${{ pin_compatible('ntl-static', lower_bound='x.x', upper_bound='x.x') }}
-    - mathicgb
+    - mathicgb-static
     - ${{ pin_compatible('mathic-static', lower_bound='x.x', upper_bound='x.x') }}
     - ${{ pin_compatible('memtailor-static', lower_bound='x.x', upper_bound='x.x') }}
     - ${{ pin_compatible('libeantic-static', lower_bound='x.x', upper_bound='x.x') }}
@@ -116,6 +116,7 @@ tests:
         - include/polymake/Main.h
         - include/polymake/Polynomial.h
         - share/polymake/perllib/Polymake.pm
+        - share/licenses/polymake-static/COPYING
   - script: node test_polymake.js $PREFIX/bin/polymake-wasm
     requirements:
       build:

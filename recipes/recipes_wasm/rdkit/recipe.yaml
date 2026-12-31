@@ -20,7 +20,7 @@ source:
   target_directory: External/RingFamilies/RingDecomposerLib
 
 build:
-  number: 0
+  number: 1
   files:
     exclude:
     - '**/__pycache__/**'
@@ -71,7 +71,9 @@ tests:
 about:
   summary: RDKit is a collection of cheminformatics and machine-learning software
   license: BSD-3-Clause
-  license_file: license.txt
+  license_file:
+  - license.txt
+  - ${{ PREFIX }}/share/licenses/*/*
   homepage: https://www.rdkit.org
   repository: https://github.com/rdkit/rdkit
 

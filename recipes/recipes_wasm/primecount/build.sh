@@ -23,3 +23,6 @@ emmake make -C build install
 
 # cmake only installs primecount.js
 cp build/primecount.wasm "${PREFIX}/bin/"
+
+mkdir -p $PREFIX/share/licenses/primecount-static
+cp $SRC_DIR/COPYING $PREFIX/share/licenses/primecount-static/

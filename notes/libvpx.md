@@ -13,3 +13,5 @@
   decodes with VP8 and VP9 and compares the pictures; with threads also that
   they are started, that VP9 gives the same bytes as without, and that an
   empty pool is an error, not a hang.
+- **libvpx**: installs its license into `share/licenses/libvpx-static`, so
+  that packages linked with it can ship it.

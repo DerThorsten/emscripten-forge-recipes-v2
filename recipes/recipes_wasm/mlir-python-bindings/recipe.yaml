@@ -43,7 +43,7 @@ source:
   - patches/0018-wasm-execution-engine-with-threads.patch
 
 build:
-  number: 10
+  number: 11
 
 outputs:
 - staging:
@@ -76,7 +76,9 @@ outputs:
     version: ${{ version }}
   inherit: mlir-build
   build:
-    script: echo "Packaging MLIR static libraries and development files"
+    script:
+    - mkdir -p $PREFIX/share/licenses/$PKG_NAME
+    - cp $SRC_DIR/LICENSE.TXT $PREFIX/share/licenses/$PKG_NAME/
     files:
       include:
       - include/mlir/**
@@ -86,6 +88,7 @@ outputs:
       - lib/objects-*/obj.MLIR*/**
       - lib/cmake/mlir/**
       - share/mlir/**
+      - share/licenses/mlir-static/**
       - src/python/**
   requirements:
     # (the compiler in every output: it gives the output's own host
@@ -97,8 +100,9 @@ outputs:
     - lld-static ==${{ version }}
     run:
     # MLIRConfig.cmake requires the exact LLVM source version.
-    - ${{ pin_compatible('llvm-static', lower_bound='x.x.x', upper_bound='x.x.x') }}
-    - ${{ pin_compatible('lld-static', lower_bound='x.x.x', upper_bound='x.x.x') }}
+    # (the same version as this recipe; not pin_compatible, which keeps the width of the pin)
+    - llvm-static ==${{ version }}
+    - lld-static ==${{ version }}
   tests:
   - package_contents:
       files:
@@ -109,6 +113,7 @@ outputs:
         - lib/libMLIRMlirOptMain.a
         - lib/libMLIRTranslateLib.a
         - lib/cmake/mlir/MLIRConfig.cmake
+        - share/licenses/mlir-static/LICENSE.TXT
         not_exists:
         - bin/**
         - '**/*.so*'
@@ -131,7 +136,10 @@ outputs:
     version: ${{ version }}
   inherit: mlir-build
   build:
-    script: echo "Packaging MLIR WebAssembly tools"
+    # the libraries of the staging host are gone here, put their licenses back
+    script:
+    - mkdir -p $PREFIX/share/licenses
+    - cp -r library-licenses/. $PREFIX/share/licenses/
     files:
       include:
       - bin/mlir-opt.js
@@ -169,7 +177,10 @@ outputs:
     version: ${{ version }}
   inherit: mlir-build
   build:
-    script: echo "Packaging the MLIR Python bindings from the shared build"
+    # as for mlir
+    script:
+    - mkdir -p $PREFIX/share/licenses
+    - cp -r library-licenses/. $PREFIX/share/licenses/
     files:
       include:
       - lib/python*/site-packages/mlir/**
@@ -219,7 +230,9 @@ about:
   homepage: https://mlir.llvm.org
   license: Apache-2.0 WITH LLVM-exception
   license_family: Apache
-  license_file: LICENSE.TXT
+  license_file:
+  - LICENSE.TXT
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: >
     MLIR Python bindings compiled for Emscripten, including a WasmExecutionEngine
     that JIT-compiles MLIR (LLVM dialect) modules in-process using lld::wasm::link and

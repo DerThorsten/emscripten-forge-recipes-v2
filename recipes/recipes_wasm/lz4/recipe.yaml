@@ -11,7 +11,7 @@ source:
   sha256: 5f0b9e53c1e82e88c10d7c180069363980136b9d7a8306c4dca4f760d60c39f0
 
 build:
-  number: 0
+  number: 1
 
   files:
     exclude:
@@ -55,7 +55,9 @@ tests:
 about:
   homepage: https://github.com/python-lz4/python-lz4
   license: BSD-3-Clause
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: LZ4 Bindings for Python
 
 extra:

@@ -7,7 +7,7 @@ source:
   sha256: a569ee9c59eabb197a0d5047046d757ee14c86fb2d4a734555b633cb5584ad25
 
 build:
-  number: 1
+  number: 2
 
 outputs:
 
@@ -44,6 +44,7 @@ outputs:
       - include/
       - lib/cmake/
       - lib/pkgconfig/
+      - share/licenses/libxml2-dev/**
   tests:
   - package_contents:
       files:
@@ -52,6 +53,7 @@ outputs:
       - include/libxml2/libxml/tree.h
       - lib/cmake/libxml2/libxml2-config.cmake
       - lib/pkgconfig/libxml-2.0.pc
+      - share/licenses/libxml2-dev/Copyright
   - script: generic-testing
     requirements:
       build:
@@ -67,6 +69,7 @@ outputs:
     files:
       include:
       - lib/*.a
+      - share/licenses/libxml2-static/**
   requirements:
     host:
     - libzlib-static
@@ -79,11 +82,12 @@ outputs:
       - libzlib
     run:
     - ${{ pin_subpackage('libxml2-dev', exact=True) }}
-    - ${{ pin_compatible('libzlib-static', lower_bound='x.x', upper_bound='x.x') }}
+    - ${{ pin_compatible('libzlib-static', lower_bound='x.x', upper_bound='x') }}
   tests:
   - package_contents:
       files:
       - lib/libxml2.a
+      - share/licenses/libxml2-static/Copyright
   - script: generic-testing --allow-pthread  # same ABI-stub story as the shared output
     requirements:
       build:
@@ -96,6 +100,10 @@ outputs:
     version: ${{ version }}
   inherit: libxml2-build
   build:
+    # the libraries of the staging host are gone here, put their licenses back
+    script:
+    - mkdir -p $PREFIX/share/licenses
+    - cp -r library-licenses/. $PREFIX/share/licenses/
     files:
       include:
       - lib/*.so
@@ -130,6 +138,10 @@ outputs:
       recipe:
       - build_tests.sh
       - tests/
+  about:
+    license_file:
+    - Copyright
+    - ${{ PREFIX }}/share/licenses/*/*
 
 #==============================================================================#
 

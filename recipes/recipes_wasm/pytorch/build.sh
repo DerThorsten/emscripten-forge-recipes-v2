@@ -69,6 +69,8 @@ cp "${emscripten_root}/system/lib/libcxx/LICENSE.TXT" recipe-licenses/LLVM.txt
 cp "${PREFIX}/include/llvm/Support/LICENSE.TXT" recipe-licenses/LLVM-Support.txt
 cp "${emscripten_root}/system/lib/libc/musl/COPYRIGHT" recipe-licenses/musl.txt
 cp "${emscripten_root}/LICENSE" recipe-licenses/Emscripten.txt
+# Licenses of the static libraries: the outputs do not have this host environment
+cp -r "${PREFIX}/share/licenses" library-licenses
 
 # Shared C++ libraries/headers are a Python-independent libtorch output.
 mkdir -p "${PREFIX}/lib" "${PREFIX}/include" "${PREFIX}/share"

@@ -13,3 +13,7 @@ emcmake cmake ${CMAKE_ARGS} -S build/cmake -B _build \
     -DXXHASH_BUILD_XXHSUM=OFF
 
 ninja -C _build install
+
+# the license, for the packages this library is linked into
+mkdir -p ${PREFIX}/share/licenses/${PKG_NAME}
+cp ${SRC_DIR}/LICENSE ${PREFIX}/share/licenses/${PKG_NAME}/

@@ -13,3 +13,5 @@
   core count of build 16 does not apply. No other package needs a rebuild:
   the octave packages pin the version of octave (`x.x`), not its build, and
   xeus-octave links its own main module.
+- **octave**: ships the licenses of the static libraries it is linked with
+  (`license_file`).

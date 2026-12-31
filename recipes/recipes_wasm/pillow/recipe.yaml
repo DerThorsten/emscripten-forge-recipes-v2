@@ -14,7 +14,7 @@ source:
 - path: src/setup.cfg
 
 build:
-  number: 0
+  number: 1
 
   files:
     exclude:
@@ -64,7 +64,9 @@ tests:
 about:
   homepage: https://pillow.readthedocs.io
   license: HPND
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Pillow is the friendly PIL fork by Alex Clark and Contributors
   repository: https://github.com/python-pillow/Pillow/
 

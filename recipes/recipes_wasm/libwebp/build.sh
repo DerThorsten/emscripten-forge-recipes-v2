@@ -28,3 +28,6 @@ emcmake cmake ${CMAKE_ARGS} .. -GNinja \
 
 ninja
 ninja install
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/COPYING $PREFIX/share/licenses/$PKG_NAME/

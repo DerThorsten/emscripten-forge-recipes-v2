@@ -15,3 +15,5 @@
   **fxdiv**: C compiler in build (was only `cmake`, so no compiler package),
   `emcmake` and ninja, `${CMAKE_ARGS}` in the test's cmake call. **simde,
   stb**: `${CMAKE_ARGS}` in the test's cmake call (wasm64).
+- **rapidjson**: installs its license into `share/licenses/rapidjson`, so
+  that packages built with it can ship it.

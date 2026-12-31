@@ -13,7 +13,7 @@ source:
   - patches/no_thread_usage.patch
 
 build:
-  number: 0
+  number: 1
   skip: ${{ r_base >= '4.6.0' }}
   script: $R CMD INSTALL $R_ARGS .
 
@@ -93,6 +93,7 @@ about:
   license: GPL-3.0-only
   license_file:
   - ${{ PREFIX }}/lib/R/share/licenses/GPL-3
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: |
     Time Series Clustering Along with Optimizations for the Dynamic Time Warping
     Distance

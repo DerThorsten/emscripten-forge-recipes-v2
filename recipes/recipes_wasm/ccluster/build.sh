@@ -14,3 +14,6 @@ emconfigure ./configure \
 
 emmake make static -j8
 emmake make install CCLUSTER_SHARED=0 CCLUSTER_STATIC=1
+
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/LICENSE" "${PREFIX}/share/licenses/${PKG_NAME}/"

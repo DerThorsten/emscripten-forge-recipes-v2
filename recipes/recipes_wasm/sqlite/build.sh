@@ -41,6 +41,10 @@ mkdir -p "${PREFIX}/lib/pkgconfig" "${PREFIX}/include"
 cp libsqlite3.a "${PREFIX}/lib/"
 cp sqlite3.h sqlite3ext.h "${PREFIX}/include/"
 
+# the license, for the packages this library is linked into
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${RECIPE_DIR}/LICENSE.md" "${PREFIX}/share/licenses/${PKG_NAME}/"
+
 cat > "${PREFIX}/lib/pkgconfig/sqlite3.pc" << EOF
 prefix=${PREFIX}
 exec_prefix=\${prefix}

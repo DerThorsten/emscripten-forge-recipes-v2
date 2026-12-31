@@ -14,3 +14,6 @@
   Build 1: `zstd-static` instead of the vendored zstd (as the old repo).
   `OPENEXR_ENABLE_THREADING` follows the flavor. New test: files with zip,
   piz and zstd compression, with threads also through openexr's thread pool.
+- **openexr**: installs its license into `share/licenses/openexr-static`, so
+  that packages linked with it can ship it. Its zlib and libdeflate pins are
+  as wide as those in `variant.yaml`.

@@ -10,7 +10,7 @@ source:
   sha256: a83ee7cf3e25c9869f65e1f6decfcc4443ae475872a9518c9ef3453c01092e15
 
 build:
-  number: 0
+  number: 1
   # the release says python <3.15; it works there (see passagemath-objects)
   script: |
     # std::time without <ctime> in a header of brial (see libbrial)
@@ -72,7 +72,9 @@ tests:
 
 about:
   license: GPL-2.0-or-later
-  license_file: README.rst
+  license_file:
+  - README.rst
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: 'passagemath: Boolean Ring Algebra with BRiAl'
   description: |
     Distribution of a part of the Sage library.

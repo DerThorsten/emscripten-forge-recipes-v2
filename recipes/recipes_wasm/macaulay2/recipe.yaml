@@ -21,7 +21,7 @@ source:
   target_directory: web
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -56,7 +56,7 @@ requirements:
   - gmp-static
   - memtailor-static
   - mathic-static
-  - mathicgb
+  - mathicgb-static
   - mpfr-static
   - mpsolve-static
   - nauty-static
@@ -127,6 +127,7 @@ about:
   license_file:
   - M2/Macaulay2/COPYING-GPL-2
   - M2/Macaulay2/COPYING-GPL-3
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: The primary source code repository for Macaulay2, a system for computing in commutative algebra, algebraic geometry and related fields. 
 
 extra:

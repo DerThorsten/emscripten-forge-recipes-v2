@@ -34,3 +34,6 @@ ninja install
 # Install CMake config file
 mkdir -p $PREFIX/lib/cmake/miniaudio
 cp $RECIPE_DIR/miniaudioConfig.cmake $PREFIX/lib/cmake/miniaudio/miniaudioConfig.cmake
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE $PREFIX/share/licenses/$PKG_NAME/

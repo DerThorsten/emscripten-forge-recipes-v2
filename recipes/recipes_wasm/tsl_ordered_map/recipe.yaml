@@ -11,7 +11,7 @@ source:
   sha256: 3053e2d62db8a158c5941b75dacf397e1c695cd99dda4db78a32af76f4523423
 
 build:
-  number: 0
+  number: 1
   # header-only: one build fits both ABI flavors
   skip: cxx_compiler == "emscripten-mt"
 
@@ -33,6 +33,7 @@ tests:
     - share/cmake/tsl-ordered-map/tsl-ordered-mapConfig.cmake
     - share/cmake/tsl-ordered-map/tsl-ordered-mapConfigVersion.cmake
     - share/cmake/tsl-ordered-map/tsl-ordered-mapTargets.cmake
+    - share/licenses/tsl_ordered_map/LICENSE
 
 - script:
   - em++ $CXXFLAGS -std=c++17 test_ordered_map.cpp -o test_ordered_map.js -I$PREFIX/include $LDFLAGS

@@ -58,3 +58,6 @@ emmake make -C build -j"${CPU_COUNT:-2}" \
 for tool in ${llvm_tools//;/ }; do
     install -m 644 "build/bin/${tool}.wasm" "${PREFIX}/bin/${tool}.wasm"
 done
+
+mkdir -p $PREFIX/share/licenses/llvm-static
+cp $SRC_DIR/LICENSE.TXT $PREFIX/share/licenses/llvm-static/

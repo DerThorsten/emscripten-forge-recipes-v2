@@ -11,7 +11,7 @@ source:
   sha256: 83d1dd5622120eda42c475696235dd67be8072a76baad0a70693d9743a659a61
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -35,6 +35,7 @@ tests:
       files:
         - lib/libsirocco.a
         - include/sirocco.h
+        - share/licenses/sirocco-static/LICENSE
   - script: generic-testing
     requirements:
       build:

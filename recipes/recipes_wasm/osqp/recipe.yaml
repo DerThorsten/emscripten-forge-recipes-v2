@@ -11,7 +11,7 @@ source:
   sha256: dd6a1c2e7e921485697d5e7cdeeb043c712526c395b3700601f51d472a7d8e48
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -24,6 +24,7 @@ tests:
     files:
     - lib/libosqpstatic.a
     - include/osqp/osqp.h
+    - share/licenses/osqp-static/LICENSE
 
 - script: generic-testing
   requirements:

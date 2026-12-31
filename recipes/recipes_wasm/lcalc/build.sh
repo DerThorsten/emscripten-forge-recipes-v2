@@ -19,3 +19,6 @@ emmake make
 emmake make install
 
 cp src/lcalc/lcalc.wasm ${PREFIX}/bin/
+
+mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+cp "$SRC_DIR/README.md" "$PREFIX/share/licenses/$PKG_NAME/"

@@ -16,3 +16,7 @@ ${AR} rcs $PREFIX/lib/libstb_vorbis.a stb_vorbis.o
 mkdir -p $PREFIX/lib/cmake/stb
 cp ${RECIPE_DIR}/stbConfig.cmake $PREFIX/lib/cmake/stb/
 cp ${RECIPE_DIR}/stbTargets.cmake $PREFIX/lib/cmake/stb/
+
+# the license, for the packages this library is linked into
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE $PREFIX/share/licenses/$PKG_NAME/

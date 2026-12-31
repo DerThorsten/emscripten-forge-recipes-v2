@@ -10,3 +10,6 @@ emcmake cmake ${CMAKE_ARGS} -S . -B build \
     -DEXPECTED_BUILD_TESTS=OFF
 
 ninja -C build install
+
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/COPYING" "${PREFIX}/share/licenses/${PKG_NAME}/"

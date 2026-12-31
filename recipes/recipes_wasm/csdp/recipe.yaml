@@ -13,7 +13,7 @@ source:
   - patches/0002-Makefile-use-AR.patch
 
 build:
-  number: 0
+  number: 1
 
 outputs:
 - staging:
@@ -39,6 +39,7 @@ outputs:
       include:
       - lib/libsdp.a
       - include/csdp/**
+      - share/licenses/libcsdp-static/**
   requirements:
     host:
     # libsdp.a calls BLAS/LAPACK: openblas-dev's run_exports add openblas
@@ -48,6 +49,7 @@ outputs:
       files:
       - lib/libsdp.a
       - include/csdp/declarations.h
+      - share/licenses/libcsdp-static/LICENSE
   # upstream's example: three blocks, so all kinds of matrix products
   - script:
     - emcc example/example.c -o example.js -I${PREFIX}/include/csdp -L${PREFIX}/lib -lsdp -lopenblas -lm -sALLOW_MEMORY_GROWTH -sSTACK_SIZE=5MB
@@ -118,7 +120,9 @@ outputs:
 about:
   homepage: https://github.com/coin-or/Csdp/wiki
   license: CPL-1.0
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: CSDP is a solver for semidefinite programming problems.
 
 extra:

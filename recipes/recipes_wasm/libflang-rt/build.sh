@@ -49,3 +49,9 @@ MAJOR_VERSION="${PKG_VERSION%%.*}"
 
 mv $PREFIX/lib/clang/$MAJOR_VERSION/lib/wasm*-unknown-emscripten/libflang_rt.runtime.* \
     $PREFIX/lib/
+
+# one folder per output, see `files` in recipe.yaml
+for name in libflang-rt-headers libflang-rt-static; do
+    mkdir -p "$PREFIX/share/licenses/$name"
+    cp "$SRC_DIR/flang/LICENSE.TXT" "$PREFIX/share/licenses/$name/"
+done

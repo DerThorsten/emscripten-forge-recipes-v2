@@ -105,9 +105,9 @@ def pin(dep: PkgName) -> str:
 
 
 def pin_compatible(dep: PkgName) -> str:
-    """Pin an external package to its variant version (x.x bounds)."""
+    """Pin an external package as variant.yaml does (1.*)."""
     return (f"${{{{ pin_compatible('{dep}', lower_bound='x.x', "
-            f"upper_bound='x.x') }}}}")
+            f"upper_bound='x') }}}}")
 
 
 def archives_for(mod: ModuleKey) -> list[str]:
@@ -615,7 +615,8 @@ def merged_blocks(tree: BoostTree) -> list[dict[str, object]]:
         tests: list[dict[str, object]] = [bulk_script_test(tested)] if tested else []
         if probes:
             tests.insert(0, contents_test(includes=probes))
-        return package_block(HEADERS_PKG, files=["include/boost/**"],
+        return package_block(HEADERS_PKG,
+                             files=["include/boost/**", f"share/licenses/{HEADERS_PKG}/**"],
                              tests=tests, run_exports=False)
 
     def static_block() -> dict[str, object]:
@@ -623,8 +624,8 @@ def merged_blocks(tree: BoostTree) -> list[dict[str, object]]:
         tests = [contents_test(libs=lib_names(libs)),
                  bulk_script_test(tree.compiled)]
         run = [pin(HEADERS_PKG)] + [pin_compatible(d) for d in EXTERNAL_RUN]
-        return package_block(STATIC_PKG, files=libs, run=run, tests=tests,
-                             run_exports=False, host=EXTERNAL_RUN)
+        return package_block(STATIC_PKG, files=libs + [f"share/licenses/{STATIC_PKG}/**"],
+                             run=run, tests=tests, run_exports=False, host=EXTERNAL_RUN)
 
     return [headers_block(), static_block()]
 

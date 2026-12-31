@@ -16,7 +16,7 @@ source:
   - patches/0001-cache-key-per-operation.patch
 
 build:
-  number: 2
+  number: 3
 
 requirements:
   build:
@@ -32,7 +32,7 @@ requirements:
   - m4ri-static
   - libboost-headers
   run:
-  - ${{ pin_compatible('m4ri-static', lower_bound='x.x', upper_bound='x.x') }}
+  - ${{ pin_compatible('m4ri-static', lower_bound='x.x', upper_bound='x') }}
   # polybori.h includes boost headers
   - libboost-headers
 
@@ -41,6 +41,7 @@ tests:
     files:
     - lib/libbrial.a
     - include/polybori.h
+    - share/licenses/libbrial-static/LICENSE
 - script:
   - em++ test_brial.cpp -o test_brial.js -I${PREFIX}/include -L${PREFIX}/lib -lbrial
   - node test_brial.js

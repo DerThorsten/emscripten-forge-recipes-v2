@@ -13,7 +13,7 @@ source:
   - patches/001-fix-build-with-clang.patch
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -35,14 +35,15 @@ requirements:
   - ${{ pin_compatible("arpack-static", lower_bound='x', upper_bound='x') }}
   - ${{ pin_compatible("gmp-static", lower_bound='x', upper_bound='x') }}
   - ${{ pin_compatible("mpfr-static", lower_bound='x', upper_bound='x') }}
-  - ${{ pin_compatible("libflint-static", lower_bound='x', upper_bound='x') }}
-  - ${{ pin_compatible("libpcre2-static", lower_bound='x', upper_bound='x') }}
+  - ${{ pin_compatible("libflint-static", lower_bound='x', upper_bound='x.x') }}
+  - ${{ pin_compatible("libpcre2-static", lower_bound='x', upper_bound='x.x') }}
 
 tests:
 - package_contents:
     files:
     - include/mathilda_ffi.h
     - lib/libmathilda.a
+    - share/licenses/mathilda-static/LICENSE
 - script: generic-testing
   requirements:
     build:

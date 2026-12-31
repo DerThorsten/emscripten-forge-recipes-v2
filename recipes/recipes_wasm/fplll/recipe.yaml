@@ -13,7 +13,7 @@ source:
   - patches/0001-thread_pool-include-type_traits.patch
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -36,6 +36,7 @@ tests:
     files:
     - lib/libfplll.a
     - include/fplll.h
+    - share/licenses/fplll-static/COPYING
 - script:
   - em++ test_fplll.cpp -o test_fplll.js -I${PREFIX}/include -L${PREFIX}/lib -lfplll -lmpfr -lgmp
   - node test_fplll.js

@@ -77,3 +77,9 @@ Version: \${version}
 Libs: -L\${libdir} -lopenblas
 Cflags: -I\${includedir}
 EOF
+
+# the licenses of the libraries, for the output openblas
+cp -r $PREFIX/share/licenses library-licenses
+
+mkdir -p $PREFIX/share/licenses/openblas-dev
+cp $SRC_DIR/LICENSE $PREFIX/share/licenses/openblas-dev/

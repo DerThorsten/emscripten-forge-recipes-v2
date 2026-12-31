@@ -22,7 +22,7 @@ source:
   target_directory: web
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -71,7 +71,9 @@ tests:
 about:
   homepage: https://sites.google.com/view/cocoa-cocoalib
   license: GPL-3.0-only
-  license_file: COPYRIGHT-full-text
+  license_file:
+  - COPYRIGHT-full-text
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: CoCoA-5 is an interactive system for Computations in Commutative Algebra.
 
 extra:

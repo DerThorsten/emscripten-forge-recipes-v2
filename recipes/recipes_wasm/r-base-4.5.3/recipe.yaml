@@ -3,7 +3,7 @@ context:
   version: 4.5.3
 
 build:
-  number: 9
+  number: 10
 
 source:
   url: https://cran.r-project.org/src/base/R-4/R-${{ version }}.tar.gz
@@ -85,7 +85,8 @@ outputs:
   inherit: r-base-build
 
   build:
-    script: 'true'
+    # for license_file only, not part of the package
+    script: mkdir -p $PREFIX/share/licenses && cp -r library-licenses/. $PREFIX/share/licenses/
     string: h${{ hash }}_${{ build_number }}
     # Rscript.wasm holds R's install path, which is of no use in wasm. With
     # threads that string has no closing zero byte in the file, so replacing
@@ -97,6 +98,7 @@ outputs:
     files:
       exclude:
       - share/man/man1/**
+      - share/licenses/**
 
   requirements:
     run:
@@ -149,7 +151,9 @@ about:
   homepage: http://www.r-project.org/
   license: GPL-2.0-or-later
   license_family: GPL
-  license_file: COPYING
+  license_file:
+  - COPYING
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: |
     R is a free software environment for statistical computing and graphics.
 

@@ -21,3 +21,5 @@
 - **zlib, zstd, openssl3** (tests): the cmake call of the test passes
   `${CMAKE_ARGS}`. Without it cmake assumed 32 bit pointers on wasm64 and
   refused zlib's own cmake config.
+- **zlib**: `libzlib-static` installs its license into
+  `share/licenses/libzlib-static`, so that packages linked with it can ship it.

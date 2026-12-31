@@ -13,7 +13,7 @@ source:
   - patches/0002-port-to-xeus-6.patch
 
 build:
-  number: 3
+  number: 4
 
 requirements:
   build:
@@ -49,7 +49,9 @@ tests:
 about:
   license: BSD-3-Clause
   license_family: BSD-3
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: xeus-nelson
   homepage: https://github.com/jupyter-xeus/xeus-nelson
 extra:

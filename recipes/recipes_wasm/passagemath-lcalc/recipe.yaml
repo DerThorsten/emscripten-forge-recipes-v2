@@ -16,7 +16,7 @@ build:
     # ("Dynamic linking error: undefined symbol 'avma'")
     export LDFLAGS="$LDFLAGS -lpari"
     ${{ PYTHON }} -m pip install . --ignore-requires-python
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -66,7 +66,9 @@ tests:
 
 about:
   license: GPL-2.0-or-later
-  license_file: README.rst
+  license_file:
+  - README.rst
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: 'passagemath: L-function calculations with lcalc'
   description: |
     Distribution of a part of the Sage library.

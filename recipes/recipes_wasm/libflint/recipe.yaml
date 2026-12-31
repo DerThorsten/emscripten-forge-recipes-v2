@@ -13,7 +13,7 @@ source:
   - patches/0001-src-generic_files-profiler.c-__EMSCRIPTEN__-Do-not-u.patch
 
 build:
-  number: 1
+  number: 2
 
 requirements:
   build:
@@ -30,6 +30,7 @@ tests:
     files:
     - include/flint/flint.h
     - lib/libflint.a
+    - share/licenses/libflint-static/COPYING
 
 - script: generic-testing
   requirements:

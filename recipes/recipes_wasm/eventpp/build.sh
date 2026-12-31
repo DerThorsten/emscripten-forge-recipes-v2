@@ -10,3 +10,6 @@ cmake ${CMAKE_ARGS} ..             \
     -DCMAKE_INSTALL_PREFIX=$PREFIX 
 # Build step
 ninja install
+
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/license" "${PREFIX}/share/licenses/${PKG_NAME}/"

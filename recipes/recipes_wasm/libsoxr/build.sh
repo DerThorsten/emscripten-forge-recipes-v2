@@ -18,3 +18,6 @@ emcmake cmake ${CMAKE_ARGS} \
 
 # Build step
 emmake make install -j${CPU_COUNT}
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENCE $PREFIX/share/licenses/$PKG_NAME/

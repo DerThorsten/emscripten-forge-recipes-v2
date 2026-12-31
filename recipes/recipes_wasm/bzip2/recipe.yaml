@@ -13,7 +13,7 @@ source:
   # - path: CMakeLists.txt
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -25,6 +25,7 @@ requirements:
 tests:
   - script:
     - test -f ${PREFIX}/lib/libbz2.a
+    - test -f ${PREFIX}/share/licenses/libbzip2-static/LICENSE
     - generic-testing
     requirements:
       build:

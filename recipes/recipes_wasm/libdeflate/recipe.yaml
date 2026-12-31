@@ -11,7 +11,7 @@ source:
   sha256: ba2050017be82bac2b18b0bb0e27f1991fc2365cbe5ad5582e05371c617ab1cb
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -24,6 +24,7 @@ tests:
     files:
     - include/libdeflate.h
     - lib/libdeflate.a
+    - share/licenses/libdeflate-static/COPYING
 
 - script: generic-testing
   requirements:

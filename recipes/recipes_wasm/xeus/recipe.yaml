@@ -10,7 +10,7 @@ source:
   sha256: 07fb32fee566bb3dce0a27dd96eebb5a07e1215801427faf14f63967963c064a
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   run_exports:
@@ -37,7 +37,9 @@ tests:
 about:
   license: BSD-3-Clause
   license_family: BSD-3
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: xeus
   homepage: https://github.com/jupyter-xeus/xeus
 

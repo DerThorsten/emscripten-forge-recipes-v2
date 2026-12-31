@@ -14,7 +14,7 @@ source:
   sha256: 6e56d8373fd7a4148bac4ada5d3eee96f5033b76e5aaf1689db9ce7d9e3bdb69
 
 build:
-  number: 0
+  number: 1
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -50,6 +50,7 @@ about:
   license_family: GPL
   license_file:
   - ${{ PREFIX }}/lib/R/share/licenses/GPL-2
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Multiple Precision Arithmetic
   description: |-
     Multiple Precision Arithmetic (big integers and rationals, prime number

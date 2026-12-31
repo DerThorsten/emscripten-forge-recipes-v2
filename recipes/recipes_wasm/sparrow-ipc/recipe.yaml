@@ -11,7 +11,7 @@ source:
   - patches/0003-any_output_stream-include-ios.patch
 
 build:
-  number: 1
+  number: 2
 
 outputs:
 
@@ -84,6 +84,7 @@ outputs:
       - include/sparrow_ipc/serialize.hpp
       - include/sparrow_ipc/deserialize.hpp
       - lib/libsparrow-ipc.a
+      - share/licenses/sparrow-ipc-static/LICENSE
       - share/cmake/sparrow-ipc/sparrow-ipcConfig.cmake
       - share/cmake/sparrow-ipc/sparrow-ipcConfigVersion.cmake
       - share/cmake/sparrow-ipc/sparrow-ipcTargets.cmake
@@ -156,7 +157,9 @@ about:
   description: C++20 idiomatic APIs for the Apache Arrow IPC
   license: Apache-2.0
   license_family: Apache
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   homepage: https://github.com/QuantStack/sparrow-ipc
   documentation: https://github.com/QuantStack/sparrow-ipc
 

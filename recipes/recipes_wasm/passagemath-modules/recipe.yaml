@@ -12,7 +12,7 @@ source:
 build:
   # the release says python <3.15; it works there (see passagemath-objects)
   script: ${{ PYTHON }} -m pip install . --ignore-requires-python
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -71,7 +71,9 @@ tests:
 
 about:
   license: GPL-2.0-or-later
-  license_file: README.rst
+  license_file:
+  - README.rst
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: 'passagemath: Vectors, matrices, tensors, vector spaces, affine spaces, modules and algebras, additive groups,
     quadratic forms, homology, coding theory, matroids'
   description: |

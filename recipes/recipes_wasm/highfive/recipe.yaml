@@ -10,7 +10,7 @@ source:
   sha256: 325cfbcf0c0296a6dd26f3b088801b7ebb8d6f109c0565c11d2d8c4af3253bff
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -30,6 +30,7 @@ tests:
     - include/highfive/H5Exception.hpp
     - lib/cmake/HighFive/HighFiveConfig.cmake
     - lib/cmake/HighFive/HighFiveTargets.cmake
+    - share/licenses/highfive/LICENSE
 
 - script: generic-testing
   requirements:

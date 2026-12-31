@@ -8,3 +8,6 @@
   is given (default 1), and a thread that cannot be started is not an error
   (it goes on with those it got). Before, it started one worker per core.
   The test also runs with `--threads=2` in the threads flavor.
+- **cohomcalg-static** (build 1): installs its license into
+  `share/licenses/cohomcalg-static`, so that packages linked with it can ship
+  it.

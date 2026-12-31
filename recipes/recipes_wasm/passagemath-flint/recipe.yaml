@@ -14,7 +14,7 @@ build:
   script: |
     export LDFLAGS="$LDFLAGS -Wl,--allow-multiple-definition"
     ${{ PYTHON }} -m pip install . --ignore-requires-python
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -75,7 +75,9 @@ tests:
 
 about:
   license: GPL-2.0-or-later
-  license_file: README.rst
+  license_file:
+  - README.rst
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: 'passagemath: Fast computations with MPFI and FLINT'
   description: |
     Distribution of a part of the Sage library.

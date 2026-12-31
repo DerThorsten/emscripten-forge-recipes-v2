@@ -13,7 +13,7 @@ source:
   # (default 1: everything runs in the calling thread).
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -25,6 +25,7 @@ tests:
 - package_contents:
     files:
     - lib/libcohomcalg.a
+    - share/licenses/cohomcalg-static/LICENSE
 - script: bash tests/run_test.sh
   requirements:
     build:

@@ -11,7 +11,7 @@ source:
   sha256: 3fe822ece20796060af63b7c60acb151e5844204d289da0ce08f8fdf131e5a61
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -25,12 +25,13 @@ requirements:
   - zlib-static
   run:
   - ${{ pin_compatible('libpng-static', lower_bound='x.x', upper_bound='x.x') }}
-  - ${{ pin_compatible('zlib-static', lower_bound='x.x', upper_bound='x.x') }}
+  - ${{ pin_compatible('zlib-static', lower_bound='x.x', upper_bound='x') }}
 tests:
 - package_contents:
     files:
     - include/gd.h
     - lib/libgd.a
+    - share/licenses/libgd-static/COPYING
 
 - script: generic-testing
   requirements:

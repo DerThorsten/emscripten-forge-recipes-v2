@@ -14,3 +14,6 @@ emconfigure ../configure \
 
 emmake make
 emmake make install
+
+mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+cp "$SRC_DIR/COPYRIGHT" "$PREFIX/share/licenses/$PKG_NAME/"

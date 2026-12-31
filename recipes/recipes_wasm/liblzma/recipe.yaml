@@ -11,7 +11,7 @@ source:
   sha256: 7471ef5991f690268a8f2be019acec2e0564b7b233ca40035f339fe9a07f830b
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -25,6 +25,8 @@ tests:
     - liblzma.a
     include:
     - lzma.h
+    files:
+    - share/licenses/liblzma-static/COPYING
 - script:
     - generic-testing
   requirements:

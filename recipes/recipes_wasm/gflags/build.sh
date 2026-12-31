@@ -39,3 +39,6 @@ fi
 
 "${emmake_cmd}" ninja -C _build -j"${CPU_COUNT}"
 "${emmake_cmd}" ninja -C _build install
+
+mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+cp "$SRC_DIR/COPYING.txt" "$PREFIX/share/licenses/$PKG_NAME/"

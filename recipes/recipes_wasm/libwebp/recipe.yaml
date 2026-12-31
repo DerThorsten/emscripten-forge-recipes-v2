@@ -11,7 +11,7 @@ source:
   sha256: e4ab7009bf0629fd11982d4c2aa83964cf244cffba7347ecd39019a9e38c4564
 
 build:
-  number: 1
+  number: 2
 
 requirements:
   build:
@@ -30,6 +30,7 @@ tests:
     - lib/libwebp.a
     - lib/libwebpdecoder.a
     - lib/libwebpmux.a
+    - share/licenses/libwebp-static/COPYING
 
 - script: generic-testing
   requirements:

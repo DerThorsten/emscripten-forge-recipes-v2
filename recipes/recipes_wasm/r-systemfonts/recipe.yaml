@@ -16,7 +16,7 @@ source:
   - patches/0001-Honor-Emscripten-target-when-cross-compiling-on-macOS.patch
 
 build:
-  number: 1
+  number: 2
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -63,7 +63,9 @@ about:
   homepage: https://systemfonts.r-lib.org
   repository: https://github.com/r-lib/systemfonts
   license: MIT
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: System native font finding
 
 extra:

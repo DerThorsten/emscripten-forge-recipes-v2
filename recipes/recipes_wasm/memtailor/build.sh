@@ -15,3 +15,6 @@ emconfigure ./configure \
 
 emmake make -j8
 emmake make install
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/license.txt $PREFIX/share/licenses/$PKG_NAME/

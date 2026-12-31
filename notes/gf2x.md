@@ -8,3 +8,5 @@
   the tuning programs in `src/`; the two macros are taken out of
   `configure.ac` and `src/` and `tests/` are not built (`SUBDIRS`). New
   test: multiplies two polynomials.
+- **gf2x** (`gf2x-static`): installs its license into
+  `share/licenses/gf2x-static`, so that packages linked with it can ship it.

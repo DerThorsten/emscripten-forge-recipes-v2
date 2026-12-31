@@ -19,3 +19,6 @@ cp lib/quirc.h ${PREFIX}/include/
 # Install CMake config
 mkdir -p ${PREFIX}/lib/cmake/quirc
 sed "s|@VERSION@|${PKG_VERSION}|g" ${RECIPE_DIR}/quircConfig.cmake > ${PREFIX}/lib/cmake/quirc/quircConfig.cmake
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE $PREFIX/share/licenses/$PKG_NAME/

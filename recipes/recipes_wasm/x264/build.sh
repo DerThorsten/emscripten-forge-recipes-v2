@@ -43,3 +43,7 @@ sed -i.bak -e 's|^prefix=.*|prefix=${pcfiledir}/../..|' \
   -e 's|^Cflags: -I[^ ]*|Cflags: -I${includedir}|' \
   "${PREFIX}/lib/pkgconfig/x264.pc"
 rm "${PREFIX}/lib/pkgconfig/x264.pc.bak"
+
+# the license, for the packages this library is linked into
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/COPYING" "${PREFIX}/share/licenses/${PKG_NAME}/"

@@ -12,3 +12,7 @@ emconfigure ./configure \
 
 make -j${CPU_COUNT}
 make install
+
+# the license, for the packages these headers are compiled into
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/COPYING $PREFIX/share/licenses/$PKG_NAME/

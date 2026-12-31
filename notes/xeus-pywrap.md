@@ -9,3 +9,5 @@
   one build per Python version (it was built for one only, and the test
   named `lib/python3.14`). **xeus-shakespearelang**: `build.sh` stops at the
   first error (`set -eux`); it only waited for xeus-pywrap.
+- **xeus-pywrap**: ships the licenses of the static and header-only libraries
+  it is built with (`license_file`).

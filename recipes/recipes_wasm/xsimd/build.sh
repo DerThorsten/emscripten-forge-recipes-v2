@@ -9,3 +9,7 @@ emcmake cmake ${CMAKE_ARGS} -S . -B build \
     -DBUILD_TESTS=OFF
 
 ninja -C build install
+
+# the license, for the packages these headers are compiled into
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE $PREFIX/share/licenses/$PKG_NAME/

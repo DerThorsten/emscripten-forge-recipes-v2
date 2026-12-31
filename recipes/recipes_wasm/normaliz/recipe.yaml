@@ -11,7 +11,7 @@ source:
   sha256: 9a00d590f0fdcad847e2189696d2842d97ed896ed36c22421874a364047f76e8
 
 build:
-  number: 1
+  number: 2
 
 requirements:
   build:
@@ -46,6 +46,7 @@ tests:
     - include/libnormaliz/libnormaliz.h
     - bin/normaliz
     - bin/normaliz.wasm
+    - share/licenses/normaliz-static/COPYING
 - script: generic-testing
   requirements:
     build:

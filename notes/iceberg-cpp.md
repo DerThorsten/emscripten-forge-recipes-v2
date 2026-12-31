@@ -12,3 +12,6 @@
   wants `libiceberg_vendored_zstd.a`. (Our `zstd-static` is not found
   instead: it has no `zstdConfigVersion.cmake`, and iceberg asks for a
   version.)
+- **iceberg-cpp** (`iceberg-cpp-static`): installs its license into
+  `share/licenses/iceberg-cpp-static`, so that packages linked with it can
+  ship it. `zlib-static` may be any 1.x at runtime, as its pin.

@@ -12,3 +12,5 @@
   equal. New test: big number arithmetic and `gmp_sscanf`. Packages that
   link `libgmp.a` and scan strings with it only work after a rebuild (ecm
   is rebuilt; no other was looked for).
+- **gmp** (`gmp-static`): installs its license into
+  `share/licenses/gmp-static`, so that packages linked with it can ship it.

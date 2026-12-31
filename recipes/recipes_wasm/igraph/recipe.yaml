@@ -11,7 +11,7 @@ source:
   sha256: 969f2d7d22f67e788d8638c9a8c96615f50d7819c08978b3ef4a787bb6daa96c
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -34,6 +34,7 @@ tests:
     - include/igraph/igraph.h
     - lib/libigraph.a
     - lib/pkgconfig/igraph.pc
+    - share/licenses/igraph-static/COPYING
 
 - script: generic-testing
   requirements:

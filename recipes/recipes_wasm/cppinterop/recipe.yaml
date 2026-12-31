@@ -12,7 +12,7 @@ source:
 
 build:
   # 2: rebuilt with clang-interpreter-static 7 (cells of a kernel with threads)
-  number: 2
+  number: 3
   script: build.sh
 
 requirements:
@@ -49,7 +49,9 @@ tests:
 
 about:
   license: Apache-2.0 WITH LLVM-exception
-  license_file: LICENSE.txt
+  license_file:
+  - LICENSE.txt
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: CppInterOp C++ interoperability library for WebAssembly
   homepage: https://github.com/compiler-research/CppInterOp
 

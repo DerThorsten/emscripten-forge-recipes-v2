@@ -7,7 +7,7 @@ source:
   sha256: 1c767308174337a74694da0f3ec069c271452163a1ef4540964c50c301f157d4
 
 build:
-  number: 1
+  number: 2
 
 outputs:
 - staging:
@@ -49,19 +49,20 @@ outputs:
     - libffi-static
     run:
     - ${{ pin_compatible('freetype-static', lower_bound='x', upper_bound='x') }}
-    - ${{ pin_compatible('libfontconfig-static', lower_bound='x.x', upper_bound='x.x') }}
+    - ${{ pin_compatible('libfontconfig-static', lower_bound='x.x', upper_bound='x') }}
     - ${{ pin_compatible('libpng-static', lower_bound='x.x', upper_bound='x.x') }}
-    - ${{ pin_compatible('libpixman-static', lower_bound='x.x', upper_bound='x.x') }}
+    - ${{ pin_compatible('libpixman-static', lower_bound='x.x', upper_bound='x') }}
     - ${{ pin_compatible('liblzo-static', lower_bound='x', upper_bound='x') }}
     - ${{ pin_compatible('libexpat-static', lower_bound='x', upper_bound='x') }}
-    - ${{ pin_compatible('libzlib-static', lower_bound='x.x', upper_bound='x.x') }}
-    - ${{ pin_compatible('libffi-static', lower_bound='x.x', upper_bound='x.x') }}
+    - ${{ pin_compatible('libzlib-static', lower_bound='x.x', upper_bound='x') }}
+    - ${{ pin_compatible('libffi-static', lower_bound='x.x', upper_bound='x') }}
   tests:
   - package_contents:
       files:
       - include/cairo/cairo.h
       - lib/libcairo.a
       - lib/libcairo-script-interpreter.a
+      - share/licenses/libcairo-static/COPYING
   - script: generic-testing
     requirements:
       build:

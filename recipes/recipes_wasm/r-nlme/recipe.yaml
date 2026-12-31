@@ -14,7 +14,7 @@ source:
   sha256: e3f1c40f28c5344c21238360ceb5fdd006253c6e95e59d1a02a244f0fd0c7827
 
 build:
-  number: 1
+  number: 2
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -48,7 +48,9 @@ tests:
 about:
   homepage: https://svn.r-project.org/R-packages/trunk/nlme
   license: GPL-2.0-or-later
-  license_file: ${{ PREFIX }}/lib/R/share/licenses/GPL-3
+  license_file:
+  - ${{ PREFIX }}/lib/R/share/licenses/GPL-3
+  - ${{ PREFIX }}/share/licenses/*/*
   license_family: GPL3
   summary: Linear and Nonlinear Mixed Effects Models
   description: |

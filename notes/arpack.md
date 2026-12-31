@@ -19,3 +19,5 @@
   does not have (wasm-ld: "function signature mismatch: dsaupd_c", then
   "unreachable" at the call). Call the Fortran routines (`dsaupd_`, with the
   lengths at the end) instead.
+- **arpack** (build 6): installs its license into
+  `share/licenses/arpack-static`, so that packages linked with it can ship it.

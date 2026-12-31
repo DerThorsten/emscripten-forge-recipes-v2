@@ -22,3 +22,6 @@ meson setup builddir \
     --cross-file=$MESON_CROSS_FILE
 
 meson install -C builddir
+
+mkdir -p "${PREFIX}/share/licenses/libfontconfig-static"
+cp "${SRC_DIR}/COPYING" "${PREFIX}/share/licenses/libfontconfig-static/"

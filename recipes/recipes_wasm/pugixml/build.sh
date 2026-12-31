@@ -15,3 +15,6 @@ cmake ${CMAKE_ARGS} .. \
 make -j $CPU_COUNT
 
 make install
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/README.md $PREFIX/share/licenses/$PKG_NAME/

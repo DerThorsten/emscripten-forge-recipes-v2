@@ -11,7 +11,7 @@ source:
   sha256: 392a850a06ae1810364c0bbdf0c7c25c969a0b9191455a44c256b8c65d4fa4ff
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -22,14 +22,15 @@ requirements:
   - pcre2-static
   - zlib-static
   run:
-  - ${{ pin_compatible('pcre2-static', lower_bound='x.x', upper_bound='x.x') }}
-  - ${{ pin_compatible('zlib-static', lower_bound='x.x', upper_bound='x.x') }}
+  - ${{ pin_compatible('pcre2-static', lower_bound='x.x', upper_bound='x') }}
+  - ${{ pin_compatible('zlib-static', lower_bound='x.x', upper_bound='x') }}
 
 tests:
 - script:
   - test -f ${PREFIX}/include/git2.h
   - test -f ${PREFIX}/lib/libgit2.a
   - test -f ${PREFIX}/lib/pkgconfig/libgit2.pc
+  - test -f ${PREFIX}/share/licenses/libgit2-static/COPYING
 - script: generic-testing
   requirements:
     build:

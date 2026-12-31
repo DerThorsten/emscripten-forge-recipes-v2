@@ -2,7 +2,7 @@ context:
   version: 7.1.0
   name: pyjs
   # (3: linked with emscripten-core build 17)
-  build_number: 3
+  build_number: 4
 
 source:
   # The branch threads-reused-worker (threads2: 7.1.0 plus the thread support,
@@ -57,10 +57,16 @@ outputs:
   inherit: pyjs-build
 
   build:
-    script: echo "nothing to do here, we take all content from the pyjs-build package"
+    script:
+    - mkdir -p $PREFIX/share/licenses
+    - cp -r library-licenses/. $PREFIX/share/licenses/
     files:
       include:
       - lib_js/pyjs/pyjs_runtime_browser.*
+  about:
+    license_file:
+    - LICENSE
+    - ${{ PREFIX }}/share/licenses/*/*
   requirements:
     host:
     # (`python` in host: the run export pins the package to its Python)
@@ -117,6 +123,7 @@ outputs:
           - lib/cmake/pyjs/pyjsTargets.cmake
           - share/pyjs/emdawnwebgpu/emdawnwebgpu.port.py
           - share/pyjs/emdawnwebgpu/webgpu/src/webgpu.cpp
+          - share/licenses/libpyjs-static/LICENSE
     - script: generic-testing
       requirements:
         build:
@@ -130,10 +137,16 @@ outputs:
   inherit: pyjs-build
 
   build:
-    script: echo "nothing to do here, we take all content from the pyjs-build package"
+    script:
+    - mkdir -p $PREFIX/share/licenses
+    - cp -r library-licenses/. $PREFIX/share/licenses/
     files:
       include:
       - lib/python*/**/*.py
+  about:
+    license_file:
+    - LICENSE
+    - ${{ PREFIX }}/share/licenses/*/*
 
   requirements:
     host:

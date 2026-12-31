@@ -12,7 +12,7 @@ source:
   sha256: 4b05187bc0b44e042ed6e477723565e909a71de3c8c26bafe1dbca034e1a454b
 
 build:
-  number: 1
+  number: 2
 
 requirements:
   build:
@@ -29,6 +29,7 @@ tests:
     files:
     - lib/libplanarity.a
     - include/planarity/graphLib.h
+    - share/licenses/planarity-static/LICENSE.TXT
 
 - script: generic-testing
   requirements:

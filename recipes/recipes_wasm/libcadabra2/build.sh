@@ -21,3 +21,6 @@ make -C build-lib -j"${CPU_COUNT}" cadabra2++_static
 mkdir -p "${PREFIX}/lib" "${PREFIX}/include/cadabra2++"
 cp "$(find build-lib -name 'libcadabra2++_static.a')" "${PREFIX}/lib/"
 cp -r build-lib/include "${PREFIX}/include/cadabra2++/"
+
+mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+cp "$SRC_DIR/LICENSE" "$PREFIX/share/licenses/$PKG_NAME/"

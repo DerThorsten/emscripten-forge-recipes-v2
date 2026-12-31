@@ -20,3 +20,6 @@ meson setup builddir \
     --cross-file=$MESON_CROSS_FILE
 
 meson install -C builddir
+
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/COPYING" "${PREFIX}/share/licenses/${PKG_NAME}/"

@@ -16,7 +16,7 @@ source:
   - patches/0004-Add-missing-matio.cmake.in.patch
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -43,7 +43,9 @@ tests:
 about:
   homepage: https://github.com/tbeu/matio
   license: BSD-2-Clause
-  license_file: COPYING
+  license_file:
+  - COPYING
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: MATLAB MAT File I/O Library
   description: |
     Matio is an open-source C library for reading and writing binary MATLAB MAT files.

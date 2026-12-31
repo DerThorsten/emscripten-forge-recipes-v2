@@ -11,7 +11,7 @@ source:
   sha256: 2bca1bec751160d06b968101b48ac4b7fe0c6adb16626737fdc61d296117c69a
 
 build:
-  number: 1
+  number: 2
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -55,6 +55,7 @@ about:
   license: GPL-2.0-or-later
   license_file:
   - ${{ PREFIX }}/lib/R/share/licenses/GPL-2
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: "Rmetrics - Pricing and Evaluating Basic Options"
   description: |-
     Provides a collection of functions to valuate basic options. This includes

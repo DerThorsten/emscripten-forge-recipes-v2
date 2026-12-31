@@ -25,3 +25,6 @@ emmake make -j${CPU_COUNT} libqpdf
 
 cmake -DCMAKE_INSTALL_COMPONENT=dev -P cmake_install.cmake
 cmake -DCMAKE_INSTALL_COMPONENT=lib -P cmake_install.cmake
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE.txt $PREFIX/share/licenses/$PKG_NAME/

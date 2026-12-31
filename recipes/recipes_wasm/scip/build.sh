@@ -39,3 +39,6 @@ ninja install
 
 # Copy wasm files also
 cp bin/*.wasm $PREFIX/bin/
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE $PREFIX/share/licenses/$PKG_NAME/

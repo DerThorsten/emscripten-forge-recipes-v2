@@ -13,7 +13,7 @@ source:
     - patches/0003-Avoid-NINT-IDNINT-to-work-around-wasm64-lround.patch
 
 build:
-  number: 3
+  number: 4
 
 outputs:
 - staging:
@@ -45,11 +45,13 @@ outputs:
       include:
       - lib/libblas.a
       - lib/pkgconfig/blas.pc
+      - share/licenses/libblas-static/**
   tests:
   - package_contents:
       files:
       - lib/libblas.a
       - lib/pkgconfig/blas.pc
+      - share/licenses/libblas-static/LICENSE
   - script: generic-testing
     requirements:
       build:
@@ -73,11 +75,13 @@ outputs:
       - lib/libcblas.a
       - lib/pkgconfig/cblas.pc
       - lib/cmake/cblas-${{ version }}
+      - share/licenses/libcblas-static/**
   tests:
   - package_contents:
       files:
       - lib/libcblas.a
       - lib/pkgconfig/cblas.pc
+      - share/licenses/libcblas-static/LICENSE
   - script: generic-testing
     requirements:
       build:
@@ -100,11 +104,13 @@ outputs:
       - lib/liblapack.a
       - lib/pkgconfig/lapack.pc
       - lib/cmake/lapack-${{ version }}
+      - share/licenses/liblapack-static/**
   tests:
   - package_contents:
       files:
       - lib/liblapack.a
       - lib/pkgconfig/lapack.pc
+      - share/licenses/liblapack-static/LICENSE
   - script:
     - emcc $CFLAGS test_lapack.c -o test_lapack.js -L$PREFIX/lib -llapack -lblas -lflang_rt.runtime $LDFLAGS
     - node test_lapack.js

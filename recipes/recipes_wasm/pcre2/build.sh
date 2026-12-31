@@ -27,3 +27,10 @@ make install
 cp ./pcre2*.wasm $PREFIX/bin
 
 rm $PREFIX/lib/*.la
+
+# the licenses of the static libraries, for the outputs: they do not see the
+# host environment of this script, only the work folder and the new files
+cp -r $PREFIX/share/licenses library-licenses
+
+mkdir -p $PREFIX/share/licenses/libpcre2-static
+cp $SRC_DIR/LICENCE.md $PREFIX/share/licenses/libpcre2-static/

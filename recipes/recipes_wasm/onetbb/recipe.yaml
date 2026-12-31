@@ -11,7 +11,7 @@ source:
   sha256: f2d7d19d8ae965723bf28d39325c29b1eee4c2f7529adbd8a5853017014e0c20
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -36,6 +36,7 @@ tests:
     - lib/cmake/TBB/TBBConfig.cmake
     # wasm32 installs tbb32.pc, wasm64 installs tbb.pc
     - lib/pkgconfig/tbb*.pc
+    - share/licenses/onetbb-static/LICENSE.txt
 - script:
   - bash build_tests.sh
   requirements:

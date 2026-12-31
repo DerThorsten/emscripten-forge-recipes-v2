@@ -20,7 +20,7 @@ A recipe that exists in the 6x repository is not copied by hand: `pixi run emfor
 - Do not mix static and shared libraries in the same package output. Split them into separate outputs (for example `libzlib` / `libzlib-static`).
 - Shared libraries need `run_exports`.
 - Shared libraries are unversioned: `lib/libfoo.so`, a real file, no `libfoo.so.1.2.3` and no symlinks. The compiler package tells CMake so; `generic-testing` fails a package that ships a versioned library.
-- Static library packages should end with `*-static`. Consumers should use `pin_compatible`, and new pins belong in the `variant.yaml` file.
+- Static library packages must end with `*-static` and are listed under `static` in `emforge.toml` (header-only packages under `header_only`). They install their license into `share/licenses/<package name>/`; what is built with them adds `${{ PREFIX }}/share/licenses/*/*` to its `license_file`. Consumers should use `pin_compatible`, and every new package gets a pin in `variant.yaml` (`pixi run emforge pin`). See {doc}`variant_config`.
 - Every package with compiled code is built with and without threads. Most recipes need nothing for that; see {doc}`threads`.
 - Prefer our own package of a library over a copy bundled in another project's sources.
 - A package that only works on wasm is not `noarch`, even if it is pure Python.

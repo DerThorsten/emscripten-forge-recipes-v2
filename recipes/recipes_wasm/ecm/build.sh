@@ -29,3 +29,6 @@ emmake make -j8 noinst_PROGRAMS=
 emmake make install noinst_PROGRAMS=
 
 cp ecm.wasm "${PREFIX}/bin"
+
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/COPYING" "${PREFIX}/share/licenses/${PKG_NAME}/"

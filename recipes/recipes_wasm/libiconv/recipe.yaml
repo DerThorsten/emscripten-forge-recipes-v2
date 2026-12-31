@@ -11,7 +11,7 @@ source:
   sha256: 9a06844846d664d7122161700c10a64480d7c7bcead3091925a785b38c91edab
 
 build:
-  number: 1
+  number: 2
   files:
     exclude:
     - share/man/man*/**
@@ -27,6 +27,7 @@ tests:
     - lib/libcharset.a
     - lib/libiconv.a
     - include/iconv.h
+    - share/licenses/libiconv-static/COPYING.LIB
 - script:
   - node ${PREFIX}/bin/iconv --version
   requirements:

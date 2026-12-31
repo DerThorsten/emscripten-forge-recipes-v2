@@ -81,3 +81,6 @@ if [[ "${EM_FORGE_THREADS:-}" == "1" ]]; then
     crt=$(find "${BUILD_PREFIX}/opt/emsdk/upstream/emscripten/cache/sysroot/lib" -path "*/pic/crtbegin-mt.o")
     cp "${crt}" "${PYTHON_SITE_PACKAGES}/mlir/_mlir_libs/"
 fi
+
+# the licenses of LLVM and LLD, for the outputs mlir and mlir-python-bindings
+cp -r $PREFIX/share/licenses $SRC_DIR/library-licenses

@@ -13,3 +13,7 @@
   thread and in a Python thread. The thread counts pyarrow reports (8) are
   what Arrow without threads uses as its number of tasks at a time, not
   threads.
+- **arrow** (build 2): each `arrow-cpp-*-static` package installs the license
+  into `share/licenses/<its name>`, and `pyarrow` ships the licenses of the
+  static libraries it is linked with (`license_file`). The pins of utf8proc,
+  brotli, zlib and bzip2 are as wide as those in `variant.yaml`.

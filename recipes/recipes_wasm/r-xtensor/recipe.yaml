@@ -11,7 +11,7 @@ source:
   sha256: f3d38ed6b0e66fa593b47d20c65659a931e229c1431b01ed3619cf866e28798c
 
 build:
-  number: 1
+  number: 2
   script:
   - sed -i 's/c++17/c++20/' src/Makevars
   - $R CMD INSTALL $R_ARGS --configure-args='--novendor' .
@@ -50,7 +50,9 @@ about:
   repository: https://github.com/xtensor-stack/Xtensor.R
   documentation: https://xtensor-r.readthedocs.io
   license: BSD-3-Clause
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: R package for xtensor-r
   description: |
     Xtensor.R is an R package wrapping the xtensor-r bindings to the xtensor C++

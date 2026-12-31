@@ -17,7 +17,7 @@ source:
   - patches/0002-Header-path-of-CppInterOp-2.patch
 
 build:
-  number: 1
+  number: 2
 
 requirements:
   build:
@@ -35,6 +35,7 @@ tests:
     - xtensor-blas/xblas.hpp
     files:
     - lib/cmake/xtensor-blas/xtensor-blasConfig.cmake
+    - share/licenses/xtensor-blas/LICENSE
 - script: generic-testing
   requirements:
     build:

@@ -11,7 +11,7 @@ source:
   sha256: 2414d0be2e4d77ee5357807d100974b40f6082bb1bb71988ec46cfb6728651ee
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -48,7 +48,9 @@ tests:
 about:
   homepage: https://igraph.org/python
   license: GPL-2.0-or-later
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Python interface to the igraph high performance graph library
   repository: https://github.com/igraph/python-igraph
 

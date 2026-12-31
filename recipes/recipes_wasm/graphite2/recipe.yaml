@@ -11,7 +11,7 @@ source:
   sha256: ad47ac120d0fbd80dbc93669afd1074fbbf68af8d1bedf936cf1a433c170f565
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -27,6 +27,7 @@ tests:
     - lib/libgraphite2.a
     - share/graphite2/graphite2.cmake
     - include/graphite2/Font.h
+    - share/licenses/graphite2-static/COPYING
 - script: generic-testing
   requirements:
     build:

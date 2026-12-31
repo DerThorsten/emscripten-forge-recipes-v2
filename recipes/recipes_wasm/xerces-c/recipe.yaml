@@ -13,7 +13,7 @@ source:
   - patches/disable-unneeded-targets.patch
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -36,6 +36,7 @@ tests:
     files:
     - lib/cmake/XercesC/XercesCConfig.cmake
     - lib/cmake/XercesC/XercesCConfigVersion.cmake
+    - share/licenses/xerces-c-static/LICENSE
 - script: generic-testing
   requirements:
     build:

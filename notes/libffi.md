@@ -40,3 +40,5 @@
   and used the older libffi inside `libpythonX.Y.so`. That one passes a wrong
   `int` in some variadic calls; with 3.8.3 the test for it passes, so its
   `xfail` is gone. `-mno-extended-const` as for `libpythonX.Y.so`.
+- **libffi** (`libffi-static`): installs its license into
+  `share/licenses/libffi-static`, so that packages linked with it can ship it.

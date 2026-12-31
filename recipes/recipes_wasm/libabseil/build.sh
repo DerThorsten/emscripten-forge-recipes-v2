@@ -17,3 +17,6 @@ emcmake cmake -GNinja \
 
 # Build step
 ninja install
+
+mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+cp "$SRC_DIR/LICENSE" "$PREFIX/share/licenses/$PKG_NAME/"

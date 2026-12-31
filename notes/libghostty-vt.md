@@ -10,3 +10,6 @@
   failed; `build` copies it into the output folder, the new build replaces
   the file and the test then fails with "hash mismatch" (the index still
   has the old checksum). `CFLAGS` without a bash array.
+- **libghostty-vt** (`libghostty-vt-dev`, `libghostty-vt-static`): each
+  installs the license into `share/licenses/<package name>`, so that packages
+  built with it can ship it.

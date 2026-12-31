@@ -14,3 +14,6 @@ emmake make -j${CPU_COUNT:-4} install
 
 # CMake installs only the launcher; the wasm binary sits next to it
 cp bin/highs.wasm $PREFIX/bin/ || true
+
+mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+cp "$SRC_DIR/LICENSE.txt" "$PREFIX/share/licenses/$PKG_NAME/"

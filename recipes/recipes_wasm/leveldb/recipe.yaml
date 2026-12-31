@@ -17,7 +17,7 @@ source:
   - patches/0002-run-background-work-inline-without-threads.patch
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -33,6 +33,7 @@ tests:
     - include/leveldb/db.h
     - lib/libleveldb.a
     - lib/cmake/leveldb/leveldbConfig.cmake
+    - share/licenses/leveldb-static/LICENSE
 - script:
   - build_tests.sh
   requirements:

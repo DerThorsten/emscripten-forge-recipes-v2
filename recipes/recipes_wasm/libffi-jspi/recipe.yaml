@@ -3,7 +3,7 @@ context:
   version: 3.5.1
 
 package:
-  name: ${{ name }}
+  name: ${{ name }}-static
   version: ${{ version }}
 
 source:
@@ -34,7 +34,7 @@ tests:
     - include/libffi-jspi/ffitarget.h
     - lib/libffi-jspi/libffi.a
     - lib/pkgconfig/libffi-jspi.pc
-    - share/licenses/libffi-jspi/LICENSE
+    - share/licenses/libffi-jspi-static/LICENSE
   # links through the pkg-config file and calls with unaligned 64-bit values,
   # through the WebAssembly trampolines (table growth) and the JavaScript path;
   # then a call that suspends with JSPI

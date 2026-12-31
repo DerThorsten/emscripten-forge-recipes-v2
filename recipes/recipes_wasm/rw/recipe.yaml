@@ -11,7 +11,7 @@ source:
   sha256: 89a8ed364893ac1b70ab70a152e3e7db3cf348bb69098aa6dbb969639df927db
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -32,6 +32,7 @@ tests:
     - include/rw.h
     - bin/rw
     - bin/rw.wasm
+    - share/licenses/rw-static/COPYING
 
 - script: generic-testing
   requirements:

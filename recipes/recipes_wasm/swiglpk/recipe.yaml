@@ -13,7 +13,7 @@ source:
   - 0001-use-PyLong-instead-of-PyInt.patch
 
 build:
-  number: 0
+  number: 1
 
   files:
     exclude:
@@ -55,7 +55,9 @@ tests:
 about:
   homepage: https://github.com/biosustain/swiglpk
   license: GPL-3.0-only
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Simple swig bindings for the GNU Linear Programming Kit
   description: |
     swiglpk is not a high-level wrapper for GLPK (take a look at optlang

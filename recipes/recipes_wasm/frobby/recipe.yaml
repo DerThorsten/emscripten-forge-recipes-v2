@@ -9,7 +9,7 @@ source:
   sha256: 4c072c2ee208d853b7173921d45cc7d39297cf3f7fd9c8e7da8e482da3b51aa3
 
 build:
-  number: 0
+  number: 1
 
 outputs:
 
@@ -34,11 +34,13 @@ outputs:
         include:
         - lib/libfrobby.a
         - include/frobby.h
+        - share/licenses/libfrobby-static/**
     tests:
     - package_contents:
         files:
         - lib/libfrobby.a
         - include/frobby.h
+        - share/licenses/libfrobby-static/COPYING
     - script: generic-testing
       requirements:
         build:
@@ -77,7 +79,9 @@ outputs:
 about:
   homepage: https://github.com/Macaulay2/frobby
   license: GPL-2.0-only
-  license_file: COPYING
+  license_file:
+  - COPYING
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Frobby is a software system and project for computations with monomial ideals.
 
 extra:

@@ -13,7 +13,7 @@ source:
   - patches/0001-drop-soversion-emscripten.patch
 
 build:
-  number: 0
+  number: 1
 
   files:
     exclude:
@@ -47,7 +47,9 @@ tests:
 about:
   homepage: https://proj.org/
   license: MIT
-  license_file: COPYING
+  license_file:
+  - COPYING
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Cartographic Projections and Coordinate Transformations Library
 
 extra:

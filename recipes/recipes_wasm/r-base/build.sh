@@ -158,3 +158,6 @@ install -Dm644 "$RECIPE_DIR/fonts.conf" "$PREFIX/lib/R/etc/fonts.conf"
 
 # ${R_HOME} must be in direct position: R's Renviron won't expand it in a default.
 echo 'FONTCONFIG_FILE=${R_HOME}/etc/fonts.conf' >> "$PREFIX/lib/R/etc/Renviron"
+
+# Licenses of the static libraries: the output does not have this host environment
+cp -r "$PREFIX/share/licenses" library-licenses

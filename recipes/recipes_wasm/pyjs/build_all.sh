@@ -72,3 +72,10 @@ if (text.split(before).length !== 2) throw new Error("pthreadMainJs not found in
 fs.writeFileSync(file, text.replace(before, after));
 ' $RUNTIME.mjs
 fi
+
+# the licenses of the static libraries, for the outputs: they do not see the
+# host environment of this script, only the work folder and the new files
+cp -r $PREFIX/share/licenses $SRC_DIR/library-licenses
+
+mkdir -p $PREFIX/share/licenses/libpyjs-static
+cp $SRC_DIR/LICENSE $PREFIX/share/licenses/libpyjs-static/

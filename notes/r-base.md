@@ -26,3 +26,7 @@
   stopped with "linking to Fortran libraries from C fails". Not seen before
   because the r-base packages on the channel were built on a Mac. The
   selector is gone, so the build string does not depend on the machine.
+- **r-base** (both versions): ships the licenses of the static libraries it
+  is linked with (`license_file`). The output does not have the host
+  environment of the staging step, so `build.sh` saves the licenses in
+  `library-licenses` and the output copies them back (not part of its files).

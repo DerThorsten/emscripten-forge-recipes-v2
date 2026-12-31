@@ -57,3 +57,7 @@
   the memory (0021), and a library that needs another one is loaded in a
   thread while two threads wait (0022). The other main modules with threads
   are not linked again yet, see `KNOWN_ISSUES.md`.
+- **pyjs** 7.1.0 build 4: `libpyjs-static` installs its license into
+  `share/licenses/libpyjs-static`; `pyjs-runtime` and `pyjs` ship the
+  licenses of the static libraries (`license_file`). `build_all.sh` saves
+  these for the outputs, which do not see its host environment.

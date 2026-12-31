@@ -11,7 +11,7 @@ source:
   sha256: 90da509d3f0e5d4c6457ab1046a32c986a8e0785ab899086df1cffbcc2220954
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -24,6 +24,7 @@ tests:
     - lib/liblz4.a
     - include/lz4.h
     - lib/cmake/lz4/lz4Config.cmake
+    - share/licenses/lz4-c-static/LICENSE
 - script:
   - build_tests.sh
   requirements:

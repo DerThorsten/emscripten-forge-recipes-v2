@@ -20,3 +20,6 @@ CC_FOR_BUILD=emcc CPP_FOR_BUILD=emcc HOST_CC=emcc  emconfigure ./configure \
 
 emmake make -j${CPU_COUNT}
 emmake make install
+
+mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+cp "$SRC_DIR/COPYING.LESSERv3" "$PREFIX/share/licenses/$PKG_NAME/"

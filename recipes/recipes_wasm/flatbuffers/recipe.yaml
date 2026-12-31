@@ -11,7 +11,7 @@ source:
   sha256: e08a67d118193cde575ad720f8c153984cfa2309971343cf7196612e689cb301
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -26,6 +26,7 @@ tests:
     - bin/flatc.wasm
     - lib/libflatbuffers.a
     - include/flatbuffers/flatbuffers.h
+    - share/licenses/flatbuffers-static/LICENSE
 
 - script: generic-testing
   requirements:

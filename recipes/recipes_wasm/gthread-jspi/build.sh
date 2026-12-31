@@ -23,3 +23,6 @@ Version: ${PKG_VERSION}
 Cflags: -I\${includedir}/gthread
 Libs: -L\${libdir} -lgthread-jspi --js-library \${prefix}/share/gthread-jspi/gthread-library.js -sJSPI -sJSPI_EXPORTS=gt_thread_entry
 PC
+
+mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+cp "$SRC_DIR/LICENSE" "$PREFIX/share/licenses/$PKG_NAME/"

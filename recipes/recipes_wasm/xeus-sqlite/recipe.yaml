@@ -10,7 +10,11 @@ source:
   sha256: 08c77315ffbb80724ee7b24ce2ffef29dc2f5dc91dde917a6942a58fecf8c59c
 
 build:
-  number: 2
+  number: 4
+  # only the kernel, not libxeus-sqlite.a with its headers and cmake files
+  files:
+  - bin/
+  - share/jupyter/
 
 requirements:
   build:
@@ -55,7 +59,9 @@ tests:
 about:
   license: BSD-3-Clause
   license_family: BSD-3
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: xeus-sqlite
   homepage: https://github.com/jupyter-xeus/xeus-sqlite
 extra:

@@ -24,3 +24,6 @@ emconfigure ./configure \
 emmake make -j8
 emmake make install
 cp source/normaliz.wasm "${PREFIX}/bin"
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/COPYING $PREFIX/share/licenses/$PKG_NAME/

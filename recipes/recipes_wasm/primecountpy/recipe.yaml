@@ -14,7 +14,7 @@ source:
   - patches/0001-Fix-shift-overflow-in-prime_pi_128.patch
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -56,7 +56,9 @@ tests:
 about:
   homepage: https://github.com/dimpase/primecountpy
   license: GPL-2.0-or-later
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Cython interface to the C++ library primecount
   documentation: https://primecountpy.readthedocs.io
 

@@ -12,12 +12,14 @@ python3 "$RECIPE_DIR/add_proxy.py" js/emscripten/library/*.js
 # The backend reads canvases back (getImageData) to implement raster ops and
 # XGetImage; ask for CPU-backed 2D contexts so those readbacks do not stall on
 # the GPU (Chrome warns about exactly this otherwise).
-sed -i 's/getContext("2d")/getContext("2d", { willReadFrequently: true })/g' js/browser/dom/*.js
+sed -i.bak 's/getContext("2d")/getContext("2d", { willReadFrequently: true })/g' js/browser/dom/*.js
+rm js/browser/dom/*.bak
 
 # XlibWasm.h (pulled in by Xlib.h) defines a bare EXTERN macro, which real
 # Xlib does not; it breaks code that uses EXTERN as a token, such as
 # OpenJDK's OGL_EXPRESS_ALL_FUNCS(EXTERN). Only that header uses it.
-sed -i 's/\bEXTERN\b/X11WASM_EXTERN/g' include/X11/XlibWasm.h
+sed -i.bak 's/EXTERN/X11WASM_EXTERN/g' include/X11/XlibWasm.h
+rm include/X11/XlibWasm.h.bak
 
 # x11.wasm's ninja compile rule has no -pthread, but OpenJDK links with shared
 # memory, so every object has to be built with atomics/bulk-memory.
@@ -119,6 +121,16 @@ emar rcs "$PREFIX/lib/libX11.a" x11ext_stubs.o
 for l in Xext Xrender Xtst Xi; do
   rm -f "$PREFIX/lib/lib$l.a"
   emar rcs "$PREFIX/lib/lib$l.a" x11ext_stubs.o
+done
+
+# The licenses, for the packages this library is linked into: the files of
+# `license_file` in recipe.yaml (the GL headers are not installed).
+LICENSES="$PREFIX/share/licenses/$PKG_NAME"
+mkdir -p "$LICENSES"
+cp "$RECIPE_DIR/LICENSE-x11.wasm.txt" "$X"/xorgproto/COPYING-* "$LICENSES/"
+rm "$LICENSES/COPYING-glproto"
+for l in libX11 libXext libXrender libXtst libXi libXrandr libXt libSM libICE; do
+  cp "$X/$l/COPYING" "$LICENSES/COPYING-$l"
 done
 
 # Flags a final program needs to use x11.wasm (read by consumers' link steps).

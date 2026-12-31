@@ -32,5 +32,8 @@ emcmake cmake ${CMAKE_ARGS} \
 
 ninja install
 
+mkdir -p "$PREFIX/share/licenses/$PKG_NAME"
+cp "$SRC_DIR/LICENSE" "$PREFIX/share/licenses/$PKG_NAME/"
+
 # Remove .la files if any
 find "${PREFIX}" -name '*.la' -delete 2>/dev/null || true

@@ -27,3 +27,5 @@
   are not in the cache. `raw.githubusercontent.com` goes to the cache too: it
   answered 503 once in the first run of the fix. The versions are still chosen at build time (`dune pkg
   lock` with the opam-repository of that moment): not changed here.
+- **xeus-ocaml**: ships the licenses of the static and header-only libraries
+  it is built with (`license_file`).

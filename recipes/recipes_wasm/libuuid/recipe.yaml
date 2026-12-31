@@ -11,7 +11,7 @@ source:
   sha256: 0820eb8eea90408047e3715424bc6be771417047f683950fecb4bdd2e2cbbc6e
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -24,6 +24,7 @@ tests:
     files:
     - include/uuid/uuid.h
     - lib/libuuid.a
+    - share/licenses/libuuid-static/COPYING
 - script:
     - generic-testing
   requirements:

@@ -11,7 +11,7 @@ source:
   sha256: 5630c24cdeb33b131612f7eb4b1a9934234754f9f388ff8617458d0be6f239a1
 
 build:
-  number: 0
+  number: 1
   files:
     exclude:
     - bin/**
@@ -30,6 +30,7 @@ tests:
     - include/fftw3.h
     - lib/libfftw3.a
     - lib/libfftw3f.a
+    - share/licenses/fftw-static/COPYING
 - script: generic-testing
   requirements:
     build:

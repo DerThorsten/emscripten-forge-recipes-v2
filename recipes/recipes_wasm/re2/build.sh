@@ -15,3 +15,6 @@ emcmake cmake ${CMAKE_ARGS} \
 emmake make -j "${CPU_COUNT}" install
 popd
 
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE $PREFIX/share/licenses/$PKG_NAME/
+

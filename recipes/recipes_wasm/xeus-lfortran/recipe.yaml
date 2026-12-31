@@ -17,7 +17,7 @@ source:
   - patches/0004-threads-cell-executor.patch
 
 build:
-  number: 0
+  number: 1
 
   files:
     exclude:
@@ -85,7 +85,9 @@ tests:
 about:
   license: BSD-3-Clause
   license_family: BSD
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Modern interactive LLVM-based Fortran compiler
   description: |
     LFortran is a modern open-source (BSD licensed) interactive Fortran

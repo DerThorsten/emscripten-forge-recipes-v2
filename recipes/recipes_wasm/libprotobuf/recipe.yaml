@@ -12,7 +12,7 @@ source:
   sha256: 8925a1372fbf57fdacf5968eb957f8f0812b25bbe4a683021cee06ce1073fad7
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -26,7 +26,7 @@ requirements:
   - zlib-static
   run:
   - ${{ pin_compatible('libabseil-static', lower_bound='x', upper_bound='x') }}
-  - ${{ pin_compatible('zlib-static', lower_bound='x.x', upper_bound='x.x') }}
+  - ${{ pin_compatible('zlib-static', lower_bound='x.x', upper_bound='x') }}
 
 tests:
 - package_contents:
@@ -42,6 +42,7 @@ tests:
     files:
     - lib/cmake/protobuf/protobufConfig.cmake
     - lib/cmake/protobuf/protobufTargets.cmake
+    - share/licenses/libprotobuf-static/LICENSE
 - script:
   - bash build_tests.sh
   requirements:
