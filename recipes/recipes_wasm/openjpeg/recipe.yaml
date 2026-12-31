@@ -11,7 +11,7 @@ source:
   url: https://github.com/uclouvain/openjpeg/archive/v${{ version }}.tar.gz
   sha256: a695fbe19c0165f295a8531b1e4e855cd94d0875d2f88ec4b61080677e27188a
 build:
-  number: 1
+  number: 2
 
 # libtiff, libpng and zlib are only used by the command line codec, which is
 # not built (BUILD_CODEC=OFF), so the library needs none of them
