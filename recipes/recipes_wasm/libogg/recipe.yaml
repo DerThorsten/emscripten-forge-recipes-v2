@@ -11,7 +11,7 @@ source:
   sha256: 5c8253428e181840cd20d41f3ca16557a9cc04bad4a3d04cce84808677fa1061
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -30,6 +30,7 @@ tests:
     - include/ogg/os_types.h
     - lib/libogg.a
     - lib/pkgconfig/ogg.pc
+    - share/licenses/libogg-static/COPYING
 - script:
   - build_tests.sh
   files:

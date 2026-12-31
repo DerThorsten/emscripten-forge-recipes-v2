@@ -17,3 +17,5 @@
   - Compiled with `-O2` (setting `CFLAGS` had dropped configure's default).
   - New test: solves two polynomials with both algorithms, with 3, 2, 1 and
     0 threads that can be started, and counts the threads.
+- **mpsolve**: installs its license into `share/licenses/mpsolve-static`, so
+  that packages linked with it can ship it.

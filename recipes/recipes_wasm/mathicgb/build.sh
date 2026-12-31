@@ -22,3 +22,6 @@ emmake make -j8
 emmake make install
 
 cp mgb.wasm "${PREFIX}/bin/"
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/gpl-2.0.txt $SRC_DIR/gpl-3.0.txt $PREFIX/share/licenses/$PKG_NAME/

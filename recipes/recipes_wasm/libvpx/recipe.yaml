@@ -11,7 +11,7 @@ source:
   sha256: 1020f184046187baa2985dbde38e0691f49c44088bca7a1842b0236c6081dc0a
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -33,6 +33,7 @@ tests:
     - include/vpx/vpx_image.h
     - lib/libvpx.a
     - lib/pkgconfig/vpx.pc
+    - share/licenses/libvpx-static/LICENSE
 - script:
   - build_tests.sh
   requirements:

@@ -18,3 +18,6 @@ make -j${CPU_COUNT}
 
 # Install step
 make -j${CPU_COUNT} install
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/doc/readme.html $PREFIX/share/licenses/$PKG_NAME/

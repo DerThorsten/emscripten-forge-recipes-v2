@@ -39,3 +39,6 @@ emmake make -j8
 emmake make install
 
 emranlib "$PREFIX/lib/libntl.a"
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/README $PREFIX/share/licenses/$PKG_NAME/

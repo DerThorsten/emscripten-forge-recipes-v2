@@ -11,7 +11,7 @@ source:
   sha256: e33928d8d0b064496ec750c7ee5ff4782fda362a0857a729d9761f93dbf259b5
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -38,6 +38,7 @@ tests:
     - libmsolve.a
     files:
     - include/msolve/msolve/msolve.h
+    - share/licenses/msolve-static/COPYING
 - script: generic-testing
   requirements:
     build:

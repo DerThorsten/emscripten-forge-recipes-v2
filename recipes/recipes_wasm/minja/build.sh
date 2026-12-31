@@ -21,3 +21,6 @@ emmake ninja install
 mkdir -p $PREFIX/lib/cmake/minja
 cp ${RECIPE_DIR}/minjaConfig.cmake $PREFIX/lib/cmake/minja/
 cp ${RECIPE_DIR}/minjaTargets.cmake $PREFIX/lib/cmake/minja/
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE $PREFIX/share/licenses/$PKG_NAME/

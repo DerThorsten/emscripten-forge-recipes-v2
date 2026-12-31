@@ -13,3 +13,6 @@ cmake ${CMAKE_ARGS} ..             \
 
 # Build step
 ninja install
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE.MIT $PREFIX/share/licenses/$PKG_NAME/

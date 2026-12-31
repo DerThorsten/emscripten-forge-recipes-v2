@@ -15,7 +15,7 @@ source:
   - patches/wasm-eh-personality-abi.patch
 
 build:
-  number: 5
+  number: 6
 
 outputs:
 - staging:
@@ -44,6 +44,7 @@ outputs:
       - lib/libLLVM*.a
       - lib/cmake/llvm/**
       - share/llvm/**
+      - share/licenses/llvm-static/**
       exclude:
       - lib/cmake/llvm/LLVMSharedExports*.cmake
       - '**/__pycache__/**'
@@ -62,6 +63,7 @@ outputs:
         - lib/libLLVMAArch64CodeGen.a
         - lib/libLLVMLlcDriver.a
         - lib/libLLVMOptDriver.a
+        - share/licenses/llvm-static/LICENSE.TXT
         not_exists:
         - '**/*.so*'
         - include/clang/**

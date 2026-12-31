@@ -11,7 +11,7 @@ source:
   sha256: 71af7b9799856d8b03619df3949e9c1be9703f8de0795af71399ba283cb27aac
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -26,8 +26,8 @@ requirements:
   - zstd-static
   - libopenssl-static
   run:
-  - ${{ pin_compatible('zlib-static', lower_bound='x.x', upper_bound='x.x') }}
-  - ${{ pin_compatible('libbzip2-static', lower_bound='x.x', upper_bound='x.x') }}
+  - ${{ pin_compatible('zlib-static', lower_bound='x.x', upper_bound='x') }}
+  - ${{ pin_compatible('libbzip2-static', lower_bound='x.x', upper_bound='x') }}
   - ${{ pin_compatible('liblzma-static', lower_bound='x', upper_bound='x') }}
   - ${{ pin_compatible('zstd-static', lower_bound='x.x', upper_bound='x.x') }}
   - ${{ pin_compatible('libopenssl-static', lower_bound='x.x', upper_bound='x.x') }}
@@ -56,6 +56,7 @@ tests:
     files:
     - lib/cmake/minizip/minizip-config.cmake
     - lib/cmake/minizip/minizip-config-version.cmake
+    - share/licenses/minizip-ng-static/LICENSE
 - script:
   - build_tests.sh
   requirements:

@@ -10,7 +10,7 @@ source:
   sha256: f564011d38b2888d583d510b08e69ffa15aa117155db1b9b49ef1dfe1fa25111
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -25,6 +25,7 @@ tests:
     - include/utf8proc.h
     - lib/libutf8proc.a
     - lib/cmake/utf8proc/utf8proc-config.cmake
+    - share/licenses/libutf8proc-static/LICENSE.md
 
 - script: generic-testing
   requirements:

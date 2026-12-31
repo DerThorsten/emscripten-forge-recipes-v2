@@ -15,3 +15,6 @@ eval make -j${CPU_COUNT} $MATHILDA_MAKE_FLAGS all
 eval make $MATHILDA_MAKE_FLAGS install
 
 rm -f "$PREFIX"/lib/libmathilda*.so*
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE $PREFIX/share/licenses/$PKG_NAME/

@@ -10,7 +10,7 @@ source:
   sha256: 8f9951345f77d4474826b9b4fedcd7ea3bd521d7c086cd78233e7ecdfec8bc87
 
 build:
-  number: 0
+  number: 1
   noarch: generic
 
 requirements:
@@ -32,6 +32,7 @@ tests:
     files:
     - lib/cmake/minja/minjaConfig.cmake
     - lib/cmake/minja/minjaTargets.cmake
+    - share/licenses/minja/LICENSE
 - script:
   - bash build_tests.sh
   requirements:

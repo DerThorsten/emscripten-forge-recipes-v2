@@ -29,3 +29,6 @@ sed -i.bak -e's|^prefix=.*|prefix=${pcfiledir}/../..|' \
   "${PREFIX}/lib/pkgconfig/opus.pc"
 
 rm "${PREFIX}"/lib/pkgconfig/*.bak "${PREFIX}"/lib/*.la
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/COPYING $PREFIX/share/licenses/$PKG_NAME/

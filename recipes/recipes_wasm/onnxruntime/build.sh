@@ -99,4 +99,7 @@ sed -e "s/@VERSION@/${PKG_VERSION}/g" -e "s/@THREADS@/${ORT_THREADS}/g" \
     "${RECIPE_DIR}/onnxruntime-wasmConfig.cmake" \
     > "${PREFIX}/lib/cmake/onnxruntime-wasm/onnxruntime-wasmConfig.cmake"
 
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE $PREFIX/share/licenses/$PKG_NAME/
+
 echo "✅ onnxruntime-wasm CMake config installed ✅"

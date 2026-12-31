@@ -50,3 +50,10 @@ emcmake cmake .. \
 emmake make -j${CPU_COUNT:-3}
 emmake make install
 cd ..
+
+# the licenses of the libraries, for the output libxml2
+cp -r $PREFIX/share/licenses library-licenses
+
+mkdir -p $PREFIX/share/licenses/libxml2-dev $PREFIX/share/licenses/libxml2-static
+cp $SRC_DIR/Copyright $PREFIX/share/licenses/libxml2-dev/
+cp $SRC_DIR/Copyright $PREFIX/share/licenses/libxml2-static/

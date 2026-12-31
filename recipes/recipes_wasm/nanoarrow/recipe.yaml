@@ -12,7 +12,7 @@ source:
   sha256: 3320e2d5f03408d84626e386fd3265a6f318e897c25a2ebae2c7aebf2f80a2c8
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -40,6 +40,7 @@ tests:
     - lib/libnanoarrow_ipc_static.a
     - lib/cmake/nanoarrow/nanoarrow-config.cmake
     - lib/cmake/nanoarrow/nanoarrow-targets.cmake
+    - share/licenses/nanoarrow-static/LICENSE.txt
 - script:
   - build_tests.sh
   requirements:

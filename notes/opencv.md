@@ -9,6 +9,11 @@
 
 ## Changes
 
+- **opencv**: `libopencv-static` installs its license into
+  `share/licenses/libopencv-static`, so that packages linked with it can ship
+  it. `py-opencv` ships the licenses of the static libraries it is linked
+  with (`license_file`); the staging script saves them in
+  `library-licenses`, because the outputs do not have the staging host.
 - **opencv**: `-include atomic` (gapi's `gasync_context.hpp`:
   `no template named 'atomic' in namespace 'std'`).
 - **opencv**: also `-include iterator` (`std::back_inserter` in gapi's `infer/ie.hpp`).

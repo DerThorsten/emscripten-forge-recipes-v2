@@ -24,3 +24,6 @@ cmake \
 
 make -j2
 make install
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE.md $PREFIX/share/licenses/$PKG_NAME/

@@ -18,3 +18,6 @@ emmake make install
 
 # Copy wasm file also
 cp ./xsltproc/xsltproc.wasm $PREFIX/bin/
+
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/Copyright $PREFIX/share/licenses/$PKG_NAME/

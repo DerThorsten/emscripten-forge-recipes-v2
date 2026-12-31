@@ -13,7 +13,7 @@ source:
   - patches/0001-Fix-unknown-arg-R-PREFIX-lib.patch
 
 build:
-  number: 0
+  number: 1
   script:
   - export LDFLAGS="-L$PREFIX/lib -lhdf5 -lhdf5_hl $LDFLAGS"
   - ${PYTHON} -m pip install . -vvv
@@ -67,7 +67,9 @@ tests:
 about:
   homepage: http://github.com/Unidata/netcdf4-python
   license: MIT
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Provides an object-oriented python interface to the netCDF version 4 library
   repository: https://github.com/Unidata/netcdf4-python
   documentation: https://unidata.github.io/netcdf4-python

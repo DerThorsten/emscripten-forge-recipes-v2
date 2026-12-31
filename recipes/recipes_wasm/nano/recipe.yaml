@@ -12,7 +12,7 @@ source:
   sha256: f3b688f50d7458cd6cfcea1200a8dad7405fe92da7036200eb7ecf42480c99be
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -54,7 +54,9 @@ tests:
 
 about:
   license: GPL-3.0-or-later
-  license_file: COPYING
+  license_file:
+  - COPYING
+  - ${{ PREFIX }}/share/licenses/*/*
 
 extra:
   recipe-maintainers:

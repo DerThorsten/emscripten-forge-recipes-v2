@@ -11,7 +11,7 @@ source:
   sha256: 6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -32,6 +32,7 @@ tests:
     - include/opus/opus_types.h
     - lib/libopus.a
     - lib/pkgconfig/opus.pc
+    - share/licenses/libopus-static/COPYING
 - script:
   - build_tests.sh
   files:

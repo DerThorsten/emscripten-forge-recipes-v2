@@ -269,3 +269,6 @@ if [ -s cv2_missing.txt ]; then
     head -n 100 cv2_missing.txt
     exit 1
 fi
+
+# the licenses of the libraries, for the output py-opencv
+cp -r $PREFIX/share/licenses $SRC_DIR/library-licenses

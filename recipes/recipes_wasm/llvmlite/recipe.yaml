@@ -21,7 +21,7 @@ source:
   - patches/0006-fix-jump-threading-module-argtypes.patch
 
 build:
-  number: 3
+  number: 4
 
 requirements:
   build:
@@ -76,7 +76,9 @@ tests:
 about:
   homepage: http://llvmlite.pydata.org
   license: BSD-2-Clause
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: >
     A lightweight LLVM python binding for writing JIT compilers.
     Includes WasmExecutionEngine for JIT-like execution inside Emscripten/JupyterLite.
