@@ -11,7 +11,7 @@ source:
   sha256: ec74d882a0a47cfd9c0f95bc4fae9901a4ade802a96a3b76e02671bb7340a4c5
 
 build:
-  number: 1
+  number: 2
   script: build.sh
   # header-only: one build fits both ABI flavors
   skip: c_compiler == "emscripten-mt"
