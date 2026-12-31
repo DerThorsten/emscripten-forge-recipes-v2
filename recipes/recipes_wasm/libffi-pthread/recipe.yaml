@@ -15,7 +15,7 @@ source:
   - patches/libffi-wasm32-unaligned-64bit.patch
 
 build:
-  number: 1
+  number: 2
   # only for programs with threads (its JavaScript needs stackSave, which a
   # program without -pthread does not have); libffi 3.5.1 has no wasm64 port
   skip: ${{ c_compiler != "emscripten-mt" or target_platform != "emscripten-wasm32" }}
