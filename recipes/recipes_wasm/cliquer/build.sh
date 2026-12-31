@@ -22,3 +22,6 @@ mkdir -p "${PREFIX}/bin"
 cp libcliquer.a "${PREFIX}/lib/"
 cp cliquer.h set.h graph.h misc.h reorder.h cliquerconf.h "${PREFIX}/include/cliquer/"
 cp cl cl.wasm "${PREFIX}/bin/"
+
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/LICENSE" "${PREFIX}/share/licenses/${PKG_NAME}/"

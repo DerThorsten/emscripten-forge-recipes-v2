@@ -30,3 +30,8 @@ emcmake cmake ${CMAKE_ARGS} -S "${SRC_DIR}/clang" -B build \
 emmake make -C build -j"${CPU_COUNT:-2}" \
     install-static-distribution install-interpreter-distribution \
     install-libclang-distribution install-clangcpp-distribution
+
+for name in clangdev-static clang-interpreter-static; do
+    mkdir -p "${PREFIX}/share/licenses/${name}"
+    cp "${SRC_DIR}/LICENSE.TXT" "${PREFIX}/share/licenses/${name}/"
+done

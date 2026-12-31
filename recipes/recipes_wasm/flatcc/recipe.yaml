@@ -11,7 +11,7 @@ source:
   sha256: 463c1cbc95777a01e103a6c961325f28e8876cb44a195b5c0f8d1117ae019580
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -29,6 +29,7 @@ tests:
         - include/flatcc/flatcc_builder.h
         - lib/libflatcc.a
         - lib/libflatccrt.a
+        - share/licenses/flatcc-static/LICENSE
   - script:
       - build_tests.sh
     requirements:

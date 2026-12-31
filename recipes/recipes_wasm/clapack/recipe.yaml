@@ -15,7 +15,7 @@ source:
 - path: make.inc
 
 build:
-  number: 0
+  number: 1
 
 outputs:
 - staging:
@@ -43,6 +43,7 @@ outputs:
   - package_contents:
       files:
       - include/clapack.h
+      - share/licenses/clapack-dev/COPYING
   - script: generic-testing
     requirements:
       build:

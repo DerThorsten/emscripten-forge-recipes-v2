@@ -11,7 +11,7 @@ source:
   sha256: ff306d27eda82383c0257065e3ffab028415ac9af73bccfdd9c2405b797ed1f1
 
 build:
-  number: 1
+  number: 2
 
 requirements:
   build:
@@ -28,6 +28,7 @@ tests:
     - include/cliquer/cliquer.h
     - bin/cl
     - bin/cl.wasm
+    - share/licenses/cliquer-static/LICENSE
 
 - script: generic-testing
   requirements:

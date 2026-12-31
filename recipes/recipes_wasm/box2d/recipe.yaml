@@ -12,7 +12,7 @@ source:
 
 
 build:
-  number: 1
+  number: 2
 
 outputs:
 - package:
@@ -34,6 +34,7 @@ outputs:
       lib:
       - libbox2d.a
       files:
+      - share/licenses/box2d-static/LICENSE
       - lib/cmake/box2d/box2dConfig.cmake
 - package:
     name: ${{ name|lower }}

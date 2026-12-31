@@ -8,3 +8,6 @@ emcmake cmake ${CMAKE_ARGS} -S "${SRC_DIR}" -B build -G Ninja \
     -DCMAKE_BUILD_TYPE=Release
 
 ninja -C build install
+
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/LICENSE" "${PREFIX}/share/licenses/${PKG_NAME}/"

@@ -23,3 +23,6 @@ emcmake cmake -S . -B _build \
 
 $(which cmake) --build _build -j${CPU_COUNT:-3}
 $(which cmake) --install _build
+
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/COPYING" "${PREFIX}/share/licenses/${PKG_NAME}/"

@@ -24,3 +24,6 @@ rm -rf "${PREFIX}/include/CoCoA"
 mv ${PREFIX}/include/CoCoA-* ${PREFIX}/include/CoCoA
 rm $PREFIX/lib/libcocoa.a
 mv $PREFIX/lib/libcocoa-*.a $PREFIX/lib/libcocoa.a
+
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/COPYRIGHT-full-text" "${PREFIX}/share/licenses/${PKG_NAME}/"

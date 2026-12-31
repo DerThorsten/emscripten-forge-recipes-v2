@@ -15,7 +15,7 @@ source:
   - patches/wasm-interpreter-threads.patch
 
 build:
-  number: 7
+  number: 8
 
 outputs:
 - staging:
@@ -48,6 +48,7 @@ outputs:
       - lib/cmake/clang/ClangConfig*.cmake
       - lib/cmake/clang/AddClang.cmake
       - lib/cmake/clang/ClangStaticTargets*.cmake
+      - share/licenses/clangdev-static/**
       exclude:
       - lib/libclangInterpreter.a
   requirements:
@@ -70,6 +71,7 @@ outputs:
         - lib/clang/23/include/stddef.h
         - lib/cmake/clang/ClangConfig.cmake
         - lib/cmake/clang/ClangStaticTargets.cmake
+        - share/licenses/clangdev-static/LICENSE.TXT
         not_exists:
         - '**/*.so*'
         - lib/libclangInterpreter.a
@@ -102,6 +104,7 @@ outputs:
       include:
       - lib/libclangInterpreter.a
       - lib/cmake/clang/ClangInterpreterTargets*.cmake
+      - share/licenses/clang-interpreter-static/**
   requirements:
     # (the compiler here too: it is what makes this output's own host
     # environment take llvm-static in the ABI flavor being built)
@@ -121,6 +124,7 @@ outputs:
         exists:
         - lib/libclangInterpreter.a
         - lib/cmake/clang/ClangInterpreterTargets.cmake
+        - share/licenses/clang-interpreter-static/LICENSE.TXT
         not_exists:
         - '**/*.so*'
         - lib/libclangBasic.a
@@ -225,7 +229,9 @@ outputs:
 about:
   license: Apache-2.0 WITH LLVM-exception
   license_family: Apache
-  license_file: LICENSE.TXT
+  license_file:
+  - LICENSE.TXT
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Clang libraries and interpreter for WebAssembly hosts.
   homepage: https://llvm.org
 extra:

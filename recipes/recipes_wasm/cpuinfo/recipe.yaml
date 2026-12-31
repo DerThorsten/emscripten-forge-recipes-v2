@@ -12,7 +12,7 @@ source:
   sha256: 67093420590f97c84d0c38cc020f134579494089d06de387bb48c7455eb5b8af
 
 build:
-  number: 2
+  number: 3
   script: build.sh
 
 requirements:
@@ -31,6 +31,7 @@ tests:
     - libcpuinfo.a
     files:
     - share/cpuinfo/cpuinfo-config.cmake
+    - share/licenses/cpuinfo-static/LICENSE
 - script:
   - build_tests.sh
   requirements:

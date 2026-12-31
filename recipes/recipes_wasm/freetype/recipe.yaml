@@ -9,7 +9,7 @@ source:
   sha256: 9186627467a616d9a9e3e574748ac0c45fa77398e6364edef3041a8ba8d92f64
 
 build:
-  number: 2
+  number: 3
 
 outputs:
 
@@ -33,6 +33,7 @@ outputs:
       - include/freetype2/freetype/freetype.h
       - include/freetype2/ft2build.h
       - lib/libfreetype.a
+      - share/licenses/freetype-static/FTL.TXT
   - script: generic-testing
     requirements:
       build:
@@ -51,7 +52,7 @@ outputs:
     host:
     - libpng-static
     run_exports:
-    - ${{ pin_subpackage('freetype', upper_bound='x.x') }}
+    - ${{ pin_subpackage('freetype', upper_bound='x') }}
   tests:
   - package_contents:
       files:
@@ -69,6 +70,7 @@ about:
   license_file:
   - docs/GPLv2.TXT
   - docs/FTL.TXT
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: A Free, High-Quality, and Portable Font Engine
   description: |
     FreeType is designed to be small, efficient, highly customizable

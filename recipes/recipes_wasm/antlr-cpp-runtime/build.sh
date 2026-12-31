@@ -33,3 +33,6 @@ emcmake cmake -GNinja \
     ..
 
 ninja install
+
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/LICENSE.txt" "${PREFIX}/share/licenses/${PKG_NAME}/"

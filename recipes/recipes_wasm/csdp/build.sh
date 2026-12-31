@@ -30,3 +30,6 @@ for prog in solver/csdp theta/theta theta/graphtoprob theta/complement theta/ran
     cp "${prog}" "${PREFIX}/bin/"
     cp "${prog}.wasm" "${PREFIX}/bin/"
 done
+
+mkdir -p "${PREFIX}/share/licenses/libcsdp-static"
+cp "${SRC_DIR}/LICENSE" "${PREFIX}/share/licenses/libcsdp-static/"

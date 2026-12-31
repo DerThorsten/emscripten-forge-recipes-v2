@@ -17,3 +17,6 @@ emcmake cmake ${CMAKE_ARGS} .. \
     -DWITH_tests=OFF
 
 ninja install
+
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/LICENSE" "${SRC_DIR}/LICENSE.LGPL" "${SRC_DIR}/LICENSE.GPL" "${PREFIX}/share/licenses/${PKG_NAME}/"

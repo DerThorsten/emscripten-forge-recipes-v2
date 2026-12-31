@@ -107,3 +107,8 @@ emcmake cmake ${CMAKE_ARGS} \
     -B ./
 
 emmake make install -j"${CPU_COUNT:-4}"
+
+for name in arrow-cpp-static arrow-cpp-compute-static arrow-cpp-acero-static arrow-cpp-parquet-static arrow-cpp-dataset-static; do
+    mkdir -p "${PREFIX}/share/licenses/${name}"
+    cp "${SRC_DIR}/LICENSE.txt" "${PREFIX}/share/licenses/${name}/"
+done

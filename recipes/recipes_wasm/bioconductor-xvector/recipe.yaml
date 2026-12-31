@@ -15,7 +15,7 @@ source:
   sha256: 06b3a695194c5ea05abe21dfd5ae3fe5b2f4d24fa3cf5c78340ee84d053f49c4
 
 build:
-  number: 0
+  number: 1
   skip: ${{ r_base >= '4.6.0' }}
   script: $R CMD INSTALL $R_ARGS .
 
@@ -58,6 +58,7 @@ about:
   license: Artistic-2.0
   license_file:
   - ${{ PREFIX }}/lib/R/share/licenses/Artistic-2.0
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: |
     Provides memory efficient S4 classes for storing sequences "externally"
     (e.g. behind an R external pointer, or on disk).

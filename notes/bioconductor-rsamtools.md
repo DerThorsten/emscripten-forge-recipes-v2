@@ -9,3 +9,5 @@
   only gives the native libraries of the packages R loads, and
   GenomicRanges has none. The same will happen to every recipe that has a
   noarch package of ours with compiled dependencies in `build:`.
+- **bioconductor-rsamtools** (build 1): ships the licenses of the static
+  libraries it is linked with (`license_file`).

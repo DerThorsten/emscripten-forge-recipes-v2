@@ -15,7 +15,7 @@ source:
   - patches/0002-Link-xmlwf-with-static-libs.patch
 
 build:
-  number: 1
+  number: 2
 
 outputs:
 - staging:
@@ -43,6 +43,8 @@ outputs:
       - lib/cmake/
       - lib/pkgconfig/
       - share/
+      exclude:
+      - share/licenses/libexpat-static/**
   tests:
   - package_contents:
       files:
@@ -51,6 +53,7 @@ outputs:
       - include/expat_external.h
       - lib/cmake/expat-${{ version }}/expat.cmake
       - lib/pkgconfig/expat.pc
+      - share/licenses/libexpat-dev/COPYING
   - script: generic-testing
     requirements:
       build:
@@ -66,6 +69,7 @@ outputs:
     files:
       include:
       - lib/*.a
+      - share/licenses/libexpat-static/**
   requirements:
     run:
     - ${{ pin_subpackage('libexpat-dev', exact=True) }}
@@ -73,6 +77,7 @@ outputs:
   - package_contents:
       files:
       - lib/libexpat.a
+      - share/licenses/libexpat-static/COPYING
   - script: generic-testing
     requirements:
       build:

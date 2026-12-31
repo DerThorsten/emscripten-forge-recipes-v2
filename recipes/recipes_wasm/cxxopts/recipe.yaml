@@ -10,11 +10,13 @@ source:
   sha256: 3bfc70542c521d4b55a46429d808178916a579b28d048bd8c727ee76c39e2072
 
 build:
-  number: 0
+  number: 1
   noarch: generic
   script:
   - cmake ${CMAKE_ARGS} -S . -B build -GNinja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$PREFIX -DCXXOPTS_BUILD_EXAMPLES=OFF -DCXXOPTS_BUILD_TESTS=OFF -DCXXOPTS_ENABLE_INSTALL=ON
   - ninja -C build install
+  - mkdir -p $PREFIX/share/licenses/$PKG_NAME
+  - cp $SRC_DIR/LICENSE $PREFIX/share/licenses/$PKG_NAME/
 
 requirements:
   build:
@@ -28,6 +30,7 @@ tests:
     - include/cxxopts.hpp
     - lib/cmake/cxxopts/cxxopts-config.cmake
     - lib/pkgconfig/cxxopts.pc
+    - share/licenses/cxxopts/LICENSE
 - script: target_platform=${{ host_platform }} generic-testing
   requirements:
     build:

@@ -19,7 +19,7 @@ source:
   - patches/0003-Use-Rscript-from-build-prefix.patch
 
 build:
-  number: 0
+  number: 1
   skip: ${{ r_base >= '4.6.0' }}
   script: $R CMD INSTALL $R_ARGS .
 
@@ -85,6 +85,7 @@ about:
   license: Artistic-2.0
   license_file:
   - ${{ PREFIX }}/lib/R/share/licenses/Artistic-2.0
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Binary alignment (BAM), FASTA, variant call (BCF), and tabix file import
 
 extra:

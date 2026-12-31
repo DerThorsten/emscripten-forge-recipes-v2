@@ -35,3 +35,6 @@ EOF
 
 write_pc f2cblas F2CBLAS BLAS
 write_pc f2clapack F2CLAPACK LAPACK f2cblas
+
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/LICENSE" "${PREFIX}/share/licenses/${PKG_NAME}/"

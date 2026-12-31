@@ -30,3 +30,6 @@ emcc blas_WA.a lapack_WA.a F2CLIBS/libf2c.a -sSIDE_MODULE -o ${PREFIX}/lib/clapa
 
 mkdir -p ${PREFIX}/include
 cp INCLUDE/clapack.h ${PREFIX}/include
+
+mkdir -p "${PREFIX}/share/licenses/clapack-dev"
+cp "${SRC_DIR}/COPYING" "${PREFIX}/share/licenses/clapack-dev/"

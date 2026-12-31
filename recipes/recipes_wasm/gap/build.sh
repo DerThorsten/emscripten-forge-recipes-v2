@@ -154,3 +154,6 @@ python3 "${EMSCRIPTEN_DIR}/tools/file_packager.py" \
 
 gzip -9 "${PREFIX}/bin/gapwasm/gap.data"
 cp -a "$SRC_DIR"/web/* "$PREFIX/bin/gapwasm/"
+
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/LICENSE" "${PREFIX}/share/licenses/${PKG_NAME}/"

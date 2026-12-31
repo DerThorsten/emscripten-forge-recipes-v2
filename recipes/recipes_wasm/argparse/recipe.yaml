@@ -10,7 +10,7 @@ source:
   sha256: 9dcb3d8ce0a41b2a48ac8baa54b51a9f1b6a2c52dd374e28cc713bab0568ec98
 
 build:
-  number: 0
+  number: 1
   # header-only: one build fits both ABI flavors
   skip: cxx_compiler == "emscripten-mt"
 
@@ -27,6 +27,7 @@ tests:
 - package_contents:
     files:
     - include/argparse/argparse.hpp
+    - share/licenses/cpp-argparse/LICENSE
 
 about:
   summary: 'Argument Parser for Modern C++ '

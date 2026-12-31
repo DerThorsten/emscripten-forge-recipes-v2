@@ -11,7 +11,7 @@ source:
   sha256: 8e7ce1e30e8ffcb3e69d153c3a561bb1f38bbb4becd8e6544cbaa0fb2889af62
 
 build:
-  number: 0
+  number: 1
   # CGAL 5+ is header-only: one build fits both ABI flavors
   skip: cxx_compiler == "emscripten-mt"
 
@@ -42,6 +42,7 @@ tests:
     files:
     - include/CGAL/version.h
     - lib/cmake/CGAL/CGALConfig.cmake
+    - share/licenses/cgal-cpp/LICENSE
 - script:
   - build_tests.sh
   requirements:

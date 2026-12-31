@@ -19,3 +19,6 @@ make -C build -j"${CPU_COUNT:-1}"
 make -C build install
 
 cp build/bliss.wasm "$PREFIX/bin/"
+
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/COPYING" "${SRC_DIR}/COPYING.LESSER" "${PREFIX}/share/licenses/${PKG_NAME}/"

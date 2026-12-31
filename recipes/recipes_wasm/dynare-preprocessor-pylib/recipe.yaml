@@ -11,7 +11,7 @@ source:
   sha256: e2f6ffad15605ce07945860df44696395f9cdca58655bb23b0f8937543e0208c
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -55,7 +55,9 @@ about:
   summary: Dynare preprocessor and Python library
   description: Preprocessor for Dynare economic models with Python nanobind bindings.
   license: GPL-3.0-or-later
-  license_file: COPYING
+  license_file:
+    - COPYING
+    - ${{ PREFIX }}/share/licenses/*/*
 
 extra:
   recipe-maintainers:

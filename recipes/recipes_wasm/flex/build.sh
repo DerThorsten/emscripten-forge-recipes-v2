@@ -52,3 +52,6 @@ pushd build-wasm
   cp src/*.wasm "${PREFIX}/bin/" || true
 )
 popd
+
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/COPYING" "${PREFIX}/share/licenses/${PKG_NAME}/"

@@ -11,7 +11,7 @@ source:
   sha256: 449374d74f31b67796dece454d59b93e6f1538efcce0e9ac78000c98142c139e
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -27,6 +27,7 @@ tests:
     - lib/cmake/fmt/fmt-config.cmake
     - lib/libfmt.a
     - lib/pkgconfig/fmt.pc
+    - share/licenses/fmt-static/LICENSE
 
 about:
   license: MIT

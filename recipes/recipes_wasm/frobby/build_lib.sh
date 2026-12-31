@@ -10,3 +10,6 @@ emmake make library -j8 \
 
 cp bin/libfrobby.a "${PREFIX}/lib/"
 cp src/frobby.h "${PREFIX}/include/"
+
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/COPYING" "${PREFIX}/share/licenses/${PKG_NAME}/"

@@ -42,3 +42,6 @@ install -Dm644 "${RECIPE_DIR}/cmake/FFmpegConfig.cmake" \
 # relocatable after packaging.
 sed -i 's|^prefix=.*|prefix=${pcfiledir}/../..|' "${PREFIX}/lib/pkgconfig/"*.pc
 find "${PREFIX}" -name '*.la' -delete
+
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/LICENSE.md" "${PREFIX}/share/licenses/${PKG_NAME}/"

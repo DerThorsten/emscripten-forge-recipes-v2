@@ -10,7 +10,7 @@ source:
   sha256: 28c912527f208bd857210fc6684fcee495f9033192a21c125a25370960092ccb
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -23,6 +23,7 @@ tests:
     files:
     - include/ewah/ewah.h
     - lib/cmake/ewah/ewah-config.cmake
+    - share/licenses/ewah_bool_utils/LICENSE
 
 - script: generic-testing
   requirements:

@@ -32,3 +32,6 @@ done
 shopt -u nullglob
 
 rm "${PREFIX}/bin/a.wasm"
+
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/COPYING" "${PREFIX}/share/licenses/${PKG_NAME}/"

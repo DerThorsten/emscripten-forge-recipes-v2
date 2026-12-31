@@ -31,7 +31,7 @@ source:
   target_directory: pari-src
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -81,7 +81,9 @@ tests:
 about:
   homepage: https://github.com/3-manifolds/cypari
   license: GPL-2.0-or-later
-  license_file: README.rst
+  license_file:
+  - README.rst
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Sage's PARI extension, modified to stand alone
   repository: https://github.com/3-manifolds/cypari
 

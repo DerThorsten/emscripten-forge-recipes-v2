@@ -21,7 +21,7 @@ source:
   - patches/0002-Make-PackageCompiler-invalidate_caches-a-classmethod.patch
 
 build:
-  number: 0
+  number: 1
   python:
     skip_pyc_compilation:
     - '**/*.py'
@@ -131,7 +131,9 @@ about:
   homepage: https://cadabra.science/
   repository: https://github.com/kpeeters/cadabra2
   license: GPL-3.0-or-later
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: A field-theory motivated approach to computer algebra (Python module)
   description: |
     Cadabra is a symbolic computer algebra system designed specifically for
