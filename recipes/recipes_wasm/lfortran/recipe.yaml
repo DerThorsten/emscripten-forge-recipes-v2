@@ -7,7 +7,7 @@ source:
   sha256: 2b4f979c1f0862245c85c2d283957de92c8f15b3d625fde46e15dae5c25df961
 
 build:
-  number: 1
+  number: 2
 
 outputs:
 
