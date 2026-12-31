@@ -15,7 +15,7 @@ source:
   - patches/thread-output.patch
 
 build:
-  number: 3
+  number: 4
   script: build.sh
 
 requirements:
@@ -71,7 +71,9 @@ tests:
 
 about:
   license: BSD-3-Clause
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: xeus-cpp Jupyter kernel for WebAssembly
   homepage: https://github.com/compiler-research/xeus-cpp
 

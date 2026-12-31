@@ -75,7 +75,7 @@ source:
   target_directory: xorg/libICE
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -101,6 +101,7 @@ tests:
     - share/x11-wasm/library.js
     - share/x11-wasm/dom.js
     - share/x11-wasm/pthreads.js
+    - share/licenses/x11-wasm-static/LICENSE-x11.wasm.txt
 - script:
   - bash test_x11.sh
   requirements:

@@ -9,7 +9,7 @@ source:
   target_directory: web
 
 build:
-  number: 0
+  number: 1
 
 outputs:
 - staging:
@@ -50,9 +50,15 @@ outputs:
     version: ${{ version }}
   inherit: singular-build
   build:
+    # the licenses of the static libraries, for `license_file` (see build.sh)
+    script:
+    - mkdir -p $PREFIX/share/licenses
+    - cp -r library-licenses/. $PREFIX/share/licenses/
     files:
       include:
       - share/**
+      exclude:
+      - share/licenses/**
   requirements:
     ignore_run_exports:
       by_name:
@@ -82,6 +88,10 @@ outputs:
     version: ${{ version }}
   inherit: singular-build
   build:
+    # the licenses of the static libraries, for `license_file` (see build.sh)
+    script:
+    - mkdir -p $PREFIX/share/licenses
+    - cp -r library-licenses/. $PREFIX/share/licenses/
     files:
       include:
       - bin/**
@@ -133,6 +143,7 @@ outputs:
       - lib/*.a
       - lib/pkgconfig/**
       - include/**
+      - share/licenses/libsingular-static/**
   requirements:
     host:
     - gmp-static
@@ -164,6 +175,7 @@ outputs:
       - include/singular/singularconfig.h
       - include/singular/Singular/libsingular.h
       - lib/pkgconfig/Singular.pc
+      - share/licenses/libsingular-static/COPYING
   # libSingular.a contains Singular's bundled gfanlib, whose mixedVolume()
   # traverser uses std::thread; threads only start for nthreads > 0 (default
   # 0, same as the gfanlib package). Configured with --disable-pthreads,
@@ -178,7 +190,9 @@ outputs:
 about:
   homepage: http://www.singular.uni-kl.de/
   license: GPL-2.0-only OR GPL-3.0-only
-  license_file: COPYING
+  license_file:
+  - COPYING
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Singular is a computer algebra system for polynomial computations, with special emphasis on commutative and non-commutative algebra, algebraic geometry, and singularity theory.
 
 extra:

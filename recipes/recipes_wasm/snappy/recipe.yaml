@@ -11,7 +11,7 @@ source:
   sha256: 893f708a0bf4b5529d555ffcee390e940e932fcf90261f682604475a76cd0247
 
 build:
-  number: 1
+  number: 2
 
 requirements:
   build:
@@ -26,6 +26,7 @@ tests:
     - include/snappy-c.h
     - lib/libsnappy.a
     - lib/cmake/Snappy/SnappyConfig.cmake
+    - share/licenses/snappy-static/COPYING
 - script:
   - build_tests.sh
   requirements:

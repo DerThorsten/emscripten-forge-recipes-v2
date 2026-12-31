@@ -10,7 +10,7 @@ source:
   sha256: e4e3bba9c572a4a4148373a914d88ea0f0d11de8cc2c66739926e7eca0223319
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -30,6 +30,7 @@ tests:
     - lib/libstb_vorbis.a
     - lib/cmake/stb/stbConfig.cmake
     - lib/cmake/stb/stbTargets.cmake
+    - share/licenses/stb-static/LICENSE
 - script:
   - build_tests.sh
   requirements:

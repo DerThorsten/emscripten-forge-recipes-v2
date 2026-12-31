@@ -10,7 +10,7 @@ source:
   sha256: 45f948fd651c280bb72f2972839aaeaf777f2b6bff39f23588dd5fa6147e1357
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -25,6 +25,7 @@ tests:
 - package_contents:
     files:
     - lib/libxeus-lite.a
+    - share/licenses/xeus-lite-static/LICENSE
 - script:
   - generic-testing
   requirements:

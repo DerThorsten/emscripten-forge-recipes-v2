@@ -19,3 +19,5 @@
   arguments, 1). Patch `0002`: the header path of CppInterOp 2, for xeus-cpp.
   Tests: products, solvers, decompositions in node, and in the kernel, with
   threads also from two threads at once.
+- **xtensor-blas**: installs its license into `share/licenses/xtensor-blas`,
+  so that packages built with it can ship it.

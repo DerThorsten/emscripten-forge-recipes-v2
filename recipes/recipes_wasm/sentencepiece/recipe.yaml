@@ -11,7 +11,7 @@ source:
   sha256: aeabf9b2ae1a77cda6e721ab1fb9f6e44b8ba4ddb8d7343dc5b02aec70fab324
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -39,6 +39,7 @@ tests:
     files:
     - lib/cmake/sentencepiece/sentencepieceConfig.cmake
     - lib/cmake/sentencepiece/sentencepieceConfigVersion.cmake
+    - share/licenses/sentencepiece-static/LICENSE
 - script:
   - build_tests.sh
   requirements:

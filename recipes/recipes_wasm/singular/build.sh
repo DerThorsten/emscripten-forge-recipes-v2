@@ -93,3 +93,11 @@ make -C doc -f Makefile-docbuild singular.idx LIBPARSE="${SRC_DIR}/Singular/libp
 mkdir -p "${PREFIX}/share/info" "${PREFIX}/share/singular"
 cp doc/singular.info "${PREFIX}/share/info/"
 cp doc/singular.idx "${PREFIX}/share/singular/"
+
+# the licenses of the static libraries, for the outputs (recipe.yaml): the
+# libraries are not installed any more when an output is packaged
+cp -r "${PREFIX}/share/licenses" "${SRC_DIR}/library-licenses"
+
+# the license, for the packages libSingular is linked into
+mkdir -p "${PREFIX}/share/licenses/libsingular-static"
+cp "${SRC_DIR}/COPYING" "${PREFIX}/share/licenses/libsingular-static/"

@@ -123,6 +123,16 @@ for l in Xext Xrender Xtst Xi; do
   emar rcs "$PREFIX/lib/lib$l.a" x11ext_stubs.o
 done
 
+# The licenses, for the packages this library is linked into: the files of
+# `license_file` in recipe.yaml (the GL headers are not installed).
+LICENSES="$PREFIX/share/licenses/$PKG_NAME"
+mkdir -p "$LICENSES"
+cp "$RECIPE_DIR/LICENSE-x11.wasm.txt" "$X"/xorgproto/COPYING-* "$LICENSES/"
+rm "$LICENSES/COPYING-glproto"
+for l in libX11 libXext libXrender libXtst libXi libXrandr libXt libSM libICE; do
+  cp "$X/$l/COPYING" "$LICENSES/COPYING-$l"
+done
+
 # Flags a final program needs to use x11.wasm (read by consumers' link steps).
 # pthreads.js keeps DOM input from racing Xlib calls made on worker threads.
 # The archive is named by path: emcc turns -lX11 into its own small JS Xlib.

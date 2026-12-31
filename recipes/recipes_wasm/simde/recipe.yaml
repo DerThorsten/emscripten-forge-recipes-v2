@@ -11,7 +11,7 @@ source:
   sha256: a5407985439fef1435ac1f091a4d2e6c71981faed213e1be156aca575ce7052c
 
 build:
-  number: 0
+  number: 1
   script: build.sh
   # header-only: one build fits both ABI flavors
   skip: cxx_compiler == "emscripten-mt"
@@ -35,6 +35,7 @@ tests:
     - lib/cmake/simde/simde-config.cmake
     - lib/cmake/simde/simde-config-version.cmake
     - lib/cmake/simde/simde-config-targets.cmake
+    - share/licenses/simde/COPYING
 - script:
   - build_tests.sh
   requirements:

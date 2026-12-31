@@ -58,3 +58,7 @@ sed -i.bak "s/@PKG_VERSION@/${PKG_VERSION}/" "${PREFIX}/lib/cmake/sentencepiece/
 rm "${PREFIX}/lib/cmake/sentencepiece/sentencepieceConfigVersion.cmake.bak"
 cp "${RECIPE_DIR}/sentencepieceConfig.cmake" "${PREFIX}/lib/cmake/sentencepiece/"
 cp "${RECIPE_DIR}/sentencepieceTargets.cmake" "${PREFIX}/lib/cmake/sentencepiece/"
+
+# the license, for the packages this library is linked into
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/LICENSE" "${PREFIX}/share/licenses/${PKG_NAME}/"

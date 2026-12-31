@@ -73,3 +73,6 @@
       `scipy.fft` is faster with its threads, and how many threads `mmread`
       / `mmwrite` hold during a call. `test_scipy_no_thread_left.py` (own
       runtime) replaces `test_scipy_fft_no_thread.py`.
+- **scipy**: ships the licenses of the static libraries it is linked with
+  (`license_file`). The staging build keeps them in `library-licenses`,
+  because the libraries are not installed any more when an output is packaged.

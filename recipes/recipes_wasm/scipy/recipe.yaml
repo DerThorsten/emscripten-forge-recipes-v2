@@ -1,7 +1,7 @@
 context:
   name: scipy
   version: 1.18.1
-  build_number: 3
+  build_number: 4
 
 build:
   number: ${{ build_number }}
@@ -80,9 +80,14 @@ outputs:
     version: ${{ version }}
   inherit: scipy-build
   build:
-    script: echo "Collecting SciPy runtime files from cache"
+    # Collects the runtime files from the cache, with the licenses of the
+    # static libraries for `license_file` (see build.sh)
+    script:
+    - mkdir -p $PREFIX/share/licenses
+    - cp -r library-licenses/. $PREFIX/share/licenses/
     files:
       exclude:
+      - share/licenses/**
       - '**/*.pyi'
       - '**/__pycache__/**'
       - '**/*.pyc'
@@ -144,7 +149,10 @@ outputs:
     version: ${{ version }}
   inherit: scipy-build
   build:
-    script: echo "Collecting SciPy test files from cache"
+    # Collects the test files from the cache, licenses as above
+    script:
+    - mkdir -p $PREFIX/share/licenses
+    - cp -r library-licenses/. $PREFIX/share/licenses/
     files:
       include:
       - lib/python*/site-packages/scipy/**/tests/**
@@ -192,7 +200,9 @@ outputs:
 about:
   homepage: http://www.scipy.org/
   license: BSD-3-Clause
-  license_file: LICENSE.txt
+  license_file:
+  - LICENSE.txt
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Scientific Library for Python
   description: |
     SciPy is a Python-based ecosystem of open-source software for mathematics,

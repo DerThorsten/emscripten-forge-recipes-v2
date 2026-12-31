@@ -9,7 +9,7 @@ source:
   - patches/0001-float16_t-include-exception.patch
 
 build:
-  number: 0
+  number: 1
 
 outputs:
 
@@ -63,6 +63,7 @@ outputs:
   - package_contents:
       files:
       - lib/libsparrow.a
+      - share/licenses/sparrow-static/LICENSE
       - include/sparrow/buffer/buffer.hpp
       - include/sparrow/config/sparrow_version.hpp
       - share/cmake/sparrow/sparrowConfig.cmake
@@ -131,7 +132,9 @@ about:
   description: C++20 idiomatic APIs for the Apache Arrow Columnar Format
   license: Apache-2.0
   license_family: Apache
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   homepage: https://github.com/sparrow-org/sparrow
   documentation: https://github.com/sparrow-org/sparrow
 

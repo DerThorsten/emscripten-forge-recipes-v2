@@ -11,7 +11,7 @@ source:
   sha256: 289bb207935e5b4f241239f9832e665fa6b9636c3f87f479e125371e13842b8e
 
 build:
-  number: 1
+  number: 2
 
   files:
     exclude:
@@ -29,6 +29,7 @@ tests:
     - lib/libzstd.a
     - include/zstd.h
     - lib/cmake/zstd/zstdConfig.cmake
+    - share/licenses/zstd-static/LICENSE
 - script:
   - node $PREFIX/bin/zstd.js --version
   requirements:

@@ -8,7 +8,7 @@ source:
   sha256: 2dce575532151e22101ec015cef8cf759e1610383d573c4177f77cbe90e9dc8f
 
 build:
-  number: 0
+  number: 1
 
 outputs:
 - staging:
@@ -36,6 +36,10 @@ outputs:
     version: ${{ version }}
   inherit: tarski-build
   build:
+    # the licenses of the static libraries, for `license_file` (see build.sh)
+    script:
+    - mkdir -p $PREFIX/share/licenses
+    - cp -r library-licenses/. $PREFIX/share/licenses/
     files:
       include:
       - bin/
@@ -62,12 +66,14 @@ outputs:
       include:
       - include/
       - lib/*.a
+      - share/licenses/libtarski-static/
   tests:
   - package_contents:
       files:
       - include/qepcad.h
       - include/saclib.h
       - lib/qepcad.a
+      - share/licenses/libtarski-static/README
   - script: generic-testing
     requirements:
       build:
@@ -78,7 +84,9 @@ outputs:
 about:
   homepage: https://www.usna.edu/Users/cs/wcbrown/tarski/index.html
   license: LicenseRef-Tarski AND LicenseRef-Saclib AND LicenseRef-Qepcad
-  license_file: README
+  license_file:
+  - README
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Tarski is a system that provides an interface to a number of functions for computing with Tarski formulas and semi-algebraic sets.
 
 extra:

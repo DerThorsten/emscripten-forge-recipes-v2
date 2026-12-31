@@ -20,3 +20,6 @@
     nothing links.
   - The test was a shared library that never ran. Now a program computes a
     matrix product serial and with pools of 4 to 1 threads.
+- **xnnpack**: installs its license and pthreadpool's into
+  `share/licenses/xnnpack-static`, so that packages linked with it can ship
+  them.

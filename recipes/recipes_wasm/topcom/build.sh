@@ -33,3 +33,11 @@ emmake make install
 
 # make install only installs the .js launchers of the programs
 cp src/*.wasm src-reg/*.wasm "${PREFIX}/bin/"
+
+# the license of gmp, for the outputs (recipe.yaml): it is not installed any
+# more when an output is packaged
+cp -r "${PREFIX}/share/licenses" "${SRC_DIR}/library-licenses"
+
+# the license, for the packages the libraries are linked into
+mkdir -p "${PREFIX}/share/licenses/libtopcom-static"
+cp "${SRC_DIR}/COPYING" "${PREFIX}/share/licenses/libtopcom-static/"

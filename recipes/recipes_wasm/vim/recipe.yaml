@@ -14,7 +14,7 @@ source:
   - patches/0002-clamp-negative-wait-time.patch
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -55,7 +55,9 @@ tests:
 
 about:
   license: Vim
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
 
 extra:
   recipe-maintainers:

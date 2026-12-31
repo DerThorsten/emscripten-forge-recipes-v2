@@ -14,3 +14,7 @@ cmake ${CMAKE_ARGS} ..             \
 
 # Build step
 ninja install
+
+# the license, for the packages this library is linked into
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE $PREFIX/share/licenses/$PKG_NAME/

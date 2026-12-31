@@ -14,5 +14,9 @@ emcmake cmake -GNinja \
 
 ninja install
 
+# the license, for the packages these headers are compiled into
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/COPYING" "${PREFIX}/share/licenses/${PKG_NAME}/"
+
 # Remove .la files if any
 find "${PREFIX}" -name '*.la' -delete 2>/dev/null || true

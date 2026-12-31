@@ -8,3 +8,6 @@
   `libboost-headers` ships none. Both builds get a stand-in
   (`boost-cmake/`, as arrow). scip is built with `EXACTSOLVE=ON` (it
   switched itself off). Tests for both added.
+- **soplex**: installs its license into `share/licenses/soplex-static`, so
+  that packages linked with it can ship it. The upper bound of the
+  `zlib-static` pin is the major version.

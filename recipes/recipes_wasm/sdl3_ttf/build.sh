@@ -18,3 +18,7 @@ emcmake cmake .. -GNinja ${CMAKE_ARGS} \
     -Dharfbuzz_LIBRARY=$PREFIX/lib/libharfbuzz.a \
     -Dharfbuzz_INCLUDE_PATH=$PREFIX/include/harfbuzz
 ninja install
+
+# the license, for the packages this library is linked into
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE.txt $PREFIX/share/licenses/$PKG_NAME/

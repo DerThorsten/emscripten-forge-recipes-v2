@@ -11,7 +11,7 @@ source:
   sha256: 2efc4b1d047c6fe036453882a20e906ca2bedecae888356c7626447db2b10fd3
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -24,6 +24,7 @@ tests:
     files:
     - include/symmetrica.h
     - lib/libsymmetrica.a
+    - share/licenses/symmetrica-static/README.md
 
 - script: generic-testing
   requirements:

@@ -11,7 +11,7 @@ source:
   sha256: f8e47e376dc6d7ab7f8d4df93a326d887085668dc8a23adddfe6b3debf8498fb
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -33,6 +33,7 @@ tests:
     - test -f ${PREFIX}/include/xtensor/containers/xarray.hpp
     - test -f ${PREFIX}/share/cmake/xtensor/xtensorConfig.cmake
     - test -f ${PREFIX}/share/cmake/xtensor/xtensorConfigVersion.cmake
+    - test -f ${PREFIX}/share/licenses/xtensor/LICENSE
 
 - script: generic-testing
   requirements:

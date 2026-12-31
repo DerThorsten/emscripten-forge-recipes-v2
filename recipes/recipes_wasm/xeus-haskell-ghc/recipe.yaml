@@ -10,7 +10,7 @@ source:
   sha256: d67f1be71b87990688baac47c41f010b4b7e98c38a38e2d9920451a13813e85c
 
 build:
-  number: 0
+  number: 1
   skip: ${{ target_platform != "emscripten-wasm32" }}
 
 requirements:
@@ -42,7 +42,9 @@ tests:
 
 about:
   license: Apache-2.0
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: GHC Wasm kernel for JupyterLite based on xeus
   homepage: https://github.com/jupyter-xeus/xeus-haskell
 

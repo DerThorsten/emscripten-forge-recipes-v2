@@ -10,7 +10,7 @@ source:
   sha256: eadda6defc49758208ed8fecdf65ee1961bc7bdc0046b5bd455c3e074feeb1cd
 
 build:
-  number: 3
+  number: 4
 
 requirements:
   build:
@@ -43,7 +43,9 @@ tests:
 
 about:
   license: GPL-3.0-or-later
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Ocaml kernel for Jupyter based on xeus
   homepage: https://github.com/davy39/xeus-ocaml
 

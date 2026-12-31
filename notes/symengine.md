@@ -21,3 +21,7 @@
   python-symengine is rebuilt, since the counting is inline in the headers.
   The kernel test reports through stderr instead of `assert`, and uses one
   expression from two threads in the threads flavor.
+- **symengine**: `symengine-dev` installs its license into
+  `share/licenses/symengine-dev`; `symengine` ships the licenses of the
+  libraries it is built with (`license_file`), which the staging build keeps
+  in `library-licenses`.
