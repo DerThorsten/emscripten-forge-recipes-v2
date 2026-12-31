@@ -24,3 +24,7 @@ emcmake cmake -S . -B _build \
 
 $(which cmake) --build _build -j${CPU_COUNT:-3}
 $(which cmake) --install _build
+
+# the license, for the packages this library is linked into
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE $PREFIX/share/licenses/$PKG_NAME/

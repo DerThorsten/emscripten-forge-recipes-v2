@@ -37,3 +37,7 @@ ln -s ./zstd.js zstd
 # Install CMake config file with version substitution
 mkdir -p ${PREFIX}/lib/cmake/zstd
 sed "s/@VERSION@/${PKG_VERSION}/g" ${RECIPE_DIR}/zstdConfig.cmake > ${PREFIX}/lib/cmake/zstd/zstdConfig.cmake
+
+# the license, for the packages this library is linked into
+mkdir -p ${PREFIX}/share/licenses/${PKG_NAME}
+cp ${SRC_DIR}/LICENSE ${PREFIX}/share/licenses/${PKG_NAME}/

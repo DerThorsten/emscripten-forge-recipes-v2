@@ -11,3 +11,5 @@
   **cli11**: no C compiler. Both install with `ninja -C build install`
   (`cmake --install` fails: the compiler package's `cmake` wrapper adds
   `-DCMAKE_TOOLCHAIN_FILE`, which `--install` refuses).
+- **xsimd**: installs its license into `share/licenses/xsimd`, so that
+  packages built with it can ship it.

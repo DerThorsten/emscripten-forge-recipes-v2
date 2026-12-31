@@ -10,7 +10,7 @@ source:
   sha256: d06934df1e180573922b939311bf097a827084ec0d00a533aa1aa97b9a2a20ae
 
 build:
-  number: 2
+  number: 3
 
 requirements:
   build:
@@ -69,7 +69,9 @@ tests:
 about:
   license: BSD-3-Clause
   license_family: BSD-3
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: xeus-pywrap
   homepage: https://github.com/DerThorsten/xeus-pywrap
 

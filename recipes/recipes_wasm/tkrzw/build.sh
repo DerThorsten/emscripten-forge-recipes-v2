@@ -29,6 +29,10 @@ mkdir -p "${PREFIX}/lib/pkgconfig"
 cp ./*.h "${PREFIX}/include/"
 cp libtkrzw.a "${PREFIX}/lib/"
 
+# the license, for the packages this library is linked into
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/COPYING" "${PREFIX}/share/licenses/${PKG_NAME}/"
+
 cat > "${PREFIX}/lib/pkgconfig/tkrzw.pc" <<EOF
 prefix=${PREFIX}
 exec_prefix=\${prefix}

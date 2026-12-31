@@ -6,7 +6,7 @@ source:
   sha256: 8e1efc976296c6a3ba835b944d85c7428739aa1f15c77df92c730f8187b07ba3
 
 build:
-  number: 0
+  number: 1
 
 outputs:
 - package:
@@ -45,7 +45,9 @@ outputs:
 about:
   license: BSD-3-Clause
   license_family: BSD-3
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: C++ backend for Jupyter interactive widgets
   homepage: https://github.com/jupyter-xeus/xwidgets
 

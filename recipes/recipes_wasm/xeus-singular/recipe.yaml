@@ -12,7 +12,7 @@ source:
   sha256: 9386ed08092f1e64ea148ead99ce3fe3a4c323380b807b3a284b1dc1bf647452
 
 build:
-  number: 3
+  number: 4
 
 requirements:
   build:
@@ -59,7 +59,9 @@ tests:
 about:
   homepage: https://github.com/wangyenshu/xeus-singular
   license: GPL-2.0-or-later
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Jupyter kernel for Singular based on xeus
 
 extra:

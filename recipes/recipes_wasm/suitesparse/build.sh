@@ -39,3 +39,27 @@ emmake make install
 # for an executable, so copy the matching .wasm next to it. Without this
 # bin/suitesparse_mongoose cannot run.
 find . -name 'suitesparse_mongoose.wasm' -exec cp {} "${PREFIX}/bin/" \;
+
+# The license of each package, for the packages these libraries are linked
+# into: install_license <package> <file in the source> [<installed name>]
+install_license() {
+    mkdir -p "${PREFIX}/share/licenses/$1"
+    cp "${SRC_DIR}/$2" "${PREFIX}/share/licenses/$1/${3:-$(basename "$2")}"
+}
+install_license libsuitesparseconfig-static LICENSE.txt
+install_license libamd-static AMD/Doc/License.txt
+install_license libbtf-static BTF/Doc/License.txt
+install_license libcamd-static CAMD/Doc/License.txt
+install_license libccolamd-static CCOLAMD/Doc/License.txt
+install_license libcolamd-static COLAMD/Doc/License.txt
+install_license libcholmod-static CHOLMOD/Doc/License.txt
+install_license libcholmod-static CHOLMOD/SuiteSparse_metis/LICENSE.txt SuiteSparse_metis-LICENSE.txt
+install_license libcxsparse-static CXSparse/Doc/License.txt
+install_license libklu-static KLU/Doc/License.txt
+install_license libldl-static LDL/Doc/License.txt
+install_license libumfpack-static UMFPACK/Doc/License.txt
+install_license libparu-static ParU/LICENSE.txt
+install_license librbio-static RBio/Doc/License.txt
+install_license libspex-static SPEX/LICENSE.txt
+install_license libspqr-static SPQR/Doc/License.txt
+install_license suitesparse-mongoose-static Mongoose/Doc/License.txt

@@ -14,7 +14,7 @@ source:
   - emscripten-2.patch
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -30,6 +30,7 @@ tests:
     - include/tkrzw_file.h
     - include/tkrzw_langc.h
     - lib/libtkrzw.a
+    - share/licenses/tkrzw-static/COPYING
 - script:
   - em++ -std=c++17 test_tkrzw.cpp -o test_tkrzw.js -I${PREFIX}/include -L${PREFIX}/lib -ltkrzw -sALLOW_MEMORY_GROWTH -sNODERAWFS
   - node test_tkrzw.js

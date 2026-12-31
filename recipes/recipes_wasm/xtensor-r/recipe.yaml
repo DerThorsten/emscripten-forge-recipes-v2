@@ -11,7 +11,7 @@ source:
   sha256: dcbf4b4ff3acabd6e4ef4b723315746658a881388d45e19853647fcdb4f3711d
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -32,6 +32,7 @@ tests:
     - xtensor-r/rarray.hpp
     files:
     - lib/cmake/xtensor-r/xtensor-rConfig.cmake
+    - share/licenses/xtensor-r/LICENSE
 - script: generic-testing
   requirements:
     build:

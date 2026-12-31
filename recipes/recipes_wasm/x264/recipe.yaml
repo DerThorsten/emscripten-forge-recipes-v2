@@ -22,7 +22,7 @@ source:
   - patches/0004-lookahead-threads-a-function-with-the-type-it-is-cal.patch
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -38,6 +38,7 @@ tests:
     - include/x264_config.h
     - lib/libx264.a
     - lib/pkgconfig/x264.pc
+    - share/licenses/x264-static/COPYING
 - script:
   - build_tests.sh
   requirements:

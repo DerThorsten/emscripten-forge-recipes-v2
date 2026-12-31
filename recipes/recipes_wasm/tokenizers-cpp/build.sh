@@ -98,3 +98,7 @@ open(dst, 'w').write(open(src).read().replace('@PKG_VERSION@', ver))
   "${PKG_VERSION}"
 cp "${RECIPE_DIR}/tokenizers-cppTargets.cmake" "${PREFIX}/lib/cmake/tokenizers-cpp/"
 cp "${RECIPE_DIR}/tokenizers-cppConfig.cmake" "${PREFIX}/lib/cmake/tokenizers-cpp/"
+
+# the license, for the packages this library is linked into
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/LICENSE" "${PREFIX}/share/licenses/${PKG_NAME}/"

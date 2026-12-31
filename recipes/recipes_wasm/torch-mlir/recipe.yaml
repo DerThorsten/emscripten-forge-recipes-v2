@@ -15,7 +15,7 @@ source:
   - patches/non-cpu-dtype-layout.patch
 
 build:
-  number: 2
+  number: 3
 
 outputs:
 - staging:
@@ -50,6 +50,7 @@ outputs:
       - include/torch-mlir-c/**
       - include/torch-mlir-dialects/**
       - lib/libTorchMLIR*.a
+      - share/licenses/torch-mlir-static/**
   requirements:
     # (the compiler in every output: it gives the output's own host
     # environment and its emscripten-abi pin the ABI flavor; see clang)
@@ -71,6 +72,7 @@ outputs:
         - lib/libTorchMLIRCAPI.a
         - lib/libTorchMLIRInitAll.a
         - lib/libTorchMLIRTorchToLinalg.a
+        - share/licenses/torch-mlir-static/LICENSE
         not_exists:
         - '**/*.so*'
         - lib/python*/**
@@ -85,7 +87,11 @@ outputs:
     version: ${{ version }}
   inherit: torch-mlir-build
   build:
-    script: echo "Packaging Torch-MLIR Python bindings"
+    # Packages the Python bindings, with the licenses of LLVM and MLIR for
+    # `license_file` (see build.sh)
+    script:
+    - mkdir -p $PREFIX/share/licenses
+    - cp -r library-licenses/. $PREFIX/share/licenses/
     files:
       include:
       - lib/python*/site-packages/torch_mlir/**
@@ -137,7 +143,9 @@ about:
   homepage: https://github.com/llvm/torch-mlir
   repository: https://github.com/llvm/torch-mlir
   license: Apache-2.0 WITH LLVM-exception AND BSD-3-Clause
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Torch-MLIR libraries and Python bindings for WebAssembly
   description: Snapshot from 11 August 2026, built against LLVM/MLIR 23.1.2.
 

@@ -16,3 +16,7 @@ emcmake cmake .. -GNinja ${CMAKE_ARGS} \
     -DSDLIMAGE_AVIF=OFF -DSDLIMAGE_JXL=OFF -DSDLIMAGE_TIF=OFF -DSDLIMAGE_WEBP=OFF \
     -DSDLIMAGE_SAMPLES=OFF -DSDLIMAGE_TESTS=OFF
 ninja install
+
+# the license, for the packages this library is linked into
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE.txt $PREFIX/share/licenses/$PKG_NAME/

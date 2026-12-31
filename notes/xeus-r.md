@@ -38,3 +38,5 @@
   before: the `static_libpython` variant with its build string prefix and
   patch `0001-Set-python-libs-from-env` (`-DXEUS_R_LINK_LIBPYTHON=OFF`
   stays). Kept: the worker pool and the worker start of the threaded flavor.
+- **xeus-r**: ships the licenses of the static and header-only libraries it is
+  built with (`license_file`).

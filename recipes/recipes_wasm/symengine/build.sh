@@ -32,3 +32,11 @@ emcmake cmake ${CMAKE_ARGS} \
     ..
 
 emmake make install -j8
+
+# the licenses of the libraries it is built with, for the outputs
+# (recipe.yaml): they are not installed any more when an output is packaged
+cp -r $PREFIX/share/licenses $SRC_DIR/library-licenses
+
+# the license, for the packages the headers are compiled into
+mkdir -p $PREFIX/share/licenses/symengine-dev
+cp $SRC_DIR/LICENSE $PREFIX/share/licenses/symengine-dev/

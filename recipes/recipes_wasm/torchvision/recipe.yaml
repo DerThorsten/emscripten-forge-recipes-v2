@@ -11,7 +11,7 @@ source:
   rev: ${{ commit }}
 
 build:
-  number: 0
+  number: 1
   script:
     file: build.sh
     env:
@@ -71,7 +71,9 @@ about:
   homepage: https://github.com/pytorch/vision
   repository: https://github.com/pytorch/vision
   license: BSD-3-Clause
-  license_file: LICENSE
+  license_file:
+  - LICENSE
+  - ${{ PREFIX }}/share/licenses/*/*
   summary: Image and video datasets and models for torch deep learning (CPU, WebAssembly)
   description: |
     torchvision built against the emscripten-forge pytorch. CUDA is not

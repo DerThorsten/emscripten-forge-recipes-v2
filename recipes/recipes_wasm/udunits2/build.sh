@@ -18,3 +18,7 @@ make -j${CPU_COUNT} ${VERBOSE_AT}
 make install
 
 cp ./prog/udunits2.wasm $PREFIX/bin/
+
+# the license, for the packages this library is linked into
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/COPYRIGHT $PREFIX/share/licenses/$PKG_NAME/

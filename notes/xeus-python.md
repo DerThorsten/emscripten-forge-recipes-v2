@@ -24,3 +24,5 @@
   (`await asyncio.to_thread(...)` with a sleep, a file read or an import in
   it) never ran again. Tested as a cell (`threads_cell`). Not in 1.0.0; should
   go into a xeus-python pull request, and `pyjs_release_gil` into `pyjs.h`.
+- **xeus-python**: ships the licenses of the static and header-only libraries
+  it is built with (`license_file`).

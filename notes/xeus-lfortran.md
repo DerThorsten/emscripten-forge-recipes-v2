@@ -16,3 +16,5 @@
   `+bulk-memory`, `wasm-ld --shared-memory`); loading it failed with
   "mismatch in shared state of memory" (109 of 112 test cases).
   0.71.0: patch `0002` (float128 on wasm64) is dropped, upstream handles it.
+- **xeus-lfortran**: ships the licenses of the static and header-only
+  libraries it is built with (`license_file`).

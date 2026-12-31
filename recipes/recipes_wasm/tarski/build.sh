@@ -38,3 +38,11 @@ cp qesource/source/qepcad.h "${PREFIX}/include/"
 
 cp saclib*/include/*.h "${PREFIX}/include/"
 cp saclib*/lib/*.a "${PREFIX}/lib/"
+
+# the licenses of the static libraries, for the outputs (recipe.yaml): the
+# libraries are not installed any more when an output is packaged
+cp -r "${PREFIX}/share/licenses" "${SRC_DIR}/library-licenses"
+
+# the license (in the README), for the packages the libraries are linked into
+mkdir -p "${PREFIX}/share/licenses/libtarski-static"
+cp "${SRC_DIR}/README" "${PREFIX}/share/licenses/libtarski-static/"

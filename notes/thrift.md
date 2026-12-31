@@ -7,3 +7,6 @@
   any more; it is `libboost-headers`.
 - **thrift**: `python` in host of the Python output; the test's cmake call
   passes `${CMAKE_ARGS}` (wasm64).
+- **thrift**: `thrift-cpp-static` installs its license into
+  `share/licenses/thrift-cpp-static`, so that packages linked with it can ship
+  it.

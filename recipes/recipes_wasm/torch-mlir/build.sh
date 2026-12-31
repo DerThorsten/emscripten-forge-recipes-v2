@@ -49,3 +49,11 @@ rmdir "${PREFIX}/python_packages/torch_mlir" "${PREFIX}/python_packages"
 touch "${SP_DIR}/torch_mlir/__init__.py" \
       "${SP_DIR}/torch_mlir/dialects/__init__.py" \
       "${SP_DIR}/torch_mlir/extras/__init__.py"
+
+# the licenses of LLVM and MLIR, for the outputs (recipe.yaml): they are not
+# installed any more when an output is packaged
+cp -r "${PREFIX}/share/licenses" "${SRC_DIR}/library-licenses"
+
+# the license, for the packages the static libraries are linked into
+mkdir -p "${PREFIX}/share/licenses/torch-mlir-static"
+cp "${SRC_DIR}/LICENSE" "${PREFIX}/share/licenses/torch-mlir-static/"

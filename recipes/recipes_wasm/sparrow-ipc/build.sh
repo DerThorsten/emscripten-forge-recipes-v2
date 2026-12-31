@@ -20,3 +20,9 @@ emcmake cmake ${CMAKE_ARGS} .. \
 
 emmake make -j${CPU_COUNT}
 emmake make install
+
+# the license, for the packages the static library is linked into
+if [ "${SPARROW_IPC_BUILD_SHARED}" = "OFF" ]; then
+  mkdir -p $PREFIX/share/licenses/sparrow-ipc-static
+  cp $SRC_DIR/LICENSE $PREFIX/share/licenses/sparrow-ipc-static/
+fi

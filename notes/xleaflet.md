@@ -11,3 +11,5 @@
   which the channel does not have): new patch `xwidgets-1.patch` sets the
   version cmake asks for. Upstream 0.22.1 has no release for xwidgets 1.0;
   it compiles unchanged, nothing runs it (the test only checks the files).
+- **xleaflet**: ships the licenses of the static and header-only libraries it
+  is built with (`license_file`).

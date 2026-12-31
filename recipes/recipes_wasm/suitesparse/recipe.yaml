@@ -1,6 +1,6 @@
 context:
   version: "7.14.1"
-  build_number: 0
+  build_number: 1
   amd_version: 3.3.4
   btf_version: 2.3.3
   camd_version: 3.3.5
@@ -78,6 +78,7 @@ outputs:
         - lib/cmake/SuiteSparse/**
         - lib/cmake/SuiteSparse_config/**
         - lib/pkgconfig/SuiteSparse_config.pc
+        - share/licenses/libsuitesparseconfig-static/**
     about:
       license: BSD-3-Clause
       license_file: LICENSE.txt
@@ -86,6 +87,7 @@ outputs:
           files:
             - lib/libsuitesparseconfig.a
             - include/suitesparse/SuiteSparse_config.h
+            - share/licenses/libsuitesparseconfig-static/LICENSE.txt
       - script: generic-testing
         requirements:
           build:
@@ -101,6 +103,7 @@ outputs:
         - lib/libamd.a
         - lib/cmake/AMD/**
         - lib/pkgconfig/AMD.pc
+        - share/licenses/libamd-static/**
     requirements:
       run:
         - ${{ pin_subpackage('libsuitesparseconfig-static', exact=True) }}
@@ -112,6 +115,7 @@ outputs:
           files:
             - lib/libamd.a
             - include/suitesparse/amd.h
+            - share/licenses/libamd-static/License.txt
       - script: generic-testing
         requirements:
           build:
@@ -127,6 +131,7 @@ outputs:
         - lib/libbtf.a
         - lib/cmake/BTF/**
         - lib/pkgconfig/BTF.pc
+        - share/licenses/libbtf-static/**
     requirements:
       run:
         - ${{ pin_subpackage('libsuitesparseconfig-static', exact=True) }}
@@ -138,6 +143,7 @@ outputs:
           files:
             - lib/libbtf.a
             - include/suitesparse/btf.h
+            - share/licenses/libbtf-static/License.txt
       - script: generic-testing
         requirements:
           build:
@@ -153,6 +159,7 @@ outputs:
         - lib/libcamd.a
         - lib/cmake/CAMD/**
         - lib/pkgconfig/CAMD.pc
+        - share/licenses/libcamd-static/**
     requirements:
       run:
         - ${{ pin_subpackage('libsuitesparseconfig-static', exact=True) }}
@@ -164,6 +171,7 @@ outputs:
           files:
             - lib/libcamd.a
             - include/suitesparse/camd.h
+            - share/licenses/libcamd-static/License.txt
       - script: generic-testing
         requirements:
           build:
@@ -179,6 +187,7 @@ outputs:
         - lib/libccolamd.a
         - lib/cmake/CCOLAMD/**
         - lib/pkgconfig/CCOLAMD.pc
+        - share/licenses/libccolamd-static/**
     requirements:
       run:
         - ${{ pin_subpackage('libsuitesparseconfig-static', exact=True) }}
@@ -190,6 +199,7 @@ outputs:
           files:
             - lib/libccolamd.a
             - include/suitesparse/ccolamd.h
+            - share/licenses/libccolamd-static/License.txt
       - script: generic-testing
         requirements:
           build:
@@ -205,6 +215,7 @@ outputs:
         - lib/libcolamd.a
         - lib/cmake/COLAMD/**
         - lib/pkgconfig/COLAMD.pc
+        - share/licenses/libcolamd-static/**
     requirements:
       run:
         - ${{ pin_subpackage('libsuitesparseconfig-static', exact=True) }}
@@ -216,6 +227,7 @@ outputs:
           files:
             - lib/libcolamd.a
             - include/suitesparse/colamd.h
+            - share/licenses/libcolamd-static/License.txt
       - script: generic-testing
         requirements:
           build:
@@ -231,6 +243,7 @@ outputs:
         - lib/libcholmod.a
         - lib/cmake/CHOLMOD/**
         - lib/pkgconfig/CHOLMOD.pc
+        - share/licenses/libcholmod-static/**
     requirements:
       host:
         - libblas-static
@@ -254,6 +267,8 @@ outputs:
           files:
             - lib/libcholmod.a
             - include/suitesparse/cholmod.h
+            - share/licenses/libcholmod-static/License.txt
+            - share/licenses/libcholmod-static/SuiteSparse_metis-LICENSE.txt
       - script: generic-testing
         requirements:
           build:
@@ -269,6 +284,7 @@ outputs:
         - lib/libcxsparse.a
         - lib/cmake/CXSparse/**
         - lib/pkgconfig/CXSparse.pc
+        - share/licenses/libcxsparse-static/**
     requirements:
       run:
         - ${{ pin_subpackage('libsuitesparseconfig-static', exact=True) }}
@@ -280,6 +296,7 @@ outputs:
           files:
             - lib/libcxsparse.a
             - include/suitesparse/cs.h
+            - share/licenses/libcxsparse-static/License.txt
       - script: generic-testing
         requirements:
           build:
@@ -300,6 +317,7 @@ outputs:
         - lib/cmake/KLU_CHOLMOD/**
         - lib/pkgconfig/KLU.pc
         - lib/pkgconfig/KLU_CHOLMOD.pc
+        - share/licenses/libklu-static/**
     requirements:
       run:
         - ${{ pin_subpackage('libsuitesparseconfig-static', exact=True) }}
@@ -316,6 +334,7 @@ outputs:
             - lib/libklu.a
             - lib/libklu_cholmod.a
             - include/suitesparse/klu.h
+            - share/licenses/libklu-static/License.txt
       - script: generic-testing
         requirements:
           build:
@@ -331,6 +350,7 @@ outputs:
         - lib/libldl.a
         - lib/cmake/LDL/**
         - lib/pkgconfig/LDL.pc
+        - share/licenses/libldl-static/**
     requirements:
       run:
         - ${{ pin_subpackage('libsuitesparseconfig-static', exact=True) }}
@@ -342,6 +362,7 @@ outputs:
           files:
             - lib/libldl.a
             - include/suitesparse/ldl.h
+            - share/licenses/libldl-static/License.txt
       - script: generic-testing
         requirements:
           build:
@@ -357,6 +378,7 @@ outputs:
         - lib/libumfpack.a
         - lib/cmake/UMFPACK/**
         - lib/pkgconfig/UMFPACK.pc
+        - share/licenses/libumfpack-static/**
     requirements:
       host:
         - libblas-static
@@ -373,6 +395,7 @@ outputs:
           files:
             - lib/libumfpack.a
             - include/suitesparse/umfpack.h
+            - share/licenses/libumfpack-static/License.txt
       - script:
           - emcc test_umfpack.c -o test_umfpack.js -I${PREFIX}/include -L${PREFIX}/lib -lumfpack -lcholmod -lamd -lcamd -lcolamd -lccolamd -lsuitesparseconfig -llapack -lblas -lflang_rt.runtime -lm -Wl,--fatal-warnings
           - node test_umfpack.js
@@ -398,6 +421,7 @@ outputs:
         - lib/libparu.a
         - lib/cmake/ParU/**
         - lib/pkgconfig/ParU.pc
+        - share/licenses/libparu-static/**
     requirements:
       host:
         - libblas-static
@@ -414,6 +438,7 @@ outputs:
           files:
             - lib/libparu.a
             - include/suitesparse/ParU.h
+            - share/licenses/libparu-static/LICENSE.txt
       - script: generic-testing
         requirements:
           build:
@@ -429,6 +454,7 @@ outputs:
         - lib/librbio.a
         - lib/cmake/RBio/**
         - lib/pkgconfig/RBio.pc
+        - share/licenses/librbio-static/**
     requirements:
       run:
         - ${{ pin_subpackage('libsuitesparseconfig-static', exact=True) }}
@@ -440,6 +466,7 @@ outputs:
           files:
             - lib/librbio.a
             - include/suitesparse/RBio.h
+            - share/licenses/librbio-static/License.txt
       - script: generic-testing
         requirements:
           build:
@@ -455,6 +482,7 @@ outputs:
         - lib/libspex.a
         - lib/cmake/SPEX/**
         - lib/pkgconfig/SPEX.pc
+        - share/licenses/libspex-static/**
     requirements:
       host:
         - gmp-static
@@ -473,6 +501,7 @@ outputs:
           files:
             - lib/libspex.a
             - include/suitesparse/SPEX.h
+            - share/licenses/libspex-static/LICENSE.txt
       - script: generic-testing
         requirements:
           build:
@@ -490,6 +519,7 @@ outputs:
         - lib/libspqr.a
         - lib/cmake/SPQR/**
         - lib/pkgconfig/SPQR.pc
+        - share/licenses/libspqr-static/**
     requirements:
       host:
         - libblas-static
@@ -507,6 +537,7 @@ outputs:
           files:
             - lib/libspqr.a
             - include/suitesparse/SuiteSparseQR_C.h
+            - share/licenses/libspqr-static/License.txt
       - script: generic-testing
         requirements:
           build:
@@ -523,6 +554,7 @@ outputs:
         - lib/cmake/SuiteSparse_Mongoose/**
         - lib/pkgconfig/SuiteSparse_Mongoose.pc
         - bin/suitesparse_mongoose*
+        - share/licenses/suitesparse-mongoose-static/**
     requirements:
       run:
         - ${{ pin_subpackage('libsuitesparseconfig-static', exact=True) }}
@@ -534,6 +566,7 @@ outputs:
           files:
             - lib/libsuitesparse_mongoose.a
             - include/suitesparse/Mongoose.hpp
+            - share/licenses/suitesparse-mongoose-static/License.txt
       - script: generic-testing
         requirements:
           build:

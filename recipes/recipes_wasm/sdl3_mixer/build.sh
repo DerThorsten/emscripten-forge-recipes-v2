@@ -21,3 +21,7 @@ emcmake cmake .. -GNinja ${CMAKE_ARGS} \
     -DSDLMIXER_OPUS=OFF -DSDLMIXER_WAVPACK=OFF \
     -DSDLMIXER_TESTS=OFF -DSDLMIXER_EXAMPLES=OFF
 ninja install
+
+# the license, for the packages this library is linked into
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE.txt $PREFIX/share/licenses/$PKG_NAME/

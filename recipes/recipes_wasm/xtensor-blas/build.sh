@@ -8,3 +8,7 @@ emcmake cmake ${CMAKE_ARGS} -S . -B build \
     -DCMAKE_INSTALL_LIBDIR=lib
 
 emmake make -C build install
+
+# the license, for the packages these headers are compiled into
+mkdir -p $PREFIX/share/licenses/$PKG_NAME
+cp $SRC_DIR/LICENSE $PREFIX/share/licenses/$PKG_NAME/

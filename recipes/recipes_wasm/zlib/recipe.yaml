@@ -2,7 +2,7 @@ context:
   version: 1.4
 
 build:
-  number: 0
+  number: 1
 
 source:
   url: https://github.com/madler/zlib/releases/download/v${{ version }}/zlib-${{ version }}.tar.gz
@@ -67,6 +67,7 @@ outputs:
         files:
         - include/zlib.h
         - lib/libz.a
+        - share/licenses/libzlib-static/LICENSE
         - lib/cmake/zlib/ZLIBConfig.cmake
     - script:
       - generic-testing

@@ -21,3 +21,7 @@ emcmake cmake ${CMAKE_ARGS} -S . -B build \
     -DZ_FEATURE_SCOUTING_UDP=0
 
 emmake make -C build install -j${CPU_COUNT}
+
+# the license, for the packages this library is linked into
+mkdir -p ${PREFIX}/share/licenses/${PKG_NAME}
+cp ${SRC_DIR}/LICENSE ${PREFIX}/share/licenses/${PKG_NAME}/

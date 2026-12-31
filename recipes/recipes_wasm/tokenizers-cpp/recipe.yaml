@@ -11,7 +11,7 @@ source:
   sha256: 3e0b9ec325a326b0a2cef5cf164ee94a74ac372c5881ae5af634036db0441823
 
 build:
-  number: 0
+  number: 1
   script:
     file: build.sh
 
@@ -44,6 +44,7 @@ tests:
     - lib/cmake/tokenizers-cpp/tokenizers-cppConfig.cmake
     - lib/cmake/tokenizers-cpp/tokenizers-cppConfigVersion.cmake
     - lib/cmake/tokenizers-cpp/tokenizers-cppTargets.cmake
+    - share/licenses/tokenizers-cpp-static/LICENSE
 - script:
   - bash build_tests.sh
   requirements:

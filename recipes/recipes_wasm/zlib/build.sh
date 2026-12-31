@@ -60,6 +60,13 @@ p.write_text("\n".join(lines) + "\n")
 PY
 
 
+# the license, for the packages the static library is linked into
+if [ "$PKG_NAME" = "libzlib-static" ]; then
+  mkdir -p $PREFIX/share/licenses/$PKG_NAME
+  cp $SRC_DIR/LICENSE $PREFIX/share/licenses/$PKG_NAME/
+fi
+
+
 # show pkg-config file for debugging
 echo "Content of $PREFIX/lib/pkgconfig/zlib.pc after modification:"
 cat "$PREFIX/lib/pkgconfig/zlib.pc"

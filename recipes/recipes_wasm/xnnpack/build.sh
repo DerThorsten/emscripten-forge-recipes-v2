@@ -39,3 +39,8 @@ ninja -C build install
 # find_package(XNNPACK CONFIG)
 mkdir -p "${PREFIX}/lib/cmake/xnnpack"
 cp "${RECIPE_DIR}/XNNPACKConfig.cmake" "${PREFIX}/lib/cmake/xnnpack/"
+
+# the licenses, for the packages these libraries are linked into
+mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
+cp "${SRC_DIR}/LICENSE" "${PREFIX}/share/licenses/${PKG_NAME}/"
+cp "${SRC_DIR}/pthreadpool/LICENSE" "${PREFIX}/share/licenses/${PKG_NAME}/LICENSE-pthreadpool"

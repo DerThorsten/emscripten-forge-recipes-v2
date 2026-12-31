@@ -14,7 +14,7 @@ source:
   - patches/0001-platform-h-include-stddef.patch
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -31,6 +31,7 @@ tests:
     - lib/cmake/zenohpico/zenohpicoConfig.cmake
     - lib/pkgconfig/zenohpico.pc
     - lib/libzenohpico.a
+    - share/licenses/zenoh-pico-static/LICENSE
 - script:
   - emcc test_zenoh_pico.c -o test_zenoh_pico.js -DZENOH_EMSCRIPTEN -I${PREFIX}/include -L${PREFIX}/lib -lzenohpico
   - node test_zenoh_pico.js

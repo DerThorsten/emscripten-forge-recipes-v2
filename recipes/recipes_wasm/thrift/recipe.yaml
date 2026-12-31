@@ -11,7 +11,7 @@ source:
   - patches/0001-emscripten-serialization-only-libthrift.patch
 
 build:
-  number: 0
+  number: 1
 
 outputs:
 - staging:
@@ -41,6 +41,7 @@ outputs:
       - lib/cmake/thrift-emscripten/**
       - lib/pkgconfig/thrift.pc
       - include/thrift/**
+      - share/licenses/thrift-cpp-static/**
   requirements:
     host:
     - libboost-headers

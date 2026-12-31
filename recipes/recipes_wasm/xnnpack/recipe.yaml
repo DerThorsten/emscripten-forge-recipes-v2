@@ -21,7 +21,7 @@ source:
   - patches/0001-pthreadpool-threads-on-emscripten.patch
 
 build:
-  number: 0
+  number: 1
   script: build.sh
 
 requirements:
@@ -49,6 +49,7 @@ tests:
     - libpthreadpool.a
     files:
     - lib/cmake/xnnpack/XNNPACKConfig.cmake
+    - share/licenses/xnnpack-static/LICENSE
 - script:
   - build_tests.sh
   requirements:

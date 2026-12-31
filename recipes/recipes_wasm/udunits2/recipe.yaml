@@ -13,7 +13,7 @@ source:
   - 0001-static-path-xml.patch
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -35,6 +35,7 @@ tests:
     - include/udunits.h
     - include/udunits2.h
     - lib/libudunits2.a
+    - share/licenses/udunits2-static/COPYRIGHT
 - script:
   - node $PREFIX/bin/udunits2 -h
   requirements:
