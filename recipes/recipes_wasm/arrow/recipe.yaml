@@ -33,7 +33,7 @@ outputs:
     host:
     - re2-static
     - libabseil-static
-    - libutf8proc
+    - libutf8proc-static
     - rapidjson
     - nlohmann_json
     - brotli-static
@@ -74,7 +74,7 @@ outputs:
     host:
     - re2-static
     - libabseil-static
-    - libutf8proc
+    - libutf8proc-static
     - brotli-static
     - zlib-static
     - libbzip2-static
@@ -84,7 +84,7 @@ outputs:
     run:
     - ${{ pin_compatible('re2-static', lower_bound='x.x.x', upper_bound='x.x.x') }}
     - ${{ pin_compatible('libabseil-static', lower_bound='x', upper_bound='x') }}
-    - ${{ pin_compatible('libutf8proc', lower_bound='x.x', upper_bound='x.x') }}
+    - ${{ pin_compatible('libutf8proc-static', lower_bound='x.x', upper_bound='x.x') }}
     - ${{ pin_compatible('brotli-static', lower_bound='x.x', upper_bound='x.x') }}
     - ${{ pin_compatible('zlib-static', lower_bound='x.x', upper_bound='x.x') }}
     - ${{ pin_compatible('libbzip2-static', lower_bound='x.x', upper_bound='x.x') }}

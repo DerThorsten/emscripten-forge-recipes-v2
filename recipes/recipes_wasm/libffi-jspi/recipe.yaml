@@ -3,7 +3,7 @@ context:
   version: 3.5.1
 
 package:
-  name: ${{ name }}
+  name: ${{ name }}-static
   version: ${{ version }}
 
 source:
@@ -16,7 +16,7 @@ source:
   - patches/libffi-wasm32-jspi-calls-unaligned-64bit-emscripten4.patch
 
 build:
-  number: 1
+  number: 0
   # only for programs without threads (JSPI green threads in place of
   # pthreads; with -pthread the JSPI test fails, "trying to suspend JS
   # frames"); libffi 3.5.1 has no wasm64 port

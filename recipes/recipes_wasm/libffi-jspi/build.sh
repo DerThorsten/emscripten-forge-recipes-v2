@@ -6,7 +6,7 @@
 # for, the libffi package.
 set -euxo pipefail
 
-VARIANT="${PKG_NAME}"            # libffi-jspi
+VARIANT="libffi-jspi"
 STAGE="${SRC_DIR}/_stage"
 
 # Note: libffi < 3.5.2 only has a wasm32 port (src/wasm32, 32-bit pointers);

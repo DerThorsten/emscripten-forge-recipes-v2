@@ -2,7 +2,7 @@ context:
   version: 2.12.0
 
 package:
-  name: libutf8proc
+  name: libutf8proc-static
   version: ${{ version }}
 
 source:

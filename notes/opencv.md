@@ -73,3 +73,5 @@
   1) and that no thread is taken.
 - **opencv**: `python` in build and host of the staging output
   (cross-python: "Version mismatch: host=3.14, build=3.15").
+- **opencv**: the output `libopencv` is named `libopencv-static` (it has only
+  static libraries). `py-opencv` and `opencv` keep their names.

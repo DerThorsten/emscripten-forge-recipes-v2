@@ -10,7 +10,11 @@ source:
   sha256: 08c77315ffbb80724ee7b24ce2ffef29dc2f5dc91dde917a6942a58fecf8c59c
 
 build:
-  number: 2
+  number: 3
+  # only the kernel, not libxeus-sqlite.a with its headers and cmake files
+  files:
+  - bin/
+  - share/jupyter/
 
 requirements:
   build:

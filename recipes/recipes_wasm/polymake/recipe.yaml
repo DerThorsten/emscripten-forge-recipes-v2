@@ -77,7 +77,7 @@ requirements:
     - soplex-static
     - zlib-static
     - ntl-static
-    - mathicgb
+    - mathicgb-static
     - mathic-static
     - memtailor-static
     - libeantic-static
@@ -98,7 +98,7 @@ requirements:
     - ${{ pin_compatible('soplex-static', lower_bound='x.x', upper_bound='x.x') }}
     - ${{ pin_compatible('zlib-static', lower_bound='x.x', upper_bound='x.x') }}
     - ${{ pin_compatible('ntl-static', lower_bound='x.x', upper_bound='x.x') }}
-    - mathicgb
+    - mathicgb-static
     - ${{ pin_compatible('mathic-static', lower_bound='x.x', upper_bound='x.x') }}
     - ${{ pin_compatible('memtailor-static', lower_bound='x.x', upper_bound='x.x') }}
     - ${{ pin_compatible('libeantic-static', lower_bound='x.x', upper_bound='x.x') }}

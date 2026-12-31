@@ -8,7 +8,7 @@
 # so that it never replaces, or is mistaken for, the libffi package.
 set -euxo pipefail
 
-VARIANT="${PKG_NAME}"            # libffi-pthread
+VARIANT="libffi-pthread"
 STAGE="${SRC_DIR}/_stage"
 
 # Note: libffi < 3.5.2 only has a wasm32 port (src/wasm32, 32-bit pointers);

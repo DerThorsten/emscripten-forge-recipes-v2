@@ -30,7 +30,7 @@ requirements:
   - gmp-static
   - mpfr-static
   - cddlib-static
-  - mathicgb
+  - mathicgb-static
   - mathic-static
   - memtailor-static
   # Singular's LIB files (share/singular/LIB), loaded at runtime, come with

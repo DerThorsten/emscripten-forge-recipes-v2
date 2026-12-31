@@ -13,3 +13,7 @@
   **reboundx, zengl**: wasm32 only, as in the old repo (wasm64: reboundx's
   first ctypes call stops in libffi's `ffi_call_js`, zengl's JavaScript
   uses 32-bit heap offsets; both "Cannot mix BigInt and other types").
+- **libffi-pthread, libffi-jspi, gthread-jspi**: the packages are named
+  `libffi-pthread-static`, `libffi-jspi-static` and `gthread-jspi-static`
+  (they ship static libraries). The files in them keep their names
+  (`lib/libffi-jspi/libffi.a`, `libffi-jspi.pc`).

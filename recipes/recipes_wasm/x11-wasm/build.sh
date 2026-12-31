@@ -12,12 +12,14 @@ python3 "$RECIPE_DIR/add_proxy.py" js/emscripten/library/*.js
 # The backend reads canvases back (getImageData) to implement raster ops and
 # XGetImage; ask for CPU-backed 2D contexts so those readbacks do not stall on
 # the GPU (Chrome warns about exactly this otherwise).
-sed -i 's/getContext("2d")/getContext("2d", { willReadFrequently: true })/g' js/browser/dom/*.js
+sed -i.bak 's/getContext("2d")/getContext("2d", { willReadFrequently: true })/g' js/browser/dom/*.js
+rm js/browser/dom/*.bak
 
 # XlibWasm.h (pulled in by Xlib.h) defines a bare EXTERN macro, which real
 # Xlib does not; it breaks code that uses EXTERN as a token, such as
 # OpenJDK's OGL_EXPRESS_ALL_FUNCS(EXTERN). Only that header uses it.
-sed -i 's/\bEXTERN\b/X11WASM_EXTERN/g' include/X11/XlibWasm.h
+sed -i.bak 's/EXTERN/X11WASM_EXTERN/g' include/X11/XlibWasm.h
+rm include/X11/XlibWasm.h.bak
 
 # x11.wasm's ninja compile rule has no -pthread, but OpenJDK links with shared
 # memory, so every object has to be built with atomics/bulk-memory.

@@ -3,7 +3,7 @@ context:
   name: imath
 
 package:
-  name: ${{ name }}
+  name: ${{ name }}-static
   version: ${{ version }}
 
 source:

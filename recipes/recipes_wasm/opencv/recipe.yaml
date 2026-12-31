@@ -57,7 +57,7 @@ outputs:
       - cross-python_${{ target_platform }}
 
 - package:
-    name: libopencv
+    name: libopencv-static
     version: ${{ version }}
   inherit: build-cache
   build:
@@ -94,7 +94,7 @@ outputs:
     - gdcm-static
     - ffmpeg-static
     run_exports:
-    - ${{ pin_subpackage('libopencv', exact=True) }}
+    - ${{ pin_subpackage('libopencv-static',exact=True) }}
   tests:
   - package_contents:
       include:
@@ -173,7 +173,7 @@ outputs:
     run:
     - python
     - numpy
-    - libopencv =${{ version }}
+    - libopencv-static =${{ version }}
 
   tests:
   # Threads flavor: with the 4 threads (2 cores) a kernel in the browser has,
@@ -200,7 +200,7 @@ outputs:
     script: echo "OpenCV meta-package"
   requirements:
     run:
-    - ${{ pin_subpackage('libopencv', exact=True) }}
+    - ${{ pin_subpackage('libopencv-static',exact=True) }}
     - ${{ pin_subpackage('py-opencv', exact=True) }}
   tests:
   - script: echo "OpenCV meta-package"

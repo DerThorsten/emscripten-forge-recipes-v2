@@ -37,7 +37,7 @@ outputs:
     - normaliz-static
     - memtailor-static
     - mathic-static
-    - mathicgb
+    - mathicgb-static
   build:
     script: build.sh
 
@@ -64,7 +64,7 @@ outputs:
       - normaliz-static
       - memtailor-static
       - mathic-static
-      - mathicgb
+      - mathicgb-static
   tests:
   # plain data files, no generic-testing
   - package_contents:
@@ -99,7 +99,7 @@ outputs:
       - normaliz-static
       - memtailor-static
       - mathic-static
-      - mathicgb
+      - mathicgb-static
   tests:
   - package_contents:
       files:
@@ -141,7 +141,7 @@ outputs:
     - mpfr-static
     - cddlib-static
     - normaliz-static
-    - mathicgb
+    - mathicgb-static
     run:
     - ${{ pin_compatible('gmp-static', lower_bound='x', upper_bound='x') }}
     - ${{ pin_compatible('ntl-static', lower_bound='x.x', upper_bound='x.x') }}
@@ -149,7 +149,7 @@ outputs:
     - ${{ pin_compatible('mpfr-static', lower_bound='x', upper_bound='x') }}
     - ${{ pin_compatible('cddlib-static', lower_bound='x.x', upper_bound='x.x') }}
     - ${{ pin_compatible('normaliz-static', lower_bound='x.x', upper_bound='x.x') }}
-    - mathicgb
+    - mathicgb-static
     # libSingular loads standard.lib & co. at runtime: every package linking
     # it needs the LIB files in its runtime environment
     run_exports:

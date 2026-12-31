@@ -56,7 +56,7 @@ requirements:
   - gmp-static
   - memtailor-static
   - mathic-static
-  - mathicgb
+  - mathicgb-static
   - mpfr-static
   - mpsolve-static
   - nauty-static
