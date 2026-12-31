@@ -79,6 +79,7 @@ find "${PREFIX}" -name '*.la' -delete 2>/dev/null || true
 if [[ "${GDCM_WRAP_PYTHON}" == "ON" ]]; then
     # The host packages of this build are gone when python-gdcm is packaged:
     # keep the licenses of the static libraries for it (see recipe.yaml).
+    mkdir -p "${PREFIX}/share/licenses"
     cp -r "${PREFIX}/share/licenses" "${SRC_DIR}/library-licenses"
 else
     mkdir -p "${PREFIX}/share/licenses/gdcm-static"
