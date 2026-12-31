@@ -13,7 +13,7 @@ source:
   - patches/cmakelists.patch
 
 build:
-  number: 2
+  number: 3
   script: build.sh
 
 requirements:
