@@ -10,7 +10,7 @@ package:
   version: ${{ version }}
 
 build:
-  number: 7
+  number: 8
   script: build.sh
   files:
     include:
