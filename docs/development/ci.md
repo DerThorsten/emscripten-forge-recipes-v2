@@ -8,7 +8,7 @@ All logic is in `emforge`; the workflows only call it.
 |---|---|---|
 | Test recipes | on every pull request | builds and tests the recipes the pull request changes; uploads nothing to the channel |
 | Comment sizes | after every "Test recipes" run | writes the sizes of the built packages as a comment on the pull request |
-| Publish packages | on every push to `main` | builds the changed recipes again, tests them and uploads them to the channel; by hand with `missing`: builds what the channel does not have, without pull requests |
+| Publish packages | on every push to `main` | uploads the packages of the changed recipes to the channel: those "Test recipes" built and signed for the pull request, the others are built again; by hand with `missing`: builds what the channel does not have, without pull requests |
 | Migrate | every 4 hours and after every publish | opens pull requests that rebuild the packages the channel does not have |
 | Bump recipes | once a day | opens pull requests for newer upstream versions |
 | Automerge | every 2 hours | merges the pull requests with the label `automerge` when all checks are green |
@@ -31,8 +31,22 @@ All logic is in `emforge`; the workflows only call it.
 - A changed recipe is built even if its build number was not raised. Raise
   the build number when the channel already has that build.
 - A pull request with a merge conflict runs no checks, without a message.
-- The packages are never uploaded from a pull request. A merge builds them
-  again on `main` and uploads those.
+- The packages are never uploaded from a pull request. Each job signs the
+  packages it built: GitHub keeps a statement that this run of "Test recipes"
+  built the file. After the merge "Publish packages" uploads these files
+  instead of building them a second time (`emforge build --reuse`), if all
+  of this holds:
+  - the pull request comes from a branch of this repo (one from a fork gets
+    no signature; its packages are built again on `main`);
+  - its last "Test recipes" run was green and is not older than 5 days;
+  - the file names are the ones `main` renders to (a pin that changed on
+    `main` in between gives other names);
+  - GitHub confirms the signature.
+
+  Anything else is built on `main` as before. The attestation on prefix.dev
+  is made by "Publish packages" in both cases: it says who published the
+  file. Who built it:
+  `gh attestation verify <file> --repo DerThorsten/emscripten-forge-recipes-v2`.
 
 ### Test a recipe with the packages that use it
 
