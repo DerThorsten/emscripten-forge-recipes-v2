@@ -15,7 +15,7 @@ git = "*"
 # in a pull request. For local work on both repos use instead:
 #   emforge = { path = "../emscripten-forge-tooling-v2", editable = true }
 [pypi-dependencies]
-emforge = { git = "https://github.com/DerThorsten/emscripten-forge-tooling-v2.git", rev = "f497c69d88f9702fdc60b69d2e06b5a8fbb34ad3" }
+emforge = { git = "https://github.com/DerThorsten/emscripten-forge-tooling-v2.git", rev = "71cf47bd5755570faa5032a4eb66a10a0b042a2c" }
 
 [tasks]
 emforge = "emforge"

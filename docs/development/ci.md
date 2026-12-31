@@ -142,8 +142,7 @@ on the bot's branch and set the label `automerge` if it is not there.
 
 **A pull request with the label `automerge` is merged by itself when all its
 checks are green.** The bot sets the label on its version updates (not if
-patches have to be fixed first, or if the new version does not fit the pin in
-`variant.yaml`) and migrations. Set it on any other pull
+patches have to be fixed first) and migrations. Set it on any other pull
 request that is ready; that says you looked at it. To keep one from being
 merged, remove the label.
 
@@ -200,23 +199,44 @@ and what it cannot tell, with the reason.
 
 ## Migrations: changing a pin
 
-Every library has a pin in `variant.yaml`, and the pin takes the version we
-build; `emforge lint` fails otherwise. A new version that fits the pin
-(1.5 for `1.*`) needs no migration: each recipe uses it from its next build on.
+Every wasm package has a pin in `variant.yaml` (`emforge lint` fails
+otherwise; `pixi run emforge pin` writes the missing ones). A new version that
+fits the pin (1.5 for `1.*`) needs no migration: each recipe uses it from its
+next build on.
 
-1. If the new version does not fit, replace the pin in the pull request that
-   updates the library. To rebuild everything with a version that does fit
-   (a security fix), change the pin too: `[">=1.4,<2"]`.
-2. Merge it. "Publish packages" uploads the library. Keep the builds of the
-   old version until the migration is done: what is not rebuilt yet may need them.
-3. The workflow "Migrate" (`emforge migrate --pull-requests`) does the rest. The
-   packages built with that pin now have other file names, which are not on
-   the channel. For each recipe that can be built now it opens a pull request that
+A version that does not fit is published all the same: the pull request that
+updates the package does not touch the pin, and its description says "Newer
+than the pin". Nothing is built with the new version until the pin moves, and
+the old version stays on the channel. Moving the pin is the migration:
+
+1. `pixi run emforge pin <package>` moves the pin to the newest version (same
+   width). Add the file `migrations/<package>.yaml` in the same pull request:
+
+   ```yaml
+   package: zlib-static
+   date: 2027-01-15
+   ```
+
+   It is needed because of static and header-only libraries (the lists
+   `static` and `header_only` in `emforge.toml`): their code is inside the
+   packages built with them. pillow is linked with `libpng-static`, which is
+   built with `zlib-static`: pillow has to be built again, though its own pins
+   did not change. The file says: what has the package's code inside and was
+   built before `date` is built again. That goes through static and
+   header-only packages and stops at the first other one (pillow is rebuilt,
+   matplotlib, which only needs pillow, is not).
+2. Merge it. The workflow "Migrate" (`emforge migrate --pull-requests`) does
+   the rest. The packages built with that pin now have other file names, which
+   are not on the channel, and those the migration file names are too old.
+   For each recipe that can be built now it opens a pull request that
    raises the build number by 1: labels `migration` and `automerge`, branch
    `migrate/<package>-<hash>`, the pins that changed in the title. "Automerge"
    merges the green ones, and after each publish the next recipes follow.
-4. When `pixi run emforge migrate` says that nothing is missing, delete the old
-   builds.
+3. When nothing is left, "Migrate" opens a pull request that deletes the
+   migration file. Old builds stay on the channel.
+
+To rebuild with a version that fits the pin (a security fix), a migration file
+alone is enough.
 
 - A red one: fix it on its branch; it is merged when it is green. Only what needs that
   recipe waits.
@@ -232,7 +252,7 @@ build; `emforge lint` fails otherwise. A new version that fits the pin
 - An added value (a new Python next to the old ones) would rebuild all
   variants this way. Run "Publish packages" by hand with `missing` instead, right after
   the merge; it builds only the new ones. ("Migrate" stops with an error if
-  more than 300 recipes have missing packages, as after a new Python.)
+  more than `max-missing` recipes have missing packages, as after a new Python.)
 - Nobody else raises build numbers for a rebuild; a new version sets it to 0.
 
 ## Fixing a failed build

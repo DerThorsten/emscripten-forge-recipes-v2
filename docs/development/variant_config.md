@@ -39,12 +39,23 @@ requirements:
   - zlib-static
 ```
 
-Every static library has a pin, and so has every other library or header package that a recipe builds against.
-Add it together with the recipe; `pixi run emforge lint` fails if it is missing, or if it does not take the version we build.
-Python and R packages have none, and `no_pin` in `emforge.toml` lists the exceptions.
+Every wasm package has a pin, with one value. `pixi run emforge lint` fails if one is missing; `pixi run emforge pin` writes it (add it together with the recipe).
+Only Python, R and the compilers have several values (see "Variants" below); `python_dev` and `libpython_static` are tied to `python` with `zip_keys`.
 
-A pin is as wide as the library stays compatible: `1.*`, or `1.92.*` if a minor version may break something.
-A new version inside the pin is used by the next build of each recipe. Changing a pin rebuilds all of them (see "Migrations" in {doc}`ci`).
+A pin is as wide as the package stays compatible: `1.*`, or `1.92.*` if a minor version may break something. We take the width conda-forge uses where it pins the package, otherwise the major version (the minor one for `0.x`).
+`pin_compatible` in the recipes that use the package, and the package's own `run_exports`, keep the same number of version parts (`upper_bound="x"` for `1.*`, `"x.x"` for `1.92.*`); `emforge lint` checks that (rule `pin-width`).
+
+A new version inside the pin is used by the next build of each recipe. A newer one is published too, but nothing is built with it until the pin moves; moving it rebuilds what uses the package (see "Migrations" in {doc}`ci`).
+
+## Static and header-only packages
+
+The code of a static library or a header-only package ends up inside what is built with it. `emforge.toml` names them (`static`, `header_only`); `emforge verify` compares the lists with what the built packages contain.
+
+- A package with a static library must be named `*-static` (and a shared build of the same library is the name without it).
+- It installs its license into `share/licenses/<package name>/`.
+- A package built with one has `${{ PREFIX }}/share/licenses/*/*` in its `license_file`, so it ships the licenses of what is linked into it (`info/licenses/<library>/`). `emforge lint` checks that (rule `license`).
+- `pixi run emforge licenses` lists, per package, the licenses of what is linked into it, and flags a library with a stronger copyleft license than the package declares.
+- A migration rebuilds everything that has the package's code inside, not only what names it.
 
 conda-forge's pinning lives in [`conda-forge-pinning`](https://github.com/conda-forge/conda-forge-pinning-feedstock/blob/main/recipe/conda_build_config.yaml). Emscripten-forge maintains its own `variant.yaml` to include emscripten-specific toolchain entries.
 
