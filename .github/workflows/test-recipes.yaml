@@ -48,6 +48,10 @@ jobs:
         platform: [emscripten-wasm32, emscripten-wasm64]
         flavor: [emscripten, emscripten-mt]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write  # (both to sign the packages; a pull request from a fork gets neither)
+      attestations: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -77,7 +81,15 @@ jobs:
             build.json
             sizes.json
           retention-days: 5
-      # The packages (never uploaded to the channel from here) and the build
+      # GitHub keeps a signed statement that this run built these files. After
+      # the merge "Publish packages" uploads the files that have one instead
+      # of building them again (`emforge build --reuse`).
+      - name: Sign the packages
+        if: ${{ hashFiles('output/*/*.conda') != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+        uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: output/*/*.conda
+      # The packages (not uploaded to the channel from here) and the build
       # logs, to download and try: `gh run download <run id>` gives a folder
       # that works as a local channel.
       - uses: actions/upload-artifact@v5
@@ -124,6 +136,10 @@ jobs:
       matrix:
         runner: ${{ fromJSON(needs.plan.outputs.native) }}
     runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -141,6 +157,11 @@ jobs:
           name: sizes-native-${{ matrix.runner }}
           path: build.json
           retention-days: 5
+      - name: Sign the packages
+        if: ${{ hashFiles('output/*/*.conda') != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+        uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: output/*/*.conda
       - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() }}
         with:
