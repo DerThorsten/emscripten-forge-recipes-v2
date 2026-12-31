@@ -39,7 +39,7 @@ Run from the repo root; `pixi run emforge --help` is the reference.
 - `pixi run emforge licenses`: the licenses of the static and header-only
   libraries inside each package, and the ones to look at (copyleft).
 - `pixi run emforge automerge --dry-run`: which of the pull requests with the
-  label `automerge` `automerge.yaml` would merge (every 2 hours, only if all
+  label `automerge` `automerge.yaml` would merge (after a green test run and every 2 hours, only if all
   checks are green), and why the others wait. The bot labels its own; label
   yours when it is ready. Rules: `docs/development/ci.md`.
 - `pixi run emforge port add <old folder> --to <new folder>` and

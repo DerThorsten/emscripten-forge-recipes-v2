@@ -11,7 +11,7 @@ All logic is in `emforge`; the workflows only call it.
 | Publish packages | on every push to `main` | uploads the packages of the changed recipes to the channel: those "Test recipes" built and signed for the pull request, the others are built again; by hand with `missing`: builds what the channel does not have, without pull requests |
 | Migrate | every 4 hours and after every publish | opens pull requests that rebuild the packages the channel does not have |
 | Bump recipes | once a day | opens pull requests for newer upstream versions |
-| Automerge | every 2 hours | merges the pull requests with the label `automerge` when all checks are green |
+| Automerge | after every green "Test recipes" run and every 2 hours | merges the pull requests with the label `automerge` when all checks are green |
 | Build website | on a schedule | this documentation and the status page |
 
 ## A pull request
@@ -160,7 +160,7 @@ patches have to be fixed first) and migrations. Set it on any other pull
 request that is ready; that says you looked at it. To keep one from being
 merged, remove the label.
 
-The workflow "Automerge" runs `emforge automerge` every 2 hours (and by
+The workflow "Automerge" runs `emforge automerge` after every green "Test recipes" run, every 2 hours (and by
 hand, with a `limit` and a `dry-run` input). It merges all that are ready,
 oldest first, each as one commit; "Publish packages" then
 builds, tests and uploads as after any merge. The log of the run lists all

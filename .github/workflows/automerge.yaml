@@ -12,6 +12,12 @@ name: Automerge
 on:
   schedule:
     - cron: "20 */2 * * *"
+  # After every green "Test recipes" run, so that a pull request does not wait
+  # for the schedule. (it runs the workflow of `main`, never the pull
+  # request's; of several that wait, GitHub keeps the newest: `concurrency`)
+  workflow_run:
+    workflows: ["Test recipes"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       limit:
@@ -33,6 +39,7 @@ concurrency: automerge
 
 jobs:
   merge:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.BOT_TOKEN || github.token }}
