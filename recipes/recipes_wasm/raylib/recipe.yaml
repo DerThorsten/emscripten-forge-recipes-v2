@@ -14,7 +14,7 @@ source:
   - patches/0001-SetCanvasIdJs-pointer-as-Number-on-wasm64.patch
 
 build:
-  number: 4
+  number: 5
 
 requirements:
   build:
