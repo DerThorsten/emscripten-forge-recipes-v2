@@ -1,7 +1,11 @@
 # Variant configuration
 
-Similar to conda-forge, emscripten-forge keeps a global pin / variant file: `variant.yaml` in the root of the recipes repository.
-`emforge` passes it to `rattler-build`; it follows the [rattler-build variant configuration](https://rattler-build.prefix.dev/latest/variants/) format.
+Similar to conda-forge, emscripten-forge keeps its pins and variants in the root of the recipes repository, in two files:
+
+- `variant.yaml`: the build variants (Python, R, compilers, the emscripten ABI), for all recipes.
+- `pins.yaml`: the pin of every wasm package. `emforge` builds only wasm recipes with it. A native recipe that needs `zlib` or `sed` gets conda-forge's, not a version we pin for wasm.
+
+`emforge` passes them to `rattler-build`; both follow the [rattler-build variant configuration](https://rattler-build.prefix.dev/latest/variants/) format.
 
 The file serves three purposes:
 
@@ -21,7 +25,7 @@ zlib-static: [1.*]
 # ...
 ```
 
-When a recipe depends on a package without a version constraint, rattler-build applies the pin from `variant.yaml`.
+When a recipe depends on a package without a version constraint, rattler-build applies the pin from `pins.yaml`.
 
 Therefore, recipes should omit the version constraint and rely on the global pin instead of writing
 

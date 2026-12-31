@@ -22,7 +22,7 @@ requirements:
   - ninja
   host:
   - llvmdev ==${{ llvm_version }}
-  - zlib >=1  # (with a version: the pin `zlib` of variant.yaml is for the wasm package)
+  - zlib
   - zstd
 
 tests:

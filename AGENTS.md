@@ -3,7 +3,7 @@
 Recipes for conda packages targeting `emscripten-wasm32` and `emscripten-wasm64`,
 built with rattler-build. The tooling (`emforge`) lives in
 `emscripten-forge-tooling-v2`. There is no migration state anywhere: a
-migration is a change to `variant.yaml`, and what is left to build is the
+migration is a change to `pins.yaml` or `variant.yaml`, and what is left to build is the
 difference between the rendered recipes and the channel.
 
 Status: early rewrite. If something below says "planned", it does not exist yet.
@@ -30,7 +30,7 @@ Run from the repo root; `pixi run emforge --help` is the reference.
 - `pixi run emforge bump <name>`: update a recipe to the newest upstream
   release. `bump-recipes.yaml` opens a pull request for each such update (a few
   per day); close one to decline that version, or limit the recipe with
-  `extra: version-updates`. Dependents and pins in `variant.yaml` are not
+  `extra: version-updates`. Dependents and pins in `pins.yaml` are not
   updated: a version newer than its pin is published, but used only when the
   pin moves (a migration).
 - `pixi run emforge pin`: write the pin of every package that has none (every
@@ -63,7 +63,9 @@ Run from the repo root; `pixi run emforge --help` is the reference.
 - Recipes can be nested at any depth, e.g. `recipes_wasm/python/python3.14/recipe.yaml`.
   A recipe is a folder with a `recipe.yaml`; its identity is the package name in
   the rendered recipe, not the folder name.
-- `variant.yaml`: pins and build variants (python versions, the threaded flavor etc.).
+- `variant.yaml`: build variants, for all recipes (python and R versions, compilers, the threaded flavor).
+- `pins.yaml`: the pin of every wasm package. Only wasm recipes are built with
+  it; a native recipe that needs `zlib` or `sed` does not get ours.
 - `docs/`: the website (the content of emscripten-forge.org: how-tos, blog,
   project pages), copied from the old repo and adapted to 7x. Sphinx with
   Markdown pages; `pixi run -e docs docs` builds it into `docs/_build`,
@@ -195,7 +197,7 @@ user's side: `docs/development/threads.md`. Example:
   List one or two small packages, not a heavy one such as pytorch. See
   `docs/development/ci.md`.
 - Do not edit build numbers by hand for rebuilds; migrations do that: change the
-  pin in `variant.yaml` (`emforge pin <name>`) and add
+  pin in `pins.yaml` (`emforge pin <name>`) and add
   `migrations/<name>.yaml`, the workflow "Migrate" opens the pull requests (see
   `docs/development/ci.md`).
 - A package with a static library is named `*-static` and is on the list

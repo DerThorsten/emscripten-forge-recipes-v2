@@ -191,7 +191,7 @@ Closing the pull request of a wave stops the group until the next version.
 
 Not done by the bot: the LLVM packages (`allow: none`: they take too long to
 build on CI, update them by hand in one pull request) and the pins in
-`variant.yaml` (see below). It cannot update a
+`pins.yaml` (see below). It cannot update a
 recipe whose version is computed.
 
 `pixi run emforge bump --dry-run` lists what is out of date, what is skipped
@@ -199,7 +199,7 @@ and what it cannot tell, with the reason.
 
 ## Migrations: changing a pin
 
-Every wasm package has a pin in `variant.yaml` (`emforge lint` fails
+Every wasm package has a pin in `pins.yaml` (`emforge lint` fails
 otherwise; `pixi run emforge pin` writes the missing ones). A new version that
 fits the pin (1.5 for `1.*`) needs no migration: each recipe uses it from its
 next build on.

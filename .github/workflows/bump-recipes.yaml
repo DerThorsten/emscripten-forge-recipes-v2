@@ -6,7 +6,7 @@ name: Bump recipes
 # A version that has a pull request already is not proposed again, also if that
 # one was closed: closing it declines the version. What a recipe allows is in
 # its `extra: version-updates` section. Nothing is merged or uploaded.
-# Not done: rebuilding dependents, the pins in variant.yaml.
+# Not done: rebuilding dependents, the pins in pins.yaml.
 # All logic is in emforge (`emforge bump --pull-requests`); this file calls it
 # With the secret BOT_TOKEN (a token of the bot account, a collaborator with
 # write access) the bot account pushes the branches and opens the pull

@@ -43,7 +43,7 @@ Read the upstream changelog between the two versions. Look for:
 pixi run emforge dependents <name>
 ```
 
-- Does the new version fit the pin in `variant.yaml`? If not, the description
+- Does the new version fit the pin in `pins.yaml`? If not, the description
   says "Newer than the pin". Merge it as it is: the version is published, but
   nothing is built with it, and the old version stays. Moving the pin is a
   pull request of its own, later (`emforge pin <name>` and a migration file,

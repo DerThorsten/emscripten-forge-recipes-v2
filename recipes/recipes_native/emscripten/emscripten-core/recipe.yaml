@@ -25,10 +25,8 @@ outputs:
         - curl
         - python >=3.13
         - gettext-tools
-        # (with a version: variant.yaml has pins of these names, for our wasm
-        # builds of them; without one they would be part of this package's hash)
-        - xz >=5
-        - tar >=1
+        - xz
+        - tar
         - patch  # Used in ./build.sh script
       run:
         - python >=3.13

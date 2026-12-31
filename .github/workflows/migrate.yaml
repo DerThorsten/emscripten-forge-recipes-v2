@@ -1,6 +1,6 @@
 name: Migrate
 
-# After a pin in variant.yaml changed: opens pull requests that rebuild what
+# After a pin in pins.yaml (or a value in variant.yaml) changed: opens pull requests that rebuild what
 # the channel is missing (build number + 1), one per recipe that can be built
 # now, at most `limit` per run. automerge.yaml merges the green ones; each
 # publish starts this again, until nothing is missing. Of the native packages
@@ -21,10 +21,10 @@ on:
     inputs:
       limit:
         description: "Open at most this many pull requests"
-        default: "10"
+        default: "25"
       max-missing:
         description: "Stop if more recipes than this have missing packages"
-        default: "300"
+        default: "800"
       dry-run:
         description: "Only print what would be done"
         type: boolean
