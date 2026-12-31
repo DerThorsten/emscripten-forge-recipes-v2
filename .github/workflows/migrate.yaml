@@ -45,10 +45,10 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.BOT_TOKEN || github.token }}
-      # 25 and 700 for the first rebuild with a pin for every package (about
-      # 550 recipes); back to 10 and 300 when it is done.
+      # 25 and 800 for the first rebuild with a pin for every package and the
+      # licenses (about 680 recipes); back to 10 and 300 when it is done.
       LIMIT: ${{ inputs.limit || '25' }}
-      MAX_MISSING: ${{ inputs.max-missing || '700' }}
+      MAX_MISSING: ${{ inputs.max-missing || '800' }}
       DRY_RUN: ${{ (inputs.dry-run || secrets.BOT_TOKEN == '') && '--dry-run' || '' }}
     steps:
       # What a running publish builds is not on the channel yet; its end starts this again.
