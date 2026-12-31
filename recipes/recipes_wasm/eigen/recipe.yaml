@@ -10,7 +10,7 @@ source:
   sha256: e9c326dc8c05cd1e044c71f30f1b2e34a6161a3b6ecf445d56b53ff1669e3dec
 
 build:
-  number: 2
+  number: 3
   # header-only: one build fits both ABI flavors
   skip: cxx_compiler == "emscripten-mt"
 
