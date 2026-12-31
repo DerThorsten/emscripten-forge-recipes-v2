@@ -100,8 +100,9 @@ outputs:
     - lld-static ==${{ version }}
     run:
     # MLIRConfig.cmake requires the exact LLVM source version.
-    - ${{ pin_compatible('llvm-static', lower_bound='x.x.x', upper_bound='x.x.x') }}
-    - ${{ pin_compatible('lld-static', lower_bound='x.x.x', upper_bound='x.x.x') }}
+    # (the same version as this recipe; not pin_compatible, which keeps the width of the pin)
+    - llvm-static ==${{ version }}
+    - lld-static ==${{ version }}
   tests:
   - package_contents:
       files:
