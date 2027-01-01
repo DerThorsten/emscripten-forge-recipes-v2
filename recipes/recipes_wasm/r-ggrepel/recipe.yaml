@@ -21,15 +21,6 @@ requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('cxx') }}
-  - r-ggplot2
-  - r-rcpp
-  - r-rlang
-  - r-scales
-  - r-s7
-  - r-withr
-  # nested dependencies
-  - r-magrittr
-  - r-tibble
   host:
   - r-base ==${{ r_base }}
   - r-ggplot2
