@@ -18,7 +18,7 @@ source:
   file_name: license.txt
 
 build:
-  number: 0
+  number: 1
   # builds the bundled CharLS sources into the extension
   script: ${{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
 
