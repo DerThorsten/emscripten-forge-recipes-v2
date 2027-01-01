@@ -21,8 +21,6 @@ requirements:
   build:
   - ${{ compiler('c') }}
   - cross-r-base ==${{ r_base }}
-  - r-nlme
-  - r-matrix
   host:
   - r-base ==${{ r_base }}
   - libblas-static
