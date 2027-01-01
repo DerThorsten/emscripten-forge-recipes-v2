@@ -26,11 +26,6 @@ requirements:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
   - ${{ compiler('fortran') }}
-  - r-sparsem
-  - r-matrix
-  - r-matrixmodels
-  - r-survival
-  - r-mass
   host:
   - libflang-rt-static
   - r-base ==${{ r_base }}
