@@ -25,25 +25,6 @@ requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-scales
-  - r-jsonlite >= 1.6
-  - r-magrittr
-  - r-digest
-  - r-viridislite
-  - r-base64enc
-  - r-htmltools >= 0.3.6
-  - r-htmlwidgets >= 1.5.2.9001
-  - r-tidyr >= 1.0.0
-  - r-rcolorbrewer
-  - r-dplyr
-  - r-vctrs
-  - r-tibble
-  - r-rlang >= 1.0.0
-  - r-crosstalk
-  - r-purrr
-  - r-data.table
-  - r-promises >= 1.5.0
-  - r-ggplot2 >= 3.0.0
   host:
   - r-base ==${{ r_base }}
   - r-scales
