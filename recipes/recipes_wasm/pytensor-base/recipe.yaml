@@ -15,7 +15,7 @@ source:
   - patches/0005-disable-numba-disk-cache-on-emscripten.patch
 
 build:
-  number: 0
+  number: 1
   files:
     exclude:
     - '**/*.pyi'
