@@ -12,6 +12,7 @@ All logic is in `emforge`; the workflows only call it.
 | Migrate | every 4 hours and after every publish | opens pull requests that rebuild the packages the channel does not have |
 | Bump recipes | once a day | opens pull requests for newer upstream versions |
 | Automerge | after every green "Test recipes" run and every 2 hours | merges the pull requests with the label `automerge` when all checks are green |
+| Rerun | every 30 minutes | starts again the jobs GitHub dropped because it had no Mac runner, for runs somebody still waits for |
 | Build website | on a schedule | this documentation and the status page |
 
 ## A pull request
@@ -121,9 +122,12 @@ a JupyterLite site. Serve it over HTTP for that
 
 ## Native packages for macOS
 
-GitHub's macOS runners are not reliable for us: the macOS job is often
-cancelled. Until that changes, osx-arm64 packages are built on a developer
-Mac from the pull request's branch and uploaded by hand after the merge:
+GitHub's macOS runners are not reliable for us: a macOS job that waited 15
+minutes for a machine is dropped. The workflow "Rerun" starts such jobs
+again every 30 minutes (`emforge rerun`), for up to a day and as long as the
+pull request is open and has no newer commit. If that is not enough,
+osx-arm64 packages are built on a developer Mac from the pull request's
+branch and uploaded by hand after the merge:
 
 ```bash
 pixi run emforge build <recipe folder> --platform native
