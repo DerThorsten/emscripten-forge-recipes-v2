@@ -12,7 +12,7 @@ source:
   - patches/0001-use-installed-geogram-no-openmp.patch
 
 build:
-  number: 1
+  number: 2
 
 outputs:
 - package:
