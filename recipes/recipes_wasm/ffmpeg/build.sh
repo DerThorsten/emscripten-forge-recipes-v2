@@ -15,6 +15,8 @@ unset SUBDIR
 export CFLAGS="-I${PREFIX}/include ${CFLAGS:-}"
 export LDFLAGS="-L${PREFIX}/lib ${LDFLAGS:-}"
 
+export PKG_CONFIG_PATH="${PREFIX}/lib/pkgconfig${PKG_CONFIG_PATH:+:${PKG_CONFIG_PATH}}"
+
 # llvm-nm avoids the broken packaged emnm Python launcher.
 ./configure \
   --prefix="${PREFIX}" \
@@ -30,17 +32,31 @@ export LDFLAGS="-L${PREFIX}/lib ${LDFLAGS:-}"
   --enable-avcodec --enable-avformat --enable-avutil \
   --enable-swscale --enable-swresample \
   --enable-avfilter --enable-avdevice \
+  --enable-libaom \
+  --enable-libx264 \
+  --enable-libvpx \
+  --enable-libwebp \
+  --enable-libopus \
+  --enable-libvorbis \
+  --pkg-config-flags=--static \
   --enable-protocol=file
 
 make -j"${CPU_COUNT:-4}"
 make install
 
-install -Dm644 "${RECIPE_DIR}/cmake/FFmpegConfig.cmake" \
-  "${PREFIX}/lib/cmake/FFmpeg/FFmpegConfig.cmake"
+mkdir -p "${PREFIX}/lib/cmake/FFmpeg"
+cp "${RECIPE_DIR}/cmake/FFmpegConfig.cmake" "${PREFIX}/lib/cmake/FFmpeg/"
 
 # FFmpeg writes its build-time prefix into pkg-config files. Make them
 # relocatable after packaging.
-sed -i 's|^prefix=.*|prefix=${pcfiledir}/../..|' "${PREFIX}/lib/pkgconfig/"*.pc
+sed -i -e 's|^prefix=.*|prefix=${pcfiledir}/../..|' \
+  -e 's|^libdir=.*|libdir=${prefix}/lib|' \
+  -e 's|^includedir=.*|includedir=${prefix}/include|' \
+  -e "s|-L${PREFIX}/lib|-L\${libdir}|g" \
+  "${PREFIX}/lib/pkgconfig/"*.pc
+# Static codec libraries linked into libavcodec are referenced by absolute
+# build-prefix paths if pkg-config emitted any; keep only -l flags.
+sed -i -e "s|${PREFIX}/lib/||g" "${PREFIX}/lib/pkgconfig/"*.pc
 find "${PREFIX}" -name '*.la' -delete
 
 mkdir -p "${PREFIX}/share/licenses/${PKG_NAME}"
