@@ -11,7 +11,7 @@ source:
   sha256: 7fdf8d09d60c9eaa4d8d27b37363b4ce277d019f4cae5c259ea03040f7b634b7
 
 build:
-  number: 0
+  number: 1
   # since 1.9 the compiled part (logbook._speedups) is Rust (pyo3), not Cython
   script:
   - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
