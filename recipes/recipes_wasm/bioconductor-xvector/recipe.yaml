@@ -23,9 +23,6 @@ requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - bioconductor-biocgenerics *
-  - bioconductor-s4vectors *
-  - bioconductor-iranges *
   host:
   - r-base ==${{ r_base }}
   - bioconductor-biocgenerics
