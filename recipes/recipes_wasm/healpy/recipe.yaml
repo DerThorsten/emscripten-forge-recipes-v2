@@ -20,7 +20,7 @@ source:
   - 0008-do-not-repeat-bundled-libraries-at-link.patch
 
 build:
-  number: 1
+  number: 2
   script: build.sh
 
   files:
