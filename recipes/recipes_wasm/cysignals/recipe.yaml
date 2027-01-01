@@ -18,7 +18,7 @@ source:
   - patches/0004-emscripten-jump-to-sig_on-without-the-trampoline.patch
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
