@@ -11,7 +11,7 @@ source:
   sha256: fea5643722303be9cd9a9bb18924fb451046522d3a83d9b1dea118411575b182
 
 build:
-  number: 0
+  number: 1
   # REQUIRE_SQLALCHEMY_CEXT: without it the Cython extensions are left out
   # without an error when they cannot be built (build 0 was pure Python: no
   # cython)
