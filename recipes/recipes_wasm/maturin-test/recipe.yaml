@@ -16,7 +16,7 @@ source:
   path: ../../recipes_native/maturin/tests/pyo3test
 
 build:
-  number: 0
+  number: 1
   script:
   - maturin --version
   - ${PYTHON} -m pip install . ${PIP_ARGS}
