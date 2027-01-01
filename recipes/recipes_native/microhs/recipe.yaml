@@ -1,5 +1,5 @@
 context:
-  version: 0.18.7.0
+  version: 0.18.9.0
 
 package:
   name: microhs
@@ -7,7 +7,7 @@ package:
 
 source:
   url: https://github.com/augustss/MicroHs/archive/refs/tags/v${{ version }}.tar.gz
-  sha256: ee63f676346cb844cafc4bc35a2085686b265561df8fb30e73c63f691efcb48e
+  sha256: 3bab5d882a187f8a77a1071a341679d2cde0051fe6e4a8986427ff0748b51a0a
 
 build:
   number: 0
