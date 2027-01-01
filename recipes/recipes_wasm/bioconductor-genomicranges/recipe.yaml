@@ -15,7 +15,7 @@ source:
   sha256: fc0706674f7ebd373c8412371251407391397fab276a6685b3e51a55fa41aa51
 
 build:
-  number: 2
+  number: 1
   skip: ${{ r_base >= '4.6.0' }}
   noarch: generic # Pure R package, but not noarch on bioconda yet
   script: $R CMD INSTALL $R_ARGS .

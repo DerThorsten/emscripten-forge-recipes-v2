@@ -14,7 +14,7 @@ source:
   sha256: 832516b824242d4ec88b993b7373011449f54b58aa09187e5dc6a37a21458180
 
 build:
-  number: 2
+  number: 1
   skip: ${{ r_base >= '4.6.0' }}
   script: $R CMD INSTALL $R_ARGS .
 

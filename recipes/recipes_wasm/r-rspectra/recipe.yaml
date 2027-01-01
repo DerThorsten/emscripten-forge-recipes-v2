@@ -14,7 +14,7 @@ source:
   sha256: a2f149d79519fee79dabe1b174dfb847a916045315d5927a93cc6b005522aa7e
 
 build:
-  number: 4
+  number: 3
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:

@@ -18,7 +18,7 @@ source:
   - patches/0003-Remove-dependency-of-pak.patch
 
 build:
-  number: 2
+  number: 1
   skip: ${{ r_base >= '4.6.0' }}
   noarch: generic
   script: $R CMD INSTALL $R_ARGS .
