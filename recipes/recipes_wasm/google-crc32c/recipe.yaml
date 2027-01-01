@@ -11,7 +11,7 @@ source:
   sha256: e47d676744bbfbabe31c9d05f3edb826456b0f38a2522709c10f75975c628c08
 
 build:
-  number: 0
+  number: 1
   script: CRC32C_PURE_PYTHON=1 ${PYTHON} -m pip install .
 
   files:
