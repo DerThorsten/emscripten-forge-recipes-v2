@@ -1,0 +1,163 @@
+diff --git a/src/include/Defn.h b/src/include/Defn.h
+index 81a0c9f..1309539 100644
+--- a/src/include/Defn.h
++++ b/src/include/Defn.h
+@@ -2363,6 +2363,13 @@ void set_rl_word_breaks(const char *str);
+ /* unix/sys-unix.c, main/connections.c */
+ FILE *R_popen_pg(const char *cmd, const char *type);
+ int R_pclose_pg(FILE *fp);
++#ifdef __EMSCRIPTEN__
++/* unix/sys-unix.c: pipes without fork, through system() and a file */
++FILE *R_em_popen(const char *cmd, const char *type);
++int R_em_pclose(FILE *fp);
++# define popen R_em_popen
++# define pclose R_em_pclose
++#endif
+ 
+ /* From localecharset.c */
+ extern const char *locale2charset(const char *);
+diff --git a/src/library/base/R/unix/system.unix.R b/src/library/base/R/unix/system.unix.R
+index a2afcc6..af8c3c6 100644
+--- a/src/library/base/R/unix/system.unix.R
++++ b/src/library/base/R/unix/system.unix.R
+@@ -116,7 +116,11 @@ Sys.which <- function(names)
+     res <- character(length(names)); names(res) <- names
+     ## hopefully configure found [/usr]/bin/which
+     which <- "@WHICH@"
+-    if (!nzchar(which) || grepl("emscripten", R.version$os)) {
++    ## wasm: programs only exist under node, when R was started by
++    ## bin/Rnode.js (the 'which' of the machine that runs R, not of the build)
++    if (grepl("emscripten", R.version$os))
++        which <- if (nzchar(Sys.getenv("R_WASM_HOST_PROGRAMS"))) "which" else ""
++    if (!nzchar(which)) {
+         warning("'which' was not found on this platform")
+         return(res)
+     }
+diff --git a/src/scripts/R.sh.in b/src/scripts/R.sh.in
+index 4010d91..77fa311 100644
+--- a/src/scripts/R.sh.in
++++ b/src/scripts/R.sh.in
+@@ -252,8 +252,18 @@ done
+ R_binary="${R_HOME}/bin/exec${R_ARCH}/R"
+ export R_ARCH
+ 
++## wasm: node runs R, on the files and with the programs of this machine
++R_node=
++case "@R_OS@" in
++emscripten*)
++  R_node=node
++  R_binary="${R_HOME}/bin/Rnode.js"
++  ;;
++esac
++
+ if [ "${CROSS_COMPILING}" = "true" ] && [ -n "${RECIPE_DIR}" ] && [ -n "${WASM_BUILD_DIR}" ]; then
+   LD_LIBRARY_PATH="${LINUX_BUILD_DIR}/lib:${LD_LIBRARY_PATH}"
++  R_node=
+   R_binary="${R_EXECUTABLE}"
+   ${RECIPE_DIR}/cross_libraries.sh --setup ${WASM_BUILD_DIR}
+ fi
+@@ -276,7 +286,7 @@ fi
+ 
+ ## Startup
+ if test -z "${debugger}"; then
+-  exec "${R_binary}" @R_BATCHSAVE@ ${args} "${@}"
++  exec ${R_node} "${R_binary}" @R_BATCHSAVE@ ${args} "${@}"
+ else
+   ## Ideally, we would like the debugger to start R with additional
+   ## ('inferior') arguments, but not all debuggers can do this.  We know
+diff --git a/src/unix/sys-unix.c b/src/unix/sys-unix.c
+index 6ae46a0..387c1fd 100644
+--- a/src/unix/sys-unix.c
++++ b/src/unix/sys-unix.c
+@@ -731,8 +731,81 @@ typedef struct ppg_elt {
+ 
+ static ppg_t *ppg = NULL;
+ 
++#ifdef __EMSCRIPTEN__
++/* wasm has no fork. Under node, system() starts real programs, so a pipe is
++   a temporary file: "r" runs the command first and reads its output, "w"
++   collects the input and runs the command when the pipe is closed.
++   Only when R was started by bin/Rnode.js (R_WASM_HOST_PROGRAMS), which
++   shows R the files of the machine; otherwise as before: not implemented. */
++typedef struct em_pipe {
++    FILE *fp;
++    char *file, *cmd;
++    int status, writing;
++    struct em_pipe *next;
++} em_pipe_t;
++
++static em_pipe_t *em_pipes = NULL;
++
++static int em_run(const char *cmd, const char *redirect, const char *file)
++{
++    size_t n = strlen(cmd) + strlen(file) + 16;
++    char *buf = malloc(n);
++    if (!buf) return -1;
++    /* (the newline: cmd may end in a comment) */
++    snprintf(buf, n, "( %s\n) %s '%s'", cmd, redirect, file);
++    int res = system(buf);
++    free(buf);
++    return res;
++}
++
++FILE *R_em_popen(const char *cmd, const char *type)
++{
++    if (!getenv("R_WASM_HOST_PROGRAMS")) {
++	errno = ENOSYS;
++	return NULL;
++    }
++    if (!type || (type[0] != 'r' && type[0] != 'w')) {
++	errno = EINVAL;
++	return NULL;
++    }
++    em_pipe_t *p = calloc(1, sizeof(em_pipe_t));
++    if (!p) return NULL;
++    p->file = R_tmpnam("Rpipe", R_TempDir);
++    p->cmd = strdup(cmd);
++    p->writing = (type[0] == 'w');
++    if (!p->writing) p->status = em_run(cmd, ">", p->file);
++    p->fp = fopen(p->file, p->writing ? "w" : "r");
++    if (!p->fp) {
++	free(p->file); free(p->cmd); free(p);
++	return NULL;
++    }
++    p->next = em_pipes;
++    em_pipes = p;
++    return p->fp;
++}
++
++int R_em_pclose(FILE *fp)
++{
++    for (em_pipe_t **pp = &em_pipes; *pp; pp = &(*pp)->next) {
++	em_pipe_t *p = *pp;
++	if (p->fp != fp) continue;
++	*pp = p->next;
++	fclose(fp);
++	int status = p->writing ? em_run(p->cmd, "<", p->file) : p->status;
++	unlink(p->file);
++	free(p->file); free(p->cmd); free(p);
++	return status;
++    }
++    errno = ECHILD;
++    return -1;
++}
++#endif
++
+ attribute_hidden FILE *R_popen_pg(const char *cmd, const char *type)
+ {
++#ifdef __EMSCRIPTEN__
++    return R_em_popen(cmd, type);
++#endif
+     /* close-on-exec is not supported */
+     if (!type || type[1] ||  (type[0] != 'r' && type[0] != 'w')) {
+ 	errno = EINVAL;
+@@ -813,6 +886,9 @@ attribute_hidden FILE *R_popen_pg(const char *cmd, const char *type)
+ 
+ attribute_hidden int R_pclose_pg(FILE *fp)
+ {
++#ifdef __EMSCRIPTEN__
++    return R_em_pclose(fp);
++#endif
+     ppg_t *prev = NULL;
+     for (ppg_t *p = ppg; p != NULL; p = p->next) {
+ 	if (fp == p->fp) {

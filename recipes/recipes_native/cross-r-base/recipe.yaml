@@ -2,8 +2,11 @@ context:
   name: cross-r-base
 
 build:
-  number: 5
+  number: 6
 
+# R packages are installed by our wasm R (r-base in the host environment),
+# run by node. This package only sets that up: no native R. One output per R
+# version, so that recipes can keep asking for `cross-r-base ==${{ r_base }}`.
 outputs:
 
 - package:
@@ -11,11 +14,7 @@ outputs:
     version: 4.5.3
   requirements:
     run:
-    - if: linux
-      then:
-      - r-base ==4.5.3 h15dba0b_1
-      else:
-      - r-base ==4.5.3
+    - nodejs
   build:
     script: build.sh
   tests:
@@ -24,13 +23,16 @@ outputs:
       - etc/conda/activate.d/activate_z-${{ name }}.sh
       - etc/conda/deactivate.d/deactivate_z-${{ name }}.sh
       - bin/flang-weak-common
+      - share/${{ name }}/Makevars
+      - share/${{ name }}/bin/R
+      - share/${{ name }}/bin/Rscript
 
 - package:
     name: ${{ name }}
     version: 4.6.2
   requirements:
     run:
-    - r-base ==4.6.2
+    - nodejs
   build:
     script: build.sh
   tests:
@@ -39,6 +41,9 @@ outputs:
       - etc/conda/activate.d/activate_z-${{ name }}.sh
       - etc/conda/deactivate.d/deactivate_z-${{ name }}.sh
       - bin/flang-weak-common
+      - share/${{ name }}/Makevars
+      - share/${{ name }}/bin/R
+      - share/${{ name }}/bin/Rscript
 
 about:
   summary: Package to cross-compile R packages to WebAssembly using Emscripten.

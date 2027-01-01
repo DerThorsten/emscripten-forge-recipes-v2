@@ -120,6 +120,12 @@ pushd _build_wasm
 (
     cp $RECIPE_DIR/config.site .
 
+    # system() with R's environment and working directory under node: a
+    # JS library linked into R (MAIN_LDFLAGS in config.site). In the prefix,
+    # so that the path in etc/Makeconf stays valid.
+    mkdir -p $PREFIX/lib/R/share/emscripten
+    cp $RECIPE_DIR/host-programs.js $PREFIX/lib/R/share/emscripten/
+
     export CROSS_COMPILING="true"
     export R_EXECUTABLE=$(realpath ..)/_build_linux/bin/exec/R # binary not shell wrapper
     export R_SCRIPT_EXECUTABLE=$(realpath ..)/_build_linux/bin/Rscript
@@ -150,6 +156,18 @@ pushd _build_wasm
     emmake make install
 )
 popd
+
+#-------------------------------------------------------------------------------
+# R AS A PROGRAM (node)
+#-------------------------------------------------------------------------------
+# bin/R starts node with Rnode.js (patch 0019): R then works on the files of
+# the machine and starts its programs, which is what `R CMD INSTALL` needs.
+# The wasm Rscript cannot start R (no exec); a script takes its place.
+cp "$RECIPE_DIR/Rnode.js" "$PREFIX/lib/R/bin/Rnode.js"
+rm -f "$PREFIX/lib/R/bin/Rscript.wasm"
+cp "$RECIPE_DIR/Rscript" "$PREFIX/lib/R/bin/Rscript"
+cp "$RECIPE_DIR/Rscript" "$PREFIX/bin/Rscript"
+chmod +x "$PREFIX/lib/R/bin/Rscript" "$PREFIX/bin/Rscript"
 
 #-------------------------------------------------------------------------------
 # FONTS

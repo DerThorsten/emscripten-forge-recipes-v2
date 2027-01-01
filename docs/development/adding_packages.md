@@ -182,6 +182,12 @@ Install with the native build Python (cross-python cannot be activated for `targ
 
 ## R packages
 
+An R package is installed by our own wasm R, which node runs as a program of
+the build machine: `$R` is `$PREFIX/lib/R/bin/R` of the `r-base` in `host`.
+`cross-r-base` only sets the variables (`R`, `R_ARGS`) and the Fortran
+compiler; there is no native R. The R dependencies of a package are the wasm
+packages in `host`.
+
 For a package without other R dependencies:
 
 ```yaml
@@ -206,7 +212,7 @@ source:
   - https://cran.r-project.org/src/contrib/Archive/${{ name }}/${{ name }}_${{ version }}.tar.gz
 ```
 
-R dependencies such as [Rcpp](https://cran.r-project.org/web/packages/Rcpp/index.html) must appear in `build`, `host`, and `run`:
+R dependencies such as [Rcpp](https://cran.r-project.org/web/packages/Rcpp/index.html) must appear in `host` and `run`, not in `build` (older recipes still list them there; that native package is no longer used):
 
 ```yaml
 requirements:
@@ -214,7 +220,6 @@ requirements:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler("c") }}
   - ${{ compiler("cxx") }}
-  - r-rcpp
   host:
   - r-base ==${{ r_base }}
   - r-rcpp
