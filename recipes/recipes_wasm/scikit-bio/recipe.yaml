@@ -11,7 +11,7 @@ source:
   sha256: 833f6a9e631483288385d628286f3d452f48383476bf125766d3f197dd9fa4ce
 
 build:
-  number: 0
+  number: 1
   script: |
     export DISABLE_OPENMP=1
     ${PYTHON} -m pip install . -vv --no-deps --no-build-isolation ${PIP_ARGS}
