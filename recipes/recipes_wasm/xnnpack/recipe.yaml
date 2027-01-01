@@ -21,7 +21,7 @@ source:
   - patches/0001-pthreadpool-threads-on-emscripten.patch
 
 build:
-  number: 1
+  number: 2
   script: build.sh
 
 requirements:
