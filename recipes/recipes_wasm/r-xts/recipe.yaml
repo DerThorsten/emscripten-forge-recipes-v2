@@ -21,7 +21,6 @@ requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-zoo >=1.7_12
   host:
   - r-base ==${{ r_base }}
   - r-zoo >=1.7_12
