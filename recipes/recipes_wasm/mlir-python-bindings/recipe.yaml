@@ -43,7 +43,7 @@ source:
   - patches/0018-wasm-execution-engine-with-threads.patch
 
 build:
-  number: 11
+  number: 12
 
 outputs:
 - staging:
