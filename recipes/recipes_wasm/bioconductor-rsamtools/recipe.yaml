@@ -27,18 +27,18 @@ requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - bioconductor-biocgenerics
-  - bioconductor-s4vectors
-  - bioconductor-iranges
-  - bioconductor-xvector
-  - bioconductor-biostrings
-  - bioconductor-seqinfo
+  - bioconductor-biocgenerics *
+  - bioconductor-s4vectors *
+  - bioconductor-iranges *
+  - bioconductor-xvector *
+  - bioconductor-biostrings *
+  - bioconductor-seqinfo *
   # no bioconductor-genomicranges here: the build environment only gives the
   # native libraries of the packages R loads, and GenomicRanges has none.
   # Ours is noarch, so it would be taken here too, and it asks for an
   # IRanges that bioconda does not have natively.
-  - bioconductor-rhtslib
-  - r-bitops
+  - bioconductor-rhtslib *
+  - r-bitops *
   host:
   - r-base ==${{ r_base }}
   - bioconductor-biocgenerics
