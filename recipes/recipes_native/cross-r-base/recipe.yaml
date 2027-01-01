@@ -51,6 +51,7 @@ about:
   license_file: LICENSE
 
 extra:
-  test-with: [r-base64enc, r-quadprog]  # C, Fortran
+  # C, Fortran, C++; and, for pull request 797 only, two heavy ones
+  test-with: [r-base64enc, r-quadprog, r-rcpp, r-data.table, r-stringi]
   recipe-maintainers:
   - IsabelParedes

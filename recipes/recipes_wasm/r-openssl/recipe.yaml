@@ -66,10 +66,5 @@ about:
     large multibyte integers.
 
 extra:
-  # The same version as conda-forge's native r-openssl (the bump bot keeps
-  # to that for every r-* recipe): R packages built with openssl (r-gert) load
-  # the native one on the build machine, with the R code of this package ("no
-  # such symbol R_kem_decapsulate in package .../openssl/libs/openssl.so" with
-  # 3.0.0 here and 2.6.0 there).
   recipe-maintainers:
   - IsabelParedes

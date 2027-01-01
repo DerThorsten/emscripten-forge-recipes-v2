@@ -7,8 +7,19 @@
 - Most R recipes still list native `r-*` / `bioconductor-*` packages in
   `build` (and `emforge.toml` the channel bioconda for them). They are no
   longer used and are to be removed recipe by recipe; done so far: r-openssl,
-  r-robustgasp, bioconductor-biocgenerics, bioconductor-biobase. A recipe
-  that has an R dependency only in `build`, not in `host`, fails now.
+  r-robustgasp, bioconductor-biocgenerics, bioconductor-biobase, r-matrix,
+  r-rcppeigen, r-xml2, r-arrow, r-igraph, r-systemfonts, r-reticulate,
+  r-gert, r-shiny, r-quanteda. A recipe that has an R dependency only in
+  `build`, not in `host`, fails now; the two that had one (r-shiny:
+  r-digest, r-quanteda: r-usethis) did not need it (neither is in the
+  package's `DESCRIPTION`).
+- Many recipes have `skip: r_base >= '4.6.0'`. Where the reason was a
+  missing native package for R 4.6 the skip can go (done:
+  bioconductor-biocgenerics, bioconductor-biobase, r-gert, r-shiny). It
+  stays where a `host` dependency has no build for R 4.6 (r-quanteda:
+  r-stopwords of conda-forge).
+- The native recipes `r-httpuv` and `r-dtwclust` (`recipes_native`) only
+  existed for the native R; they can go when no recipe lists them in `build`.
 - `R_ARGS` still has `--no-byte-compile --no-test-load`, so the packages
   have the same content as before. Both work with the wasm R (tried on eight
   packages; the install takes about twice as long). With the test load a

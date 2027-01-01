@@ -160,5 +160,7 @@ about:
     R is a free software environment for statistical computing and graphics.
 
 extra:
+  # the kernel links libR and starts it without bin/R
+  test-with: [xeus-r]
   recipe-maintainers:
   - IsabelParedes

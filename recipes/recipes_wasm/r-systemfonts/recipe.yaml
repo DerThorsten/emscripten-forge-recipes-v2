@@ -16,7 +16,7 @@ source:
   - patches/0001-Honor-Emscripten-target-when-cross-compiling-on-macOS.patch
 
 build:
-  number: 3
+  number: 4
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -24,10 +24,6 @@ requirements:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('cxx') }}
   - pkg-config
-  - r-base64enc
-  - r-cpp11 >=0.2.1
-  - r-jsonlite
-  - r-lifecycle
   host:
   - r-base ==${{ r_base }}
   - libexpat-static

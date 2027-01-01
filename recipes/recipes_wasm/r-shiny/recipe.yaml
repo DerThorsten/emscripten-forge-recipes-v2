@@ -21,21 +21,13 @@ source:
   - patches/0006-Store-TimerCallbacks-deadlines-in-binary-min-heap.patch
 
 build:
-  number: 1
-  skip: ${{ r_base >= '4.6.0' }}
+  number: 2
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-digest
-  - r-fastmap
-  - r-htmltools
-  - r-httpuv
-  - r-jsonlite
-  - r-rlang
-  - r-base ==${{ r_base }}
   host:
   - r-base ==${{ r_base }}
   - r-bslib
