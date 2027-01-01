@@ -23,13 +23,6 @@ requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-bit64
-  - r-blob
-  - r-cpp11
-  - r-dbi
-  - r-memoise
-  - r-pkgconfig
-  - r-rlang
   host:
   - r-base ==${{ r_base }}
   - r-bit64
