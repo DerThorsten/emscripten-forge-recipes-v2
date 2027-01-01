@@ -13,14 +13,12 @@ source:
   sha256: 6f9e65bbb2fc2b95d5fcf303065b958f9a69d31ad9417c5132e403dc6b4ea983
 
 build:
-  number: 0
-  skip: ${{ r_base >= '4.6.0' }}
+  number: 1
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
   build:
   - cross-r-base ==${{ r_base }}
-  - r-generics
   host:
   - r-base ==${{ r_base }}
   - r-generics

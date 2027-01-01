@@ -13,21 +13,12 @@ source:
   - patches/0001-Remove-pthread-from-R-arrow-PKG_LIBS.patch
 
 build:
-  number: 2
+  number: 3
 requirements:
   build:
   - ${{ compiler("cxx") }}
   - pkg-config
   - cross-r-base ==${{ r_base }}
-  - r-assertthat
-  - r-bit64
-  - r-cpp11
-  - r-glue
-  - r-purrr
-  - r-r6
-  - r-rlang
-  - r-tidyselect
-  - r-vctrs
   host:
   - arrow-cpp-static ==${{ version }}
   - arrow-cpp-parquet-static ==${{ version }}

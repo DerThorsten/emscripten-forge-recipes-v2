@@ -2,4 +2,4 @@
 
 unset R
 unset R_ARGS
-unset R_HOME
+unset R_MAKEVARS_USER

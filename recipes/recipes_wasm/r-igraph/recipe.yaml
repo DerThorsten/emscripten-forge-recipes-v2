@@ -18,21 +18,13 @@ source:
   - patches/0003-Do-not-use-system-xml2-config.patch
 
 build:
-  number: 4
+  number: 5
 
 requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
   - pkg-config
-  - r-cli
-  - r-cpp11
-  - r-lifecycle
-  - r-magrittr
-  - r-matrix
-  - r-pkgconfig
-  - r-rlang
-  - r-vctrs
   host:
   - libflang-rt-static
   - arpack-static

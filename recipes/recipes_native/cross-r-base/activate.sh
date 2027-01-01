@@ -1,22 +1,14 @@
 #!/bin/bash
+# R packages are installed by our own wasm R, which node runs as a program
+# of this machine (r-base: lib/R/bin/R and Rnode.js). No native R is used:
+# the R dependencies of a package are the wasm packages in $PREFIX.
 
-MAKECONF_FILE="${BUILD_PREFIX}/lib/R/etc/Makeconf"
-echo "R_HOME=$PREFIX/lib/R" > $MAKECONF_FILE
-echo "R_INCLUDE_DIR=$PREFIX/lib/R/include" >> $MAKECONF_FILE
-echo "R_SHARE_DIR=$PREFIX/lib/R/share" >> $MAKECONF_FILE
-cat "${PREFIX}/lib/R/etc/Makeconf" >> $MAKECONF_FILE
-# flang cannot compile COMMON blocks for wasm: see bin/flang-weak-common
-echo "FC=flang-weak-common" >> $MAKECONF_FILE
-
-export R="${BUILD_PREFIX}/bin/R"
-export R_ARGS="--no-byte-compile --no-test-load --library=$PREFIX/lib/R/library"
-
-# Populate shared libraries to enable lazy loading
-find ${BUILD_PREFIX}/lib/R/library -path "*/libs/*.so" | while read -r so_file; do
-    relative_path="${so_file#${BUILD_PREFIX}/}"
-    if [ -f "${PREFIX}/${relative_path}" ]; then
-        # portable equivalent of GNU `cp --remove-destination` (BSD cp on macOS lacks it)
-        rm -f "${PREFIX}/${relative_path}"
-        cp "${so_file}" "${PREFIX}/${relative_path}"
-    fi
-done
+export R="${PREFIX}/lib/R/bin/R"
+# --no-multiarch: R takes bin/exec/R.wasm for a second architecture
+export R_ARGS="--no-multiarch --no-byte-compile --no-test-load --library=$PREFIX/lib/R/library"
+# flang cannot compile COMMON blocks for wasm: see bin/flang-weak-common.
+# R reads this file after its own etc/Makeconf, which stays as installed.
+export R_MAKEVARS_USER="${BUILD_PREFIX}/share/cross-r-base/Makevars"
+# `R` and `Rscript` by name (configure scripts) are the wasm R too, also
+# while a recipe still has a native R in its build environment
+export PATH="${BUILD_PREFIX}/share/cross-r-base/bin:${PATH}"

@@ -179,6 +179,9 @@ MAIN_LDFLAGS="-sMAIN_MODULE=1 \
 -sERROR_ON_UNDEFINED_SYMBOLS=0 \
 -lc++ \
 -lc++abi"
+# R as a program under node (bin/Rnode.js): the files of the machine (NODEFS,
+# only set up under node) and system() with R's environment and directory.
+MAIN_LDFLAGS="$MAIN_LDFLAGS -lnodefs.js --js-library $PREFIX/lib/R/share/emscripten/host-programs.js"
 # threaded flavor: workers that exist before R starts. A new worker only
 # comes to life when its creator returns to the event loop, which R's main
 # thread never does while it waits for a thread pool (RcppThread): R then

@@ -3,7 +3,7 @@ context:
   version: 4.6.2
 
 build:
-  number: 6
+  number: 7
 
 source:
   url: https://cran.r-project.org/src/base/R-4/R-${{ version }}.tar.gz
@@ -27,6 +27,7 @@ source:
     then:
     - patches/0017-Avoid-NINT-IDNINT-in-Lapack-wasm64.patch
   - patches/0018-Report-Emscripten-in-sessionInfo.patch
+  - patches/0019-Run-as-a-program-under-node.patch
 
 #-------------------------------------------------------------------------------
 # STAGING: runs build.sh once; r-base inherits from here.
@@ -90,13 +91,6 @@ outputs:
     # for license_file only, not part of the package
     script: mkdir -p $PREFIX/share/licenses && cp -r library-licenses/. $PREFIX/share/licenses/
     string: h${{ hash }}_${{ build_number }}
-    # Rscript.wasm holds R's install path, which is of no use in wasm. With
-    # threads that string has no closing zero byte in the file, so replacing
-    # the prefix in it at install time overwrites what follows and the file
-    # no longer loads.
-    prefix_detection:
-      ignore:
-      - lib/R/bin/Rscript.wasm
     files:
       exclude:
       - share/man/man1/**
@@ -123,11 +117,17 @@ outputs:
       - R/lib/libRlapack.so
       - R/library/grDevices/libs/cairo.so
   - script:
-    - node ${PREFIX}/lib/R/bin/Rscript --version
     - run_r_test test-r.R
+    # R as a program under node (bin/R, bin/Rscript): real files, programs
+    # of the machine, exit status
+    - ${PREFIX}/bin/Rscript --version
+    - ${PREFIX}/bin/Rscript test-node.R one two
+    - if ${PREFIX}/bin/R --no-echo -e 'stop("fails")' 2>/dev/null; then echo "R exits with 0 after an error"; exit 1; fi
+    - if echo 'stop("fails")' | ${PREFIX}/bin/R --no-echo 2>/dev/null; then echo "R exits with 0 after an error on stdin"; exit 1; fi
     files:
       recipe:
       - test-r.R
+      - test-node.R
     requirements:
       build:
       - nodejs
@@ -160,5 +160,7 @@ about:
     R is a free software environment for statistical computing and graphics.
 
 extra:
+  # the kernel links libR and starts it without bin/R
+  test-with: [xeus-r]
   recipe-maintainers:
   - IsabelParedes

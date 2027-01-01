@@ -2,6 +2,10 @@
 
 ## Changes
 
+- **r-openssl** (build 3): no native `r-askpass` in `build` (the wasm R
+  installs it, see `notes/cross-r-base.md`). The reason below for staying at
+  the version of conda-forge's native package is gone with that; the version
+  is not changed here.
 - **r-openssl**: back from 3.0.0 to 2.6.0, the version conda-forge has
   natively, for the same reason as r-vctrs. r-gert did not build: lazy
   loading runs our R code of openssl on the native library, and 3.0.0 names

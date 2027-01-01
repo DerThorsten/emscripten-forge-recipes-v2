@@ -16,7 +16,7 @@ source:
   - patches/0001-Avoid-using-system-xml2-config.patch
 
 build:
-  number: 3
+  number: 4
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -24,8 +24,6 @@ requirements:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
   - pkg-config
-  - r-cli
-  - r-rlang
   host:
   - r-base ==${{ r_base }}
   - r-cli

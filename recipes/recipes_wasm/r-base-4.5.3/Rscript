@@ -1,0 +1,19 @@
+#!/bin/bash
+# Rscript [options] file [args] | Rscript [options] -e expr [-e expr ...] [args]
+# R's own Rscript is a C program that starts R with exec, which wasm cannot.
+# This one turns the same command line into a call of the script `R` next to
+# it (which runs R in node).
+args=(--no-echo --no-restore)
+expr=
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -e) args+=(-e "$2"); expr=1; shift 2 ;;
+        --version) exec "$(dirname "$0")/R" --version ;;
+        --default-packages=*) export R_DEFAULT_PACKAGES="${1#--default-packages=}"; shift ;;
+        --verbose) shift ;;
+        --*) args+=("$1"); shift ;;
+        *) [ -n "$expr" ] && break   # (after -e the rest is for the script)
+           args+=("--file=$1"); shift; break ;;
+    esac
+done
+exec "$(dirname "$0")/R" "${args[@]}" --args "$@"
