@@ -17,7 +17,7 @@ source:
     file_name: cspice64.tar.Z
 
 build:
-  number: 0
+  number: 1
   files:
     exclude:
     - '**/__pycache__/**'
