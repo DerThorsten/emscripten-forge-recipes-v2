@@ -12,8 +12,12 @@ Status: early rewrite. If something below says "planned", it does not exist yet.
 
 - Channel: `https://prefix.dev/emscripten-forge/7x-experimental` (may be renamed;
   it is one config value, do not hardcode it anywhere else).
-- Uploads happen only from `.github/workflows/publish-packages.yaml`, via
-  prefix.dev trusted publishing (no API key).
+- Uploads happen from `.github/workflows/publish-packages.yaml`, via
+  prefix.dev trusted publishing (no API key). The one exception: osx-arm64
+  packages built on a Mac when GitHub has no Mac runner
+  (`docs/development/ci.md`).
+- Python 3.14 and 3.15, R 4.5 and 4.6, emscripten 7.0.5; compiled code is
+  built with and without threads (`variant.yaml`).
 
 ## Commands
 
@@ -36,6 +40,11 @@ Run from the repo root; `pixi run emforge --help` is the reference.
 - `pixi run emforge pin`: write the pin of every package that has none (every
   wasm package needs one, `emforge lint`); `emforge pin <name>` moves a pin to
   the newest version.
+- `pixi run emforge migrate`: the recipes with packages the channel does not
+  have, and the pins that are behind. `migrate.yaml` opens the pull requests.
+- `pixi run emforge rerun test-recipes.yaml publish-packages.yaml --dry-run`:
+  the runs `rerun.yaml` would start again (jobs GitHub dropped because it had
+  no Mac runner).
 - `pixi run emforge licenses`: the licenses of the static and header-only
   libraries inside each package, and the ones to look at (copyleft).
 - `pixi run emforge automerge --dry-run`: which of the pull requests with the
@@ -48,8 +57,13 @@ Run from the repo root; `pixi run emforge --help` is the reference.
 ## Layout
 
 - `emforge.toml`: channels, upload channel, recipe folders and their platforms,
-  and where the old repo is.
-- `ported/`: one file per ported recipe, written by `emforge port`; never edit by hand.
+  the lists `static`, `header_only` and `noarch_allowed`, the bot account, and
+  where the old repo is. `emforge.port-ci.toml`: a short copy for the status
+  page of the website.
+- `ported/<folder in the old repo>.json`: one file per ported recipe, written
+  by `emforge port`; never edit by hand.
+- `migrations/<package>.yaml`: only while a migration runs (see
+  `docs/development/ci.md`); "Migrate" deletes the file when it is done.
 - `notes/<recipe folder name>.md`: what is special about a recipe, one file per
   recipe so that pull requests do not conflict. Sections, each only if needed:
   "Known issues" (does not work, or only within limits), "Upstream" (`- [ ]`:
@@ -59,8 +73,8 @@ Run from the repo root; `pixi run emforge --help` is the reference.
   recipe folder: that is copied into the package, and a change there starts a build.
 - `KNOWN_ISSUES.md`: only limits that are not of one recipe (threads, CI, browsers).
 - `recipes/recipes_native/`: packages that run on the build machine (compilers, cross tools, testers).
-- `recipes/recipes_wasm/`: packages for the wasm platforms (planned, empty so far).
-- Recipes can be nested at any depth, e.g. `recipes_wasm/python/python3.14/recipe.yaml`.
+- `recipes/recipes_wasm/`: packages for the wasm platforms.
+- Recipes can be nested at any depth, e.g. `recipes_native/emscripten/emscripten-mt/recipe.yaml`.
   A recipe is a folder with a `recipe.yaml`; its identity is the package name in
   the rendered recipe, not the folder name.
 - `variant.yaml`: build variants, for all recipes (python and R versions, compilers, the threaded flavor).
@@ -70,7 +84,10 @@ Run from the repo root; `pixi run emforge --help` is the reference.
   project pages), copied from the old repo and adapted to 7x. Sphinx with
   Markdown pages; `pixi run -e docs docs` builds it into `docs/_build`,
   `pixi run -e docs docs-watch` serves it and rebuilds on changes. Blog posts
-  are kept as they were written. It is only built in CI, not published yet.
+  are kept as they were written. `build-website.yaml` builds it and publishes
+  it to the GitHub Pages of this repo, as a preview; emscripten-forge.org is
+  still built from the old repo. The page `development/status` is written by
+  `docs/conf.py` and is not in git.
 
 ## Fixing a failed build
 
@@ -187,7 +204,7 @@ user's side: `docs/development/threads.md`. Example:
   osx-arm64 (or be `noarch`). No platform skips: wasm recipes must be buildable on either machine.
 - A package that only works on wasm is not `noarch`, even if it is pure Python.
   Build it per wasm platform. `noarch` is only for packages usable on any platform.
-- Do all work through `pixi run emforge ...` (planned). Do not call
+- Do all work through `pixi run emforge ...`. Do not call
   `rattler-build` directly in CI.
 - `extra: test-with: [maturin-test]` in a recipe: packages of other recipes
   that the check of a pull request also builds and tests when this recipe
@@ -199,7 +216,8 @@ user's side: `docs/development/threads.md`. Example:
 - Do not edit build numbers by hand for rebuilds; migrations do that: change the
   pin in `pins.yaml` (`emforge pin <name>`) and add
   `migrations/<name>.yaml`, the workflow "Migrate" opens the pull requests (see
-  `docs/development/ci.md`).
+  `docs/development/ci.md`). When a newer version than a pin is on the
+  channel, "Migrate" opens that pull request too (branch `pin/...`).
 - A package with a static library is named `*-static` and is on the list
   `static` in `emforge.toml` (header-only: `header_only`); it installs its
   license into `share/licenses/<name>/`, and what is built with it has

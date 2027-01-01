@@ -167,8 +167,7 @@ JupyterLite kernel, wasm32, pool of 4, unless it says otherwise.
 - **The package test runtime has the pool of a kernel**, 4 threads and 2 cores,
   since pytester build 5; packages built before were tested with 16 threads
   and up to 8 cores. Older thread tests still park threads or set a number
-  of threads for that; not needed any more. Only numexpr and rapidfuzz state
-  the threads they keep with the fixture `thread_pool` so far (open).
+  of threads for that; not needed any more.
 - **A `noarch` Python package is tested once**, against the no-threads build
   of what it depends on (open). Not jax: it is in one recipe with jaxlib, and
   the CI job of each flavor tests it with the jaxlib it just built.
@@ -182,16 +181,18 @@ JupyterLite kernel, wasm32, pool of 4, unless it says otherwise.
 - **Commands built with threads cannot print in a real cockle terminal** until
   cockle is fixed (shared-memory buffer passed to `TextDecoder`); only our
   tester has the fix.
-- **Not ported:** findutils (wasm32), grep, sed, tree, less, nano, vim, jq,
-  git2cpp.
 
 ## Build, CI and tooling
 
-- **GitHub macOS runners get cancelled;** osx-arm64 packages are built on a
-  developer Mac. `generic-testing` for osx-arm64 is still missing.
+State of 2027-01-01.
+
+- **GitHub drops macOS jobs** that waited 15 minutes for a runner. The
+  workflow "Rerun" starts them again; if that is not enough, osx-arm64
+  packages are built on a developer Mac (`docs/development/ci.md`).
+  `generic-testing` for osx-arm64 is still missing.
 - **CI jobs end after 6 hours** and a runner's disk is full after about
-  five pytorch builds. Pull request checks and the publish job on main run one job per
-  wasm platform. clang and jax were built locally.
+  five pytorch builds. Pull request checks and the publish run on main have one job per
+  wasm platform and flavor. clang and jax were built locally.
 - **The channel index lags behind uploads** (seen: 25 to 40 minutes). A build
   or site started in between takes the old package.
 - **A local rebuild under the same file name** hits a stale package cache;

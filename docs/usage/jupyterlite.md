@@ -40,7 +40,7 @@ To load a kernel with a custom environment, create an `environment.yml` file in 
 ```yaml
 name: xeus-lite-wasm
 channels:
-  - https://prefix.dev/emscripten-forge/6x
+  - https://prefix.dev/emscripten-forge/7x-experimental
   - conda-forge
 dependencies:
   - xeus-python
@@ -72,7 +72,7 @@ Create an environment with the desired packages. Here is an example with numpy a
 ```bash
 micromamba create -n myenv \
     --platform=emscripten-wasm32 \
-    -c https://prefix.dev/emscripten-forge/6x \
+    -c https://prefix.dev/emscripten-forge/7x-experimental \
     -c conda-forge \
     --yes \
     numpy pandas xeus-python

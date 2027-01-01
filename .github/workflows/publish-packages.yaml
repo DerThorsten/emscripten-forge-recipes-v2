@@ -1,7 +1,9 @@
 name: Publish packages
 
-# Builds the recipes that changed and uploads the packages to the prefix.dev
-# channel. Registered as trusted publisher on prefix.dev (no API key needed).
+# Uploads the packages of the recipes that changed to the prefix.dev channel:
+# those "Test recipes" built and signed for the merged pull request as they
+# are (--reuse), the others are built here. Registered as trusted publisher
+# on prefix.dev (no API key needed).
 # All logic is in emforge; this file only calls it.
 #
 # Who uploads what, so nothing is uploaded twice (emforge decides that, see

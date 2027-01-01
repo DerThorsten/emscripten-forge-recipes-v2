@@ -21,8 +21,9 @@ description: Find the cause of a failed emscripten-forge build or test (local or
 - `not run` means a package this recipe needs failed. Fix that one.
 - `test-with of <recipe>`: a package that uses the changed recipe failed. The
   cause is usually in the changed recipe, not in the one that failed.
-- The check of a native recipe can be red only because GitHub cancelled the
-  macOS job: nothing to fix (`docs/development/ci.md`).
+- The check of a native recipe can be red only because GitHub dropped the
+  macOS job (it got no runner): nothing to fix, the workflow "Rerun" starts
+  it again (`docs/development/ci.md`).
 
 ## 2. Check whether it is known
 

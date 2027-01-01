@@ -93,8 +93,9 @@ skill `fix-build`.
   has checked.
 - When it is ready, take it out of draft and set the label `automerge`: it is
   merged when all checks are green.
-- Nothing is uploaded from a pull request; the merge builds again and uploads
-  (`docs/development/ci.md`).
+- Nothing is uploaded from a pull request. After the merge "Publish packages"
+  uploads the packages the check built and signed; it builds again only what
+  has none (`docs/development/ci.md`).
 
 ## Do not
 

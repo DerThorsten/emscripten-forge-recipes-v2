@@ -5,6 +5,9 @@ name: Migrate
 # now, at most `limit` per run. automerge.yaml merges the green ones; each
 # publish starts this again, until nothing is missing. Of the native packages
 # it sees linux-64 and noarch, not that only an osx-arm64 one is missing.
+# It also opens a pull request that moves a pin (and adds the migration file)
+# when a newer version than the pin is on the channel, and one that deletes a
+# finished migration file.
 # All logic is in emforge (`emforge migrate --help`); this file only calls it.
 # It needs the secret BOT_TOKEN: GitHub does not start the checks of a pull
 # request opened with the workflow's own token. Without the secret it only

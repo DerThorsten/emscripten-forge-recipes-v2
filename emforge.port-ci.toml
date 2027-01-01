@@ -1,5 +1,7 @@
-# emforge.toml for the status page (build-website.yaml): the same as
-# emforge.toml, but the old repo is checked out inside the workspace.
+# emforge.toml for `emforge port status` of the status page
+# (build-website.yaml): as emforge.toml, without the pins and the lists
+# `static`, `header_only` and `skip`, and the old repo is checked out inside
+# the workspace.
 channels = ["https://prefix.dev/emscripten-forge/7x-experimental", "conda-forge", "bioconda"]
 upload_channel = "emscripten-forge/7x-experimental"
 variant_config = "variant.yaml"
