@@ -12,7 +12,7 @@ source:
 
 build:
   # 2: rebuilt with clang-interpreter-static 7 (cells of a kernel with threads)
-  number: 3
+  number: 4
   script: build.sh
 
 requirements:
