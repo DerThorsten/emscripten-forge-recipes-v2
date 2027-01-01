@@ -8,8 +8,9 @@ def test_import_passagemath_pari():
 
 
 def test_pari_computes():
-    # starting PARI allocates its stack (pari-static is built with
-    # --disable-mmap for that)
+    # starting PARI allocates its stack (pari is built with --disable-mmap
+    # for that); the objects are made in one extension module and used in
+    # others, which only works when all of them use one PARI (libpari.so)
     from sage.libs.pari import pari
 
     assert int(pari("nextprime(10^9)")) == 1000000007

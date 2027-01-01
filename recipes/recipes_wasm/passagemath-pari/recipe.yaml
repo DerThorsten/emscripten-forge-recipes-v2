@@ -46,7 +46,9 @@ requirements:
   - libflint-static
   - ncurses-static
   - ntl-static
-  - pari-static
+  # the shared library: the extension modules must use one PARI, linked with
+  # libpari.a each had its own (with its own stack)
+  - libpari
   - readline-static
   - numpy
   - cysignals
