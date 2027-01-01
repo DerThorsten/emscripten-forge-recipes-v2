@@ -10,7 +10,7 @@ source:
   sha256: bfc5fa996b467a76bd49ef39ca96d6b03826d723b4cbc0dcfad38f757e1300a1
 
 build:
-  number: 1
+  number: 2
   # the release says python <3.15; it works there (see passagemath-objects)
   script: ${{ PYTHON }} -m pip install . --ignore-requires-python
 
