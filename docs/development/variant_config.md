@@ -7,7 +7,7 @@ Similar to conda-forge, emscripten-forge keeps its pins and variants in the root
 
 `emforge` passes them to `rattler-build`; both follow the [rattler-build variant configuration](https://rattler-build.prefix.dev/latest/variants/) format.
 
-The file serves three purposes:
+The two files serve three purposes:
 
 1. Globally pin package versions used across recipes.
 2. List the variants a recipe is built in (Python versions, with and without threads).

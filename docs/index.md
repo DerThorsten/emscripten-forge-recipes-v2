@@ -10,11 +10,9 @@ Conda-forge does not (yet) build packages for WebAssembly platforms. Emscripten-
 The recipes repository not only stores the recipe files for multiple packages, but it also builds and uploads these packages to the `emscripten-forge` channels.
 
 Browse available packages on [prefix.dev](https://prefix.dev/):
-- [emscripten-forge/7x-experimental](https://prefix.dev/channels/@emscripten-forge/7x-experimental) (next generation, in development)
-- [emscripten-forge/6x](https://prefix.dev/channels/@emscripten-forge/6x) (latest)
-- [emscripten-forge/6x-experimental](https://prefix.dev/channels/@emscripten-forge/6x-experimental)
-- [emscripten-forge/4x](https://prefix.dev/channels/@emscripten-forge/4x)
-- [emscripten-forge/4x-experimental](https://prefix.dev/channels/@emscripten-forge/4x-experimental)
+- [emscripten-forge/7x-experimental](https://prefix.dev/channels/@emscripten-forge/7x-experimental) (emscripten 7; what this documentation describes, in development)
+- [emscripten-forge/6x](https://prefix.dev/channels/@emscripten-forge/6x) and [6x-experimental](https://prefix.dev/channels/@emscripten-forge/6x-experimental) (emscripten 6, the generation before)
+- [emscripten-forge/4x](https://prefix.dev/channels/@emscripten-forge/4x) and [4x-experimental](https://prefix.dev/channels/@emscripten-forge/4x-experimental) (emscripten 4)
 
 ```{admonition} Community project
 Emscripten-forge strives to be a community project, shaped by its active individual and organizational supporters. Anyone can participate in the decision-making process openly through GitHub. See [Get Involved](project/get_involved.md) to learn how to participate as an individual or organisation.

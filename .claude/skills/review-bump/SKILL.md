@@ -46,8 +46,9 @@ pixi run emforge dependents <name>
 - Does the new version fit the pin in `pins.yaml`? If not, the description
   says "Newer than the pin". Merge it as it is: the version is published, but
   nothing is built with it, and the old version stays. Moving the pin is a
-  pull request of its own, later (`emforge pin <name>` and a migration file,
-  see "Migrations" in `docs/development/ci.md`). If it fits but breaks
+  pull request of its own, later: "Migrate" opens it (branch `pin/...`) when
+  the version is on the channel (by hand: `emforge pin <name>` and a migration
+  file, see "Migrations" in `docs/development/ci.md`). If it fits but breaks
   something for the dependents, the pin is too wide: make it narrower.
 - Does a dependent pin it tighter than the new version (`<2`, `==1.11`)?
   Update the dependent in the same pull request or limit the update.
@@ -69,7 +70,7 @@ merge comment that the update is untested beyond the build.
 
 | Result | Do |
 |---|---|
-| fine | set the label `automerge`; after the merge the publish run on `main` builds and uploads it |
+| fine | set the label `automerge`; after the merge the publish run on `main` uploads it |
 | needs a fix | push the fix to the bot's branch (patch, requirement, test) and set the label `automerge` |
 | not wanted | close it (that declines this version) and set `extra: version-updates: allow` with a `reason`, so the next version is not proposed either |
 

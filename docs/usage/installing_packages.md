@@ -4,9 +4,9 @@ Emscripten-forge packages are hosted on [prefix.dev](https://prefix.dev/groups/e
 
 ## Channels
 
-- `emscripten-forge/6x`: the current channel, built with emscripten 6.
-- `emscripten-forge/7x-experimental`: the next generation, built with emscripten 7. Still in development: packages are replaced and deleted without notice, and only part of the packages is there yet.
-- `emscripten-forge/4x`: the previous generation.
+- `emscripten-forge/7x-experimental`: what this documentation describes, built with emscripten 7. Still in development: packages are replaced and deleted without notice, and not every package of 6x is there yet.
+- `emscripten-forge/6x`: the generation before, built with emscripten 6.
+- `emscripten-forge/4x`: the one before that.
 
 Never mix two of these channels in one environment.
 
@@ -19,7 +19,7 @@ Add the desired emscripten-forge channel to a conda configuration file, or pass 
 ```bash
 micromamba create -n myenv \
     --platform=emscripten-wasm32 \
-    -c https://prefix.dev/emscripten-forge/6x \
+    -c https://prefix.dev/emscripten-forge/7x-experimental \
     -c conda-forge \
     --yes \
     python numpy scipy matplotlib
@@ -29,9 +29,9 @@ Use `--platform=emscripten-wasm64` for a wasm64 environment.
 
 Noarch packages come from conda-forge. Packages compiled for `emscripten-wasm32` or `emscripten-wasm64` come from emscripten-forge.
 
-## Threads (7x only)
+## Threads
 
-On `7x-experimental` every package with compiled code exists with and without threads. Without asking you get the packages without threads. For the threaded ones, add `emscripten-abi=*=pthreads_*`:
+Every package with compiled code exists with and without threads. Without asking you get the packages without threads. For the threaded ones, add `emscripten-abi=*=pthreads_*`:
 
 ```bash
 micromamba create -n myenv \

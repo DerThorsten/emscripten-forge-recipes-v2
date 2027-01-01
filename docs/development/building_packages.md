@@ -40,7 +40,7 @@ pixi run emforge build regex --platform emscripten-wasm32 --flavor emscripten-mt
 pixi run emforge build regex --dry-run
 
 # also everything that needs the package
-pixi run emforge build zlib --with-dependents
+pixi run emforge build zlib-static --with-dependents
 
 # everything whose recipe changed since a git ref (what CI does)
 pixi run emforge build --since origin/main
@@ -57,7 +57,7 @@ pixi run emforge build scipy --extra=--skip-existing=all
 ```bash
 pixi run emforge list                 # every package the recipes produce
 pixi run emforge order                # all packages in build order
-pixi run emforge dependents zlib      # what has to be rebuilt after zlib changed
+pixi run emforge dependents zlib-static   # what has to be rebuilt after zlib-static changed
 pixi run emforge lint                 # check the recipes against the repo rules
 pixi run emforge verify               # check the built packages in output/
 ```

@@ -159,8 +159,5 @@ Qt6-wasm on this channel uses JSPI, which needs:
 
 ## Source
 
-Runner source lives at
-[`docs/qtapp/`](https://github.com/emscripten-forge/recipes/tree/emscripten-4x/docs/qtapp)
-in this repo. Two files: `index.html` and `runner.js`. Deployed alongside
-the rest of the docs via the existing MkDocs build (non-markdown files in
-`docs/` are copied verbatim into the site).
+Runner source lives at `docs/qtapp/` in this repo. Two files: `index.html`
+and `runner.js`. `docs/conf.py` copies the folder unchanged into the site.

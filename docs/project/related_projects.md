@@ -35,4 +35,4 @@ Emscripten-forge uses pixi tasks for local recipe builds; see [Local builds](../
 
 ## prefix.dev
 
-Emscripten-forge packages are hosted on [prefix.dev](https://prefix.dev/groups/emscripten-forge), including the [`6x`](https://prefix.dev/channels/@emscripten-forge/6x) and [`4x`](https://prefix.dev/channels/@emscripten-forge/4x) channels.
+Emscripten-forge packages are hosted on [prefix.dev](https://prefix.dev/groups/emscripten-forge), in the channels [`7x-experimental`](https://prefix.dev/channels/@emscripten-forge/7x-experimental), [`6x`](https://prefix.dev/channels/@emscripten-forge/6x) and [`4x`](https://prefix.dev/channels/@emscripten-forge/4x).
