@@ -14,7 +14,7 @@ source:
   rev: 11061f1003d69e14c8a4c32710b61c195f8300a8
 
 build:
-  number: 0
+  number: 1
   script: ${PYTHON} -m pip install . ${PIP_ARGS}
 
 requirements:
