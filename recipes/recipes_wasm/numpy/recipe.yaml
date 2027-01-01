@@ -18,7 +18,7 @@ source:
   - patches/0005-Run-the-thread-tests-on-wasm-with-pthreads.patch
 
 build:
-  number: 0
+  number: 1
 
 outputs:
   # One NumPy build; runtime files go to numpy, tests to numpy-tests.
