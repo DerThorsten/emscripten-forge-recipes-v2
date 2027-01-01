@@ -10,7 +10,7 @@ source:
   sha256: e4e3bba9c572a4a4148373a914d88ea0f0d11de8cc2c66739926e7eca0223319
 
 build:
-  number: 1
+  number: 2
   script: build.sh
 
 requirements:
