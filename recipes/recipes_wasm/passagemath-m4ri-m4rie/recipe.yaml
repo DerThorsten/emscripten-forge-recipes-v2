@@ -10,7 +10,7 @@ source:
   sha256: e0627807d869cf7858331a6ee8ed796e16ee7aa2c7e851e4ea41f88e2f80acaa
 
 build:
-  number: 1
+  number: 2
   # the release says python <3.15; it works there (see passagemath-objects)
   script: |
     export PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig:$PKG_CONFIG_PATH"
