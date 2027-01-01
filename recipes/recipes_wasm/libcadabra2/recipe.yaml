@@ -15,7 +15,7 @@ source:
   - patches/0001-library-does-not-need-Python.patch
 
 build:
-  number: 1
+  number: 2
 
 # One thread in both flavors: the two loops that can be parallel use the C++17
 # execution policies of libstdc++ (with TBB), which emscripten's libc++ lacks.
