@@ -14,7 +14,7 @@ source:
   - patches/0001-load-libsndfile-from-prefix-on-emscripten.patch
 
 build:
-  number: 0
+  number: 1
   script: ${PYTHON} -m pip install . ${PIP_ARGS}
 
 requirements:
