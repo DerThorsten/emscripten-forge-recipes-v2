@@ -22,7 +22,7 @@ source:
   - patches/0004-inductor-compile-in-the-calling-thread-on-emscripten.patch
 
 build:
-  number: 7
+  number: 8
 
 outputs:
 - staging:
