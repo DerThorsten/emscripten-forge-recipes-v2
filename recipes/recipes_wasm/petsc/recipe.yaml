@@ -10,7 +10,7 @@ source:
   - patches/0001-skip-rpath-for-static-petsc.patch
 
 build:
-  number: 1
+  number: 2
 
 outputs:
 # PETSc itself: serial and static. BLAS/LAPACK comes from f2cblaslapack-static,
