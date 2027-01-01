@@ -21,7 +21,6 @@ requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-lattice
   host:
   - r-base ==${{ r_base }}
   - r-lattice
