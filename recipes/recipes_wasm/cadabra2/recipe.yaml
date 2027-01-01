@@ -21,7 +21,7 @@ source:
   - patches/0002-Make-PackageCompiler-invalidate_caches-a-classmethod.patch
 
 build:
-  number: 1
+  number: 2
   python:
     skip_pyc_compilation:
     - '**/*.py'
