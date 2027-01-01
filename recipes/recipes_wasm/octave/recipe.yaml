@@ -21,7 +21,7 @@ source:
   - patches/0007-Set-Fortran-char-len-to-size_t.patch
 
 build:
-  number: 6
+  number: 7
   string: h${{ hash }}_${{ build_number }}
   files:
     exclude:
