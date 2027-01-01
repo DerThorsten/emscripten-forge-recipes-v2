@@ -10,7 +10,7 @@ source:
   sha256: d67f1be71b87990688baac47c41f010b4b7e98c38a38e2d9920451a13813e85c
 
 build:
-  number: 3
+  number: 4
   skip: ${{ target_platform != "emscripten-wasm32" }}
 
 requirements:
