@@ -16,7 +16,7 @@ source:
   - patches/0001-Correct-length-checks-in-Matrix_memset-Matrix_memcpy.patch
 
 build:
-  number: 1
+  number: 2
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
