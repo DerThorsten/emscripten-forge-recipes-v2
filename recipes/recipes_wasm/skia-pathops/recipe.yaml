@@ -11,7 +11,7 @@ source:
   sha256: 4b6d8459f6f4a69282cb26fca0c2bb0b321cc58a9bf9cc6579a52a391edc0319
 
 build:
-  number: 0
+  number: 1
   script: build.sh
   files:
     exclude:
