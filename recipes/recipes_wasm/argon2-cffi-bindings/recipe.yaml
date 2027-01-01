@@ -13,7 +13,7 @@ source:
   - patches/cmake-cross-python.patch
 
 build:
-  number: 0
+  number: 1
   script:
   - export CMAKE_ARGS="${CMAKE_ARGS} -DPython_EXECUTABLE=${BUILD_PREFIX}/venv/cross/bin/python"
   - ${{ PYTHON }} -m pip install . ${PIP_ARGS} -Cwheel.py-api= -Cinstall.strip=false
