@@ -22,7 +22,6 @@ requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-rngwell >= 0.10_1
   host:
   - r-base ==${{ r_base }}
   - r-rngwell >= 0.10_1
