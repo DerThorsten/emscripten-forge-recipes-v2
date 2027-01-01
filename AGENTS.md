@@ -45,6 +45,12 @@ Run from the repo root; `pixi run emforge --help` is the reference.
 - `pixi run emforge rerun test-recipes.yaml publish-packages.yaml --dry-run`:
   the runs `rerun.yaml` would start again (jobs GitHub dropped because it had
   no Mac runner).
+- Maintainers only (the line counts from people with write access): a pull
+  request that needs another one first says so in a line of its
+  description or a comment: `@emscripten-forge-bot wait for #85` (until it
+  is merged) or `@emscripten-forge-bot wait for publish of #85` (and its
+  packages are on the channel). It builds nothing until then; `rerun.yaml`
+  starts its checks (`emforge wake`). See `docs/development/ci.md`.
 - `pixi run emforge licenses`: the licenses of the static and header-only
   libraries inside each package, and the ones to look at (copyleft).
 - `pixi run emforge automerge --dry-run`: which of the pull requests with the

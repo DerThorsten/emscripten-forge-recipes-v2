@@ -12,7 +12,7 @@ All logic is in `emforge`; the workflows only call it.
 | Migrate | every 4 hours and after every publish | opens pull requests that rebuild the packages the channel does not have, and ones that move a pin to a newer version that is on the channel |
 | Bump recipes | once a day; after every publish for the update groups | opens pull requests for newer upstream versions |
 | Automerge | after every green "Test recipes" run and every 2 hours | merges the pull requests with the label `automerge` when all checks are green |
-| Rerun | every 30 minutes | starts again the jobs GitHub dropped because it had no Mac runner, for runs somebody still waits for |
+| Rerun | every 30 minutes | starts again the jobs GitHub dropped because it had no Mac runner, for runs somebody still waits for; starts the checks of pull requests that waited for another one |
 | Build website | once a day, and when `docs/` changes (pull request or `main`) | builds this documentation and the status page; from `main` it publishes them to the GitHub Pages of the repo |
 
 ## A pull request
@@ -119,6 +119,29 @@ The folder works as a local channel, for example in the `environment.yml` of
 a JupyterLite site. Serve it over HTTP for that
 (`python -m http.server --directory /tmp/pr-channel`) and put
 `http://127.0.0.1:8000` first in `channels`.
+
+### A pull request that waits for another one
+
+Open a pull request before what it needs is there, and say what it waits for
+in a line of its description or of a comment:
+
+```
+@emscripten-forge-bot wait for #85
+@emscripten-forge-bot wait for publish of #85
+```
+
+- `wait for #85`: until #85 is merged.
+- `wait for publish of #85`: and until the packages of the recipes #85
+  changed are in the index of the channel. Use this when the pull request is
+  built with those packages.
+- Several numbers in one line are possible (`#85 #90`).
+- Only lines of people with write access and of the bot count.
+
+While it waits, the job `wait` of "Test recipes" fails and says what is
+missing; nothing is built, and "Automerge" leaves it alone. The workflow
+"Rerun" looks every 30 minutes (`emforge wake`): when the wait is over it
+merges `main` into the branch, which starts the checks. To end the wait by
+hand, delete the line; the next "Rerun" starts the checks.
 
 ## Native packages for macOS
 

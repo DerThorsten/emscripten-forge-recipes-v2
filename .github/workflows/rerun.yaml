@@ -3,8 +3,15 @@ name: Rerun
 # GitHub drops a job that waited 15 minutes for a Mac runner ("The job was not
 # acquired by Runner of type hosted"). This starts such runs again, as long as
 # somebody still waits for them: not for a closed pull request or an older
-# commit, not if another job really failed, and not forever. All logic is in
-# emforge (`emforge rerun --help`); this file only calls it.
+# commit, not if another job really failed, and not forever.
+#
+# It also starts the checks of pull requests that waited for another pull
+# request (a line `@emscripten-forge-bot wait for #85` or `... wait for
+# publish of #85`; the job `wait` of test-recipes.yaml fails meanwhile) when
+# that one is ready: `main` is merged into their branch. That needs the
+# secret BOT_TOKEN: a push with the workflow's own token starts no checks.
+# All logic is in emforge (`emforge rerun --help`, `emforge wake --help`);
+# this file only calls it.
 
 on:
   schedule:
@@ -38,3 +45,9 @@ jobs:
       - uses: prefix-dev/setup-pixi@v0.11.3
       - name: Run again
         run: pixi run emforge rerun test-recipes.yaml publish-packages.yaml --hours "$HOURS" $DRY_RUN
+      - name: Start the checks of pull requests that need not wait any more
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ secrets.BOT_TOKEN || github.token }}
+          DRY_RUN: ${{ (inputs.dry-run || secrets.BOT_TOKEN == '') && '--dry-run' || '' }}
+        run: pixi run emforge wake $DRY_RUN
