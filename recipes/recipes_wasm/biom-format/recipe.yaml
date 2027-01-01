@@ -13,7 +13,7 @@ source:
   sha256: fbb8cb19e459bbd1e8e2f8d34983a127245c6014f950ae082b9b19697484a315
 
 build:
-  number: 0
+  number: 1
   script:
     env:
       USE_CYTHON: '1'
