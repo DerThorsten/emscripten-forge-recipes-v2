@@ -23,7 +23,6 @@ requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-future >= 1.80.0
   host:
   - r-base ==${{ r_base }}
   - r-future >= 1.80.0
