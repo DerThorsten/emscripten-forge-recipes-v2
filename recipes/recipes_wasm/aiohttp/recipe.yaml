@@ -14,7 +14,7 @@ source:
   - patches/0001-llhttp-no-js-callbacks-on-emscripten.patch
 
 build:
-  number: 0
+  number: 1
 
   files:
     exclude:
