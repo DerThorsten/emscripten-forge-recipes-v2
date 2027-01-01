@@ -25,5 +25,7 @@ def test_groebner_basis():
     R = PolynomialRing(QQ, "x,y")
     x, y = R.gens()
     # x = y and x*y = 1: y^2 = 1
-    basis = R.ideal([x * y - 1, x - y]).groebner_basis()
+    # With the library in the module: the default algorithm starts the
+    # program Singular as a process, which a browser cannot do.
+    basis = R.ideal([x * y - 1, x - y]).groebner_basis("libsingular:std")
     assert set(basis) == {y**2 - 1, x - y}
