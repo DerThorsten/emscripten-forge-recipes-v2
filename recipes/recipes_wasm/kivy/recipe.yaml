@@ -16,7 +16,7 @@ source:
   rev: ${{ rev }}
 
 build:
-  number: 2
+  number: 3
   script: build.sh
   files:
     exclude:
