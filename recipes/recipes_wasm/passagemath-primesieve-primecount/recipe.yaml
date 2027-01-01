@@ -10,7 +10,7 @@ source:
   sha256: 980f9244afb46efdf10850e04269189bae87d8574b2f8c5920be8e1fa60c5fd7
 
 build:
-  number: 2
+  number: 3
   script: ${PYTHON} -m pip install . ${PIP_ARGS}
 
 requirements:
