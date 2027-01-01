@@ -21,7 +21,6 @@ requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-bitops
   host:
   - r-base ==${{ r_base }}
   - r-bitops
