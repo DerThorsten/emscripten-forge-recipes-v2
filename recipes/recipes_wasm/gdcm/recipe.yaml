@@ -10,7 +10,7 @@ source:
   - patches/0001-swig-python3-api.patch
 
 build:
-  number: 2
+  number: 3
 
 outputs:
 # the C++ library alone: no python here, so it is built once per flavor and
