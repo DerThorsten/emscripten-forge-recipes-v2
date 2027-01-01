@@ -25,13 +25,13 @@ requirements:
   - ${{ compiler('c') }}
   - cross-r-base ==${{ r_base }}
   - pkg-config
-  - r-askpass
+  - r-askpass *
   # the native one of conda-forge; must have the version of our r-openssl
   # (lazy loading runs our R code on its library), see r-openssl
-  - r-openssl
-  - r-rstudioapi
-  - r-sys
-  - r-zip
+  - r-openssl *
+  - r-rstudioapi *
+  - r-sys *
+  - r-zip *
   host:
   - libgit2-static
   - r-base ==${{ r_base }}

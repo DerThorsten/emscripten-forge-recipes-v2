@@ -22,12 +22,12 @@ requirements:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
   - ${{ compiler('cxx') }}
-  - r-matrix
-  - r-rcpp
-  - r-rcppeigen
-  - r-foreach
-  - r-shape
-  - r-survival
+  - r-matrix *
+  - r-rcpp *
+  - r-rcppeigen *
+  - r-foreach *
+  - r-shape *
+  - r-survival *
   host:
   - r-base ==${{ r_base }}
   - r-matrix
