@@ -21,12 +21,6 @@ requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-timedate
-  - r-timeseries >= 4021.105
-  - r-mass
-  - r-spatial
-  - r-gss
-  - r-stabledist
   host:
   - r-base ==${{ r_base }}
   - r-timedate
