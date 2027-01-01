@@ -11,7 +11,7 @@ source:
   sha256: 97c4f3b1f3c7414aa36465e09b8220f1d03627993bd51b1282e193753c80557b
 
 build:
-  number: 0
+  number: 1
   script: ${PYTHON} -m pip install . --no-deps
 
   files:
