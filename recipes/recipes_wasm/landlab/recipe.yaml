@@ -11,7 +11,7 @@ source:
   sha256: d244485cd921686c7e81054ab5fb8021b424d37eb710fbc8a2e7302f6915753f
 
 build:
-  number: 0
+  number: 1
   script:
     env:
       # no OpenMP in the browser (it would need shared memory / pthreads)
