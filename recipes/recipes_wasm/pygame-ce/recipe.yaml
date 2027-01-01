@@ -22,7 +22,7 @@ source:
   - patches/0003-color-slice-int-varargs.patch
 
 build:
-  number: 0
+  number: 1
   script: build.sh
   files:
     exclude:
