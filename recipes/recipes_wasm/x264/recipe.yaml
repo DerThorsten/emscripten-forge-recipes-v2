@@ -22,7 +22,7 @@ source:
   - patches/0004-lookahead-threads-a-function-with-the-type-it-is-cal.patch
 
 build:
-  number: 1
+  number: 2
   script: build.sh
 
 requirements:
