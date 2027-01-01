@@ -11,7 +11,7 @@ source:
   sha256: 24fb6788d6e4e1c087fe527dfe524eb06d32cd6f61e674183c5dba4f716aeecc
 
 build:
-  number: 1
+  number: 2
   files:
     exclude:
     - '**/__pycache__/**'
