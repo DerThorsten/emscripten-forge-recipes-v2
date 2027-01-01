@@ -876,6 +876,11 @@ test_48 <- function() {
     sk
 }
 
+## Several examples draw random numbers (specc samples the data to estimate
+## sigma). Without a seed test_46 failed now and then with "NA/NaN/Inf in
+## foreign function call": an unlucky sample gives kmeans NaN input.
+set.seed(1)
+
 cat("Running test_1\n")
 test_1()
 
