@@ -15,7 +15,7 @@ source:
   - patches/0002-emscripten-drop-process-object-thread-id.patch
 
 build:
-  number: 1
+  number: 2
   script: build.sh
 
 requirements:
