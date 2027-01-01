@@ -16,7 +16,7 @@ source:
 build:
   # the release says python <3.15; with the patch it works there
   script: ${{ PYTHON }} -m pip install . --ignore-requires-python
-  number: 1
+  number: 2
 
 requirements:
   build:
