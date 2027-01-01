@@ -22,10 +22,6 @@ requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-bh
-  - r-rcpp
-  - r-rcppeigen
-  - r-randtoolbox
   host:
   - r-base ==${{ r_base }}
   - r-bh
