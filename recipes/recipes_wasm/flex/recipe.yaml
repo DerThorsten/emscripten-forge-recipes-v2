@@ -1,6 +1,6 @@
 context:
   name: flex
-  version: 2.7.27
+  version: 2.7.31
 
 package:
   name: ${{ name }}-static
@@ -8,13 +8,13 @@ package:
 
 source:
   url: https://github.com/westes/flex/releases/download/v${{ version }}/flex-${{ version }}.tar.gz
-  sha256: f879034ee6878327c88efd6f61a715437113d5a6e072644a652f5461e13a97b3
+  sha256: ace70dc21e7a2d7632208f56a80520a578ed7fc174d3215d8cf611027261cb89
   patches:
   # the flex for the build machine rejected every number when cross-compiling
   - patches/0001-INT_MAX-without-limits.h.patch
 
 build:
-  number: 2
+  number: 0
 
 requirements:
   build:
