@@ -21,11 +21,11 @@ requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-fs
-  - r-rlang
-  - r-htmltools
-  - r-r6
-  - r-rappdirs
+  - r-fs *
+  - r-rlang *
+  - r-htmltools *
+  - r-r6 *
+  - r-rappdirs *
   host:
   - r-base ==${{ r_base }}
   - r-fs

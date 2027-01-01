@@ -21,17 +21,17 @@ requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-mass
-  - r-matrix
-  - r-rdpack
-  - r-boot
-  - r-minqa
-  - r-nlme
-  - r-nloptr
-  - r-reformulas
-  - r-rlang
-  - r-rcpp
-  - r-rcppeigen
+  - r-mass *
+  - r-matrix *
+  - r-rdpack *
+  - r-boot *
+  - r-minqa *
+  - r-nlme *
+  - r-nloptr *
+  - r-reformulas *
+  - r-rlang *
+  - r-rcpp *
+  - r-rcppeigen *
   host:
   - r-base ==${{ r_base }}
   - r-mass

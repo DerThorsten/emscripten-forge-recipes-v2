@@ -23,7 +23,7 @@ requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - bioconductor-biocgenerics
+  - bioconductor-biocgenerics *
   host:
   - r-base ==${{ r_base }}
   - bioconductor-biocgenerics
