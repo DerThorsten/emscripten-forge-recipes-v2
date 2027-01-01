@@ -10,6 +10,8 @@ source:
   sha256: fe35eb1aaad97d4449cc32a520921cada8289fba3944df2103e69d3b19ab1609
   patches:
   - patches/0001-Link-cddgmp-and-strip-rpath-flags-from-Singular-pkg-c.patch
+  # libSingular finds standard.lib (singular-data) in the prefix of Python
+  - patches/0002-Singular-finds-its-libraries-in-the-prefix.patch
 
 build:
   # the release says python <3.15; it works there (see passagemath-objects)
