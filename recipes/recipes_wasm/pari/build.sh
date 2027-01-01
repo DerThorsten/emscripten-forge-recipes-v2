@@ -18,9 +18,10 @@ emconfigure ./Configure \
 
 cd Oemscripten-wasm*
 
-# The generated Makefile hard-codes RANLIB=ranlib, which can't index wasm objects
-emmake make all -j${CPU_COUNT:-4} RANLIB=emranlib
-emmake make install RANLIB=emranlib
+# The generated Makefile hard-codes RANLIB=ranlib, which can't index wasm objects,
+# and AR=ar, which on macOS writes an archive that is not one of wasm objects
+emmake make all -j${CPU_COUNT:-4} AR=emar RANLIB=emranlib
+emmake make install AR=emar RANLIB=emranlib
 
 cp gp-sta.js "${PREFIX}/bin/"
 cp gp-sta.wasm "${PREFIX}/bin/"
