@@ -11,7 +11,7 @@ source:
   sha256: fa78f090632aa712ac7c235d2d4bee30b85b19f9c6801375ec3b36558550e1d7
 
 build:
-  number: 0
+  number: 1
   # builds the bundled (Thomas Richter) libjpeg sources into the extension
   script: ${{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
 
