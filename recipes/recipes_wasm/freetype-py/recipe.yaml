@@ -17,7 +17,7 @@ source:
   - 0002-ctypes-prototypes-for-long-arguments.patch
 
 build:
-  number: 0
+  number: 1
   script: ${{ PYTHON }} -m pip install . --no-deps ${{ PIP_ARGS }}
 
 requirements:
