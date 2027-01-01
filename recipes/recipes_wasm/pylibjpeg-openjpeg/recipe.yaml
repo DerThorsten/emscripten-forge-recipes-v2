@@ -11,7 +11,7 @@ source:
   sha256: ee6630c860263f34088c60b98bb343b1649b78d1299fe9a5c7ef60b88c6626ff
 
 build:
-  number: 0
+  number: 1
   # builds the bundled openjpeg sources into the extension (see build.sh)
 
   files:
