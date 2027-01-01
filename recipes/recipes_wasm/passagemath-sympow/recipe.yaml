@@ -12,7 +12,7 @@ source:
 build:
   # the release says python <3.15; it works there (see passagemath-objects)
   script: ${{ PYTHON }} -m pip install . --ignore-requires-python
-  number: 0
+  number: 1
 
 requirements:
   build:

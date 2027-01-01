@@ -15,7 +15,7 @@ source:
   - patches/non-cpu-dtype-layout.patch
 
 build:
-  number: 3
+  number: 4
 
 outputs:
 - staging:

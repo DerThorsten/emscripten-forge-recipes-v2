@@ -11,7 +11,7 @@ source:
   sha256: a9536291a5204caf6423ca7c56131d44f2aafc2fada35ff3a5eac82f7f8c62a7
 
 build:
-  number: 0
+  number: 1
   script: ${PYTHON} -m pip install . ${PIP_ARGS} --no-build-isolation
   files:
     exclude:

@@ -21,7 +21,7 @@ source:
   - patches/0004-Run-sync-on-a-private-loop-without-JSPI.patch
 
 build:
-  number: 0
+  number: 1
   script: ${PYTHON} -m pip install . ${PIP_ARGS}
 
   files:

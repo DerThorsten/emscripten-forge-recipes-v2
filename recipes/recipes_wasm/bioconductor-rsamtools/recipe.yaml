@@ -18,7 +18,7 @@ source:
   - patches/0002-Replace-bplapply-with-lapply.patch
 
 build:
-  number: 2
+  number: 3
   skip: ${{ r_base >= '4.6.0' }}
   script: $R CMD INSTALL $R_ARGS .
 

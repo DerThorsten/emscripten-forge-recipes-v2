@@ -12,7 +12,7 @@ source:
   sha256: c9b288e4c1f5dae54417bc8a05e6f6daf505783d916b4783f4dd2f2e7d5db486
 
 build:
-  number: 1
+  number: 2
   # XXHASH_LINK_SO: link xxhash-static instead of the sources bundled in the sdist
   script:
     env:

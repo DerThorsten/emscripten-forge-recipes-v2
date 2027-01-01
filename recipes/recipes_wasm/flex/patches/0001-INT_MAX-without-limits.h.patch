@@ -1,14 +1,18 @@
 INT_MAX was -1 without limits.h. When cross-compiling, the flex for the build
 machine is compiled without it (config_for_build.h) and rejects every number.
+Since 2.7.31 misc.c also uses UCHAR_MAX, which has no fallback at all.
 
 --- a/src/flexint.h
 +++ b/src/flexint.h
-@@ -45,7 +45,7 @@
+@@ -45,7 +45,10 @@
  #endif
 
  #ifndef INT_MAX
 -#define INT_MAX                ((int)(~0U)>>1)
 +#define INT_MAX                ((int)(~0U>>1))
++#endif
++#ifndef UCHAR_MAX
++#define UCHAR_MAX              (255)
  #endif
  #ifndef SIZE_MAX
  #define SIZE_MAX               (~(size_t)0)

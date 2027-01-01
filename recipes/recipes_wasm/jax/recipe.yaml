@@ -27,7 +27,7 @@ source:
   target_directory: llvm-project
 
 build:
-  number: 4
+  number: 5
 
 outputs:
 - package:

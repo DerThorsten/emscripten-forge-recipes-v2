@@ -13,7 +13,7 @@ source:
   - patches/0001-adapt-webgl-loader-to-pyjs.patch
 
 build:
-  number: 0
+  number: 1
   script: ${PYTHON} -m pip install . ${PIP_ARGS}
   # zengl's JavaScript (zengl.js) uses 32-bit heap offsets; on wasm64
   # zengl_glGetIntegerv stops with "Cannot mix BigInt and other types"

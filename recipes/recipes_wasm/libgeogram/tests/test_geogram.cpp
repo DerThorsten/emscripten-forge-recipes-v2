@@ -1,5 +1,5 @@
 // Smoke test for geogram on emscripten: exact predicates, 2D/3D Delaunay,
-// constrained 2D Delaunay, mesh geometry, CVT remeshing and mesh I/O.
+// constrained 2D Delaunay, mesh geometry, CVT remeshing, mesh I/O and threads.
 #include <geogram/basic/common.h>
 #include <geogram/basic/command_line.h>
 #include <geogram/basic/command_line_args.h>
@@ -14,9 +14,13 @@
 #include <geogram/mesh/mesh_remesh.h>
 #include <geogram/mesh/mesh_io.h>
 
+#include <atomic>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <mutex>
+#include <set>
+#include <thread>
 #include <vector>
 
 #define CHECK(cond)                                                    \
@@ -130,6 +134,35 @@ int main() {
         CHECK(mesh_load("/tmp/cube.obj", reloaded));
         CHECK(reloaded.facets.nb() == remeshed.facets.nb());
         std::printf("mesh io: ok\n");
+    }
+
+    // Threads. geogram asks for 8 threads at once here, as its Hilbert sort
+    // and its kd-tree do, whatever the number of cores. (A thread that
+    // cannot be started is not tested here: node starts as many as are asked
+    // for. The test of the geogram Python package does, in a browser.)
+    {
+        std::atomic<int> ran(0);
+        std::mutex mutex;
+        std::set<std::thread::id> ids;
+        auto task = [&]() {
+            std::lock_guard<std::mutex> lock(mutex);
+            ids.insert(std::this_thread::get_id());
+            ++ran;
+        };
+        const std::thread::id caller = std::this_thread::get_id();
+
+        parallel(task, task, task, task, task, task, task, task);
+        CHECK(ran == 8);
+#ifdef __EMSCRIPTEN_PTHREADS__
+        // the tasks ran in threads, in no more than there are cores
+        CHECK(Process::maximum_concurrent_threads() > 1);
+        CHECK(ids.count(caller) == 0);
+        CHECK(ids.size() <= Process::maximum_concurrent_threads());
+        std::printf("threads: 8 tasks in %u threads\n", unsigned(ids.size()));
+#else
+        CHECK(ids.size() == 1 && ids.count(caller) == 1);
+        std::printf("threads: none, 8 tasks in the calling thread\n");
+#endif
     }
 
     std::printf("all geogram tests passed\n");

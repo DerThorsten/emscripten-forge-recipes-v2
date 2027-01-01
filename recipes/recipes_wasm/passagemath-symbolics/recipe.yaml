@@ -17,7 +17,7 @@ build:
     # ginac/sum.cpp uses std::time without <ctime> (emscripten 7's libc++)
     export CXXFLAGS="$CXXFLAGS -include ctime"
     ${{ PYTHON }} -m pip install .
-  number: 1
+  number: 2
 
 requirements:
   build:

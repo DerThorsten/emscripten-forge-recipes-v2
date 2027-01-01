@@ -14,7 +14,7 @@ source:
   submodules: false
 
 build:
-  number: 0
+  number: 1
   script: ${PYTHON} -m pip install . ${PIP_ARGS} --no-build-isolation
 
 requirements:

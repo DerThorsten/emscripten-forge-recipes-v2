@@ -1,0 +1,114 @@
+diff --git a/src/lib/geogram/basic/process_unix.cpp b/src/lib/geogram/basic/process_unix.cpp
+index 28fda93..687b9a1 100644
+--- a/src/lib/geogram/basic/process_unix.cpp
++++ b/src/lib/geogram/basic/process_unix.cpp
+@@ -62,6 +62,8 @@
+ #include <string.h>
+ #include <stdio.h>
+ #include <new>
++#include <atomic>
++#include <algorithm>
+ 
+ // MUSL does not have execinfo (so we won't have backtrace with MUSL)
+ // Android declares backtrace() only from API level 33.
+@@ -192,46 +194,78 @@ namespace {
+         }
+ 
+         /**
+-         * \brief Pthread_create callback for running a thread
+-         * \details This function is passed a void pointer \p thread to a
+-         * Thread and invokes the Thread function run().
+-         * \param[in] thread_in void pointer to the Thread to be executed.
++         * \brief Pthread_create callback for running threads
++         * \details This function is passed a void pointer to the
++         * PThreadManager and runs the Thread%s of the current group
++         * that no other pthread has taken yet.
++         * \param[in] manager_in void pointer to the PThreadManager.
+          * \return always null pointer.
+          * \see Thread::run()
+          */
+-        static void* run_thread(void* thread_in) {
+-            Thread* thread = reinterpret_cast<Thread*>(thread_in);
+-            // Sets the thread-local-storage instance pointer, so
+-            // that Thread::current() can retrieve it.
+-            set_current_thread(thread);
+-            thread->run();
++        static void* run_threads_callback(void* manager_in) {
++            static_cast<PThreadManager*>(manager_in)->run_next_threads();
+             return nullptr;
+         }
+ 
++        /**
++         * \brief Runs the Thread%s of the current group that are not
++         * taken yet, one after the other.
++         */
++        void run_next_threads() {
++            for(;;) {
++                index_t i = next_thread_.fetch_add(1);
++                if(i >= threads_->size()) {
++                    break;
++                }
++                Thread* T = (*threads_)[i];
++                // Sets the thread-local-storage instance pointer, so
++                // that Thread::current() can retrieve it.
++                set_current_thread(T);
++                T->run();
++            }
++        }
++
+         /** \copydoc GEO::ThreadManager::run_concurrent_threads() */
+         void run_concurrent_threads (
+             ThreadGroup& threads, index_t max_threads
+         ) override {
+-            // TODO: take max_threads into account
+-            geo_argused(max_threads);
+-
+-            thread_impl_.resize(threads.size());
++            // The Thread%s of the group are taken from a queue by at most
++            // max_threads pthreads. pthread_create() can fail (a process
++            // limit, or the fixed-size pool of Emscripten): such a pthread
++            // is left out and the others run its share. If none could be
++            // created, the calling thread runs them all.
+             for(index_t i = 0; i < threads.size(); i++) {
+-                Thread* T = threads[i];
+-                set_thread_id(T,i);
+-                pthread_create(
+-                    &thread_impl_[i], &attr_, &run_thread, T
+-                );
++                set_thread_id(threads[i],i);
++            }
++            threads_ = &threads;
++            next_thread_ = 0;
++            thread_impl_.clear();
++            index_t nb = std::min(max_threads, index_t(threads.size()));
++            for(index_t i = 0; i < nb; i++) {
++                pthread_t impl;
++                if(
++                    pthread_create(
++                        &impl, &attr_, &run_threads_callback, this
++                    ) == 0
++                ) {
++                    thread_impl_.push_back(impl);
++                }
+             }
+-            for(index_t i = 0; i < threads.size(); ++i) {
+-                pthread_join(thread_impl_[i], nullptr);
++            if(thread_impl_.empty()) {
++                Thread* current = Thread::current();
++                run_next_threads();
++                set_current_thread(current);
++            }
++            for(pthread_t impl: thread_impl_) {
++                pthread_join(impl, nullptr);
+             }
+-
+         }
+ 
+     private:
+         pthread_attr_t attr_;
+         std::vector<pthread_t> thread_impl_;
++        ThreadGroup* threads_ = nullptr;
++        std::atomic<index_t> next_thread_{0};
+     };
+ 
+ #endif
