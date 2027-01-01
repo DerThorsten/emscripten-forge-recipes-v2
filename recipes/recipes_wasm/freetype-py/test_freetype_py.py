@@ -430,7 +430,8 @@ def _stroked_width(face, radius):
         stroker.set(radius, freetype.FT_STROKER_LINECAP_ROUND,
                     freetype.FT_STROKER_LINEJOIN_ROUND, 0)
         glyph.stroke(stroker, True)
-    return glyph.to_bitmap(freetype.FT_RENDER_MODE_NORMAL, 0, True).bitmap.width
+    bitmap_glyph = glyph.to_bitmap(freetype.FT_RENDER_MODE_NORMAL, 0, True)
+    return bitmap_glyph.bitmap.width
 
 
 def test_stroker(vera):
@@ -456,7 +457,12 @@ def test_glyph_to_bitmap_with_origin(vera):
 def test_glyph_stroke_border(vera):
     # outside border only: wider than the plain glyph, a ring for "O"
     vera.load_char("O", freetype.FT_LOAD_DEFAULT | freetype.FT_LOAD_NO_BITMAP)
-    plain = vera.glyph.get_glyph().to_bitmap(freetype.FT_RENDER_MODE_NORMAL, 0).bitmap.width
+    # (the objects are kept in names until the width is read: a temporary
+    # Glyph is freed as soon as nothing refers to it, and the width was then
+    # read from freed memory, seen as 51961272 on wasm32)
+    plain_glyph = vera.glyph.get_glyph()
+    plain_bitmap = plain_glyph.to_bitmap(freetype.FT_RENDER_MODE_NORMAL, 0)
+    plain = plain_bitmap.bitmap.width
 
     vera.load_char("O", freetype.FT_LOAD_DEFAULT | freetype.FT_LOAD_NO_BITMAP)
     glyph = vera.glyph.get_glyph()
@@ -466,7 +472,8 @@ def test_glyph_stroke_border(vera):
     error = raw.FT_Glyph_StrokeBorder(byref(glyph._FT_Glyph), stroker._FT_Stroker,
                                       False, True)
     assert error == 0
-    bordered = glyph.to_bitmap(freetype.FT_RENDER_MODE_NORMAL, 0).bitmap.width
+    bordered_bitmap = glyph.to_bitmap(freetype.FT_RENDER_MODE_NORMAL, 0)
+    bordered = bordered_bitmap.bitmap.width
     assert bordered > plain
 
 
