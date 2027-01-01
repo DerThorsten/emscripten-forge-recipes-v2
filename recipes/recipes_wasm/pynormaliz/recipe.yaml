@@ -10,7 +10,7 @@ source:
   sha256: 1e91cdf24c57c4472cb8f0170fe9041e8366fc7d598ec214b6179f6239f8899c
 
 build:
-  number: 1
+  number: 2
   script: |
     sed -i.bak "/libraries=/s/'normaliz'/'normaliz', 'eanticxx', 'eantic', 'cocoa', 'flint', 'mpfr', 'gmpxx', 'gmp', 'nauty'/" setup.py
     # a side module takes whole archives, and libeantic.a has a few
