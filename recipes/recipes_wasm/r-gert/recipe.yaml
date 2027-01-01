@@ -36,7 +36,9 @@ requirements:
   - libgit2-static
   - r-base ==${{ r_base }}
   - r-askpass
-  - r-openssl >=2.0.3
+  # below 3: the channel still has builds of r-openssl 3.0.0, which the
+  # native 2.x cannot load (no R_kem_decapsulate), see r-openssl
+  - r-openssl >=2.0.3,<3
   - r-rstudioapi >=0.11
   - r-sys
   - r-zip >=2.1.0
