@@ -10,7 +10,7 @@ source:
   - patches/0001-go-on-when-a-thread-cannot-start.patch
 
 build:
-  number: 2
+  number: 3
 
 outputs:
 - staging:
