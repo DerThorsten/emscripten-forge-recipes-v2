@@ -13,7 +13,7 @@ source:
   - patches/0001-Fall-back-to-pure-Python-PBKDF2.patch
 
 build:
-  number: 0
+  number: 1
   script: |
     # the sdist ships pre-generated C; regenerate it so the .pyx patch applies
     export ASYNCPG_BUILD_CYTHON_ALWAYS=1
