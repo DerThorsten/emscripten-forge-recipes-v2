@@ -14,7 +14,7 @@ source:
   sha256: 9b85a848485222a67d36dc0037d8e77c27dee5b07f25e85469f4172e3670856a
 
 build:
-  number: 2
+  number: 3
   skip: ${{ r_base >= '4.6.0' }}
   script: $R CMD INSTALL $R_ARGS .
 
@@ -22,20 +22,6 @@ requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-colorspace
-  - r-rcpp
-  - r-rcpparmadillo
-  - r-fracdiff
-  - r-generics
-  - r-ggplot2
-  - r-lmtest
-  - r-magrittr
-  - r-nnet
-  - r-rcpp
-  - r-timedate
-  - r-urca
-  - r-withr
-  - r-zoo
   host:
   - libflang-rt-static
   - r-base ==${{ r_base }}

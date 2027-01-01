@@ -14,7 +14,7 @@ source:
   sha256: 6debc371ad478c2aa6de1f6510e254e80e797de4974b855f63b35509a3c2ac87
 
 build:
-  number: 2
+  number: 3
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -22,8 +22,6 @@ requirements:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
   - ${{ compiler('cxx') }}
-  - r-class
-  - r-proxy
   host:
   - r-base ==${{ r_base }}
   - r-class

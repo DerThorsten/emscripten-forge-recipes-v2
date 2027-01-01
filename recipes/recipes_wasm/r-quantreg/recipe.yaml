@@ -18,7 +18,7 @@ source:
     - patches/0001-Avoid-NINT-to-work-around-wasm64-lround-codegen.patch
 
 build:
-  number: 3
+  number: 4
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -26,11 +26,6 @@ requirements:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
   - ${{ compiler('fortran') }}
-  - r-sparsem
-  - r-matrix
-  - r-matrixmodels
-  - r-survival
-  - r-mass
   host:
   - libflang-rt-static
   - r-base ==${{ r_base }}

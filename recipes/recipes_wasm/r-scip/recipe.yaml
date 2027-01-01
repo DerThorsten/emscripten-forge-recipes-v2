@@ -16,7 +16,7 @@ source:
   - patches/0001-Skip-openmp-compile-test.patch
 
 build:
-  number: 3
+  number: 4
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -24,7 +24,6 @@ requirements:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
   - cmake
-  - r-matrix
   host:
   - r-base ==${{ r_base }}
   - r-matrix

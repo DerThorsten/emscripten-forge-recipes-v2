@@ -14,17 +14,13 @@ source:
   sha256: 16077587d5188449819a465c7b2065934653f80e36710da911ae238f772b36d1
 
 build:
-  number: 2
+  number: 3
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-cellranger
-  - r-tibble
-  - r-cpp11
-  - r-progress
   host:
   - r-base ==${{ r_base }}
   - r-cellranger

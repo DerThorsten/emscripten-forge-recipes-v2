@@ -16,14 +16,13 @@ source:
   - patches/0001-Remove-non-supported-functionality.patch
 
 build:
-  number: 1
+  number: 2
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-future >= 1.80.0
   host:
   - r-base ==${{ r_base }}
   - r-future >= 1.80.0

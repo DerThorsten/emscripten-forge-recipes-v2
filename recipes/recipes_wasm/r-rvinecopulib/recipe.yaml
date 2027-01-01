@@ -18,7 +18,7 @@ source:
   - patches/0002-Emscripten-fit-the-margins-without-forking.patch
 
 build:
-  number: 1
+  number: 2
   skip: ${{ r_base >= '4.6.0' }}
   script: $R CMD INSTALL $R_ARGS .
 
@@ -26,14 +26,6 @@ requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-bh
-  - r-rcpp >= 0.12.12
-  - r-rcppeigen
-  # - r-rcppthread >= 2.1.2
-  # - r-wdm >= 0.3.0 <- Not on conda-forge
-  - r-kde1d >= 1.1.0
-  - r-assertthat
-  - r-lattice
   host:
   - r-base ==${{ r_base }}
   - r-bh

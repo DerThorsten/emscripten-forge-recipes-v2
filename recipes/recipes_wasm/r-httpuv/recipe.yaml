@@ -11,16 +11,13 @@ source:
   sha256: 92894bd363ea1495aa6a809825d87deed58a04848ce5e247a2504b705a4c75b1
 
 build:
-  number: 2
+  number: 3
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-jsonlite
-  - r-mime
-  - r-r6
   host:
   - r-base ==${{ r_base }}
   - r-jsonlite

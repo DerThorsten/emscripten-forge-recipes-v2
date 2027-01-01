@@ -11,7 +11,7 @@ source:
   sha256: 2bca1bec751160d06b968101b48ac4b7fe0c6adb16626737fdc61d296117c69a
 
 build:
-  number: 3
+  number: 4
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -19,9 +19,6 @@ requirements:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
   - ${{ compiler('fortran') }}
-  - r-timedate
-  - r-timeseries
-  - r-fbasics
   host:
   - r-base ==${{ r_base }}
   - libflang-rt-static

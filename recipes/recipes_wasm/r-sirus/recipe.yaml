@@ -16,7 +16,7 @@ source:
   - patches/0001-Disable-multi-threading.patch
 
 build:
-  number: 1
+  number: 2
   skip: ${{ r_base >= '4.6.0' }}
   script: $R CMD INSTALL $R_ARGS .
 
@@ -24,12 +24,6 @@ requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-rcpp >= 0.11.2
-  - r-rcppeigen
-  - r-matrix
-  - r-rocr
-  - r-ggplot2
-  - r-glmnet
   host:
   - r-base ==${{ r_base }}
   - r-rcpp >= 0.11.2

@@ -16,20 +16,13 @@ source:
   - patches/0001-Disable-libcurl.patch
 
 build:
-  number: 2
+  number: 3
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-bit64
-  - r-blob
-  - r-cpp11
-  - r-dbi
-  - r-memoise
-  - r-pkgconfig
-  - r-rlang
   host:
   - r-base ==${{ r_base }}
   - r-bit64

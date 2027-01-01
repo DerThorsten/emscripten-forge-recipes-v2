@@ -14,23 +14,13 @@ source:
   sha256: 0e6ac40ad18e082d6a5e89cfcca3ac5827bee11fe0e966f28af529a2f6e5f07f
 
 build:
-  number: 2
+  number: 3
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
   build:
   - ${{ compiler('c') }}
   - cross-r-base ==${{ r_base }}
-  - r-cli
-  - r-forcats
-  - r-hms
-  - r-lifecycle
-  - r-rlang
-  - r-s7
-  - r-tibble
-  - r-tidyselect
-  - r-vctrs
-  - r-cpp11
   host:
   - r-base ==${{ r_base }}
   - r-cli

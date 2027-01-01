@@ -14,22 +14,13 @@ source:
   sha256: 330b83739f6b3e9aadb41024c583a7d33d89b1749e8acc96487aaeb220adfafd
 
 build:
-  number: 2
+  number: 3
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-fnn >= 1.1
-  - r-kernlab
-  - r-kernsmooth >= 2.22
-  - r-matrix
-  - r-mclust
-  # - r-mgcv
-  - r-multicool
-  - r-mvtnorm >= 1.0_0
-  - r-pracma
   host:
   - r-base ==${{ r_base }}
   - r-fnn >= 1.1

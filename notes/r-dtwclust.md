@@ -2,6 +2,9 @@
 
 ## Changes
 
+- **r-dtwclust** (2027-01-01): the native recipe is removed; the package is
+  installed by our wasm R (`notes/cross-r-base.md`).
+
 - **r-dtwclust** 6.0.1 (version update, 2026-12-26): the native recipe
   (`recipes_native`) and the wasm recipe are updated together, they must have
   the same version (the bump bot had changed the native one only).

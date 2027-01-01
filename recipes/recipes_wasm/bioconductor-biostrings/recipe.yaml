@@ -14,7 +14,7 @@ source:
   sha256: 6edf60cc6792b3d4f2a22279f6fd5455c119fcaa338b3b454e04c0260f31c9fc
 
 build:
-  number: 1
+  number: 2
   skip: ${{ r_base >= '4.6.0' }}
   script: $R CMD INSTALL $R_ARGS .
 
@@ -22,12 +22,6 @@ requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - bioconductor-biocgenerics *
-  - bioconductor-s4vectors *
-  - bioconductor-iranges *
-  - bioconductor-xvector *
-  - bioconductor-seqinfo *
-  - r-crayon *
   host:
   - r-base ==${{ r_base }}
   - bioconductor-biocgenerics

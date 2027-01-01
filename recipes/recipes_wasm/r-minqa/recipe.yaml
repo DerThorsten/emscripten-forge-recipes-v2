@@ -14,7 +14,7 @@ source:
   sha256: 5941e4b9b01978fc6d9fe24e6ca60cca66883fe9fa6ff3cbfa32aa1ac9db5467
 
 build:
-  number: 3
+  number: 4
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -22,7 +22,6 @@ requirements:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('cxx') }}
   - ${{ compiler('fortran') }}
-  - r-rcpp
   host:
   - libflang-rt-static
   - r-base ==${{ r_base }}

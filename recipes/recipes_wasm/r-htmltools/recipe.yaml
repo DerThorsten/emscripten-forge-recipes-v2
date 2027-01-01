@@ -16,17 +16,13 @@ source:
   - patches/0001-Make-findDependencies-iterative.patch
 
 build:
-  number: 2
+  number: 3
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
   build:
   - ${{ compiler('c') }}
   - cross-r-base ==${{ r_base }}
-  - r-base64enc
-  - r-digest
-  - r-fastmap
-  - r-rlang
   host:
   - r-base ==${{ r_base }}
   - r-base64enc

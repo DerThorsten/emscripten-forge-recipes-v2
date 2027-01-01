@@ -16,14 +16,13 @@ source:
 # TODO: remove from emscripten-forge once the noarch version is available on
 # conda-forge. See https://github.com/conda-forge/r-ellipsis-feedstock/issues/18
 build:
-  number: 2
+  number: 3
   noarch: generic
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
   build:
   - cross-r-base ==${{ r_base }}
-  - r-rlang
   host:
   - r-base ==${{ r_base }}
   - r-rlang

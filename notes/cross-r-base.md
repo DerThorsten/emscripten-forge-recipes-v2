@@ -4,15 +4,11 @@
 
 - Needs r-base 4.6.2 build 7 / 4.5.3 build 12 or newer in `host` (the R that
   runs under node); with an older one `$R` does not start.
-- Most R recipes still list native `r-*` / `bioconductor-*` packages in
-  `build` (and `emforge.toml` the channel bioconda for them). They are no
-  longer used and are to be removed recipe by recipe; done so far: r-openssl,
-  r-robustgasp, bioconductor-biocgenerics, bioconductor-biobase, r-matrix,
-  r-rcppeigen, r-xml2, r-arrow, r-igraph, r-systemfonts, r-reticulate,
-  r-gert, r-shiny, r-quanteda, bioconductor-rsamtools. A recipe that has an R dependency only in
-  `build`, not in `host`, fails now; the two that had one (r-shiny:
-  r-digest, r-quanteda: r-usethis) did not need it (neither is in the
-  package's `DESCRIPTION`).
+- No R recipe lists native `r-*` / `bioconductor-*` packages in `build` any
+  more (15 recipes with the change itself, the other 85 on 2027-01-01). An R
+  dependency belongs in `host`; one only in `build` is not there at install
+  time. The two that had one (r-shiny: r-digest, r-quanteda: r-usethis) did
+  not need it (neither is in the package's `DESCRIPTION`).
 - A recipe must not use files of a native R (`$BUILD_PREFIX/lib/R`,
   `$BUILD_PREFIX/bin/R`, `bin/Rscript`): there is none. Two did: r-igraph
   changed the native `shlib.mk` with sed so that `$(R_HOME)/bin/R` became
@@ -25,7 +21,8 @@
   stays where a `host` dependency has no build for R 4.6 (r-quanteda:
   r-stopwords of conda-forge).
 - The native recipes `r-httpuv` and `r-dtwclust` (`recipes_native`) only
-  existed for the native R; they can go when no recipe lists them in `build`.
+  existed for the native R and are removed (2027-01-01). Their packages stay
+  on the channel.
 - `R_ARGS` still has `--no-byte-compile --no-test-load`, so the packages
   have the same content as before. Both work with the wasm R (tried on eight
   packages; the install takes about twice as long). With the test load a

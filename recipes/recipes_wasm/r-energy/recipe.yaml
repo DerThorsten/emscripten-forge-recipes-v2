@@ -14,16 +14,13 @@ source:
   sha256: ac2224befa4c6ab62f99816ff670b1ee35288cabb7db362257e9af21c87e6f72
 
 build:
-  number: 2
+  number: 3
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-rcpp >= 0.12.6
-  - r-boot
-  - r-gsl
   host:
   - r-base ==${{ r_base }}
   - r-rcpp >= 0.12.6

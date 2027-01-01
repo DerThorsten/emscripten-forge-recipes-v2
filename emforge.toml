@@ -107,4 +107,8 @@ paths = ["recipes/recipes_native", "recipes/recipes_wasm"]
 skip = [
   "recipes/recipes_wasm/r-main-module-abi",
   "recipes/recipes_wasm/xproperty-0.12",  # nothing here needs the 0.12 series
+  # native R packages: only a native R needed them, and R packages are
+  # installed by our wasm R (notes/cross-r-base.md)
+  "recipes/recipes_native/r-dtwclust",
+  "recipes/recipes_native/r-httpuv",
 ]

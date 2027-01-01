@@ -16,7 +16,7 @@ source:
   - patches/0001-Disable-multi-threading.patch
 
 build:
-  number: 2
+  number: 3
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
@@ -24,8 +24,6 @@ requirements:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
   - ${{ compiler('cxx') }}
-  - r-rcpp
-  - r-rlang
   host:
   - r-base ==${{ r_base }}
   - r-rcpp

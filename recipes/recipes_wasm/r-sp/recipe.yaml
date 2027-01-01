@@ -14,14 +14,13 @@ source:
   sha256: 73f03473e61e89f3c0c1a96ac6e17e81a075637963d1d6b156dc9c969b2dbc93
 
 build:
-  number: 3
+  number: 4
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-lattice
   host:
   - r-base ==${{ r_base }}
   - r-lattice
