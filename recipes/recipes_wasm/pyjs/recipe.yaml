@@ -2,7 +2,7 @@ context:
   version: 7.1.0
   name: pyjs
   # (3: linked with emscripten-core build 17)
-  build_number: 4
+  build_number: 5
 
 source:
   # The branch threads-reused-worker (threads2: 7.1.0 plus the thread support,
