@@ -21,13 +21,6 @@ requirements:
   build:
   - ${{ compiler('c') }}
   - cross-r-base ==${{ r_base }}
-  - r-fansi
-  - r-lifecycle
-  - r-magrittr
-  - r-pillar
-  - r-pkgconfig
-  - r-rlang
-  - r-vctrs
   host:
   - r-base ==${{ r_base }}
   - r-fansi
