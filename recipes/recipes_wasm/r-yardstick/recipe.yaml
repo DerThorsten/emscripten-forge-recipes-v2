@@ -22,16 +22,6 @@ requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-cli
-  - r-dplyr >=1.1.0
-  - r-generics >=0.1.2
-  - r-hardhat
-  - r-lifecycle >=1.0.3
-  - r-rlang >=1.1.4
-  - r-tibble
-  - r-tidyselect >=1.2.0
-  - r-vctrs >=0.5.0
-  - r-withr
   host:
   - r-base ==${{ r_base }}
   - r-cli
