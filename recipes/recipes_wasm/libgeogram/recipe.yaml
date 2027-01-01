@@ -19,16 +19,24 @@ source:
   # ReferenceError unless the program links -lnodefs.js. Only mount it when
   # NODEFS is available.
   - patches/0003-only-mount-nodefs-when-linked.patch
-  # Recipes are built without threads, so Emscripten reports one core and the
-  # pthread-based thread manager is dead code. Use geogram's monothread
-  # manager instead, so the library carries no pthread symbols.
+  # Without threads Emscripten reports one core and the pthread-based thread
+  # manager is dead code. Use geogram's monothread manager instead, so the
+  # library carries no pthread symbols. (The threads flavor keeps the pthread
+  # manager.)
   - patches/0004-monothread-manager-without-pthreads.patch
   # In shared builds OpenNL's DLL loader is only compiled for Unix/Windows, so
   # nlOpenDLL & co. stayed undefined in libgeogram.so; use the existing stubs.
   - patches/0005-opennl-dll-stubs-on-emscripten.patch
+  # With threads: the pthread manager started one pthread per task, also
+  # more than there are cores (8 for a Hilbert sort), did not look at the
+  # result of pthread_create and joined threads that were never started. In
+  # a browser the pool of threads cannot grow, and the program ended in
+  # std::terminate. Now at most as many pthreads as cores take the tasks
+  # from a queue, and the calling thread runs them if none can be started.
+  - patches/0006-pthread-manager-thread-limit-and-failed-create.patch
 
 build:
-  number: 0
+  number: 1
 
 outputs:
 - package:
