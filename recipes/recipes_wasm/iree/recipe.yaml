@@ -50,7 +50,7 @@ source:
   submodules: false
   target_directory: third_party/spirv-tools
 build:
-  number: 3
+  number: 4
 
 outputs:
 - staging:
