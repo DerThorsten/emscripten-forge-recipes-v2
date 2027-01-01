@@ -11,7 +11,7 @@ source:
   sha256: 34443820e61122fb54dc5db379295f2eacb6337e39740d74a2bd14291c344c91
 
 build:
-  number: 0
+  number: 1
   # qutip 5.4 builds with meson-python (was setuptools)
   script: ${PYTHON} -m pip install . ${PIP_ARGS} --no-build-isolation -Csetup-args="--cross-file=${MESON_CROSS_PYTHON_FILE}"
 
