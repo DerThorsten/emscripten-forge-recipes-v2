@@ -18,7 +18,7 @@ source:
   - 0002-text-parser-one-block-needs-no-thread.patch
 
 build:
-  number: 0
+  number: 1
 
 outputs:
 - package:
