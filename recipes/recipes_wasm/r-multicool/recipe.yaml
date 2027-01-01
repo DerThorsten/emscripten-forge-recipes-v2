@@ -22,8 +22,6 @@ requirements:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
   - ${{ compiler('cxx') }}
-  - r-rcpp >= 0.11.2
-  - r-gmp
   host:
   - r-base ==${{ r_base }}
   - r-rcpp >= 0.11.2
