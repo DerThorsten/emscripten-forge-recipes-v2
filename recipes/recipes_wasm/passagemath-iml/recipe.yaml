@@ -12,9 +12,13 @@ source:
 build:
   # the release says python <3.15; it works there (see passagemath-objects)
   script: |
-    export LDFLAGS="$LDFLAGS -Wl,--allow-multiple-definition"
+    # libiml.a calls cblas, but the passagemath-iml Cython extension does not
+    # reference CBLAS_LIBRARIES; link libopenblas.so explicitly so that the
+    # wasm side module records the dylink neededDynlibs entry and resolves
+    # the cblas_* imports at load time.
+    export LDFLAGS="$LDFLAGS -Wl,--allow-multiple-definition -L${PREFIX}/lib -lopenblas"
     ${{ PYTHON }} -m pip install . --ignore-requires-python
-  number: 2
+  number: 3
 
 requirements:
   build:
@@ -39,6 +43,8 @@ requirements:
   - mpc-static
   - libflint-static
   - iml-static
+  # libiml.a calls cblas; openblas has libopenblas.so and the run export
+  - openblas
   - numpy
   - cysignals
   - memory-allocator

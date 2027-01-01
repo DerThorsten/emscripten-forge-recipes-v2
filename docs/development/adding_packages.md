@@ -110,9 +110,9 @@ tests:
     - test_bitarray.py
 ```
 
-Example recipes:
+Example recipes in this repository:
 
-* [bitarray](https://github.com/emscripten-forge/recipes/tree/emscripten-6x/recipes/recipes_wasm/bitarray)
+* `recipes/recipes_wasm/bitarray`
 
 ### meson
 
@@ -156,11 +156,11 @@ requirements:
 
 Some packages also need `cffi` and/or `setuptools-rust`. Build with `${PYTHON} -m pip install . ${PIP_ARGS}` (or the package-specific maturin/pip invocation used by similar recipes).
 
-Example recipes:
+Example recipes in this repository:
 
-* [pydantic-core](https://github.com/emscripten-forge/recipes/tree/emscripten-6x/recipes/recipes_wasm/pydantic-core)
-* [cryptography](https://github.com/emscripten-forge/recipes/tree/emscripten-6x/recipes/recipes_wasm/cryptography)
-* [pycrdt](https://github.com/emscripten-forge/recipes/tree/emscripten-6x/recipes/recipes_wasm/pycrdt)
+* `recipes/recipes_wasm/pydantic-core`
+* `recipes/recipes_wasm/cryptography`
+* `recipes/recipes_wasm/pycrdt`
 
 ### `noarch: python`
 
@@ -178,7 +178,7 @@ requirements:
   - python >=${{ python_min }}
 ```
 
-Install with the native build Python (cross-python cannot be activated for `target_platform=noarch`), and run generic testing with `target_platform=${{ host_platform }} generic-testing`. See [zarr](https://github.com/emscripten-forge/recipes/tree/emscripten-6x/recipes/recipes_wasm/zarr).
+Install with the native build Python (cross-python cannot be activated for `target_platform=noarch`), and run generic testing with `target_platform=${{ host_platform }} generic-testing`. See `recipes/recipes_wasm/zarr`.
 
 ## R packages
 
@@ -241,10 +241,10 @@ tests:
     - generic-testing
 ```
 
-Example recipes:
+Example recipes in this repository:
 
-* [r-yaml](https://github.com/emscripten-forge/recipes/tree/emscripten-6x/recipes/recipes_wasm/r-yaml)
-* [r-plyr](https://github.com/emscripten-forge/recipes/tree/emscripten-6x/recipes/recipes_wasm/r-plyr)
+* `recipes/recipes_wasm/r-yaml`
+* `recipes/recipes_wasm/r-plyr`
 
 ## Octave packages
 
@@ -298,10 +298,10 @@ tests:
     - generic-testing
 ```
 
-Example recipes:
+Example recipes in this repository:
 
-* [octave-image](https://github.com/emscripten-forge/recipes/tree/emscripten-6x/recipes/recipes_wasm/octave-image)
-* [octave-datatypes](https://github.com/emscripten-forge/recipes/tree/emscripten-6x/recipes/recipes_wasm/octave-datatypes)
+* `recipes/recipes_wasm/octave-image`
+* `recipes/recipes_wasm/octave-datatypes`
 
 ## Fortran
 

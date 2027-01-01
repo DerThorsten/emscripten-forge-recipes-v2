@@ -7,12 +7,13 @@ All logic is in `emforge`; the workflows only call it.
 | Workflow | When | What it does |
 |---|---|---|
 | Test recipes | on every pull request | builds and tests the recipes the pull request changes; uploads nothing to the channel |
-| Comment sizes | after every "Test recipes" run | writes the sizes of the built packages as a comment on the pull request |
-| Publish packages | on every push to `main` | uploads the packages of the changed recipes to the channel: those "Test recipes" built and signed for the pull request, the others are built again; by hand with `missing`: builds what the channel does not have, without pull requests |
-| Migrate | every 4 hours and after every publish | opens pull requests that rebuild the packages the channel does not have |
-| Bump recipes | once a day | opens pull requests for newer upstream versions |
+| Comment sizes | after every "Test recipes" run | writes the build report (failures, hints, build times, package sizes) as a comment on the pull request |
+| Publish packages | on every push to `main` that changes a recipe | uploads the packages of the changed recipes to the channel: those "Test recipes" built and signed for the pull request, the others are built again; by hand with `missing`: builds what the channel does not have, without pull requests |
+| Migrate | every 4 hours and after every publish | opens pull requests that rebuild the packages the channel does not have, and ones that move a pin to a newer version that is on the channel |
+| Bump recipes | once a day; after every publish for the update groups | opens pull requests for newer upstream versions |
 | Automerge | after every green "Test recipes" run and every 2 hours | merges the pull requests with the label `automerge` when all checks are green |
-| Build website | on a schedule | this documentation and the status page |
+| Rerun | every 30 minutes | starts again the jobs GitHub dropped because it had no Mac runner, for runs somebody still waits for |
+| Build website | once a day, and when `docs/` changes (pull request or `main`) | builds this documentation and the status page; from `main` it publishes them to the GitHub Pages of the repo |
 
 ## A pull request
 
@@ -121,9 +122,13 @@ a JupyterLite site. Serve it over HTTP for that
 
 ## Native packages for macOS
 
-GitHub's macOS runners are not reliable for us: the macOS job is often
-cancelled. Until that changes, osx-arm64 packages are built on a developer
-Mac from the pull request's branch and uploaded by hand after the merge:
+GitHub's macOS runners are not reliable for us: a macOS job that waited 15
+minutes for a machine is dropped. The workflow "Rerun" starts such jobs
+again every 30 minutes (`emforge rerun`): up to 10 times, for a day, as long
+as the pull request is open and has no newer commit, and only if no other job
+of the run failed. If that is not enough,
+osx-arm64 packages are built on a developer Mac from the pull request's
+branch and uploaded by hand after the merge:
 
 ```bash
 pixi run emforge build <recipe folder> --platform native
@@ -137,15 +142,14 @@ the macOS job was cancelled; look at the linux jobs.
 
 ## Version updates
 
-The workflow "Bump recipes" runs `emforge bump --pull-requests` once a day and
-after packages were published (and by hand, with a `limit` and a `dry-run`
-input). For each recipe with a
+The workflow "Bump recipes" runs `emforge bump --pull-requests` once a day
+(and by hand, with a `limit` and a `dry-run` input); after packages were
+published it only looks at the update groups (see below). For each recipe with a
 newer upstream release it opens one pull request, at most 15 per run:
 
 - branch `bump/<name>-<version>`, one commit: version, checksums, build
   number 0;
-- "Test recipes" is started for the branch; its result shows on the pull
-  request as the status "Test recipes" when the run has ended;
+- the bot account opens it, so its checks run as for any pull request;
 - a version that already has a pull request is not proposed again, also when
   that pull request was closed. Closing it declines the version.
 
@@ -163,7 +167,7 @@ merged, remove the label.
 The workflow "Automerge" runs `emforge automerge` after every green "Test recipes" run, every 2 hours (and by
 hand, with a `limit` and a `dry-run` input). It merges all that are ready,
 oldest first, each as one commit; "Publish packages" then
-builds, tests and uploads as after any merge. The log of the run lists all
+uploads as after any merge. The log of the run lists all
 others with the label and the reason why they wait.
 
 One is merged when all of this holds:
@@ -223,8 +227,13 @@ updates the package does not touch the pin, and its description says "Newer
 than the pin". Nothing is built with the new version until the pin moves, and
 the old version stays on the channel. Moving the pin is the migration:
 
-1. `pixi run emforge pin <package>` moves the pin to the newest version (same
-   width). Add the file `migrations/<package>.yaml` in the same pull request:
+1. When the new version is on the channel, "Migrate" opens a pull request that
+   moves the pin and adds the migration file (branch `pin/<package>-<hash>`,
+   label `migration`). It has the label `automerge` only if nothing else is
+   built with the package; otherwise a person merges it. Closing it keeps the
+   old version. By hand: `pixi run emforge pin <package>` moves the pin to the
+   newest version (same width); add the file `migrations/<package>.yaml` in
+   the same pull request:
 
    ```yaml
    package: zlib-static

@@ -1,0 +1,40 @@
+name: Rerun
+
+# GitHub drops a job that waited 15 minutes for a Mac runner ("The job was not
+# acquired by Runner of type hosted"). This starts such runs again, as long as
+# somebody still waits for them: not for a closed pull request or an older
+# commit, not if another job really failed, and not forever. All logic is in
+# emforge (`emforge rerun --help`); this file only calls it.
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: "Only runs started in the last this many hours"
+        default: "24"
+      dry-run:
+        description: "Only print what would be run again"
+        type: boolean
+        default: false
+
+permissions:
+  actions: write
+  contents: read
+  pull-requests: read
+
+concurrency: rerun
+
+jobs:
+  rerun:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HOURS: ${{ inputs.hours || '24' }}
+      DRY_RUN: ${{ inputs.dry-run && '--dry-run' || '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: prefix-dev/setup-pixi@v0.11.3
+      - name: Run again
+        run: pixi run emforge rerun test-recipes.yaml publish-packages.yaml --hours "$HOURS" $DRY_RUN

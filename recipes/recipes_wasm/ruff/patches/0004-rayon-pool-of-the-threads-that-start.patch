@@ -1,0 +1,81 @@
+Built with threads, ruff crashed where no thread can be started (a page that
+is not cross-origin isolated): "The global thread pool has not been
+initialized.: ThreadPoolBuildError { kind: IOError(Os { code: 6, kind:
+WouldBlock".  rayon only falls back to the calling thread when threads are
+"unsupported" (the build without threads).
+
+--- a/crates/ruff/src/main.rs
++++ b/crates/ruff/src/main.rs
+@@ -32,6 +32,9 @@ fn main() -> ExitCode {
+     #[cfg(windows)]
+     assert!(colored::control::set_virtual_terminal(true).is_ok());
+
++    #[cfg(target_os = "emscripten")]
++    setup_rayon_for_emscripten();
++
+     let args = wild::args_os();
+     let args = match ruff_command_line::expand_args(args)
+         .context("Failed to read CLI arguments from files")
+@@ -48,6 +51,62 @@ fn main() -> ExitCode {
+     }
+ }
+
++/// The runtime may have fewer threads than cores, or none (a page that is not
++/// cross-origin isolated), and rayon's own default fails for good when one of
++/// its threads does not start. So the threads are started here first, and
++/// rayon gets a pool of the main thread and of those that run.
++#[cfg(target_os = "emscripten")]
++fn setup_rayon_for_emscripten() {
++    use std::sync::mpsc::channel;
++
++    let wanted = std::env::var("RAYON_NUM_THREADS")
++        .ok()
++        .and_then(|value| value.parse::<usize>().ok())
++        .filter(|&number| number > 0)
++        .or_else(|| std::thread::available_parallelism().ok().map(|n| n.get()))
++        .unwrap_or(1);
++
++    // each thread says that it runs, then waits for its part of the pool
++    let (ready, started) = channel::<usize>();
++    let mut waiting = Vec::new();
++    for index in 0..wanted.saturating_sub(1) {
++        let (give, take) = channel::<rayon::ThreadBuilder>();
++        let ready = ready.clone();
++        let spawned = std::thread::Builder::new().spawn(move || {
++            let _ = ready.send(index);
++            if let Ok(thread) = take.recv() {
++                thread.run();
++            }
++        });
++        if spawned.is_err() {
++            break;
++        }
++        waiting.push(Some(give));
++    }
++    // A thread may start only when the program is back in the event loop:
++    // one that does not answer is left out (it ends when it starts).
++    let mut running = Vec::new();
++    for _ in 0..waiting.len() {
++        match started.recv_timeout(std::time::Duration::from_millis(200)) {
++            Ok(index) => running.extend(waiting[index].take()),
++            Err(_) => break,
++        }
++    }
++    drop(waiting);
++
++    // (an error means that the pool exists already)
++    let _ = rayon::ThreadPoolBuilder::new()
++        .num_threads(running.len() + 1)
++        .use_current_thread()
++        .spawn_handler(move |thread| {
++            if let Some(give) = running.pop() {
++                let _ = give.send(thread);
++            }
++            Ok(())
++        })
++        .build_global();
++}
++
+ fn report_error(err: &anyhow::Error) -> ExitCode {
+     {
+         // Exit "gracefully" on broken pipe errors.
