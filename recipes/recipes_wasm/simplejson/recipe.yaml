@@ -11,7 +11,7 @@ source:
   sha256: ffe34ab51a0d37e6d1c661a5672df00d2d5e18804e38eac07abffb83fa5ec3d7
 
 build:
-  number: 1
+  number: 2
   # REQUIRE_SPEEDUPS: a C extension that cannot be built is an error, not a
   # pure Python package
   script:
