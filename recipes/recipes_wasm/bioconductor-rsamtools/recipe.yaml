@@ -19,7 +19,7 @@ source:
   - patches/0003-Use-Rscript-from-build-prefix.patch
 
 build:
-  number: 1
+  number: 2
   skip: ${{ r_base >= '4.6.0' }}
   script: $R CMD INSTALL $R_ARGS .
 
