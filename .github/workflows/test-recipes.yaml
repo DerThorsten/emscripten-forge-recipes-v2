@@ -18,7 +18,33 @@ env:
   SINCE: origin/${{ github.base_ref || 'main' }}
 
 jobs:
+  # A pull request can wait for another one: a line `@emscripten-forge-bot
+  # wait for #85` (until it is merged) or `... wait for publish of #85` (and
+  # its packages are on the channel) in its description or a comment. This
+  # job fails while it waits, and all other jobs are skipped: nothing is
+  # built. rerun.yaml starts the checks when the wait is over. It runs the
+  # emforge of `main`, on the recipes of `main` (`emforge waiting --help`).
+  wait:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+    steps:
+      - uses: actions/checkout@v7
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.base_ref }}
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        if: github.event_name == 'pull_request'
+      - name: Does it wait for another pull request?
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: pixi run emforge waiting ${{ github.event.pull_request.number }}
+
   plan:
+    needs: wait
     runs-on: ubuntu-latest
     outputs:
       native: ${{ steps.plan.outputs.native }}
@@ -42,6 +68,7 @@ jobs:
   # --help`); the others build it, and changed native recipes, only if a
   # package of theirs needs it.
   linux:
+    needs: wait
     strategy:
       fail-fast: false
       matrix:
@@ -109,7 +136,7 @@ jobs:
   # page of the run shows the same report.
   sizes:
     needs: [linux, native]
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.linux.result != 'skipped' }}
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
