@@ -10,7 +10,7 @@ source:
   - patches/0002-Add-CPL_CPUID-guard-AVX2.patch
 
 build:
-  number: 1
+  number: 2
 
 outputs:
 - package:
