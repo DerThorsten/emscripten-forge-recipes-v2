@@ -4,3 +4,7 @@
 
 - Installs its license into `share/licenses/pari-static` so that packages
   linked with it can ship it.
+- Build 3: `--disable-mmap`, from the old repo (5789). PARI's stack allocator
+  uses `mmap(MAP_FIXED|PROT_NONE)`, which fails on emscripten; with it
+  passagemath-pari could not start PARI. What is already linked with
+  `pari-static` keeps the old code until it is built again.
