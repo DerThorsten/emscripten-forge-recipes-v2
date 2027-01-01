@@ -13,7 +13,7 @@ source:
   - patches/0001-use-librebound-from-prefix.patch
 
 build:
-  number: 0
+  number: 1
   script: build.sh
   # wasm64: the first ctypes call into libreboundx stops in libffi's
   # ffi_call_js ("Cannot mix BigInt and other types")
