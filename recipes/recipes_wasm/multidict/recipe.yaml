@@ -11,7 +11,7 @@ source:
   sha256: 585b872616cf8b13fb406ade703174f8adc7787e947e2819ce7558cb6e56ae1c
 
 build:
-  number: 0
+  number: 1
   script: ${{ PYTHON }} -m pip install . ${{ PIP_ARGS }}
 
   files:
