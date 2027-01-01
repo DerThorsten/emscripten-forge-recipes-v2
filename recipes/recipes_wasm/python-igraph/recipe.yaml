@@ -11,7 +11,7 @@ source:
   sha256: 2414d0be2e4d77ee5357807d100974b40f6082bb1bb71988ec46cfb6728651ee
 
 build:
-  number: 1
+  number: 2
 
 requirements:
   build:
