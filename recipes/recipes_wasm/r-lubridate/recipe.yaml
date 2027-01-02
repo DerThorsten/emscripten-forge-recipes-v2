@@ -21,8 +21,6 @@ requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-generics
-  - r-timechange
   host:
   - r-base ==${{ r_base }}
   - r-generics
