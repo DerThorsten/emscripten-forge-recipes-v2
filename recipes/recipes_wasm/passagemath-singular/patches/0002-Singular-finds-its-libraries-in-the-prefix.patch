@@ -1,0 +1,23 @@
+libSingular looks for its libraries (standard.lib, ...) next to the program
+Singular, and then in the prefix it was configured with: the prefix of the
+build, which does not exist where the module runs. There is no program
+either, so every function of a library (`groebner`, ...) was unknown:
+"? cannot open `standard.lib`".
+
+--- a/sage/libs/singular/singular.pyx
++++ b/sage/libs/singular/singular.pyx
+@@ -1805,6 +1805,14 @@ cdef init_libsingular():
+     else:
+         os.environ["SINGULAR_BIN_DIR"] = dirname(singular_executable)
+
++    # the libraries (package singular-data) are in the prefix of Python
++    import sys
++    if sys.platform == "emscripten":
++        os.environ.setdefault("SINGULAR_ROOT_DIR", sys.prefix)
++        os.environ.setdefault(
++            "SINGULARPATH", os.path.join(sys.prefix, "share", "singular", "LIB")
++        )
++
+     # reload the current module to force reload of libSingular (see #33446)
+     lib = str_to_bytes(__loader__.path, FS_ENCODING, "surrogateescape")
+     handle = dlopen(lib, RTLD_GLOBAL|RTLD_LAZY)
