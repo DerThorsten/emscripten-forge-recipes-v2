@@ -21,11 +21,6 @@ requirements:
   build:
   - ${{ compiler('c') }}
   - cross-r-base ==${{ r_base }}
-  - r-cli >=3.6.3
-  - r-lifecycle >=1.0.4
-  - r-magrittr
-  - r-rlang
-  - r-vctrs
   host:
   - r-base ==${{ r_base }}
   - r-cli >=3.6.3
