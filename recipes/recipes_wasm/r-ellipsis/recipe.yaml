@@ -23,7 +23,6 @@ build:
 requirements:
   build:
   - cross-r-base ==${{ r_base }}
-  - r-rlang
   host:
   - r-base ==${{ r_base }}
   - r-rlang
