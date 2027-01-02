@@ -232,6 +232,11 @@ pull request. The next one is opened when the packages of the one before are on
 the channel; until the last wave the channel has the group in both versions.
 Closing the pull request of a wave stops the group until the next version.
 
+A new minor version of numpy (2.5 -> 2.6) needs one change by hand on the
+bot's branch: `numpy_version` in the recipe of `cross-python`, and its build
+number. It keeps the numpy of the build environment at the version of ours
+(`notes/cross-python.md`).
+
 Not done by the bot: the LLVM packages (`allow: none`: they take too long to
 build on CI, update them by hand in one pull request) and the pins in
 `pins.yaml` (see below). It cannot update a
