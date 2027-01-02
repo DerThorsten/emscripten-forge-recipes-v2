@@ -21,9 +21,6 @@ requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-rcpp
-  - r-stringr
-  - r-plyr
   host:
   - r-base ==${{ r_base }}
   - r-rcpp
