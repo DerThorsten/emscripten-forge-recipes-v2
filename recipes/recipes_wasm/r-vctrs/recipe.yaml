@@ -61,11 +61,6 @@ about:
     function interfaces.
 
 extra:
-  # The same version as conda-forge's native r-vctrs (the bump bot keeps to
-  # that for every r-* recipe): R packages built with vctrs load the native
-  # one on the build machine, and R refuses a DLL whose version differs from
-  # the package ("DLL version (0.7.4) does not correspond to the package
-  # version (0.7.3)").
   recipe-maintainers:
   - IsabelParedes
   - anutosh491

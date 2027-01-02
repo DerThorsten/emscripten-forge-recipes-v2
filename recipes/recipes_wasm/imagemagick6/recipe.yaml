@@ -8,7 +8,7 @@ source:
   url: https://github.com/ImageMagick/ImageMagick6/archive/refs/tags/6.9.13-47.tar.gz
   sha256: cc690a3b9ae8a29aa096d90328a6e8c0da07140ae7740bffb4f2046fb9e0b632
 build:
-  number: 2
+  number: 3
 
   files:
     exclude:
@@ -47,7 +47,7 @@ tests:
 
 about:
   homepage: http://www.imagemagick.org/
-  license: AGPL-3.0-only
+  license: ImageMagick
   license_file: LICENSE
   summary: Software suite to create, edit, compose, or convert bitmap images.
 

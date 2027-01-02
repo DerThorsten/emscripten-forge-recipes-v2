@@ -18,8 +18,8 @@ anything. This file is the order of work.
   Then do not copy it by hand:
   `pixi run emforge port add recipes/recipes_wasm/<name>`. It records where
   the recipe came from, so later fixes can be merged with `emforge port update`.
-- Is it on conda-forge? Use the same package name, the same split into
-  outputs and, for R packages, a version conda-forge has natively.
+- Is it on conda-forge? Use the same package name and the same split into
+  outputs.
 - Which of its dependencies do we have? A missing library gets a recipe of its
   own first; do not build against a copy bundled in the sources.
 
