@@ -22,7 +22,6 @@ requirements:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
   - ${{ compiler('fortran') }}
-  - r-nlme
   host:
   - libflang-rt-static
   - r-base ==${{ r_base }}
