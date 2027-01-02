@@ -15,11 +15,11 @@
   the native R, and bioconductor-rsamtools had a patch that called the
   native `Rscript` from `src/Makevars`. Both are removed: `$(R_HOME)/bin/R`
   and `Rscript` are the wasm R now and can be run.
-- Many recipes have `skip: r_base >= '4.6.0'`. Where the reason was a
-  missing native package for R 4.6 the skip can go (done:
-  bioconductor-biocgenerics, bioconductor-biobase, r-gert, r-shiny). It
-  stays where a `host` dependency has no build for R 4.6 (r-quanteda:
-  r-stopwords of conda-forge).
+- An R recipe may have any version: the rule to stay at the version
+  conda-forge has natively is gone with the native R.
+- `skip: r_base >= '4.6.0'` was there for missing native packages and is being
+  removed from every recipe (one pull request each). It is right only where a
+  `host` dependency has no build for R 4.6.
 - The native recipes `r-httpuv` and `r-dtwclust` (`recipes_native`) only
   existed for the native R and are removed (2027-01-01). Their packages stay
   on the channel.
