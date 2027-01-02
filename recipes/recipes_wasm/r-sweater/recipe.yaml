@@ -23,14 +23,6 @@ requirements:
   - ${{ compiler('c') }}
   - ${{ compiler('cxx') }}
   - cross-r-base ==${{ r_base }}
-  - r-liblinear
-  - r-rcpp
-  - r-cli
-  - r-combinat
-  - r-data.table
-  - r-proxy
-  - r-purrr
-  - r-quanteda
   host:
   - r-base ==${{ r_base }}
   - r-liblinear
