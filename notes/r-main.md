@@ -9,3 +9,5 @@
   **r-main-module-abi** is not ported: nothing here needs it.
 - **r-main**: ships the licenses of the static libraries it is linked with
   (`license_file`).
+- License: also LGPL-2.1-or-later, of `libiconv-static`, which is linked in.
+  (Not GPL for lzo: cairo's library does not use it, see `notes/cairo.md`.)
