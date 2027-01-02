@@ -11,7 +11,7 @@ source:
   sha256: 9a06844846d664d7122161700c10a64480d7c7bcead3091925a785b38c91edab
 
 build:
-  number: 3
+  number: 4
   files:
     exclude:
     - share/man/man*/**
@@ -40,7 +40,8 @@ tests:
 
 about:
   homepage: https://www.gnu.org/software/libiconv/
-  license: LGPL-2.1-only
+  # of the library; the program bin/iconv is GPL-3.0-or-later
+  license: LGPL-2.1-or-later
   license_file: COPYING.LIB
   summary: |
     This library provides an iconv() implementation, for use on systems which
