@@ -138,7 +138,9 @@ in a line of its description or of a comment:
 - Only lines of people with write access and of the bot count.
 
 While it waits, the job `wait` of "Test recipes" fails and says what is
-missing; nothing is built, and "Automerge" leaves it alone. The workflow
+missing; nothing is built, and "Automerge" leaves it alone. It has the label
+`waiting-for-pr` meanwhile, which tells it from a pull request that really
+failed. The workflow
 "Rerun" looks every 30 minutes (`emforge wake`): when the wait is over it
 merges `main` into the branch, which starts the checks. To end the wait by
 hand, delete the line; the next "Rerun" starts the checks.
