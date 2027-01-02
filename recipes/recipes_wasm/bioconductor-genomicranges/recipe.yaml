@@ -16,7 +16,6 @@ source:
 
 build:
   number: 1
-  skip: ${{ r_base >= '4.6.0' }}
   noarch: generic # Pure R package, but not noarch on bioconda yet
   script: $R CMD INSTALL $R_ARGS .
 
