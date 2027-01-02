@@ -5,6 +5,9 @@
 - A program linked with it needs a larger stack than emscripten's default of
   64 KiB (`-sSTACK_SIZE=1MB`): a clone overflows it (buffers of 4 KiB for
   paths), which shows as "table index is out of bounds".
+- `git stash` loses a change that keeps the size of the file and is made in
+  the same second as the last commit: the stash has the old contents, without
+  an error (1.9.8 and 2.0.0; timestamps are in whole seconds, `USE_NSEC=OFF`).
 
 ## Changes
 
