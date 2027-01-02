@@ -1,6 +1,6 @@
 context:
   name: libgit2
-  version: 1.9.8
+  version: 2.0.0
 
 package:
   name: ${{ name }}-static
@@ -8,10 +8,10 @@ package:
 
 source:
   url: https://github.com/${{ name }}/${{ name }}/archive/refs/tags/v${{ version }}.tar.gz
-  sha256: 392a850a06ae1810364c0bbdf0c7c25c969a0b9191455a44c256b8c65d4fa4ff
+  sha256: 8abf4c52a1494031a50ba2e9627027dee21a0c8b146b83b4c913eec21d9782f5
 
 build:
-  number: 2
+  number: 0
 
 requirements:
   build:
@@ -31,6 +31,17 @@ tests:
   - test -f ${PREFIX}/lib/libgit2.a
   - test -f ${PREFIX}/lib/pkgconfig/libgit2.pc
   - test -f ${PREFIX}/share/licenses/libgit2-static/COPYING
+- script:
+  # libgit2 has buffers of 4 KiB for paths on the stack; the default stack of 64 KiB is too small for a clone
+  - emcc test_libgit2.c -o test_libgit2.js -I${PREFIX}/include -L${PREFIX}/lib -lgit2 -lpcre2-8 -lz -sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=1 -sSTACK_SIZE=1MB
+  - node test_libgit2.js
+  files:
+    recipe:
+    - test_libgit2.c
+  requirements:
+    build:
+    - ${{ compiler('c') }}
+    - nodejs
 - script: generic-testing
   requirements:
     build:
@@ -42,11 +53,5 @@ about:
   license_file: COPYING
 
 extra:
-  version-updates:
-    allow: "<2"
-    reason: >-
-      libgit2 2.0 breaks the API (object ids for SHA256, callbacks, option
-      structures). git2cpp and r-gert are linked against this library: take
-      2.x together with versions of both that are made for it.
   recipe-maintainers:
   - ianthomas23
