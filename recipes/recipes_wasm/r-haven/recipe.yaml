@@ -21,16 +21,6 @@ requirements:
   build:
   - ${{ compiler('c') }}
   - cross-r-base ==${{ r_base }}
-  - r-cli
-  - r-forcats
-  - r-hms
-  - r-lifecycle
-  - r-rlang
-  - r-s7
-  - r-tibble
-  - r-tidyselect
-  - r-vctrs
-  - r-cpp11
   host:
   - r-base ==${{ r_base }}
   - r-cli
