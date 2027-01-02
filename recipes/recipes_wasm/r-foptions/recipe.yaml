@@ -19,9 +19,6 @@ requirements:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
   - ${{ compiler('fortran') }}
-  - r-timedate
-  - r-timeseries
-  - r-fbasics
   host:
   - r-base ==${{ r_base }}
   - libflang-rt-static
