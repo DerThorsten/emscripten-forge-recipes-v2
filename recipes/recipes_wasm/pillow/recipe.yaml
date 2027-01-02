@@ -1,6 +1,6 @@
 context:
   name: pillow
-  version: 13.0.0
+  version: 13.1.0
 
 package:
   name: ${{ name }}
@@ -8,13 +8,13 @@ package:
 
 source:
 - url: https://github.com/python-pillow/Pillow/archive/refs/tags/${{ version }}.tar.gz
-  sha256: edf59ba26a21ea6d7e6a3755fe139a57297704591c4113ad470dac9ac2ccaf5e
+  sha256: 0cd59b67823f371f0818d36983df4b21e5a22574a4e60666ab749ea914385796
   patches:
   - patches/0001-Avoid-using-usr-headers-and-libs.patch
 - path: src/setup.cfg
 
 build:
-  number: 2
+  number: 0
 
   files:
     exclude:
