@@ -24,7 +24,6 @@ requirements:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
   - cmake
-  - r-matrix
   host:
   - r-base ==${{ r_base }}
   - r-matrix
