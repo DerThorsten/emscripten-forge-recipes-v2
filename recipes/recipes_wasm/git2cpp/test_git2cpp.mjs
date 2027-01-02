@@ -200,7 +200,8 @@ export async function rebase({ shell }) {
 
 export async function stash({ shell }) {
   await createRepository(shell);
-  await shell.run('echo Difference Engine > README.md');
+  // Not text of the same length: see "Known issues" in notes/libgit2.md.
+  await shell.run('echo Difference Engine No. 2 > README.md');
 
   await shell.run('git2cpp stash');
   assert.equal(await shell.exitCode(), 0);
@@ -208,7 +209,7 @@ export async function stash({ shell }) {
   assert.match(await shell.run('git2cpp stash list'), /^stash@\{0\}: /);
 
   assert.match(await shell.run('git2cpp stash pop'), /^Dropped refs\/stash@\{0\} \([0-9a-f]{40}\)$/m);
-  assert.equal(await shell.run('cat README.md'), 'Difference Engine\n');
+  assert.equal(await shell.run('cat README.md'), 'Difference Engine No. 2\n');
 }
 
 export async function statusWorkflow({ shell }) {
