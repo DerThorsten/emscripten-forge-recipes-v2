@@ -15,8 +15,6 @@ source:
 
 build:
   number: 3
-  # r-stopwords (conda-forge, noarch) has no build for R 4.6 yet
-  skip: ${{ r_base >= '4.6.0' }}
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
