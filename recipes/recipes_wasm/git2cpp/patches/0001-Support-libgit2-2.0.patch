@@ -1,0 +1,79 @@
+diff --git a/src/subcommand/clone_subcommand.cpp b/src/subcommand/clone_subcommand.cpp
+index 9c12fca..c67968e 100644
+--- a/src/subcommand/clone_subcommand.cpp
++++ b/src/subcommand/clone_subcommand.cpp
+@@ -50,7 +50,13 @@ void clone_subcommand::run()
+     git_clone_options clone_opts = GIT_CLONE_OPTIONS_INIT;
+     git_checkout_options checkout_opts = GIT_CHECKOUT_OPTIONS_INIT;
+     checkout_opts.checkout_strategy = GIT_CHECKOUT_SAFE;
+-    checkout_opts.progress_cb = checkout_progress;
++    checkout_opts.progress_cb = [](const char* path, size_t cur, size_t tot, void* payload)
++    {
++        checkout_progress(path, cur, tot, payload);
++#if LIBGIT2_VERSION_MAJOR >= 2
++        return 0;  // Any other value cancels the checkout.
++#endif
++    };
+     checkout_opts.progress_payload = &pd;
+     clone_opts.checkout_opts = checkout_opts;
+     if (want_user_credentials())
+diff --git a/src/subcommand/stash_subcommand.cpp b/src/subcommand/stash_subcommand.cpp
+index 77702ed..0cbf0ee 100644
+--- a/src/subcommand/stash_subcommand.cpp
++++ b/src/subcommand/stash_subcommand.cpp
+@@ -159,7 +159,7 @@ void stash_subcommand::run_pop()
+     auto repo = repository_wrapper::open(directory);
+ 
+     git_oid stash_id = resolve_stash_commit(repo);
+-    char id_string[GIT_OID_HEXSZ + 1];
++    char id_string[GIT_OID_MAX_HEXSIZE + 1];
+     git_oid_tostr(id_string, sizeof(id_string), &stash_id);
+ 
+     throw_if_error(git_stash_pop(repo, m_index, NULL));
+diff --git a/src/utils/common.cpp b/src/utils/common.cpp
+index 3c155e0..953fdfc 100644
+--- a/src/utils/common.cpp
++++ b/src/utils/common.cpp
+@@ -92,8 +92,12 @@ std::string trim(const std::string& str)
+ 
+ std::string oid_to_hex(const git_oid& oid)
+ {
+-    char oid_str[GIT_OID_SHA1_HEXSIZE + 1];
+-    git_oid_fmt(oid_str, &oid);
+-    oid_str[GIT_OID_SHA1_HEXSIZE] = '\0';
+-    return std::string(oid_str);
++    // A zeroed git_oid has no type in libgit2 2.0 and cannot be formatted.
++    if (git_oid_is_zero(&oid))
++    {
++        return GIT_OID_SHA1_HEXZERO;
++    }
++    // libgit2 2.0 also opens SHA256 repositories, whose ids are longer.
++    char oid_str[GIT_OID_MAX_HEXSIZE + 1];
++    return git_oid_tostr(oid_str, sizeof(oid_str), &oid);
+ }
+diff --git a/src/wrapper/annotated_commit_wrapper.cpp b/src/wrapper/annotated_commit_wrapper.cpp
+index 683636f..dfa0076 100644
+--- a/src/wrapper/annotated_commit_wrapper.cpp
++++ b/src/wrapper/annotated_commit_wrapper.cpp
+@@ -18,7 +18,7 @@ const git_oid& annotated_commit_wrapper::oid() const
+ 
+ std::string annotated_commit_wrapper::commit_oid_tostr() const
+ {
+-    char buf[GIT_OID_SHA1_HEXSIZE + 1];
++    char buf[GIT_OID_MAX_HEXSIZE + 1];
+     return git_oid_tostr(buf, sizeof(buf), &this->oid());
+ }
+ 
+diff --git a/src/wrapper/commit_wrapper.cpp b/src/wrapper/commit_wrapper.cpp
+index 3bee5ef..7488765 100644
+--- a/src/wrapper/commit_wrapper.cpp
++++ b/src/wrapper/commit_wrapper.cpp
+@@ -28,7 +28,7 @@ const git_oid& commit_wrapper::oid() const
+ 
+ std::string commit_wrapper::commit_oid_tostr() const
+ {
+-    char buf[GIT_OID_SHA1_HEXSIZE + 1];
++    char buf[GIT_OID_MAX_HEXSIZE + 1];
+     return git_oid_tostr(buf, sizeof(buf), &this->oid());
+ }
+ 
