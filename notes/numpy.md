@@ -6,6 +6,10 @@
 - **numpy has no openblas:** `np.linalg` and `@` are slower than in the old
   channel.
 
+- **A new minor version (2.6) needs a change in `cross-python`** in the same
+  pull request: `numpy_version` and the build number (`notes/cross-python.md`).
+  Until then `bottleneck`, which is built with it (`test-with`), fails.
+
 ## Changes
 
 - **numpy** (2.5.5): built with its bundled BLAS / LAPACK in both flavors;

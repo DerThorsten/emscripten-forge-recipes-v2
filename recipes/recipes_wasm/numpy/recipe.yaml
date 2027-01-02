@@ -168,6 +168,9 @@ about:
   summary: The fundamental package for scientific computing with Python.
 
 extra:
+  # has numpy in build and host: fails if the numpy_version of cross-python is
+  # not the major.minor of this one (notes/cross-python.md)
+  test-with: [bottleneck]
   recipe-maintainers:
   - DerThorsten
   - jjerphan
