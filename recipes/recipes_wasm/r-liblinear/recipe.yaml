@@ -66,13 +66,5 @@ about:
     compared to other libraries.
 
 extra:
-  version-updates:
-    allow: "<2.50"
-    reason: >-
-      conda-forge has no native r-liblinear 2.50 (newest there: 2.10_25), and
-      r-sweater is cross built with the native package next to this one, so
-      both must be the same series. The patch then has to change
-      src/newton.cpp (2.50 has no src/tron.cpp).
-      Raise it together with conda-forge.
   recipe-maintainers:
   - rgaiacs
