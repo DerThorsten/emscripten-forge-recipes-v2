@@ -21,18 +21,6 @@ requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-cli
-  - r-dplyr
-  - r-glue
-  - r-lifecycle
-  - r-magrittr
-  - r-purrr
-  - r-rlang
-  - r-stringr
-  - r-tibble
-  - r-tidyselect
-  - r-vctrs
-  - r-cpp11
   host:
   - r-base ==${{ r_base }}
   - r-cli
