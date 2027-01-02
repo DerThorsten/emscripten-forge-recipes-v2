@@ -11,7 +11,7 @@ source:
   sha256: 6b3353fba93d4c2ccbe4253a6754e2b27c00f48dd5c6fcfd2df0c9368dae8298
 
 build:
-  number: 2
+  number: 3
 
   files:
     exclude:
@@ -60,7 +60,8 @@ tests:
     build:
     - generic-testing
 about:
-  license: BSD-3-Clause
+  # GPL: gsl-static is linked in
+  license: BSD-3-Clause AND GPL-3.0-or-later
   license_file:
   - LICENSE
   - ${{ PREFIX }}/share/licenses/*/*
