@@ -21,9 +21,6 @@ requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-rcpp >= 0.12.6
-  - r-boot
-  - r-gsl
   host:
   - r-base ==${{ r_base }}
   - r-rcpp >= 0.12.6
