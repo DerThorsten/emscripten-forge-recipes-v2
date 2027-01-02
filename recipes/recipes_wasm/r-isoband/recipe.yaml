@@ -22,9 +22,6 @@ requirements:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
   - ${{ compiler('cxx') }}
-  - r-cli
-  - r-rlang
-  - r-cpp11
   host:
   - r-base ==${{ r_base }}
   - r-cli
