@@ -22,17 +22,6 @@ requirements:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
   - ${{ compiler('cxx') }}
-  - r-cli
-  - r-clipr
-  - r-crayon
-  - r-hms
-  - r-lifecycle
-  - r-r6
-  - r-rlang
-  - r-tibble
-  - r-vroom
-  - r-cpp11
-  - r-tzdb
   host:
   - r-base ==${{ r_base }}
   - r-cli
