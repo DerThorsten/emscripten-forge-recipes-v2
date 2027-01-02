@@ -14,3 +14,5 @@
   ship it. `libgdal-core` ships the licenses of the static libraries it is
   linked with (`license_file`). The upper bounds of the static libraries at
   runtime keep as many version parts as their pins.
+- License of `libgdal-core`: also LGPL-2.1-or-later, of `libiconv-static`,
+  which is linked in.
