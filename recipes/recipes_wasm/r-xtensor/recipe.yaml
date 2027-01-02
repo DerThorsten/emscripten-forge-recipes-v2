@@ -20,7 +20,6 @@ requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('cxx') }}
-  - r-rcpp
   host:
   - r-base ==${{ r_base }}
   - r-rcpp
