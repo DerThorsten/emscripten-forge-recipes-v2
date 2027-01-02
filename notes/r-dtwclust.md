@@ -2,6 +2,8 @@
 
 ## Changes
 
+- **r-dtwclust**: also built for R 4.6. The skip was there because a native
+  package for R 4.6 was missing; none is needed any more (`notes/cross-r-base.md`).
 - **r-dtwclust** (2027-01-01): the native recipe is removed; the package is
   installed by our wasm R (`notes/cross-r-base.md`).
 
