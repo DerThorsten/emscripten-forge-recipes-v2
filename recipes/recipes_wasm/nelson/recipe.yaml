@@ -14,7 +14,7 @@ source:
   - patches/0003-Use-sysconf-instead-of-getdtablesize.patch
 
 build:
-  number: 3
+  number: 4
 
 requirements:
   build:
@@ -39,7 +39,7 @@ tests:
     - generic-testing
 
 about:
-  license: LGPL-3.0-only
+  license: LGPL-3.0-or-later
   license_file: LICENSE
   summary: nelson
   homepage: https://github.com/Nelson-numerical-software/nelson-minimalist-core

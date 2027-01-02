@@ -38,6 +38,22 @@ export async function branches({ shell }) {
   assert.equal(await shell.run('git2cpp branch'), '* main\n');
 }
 
+export async function cloneLocal({ shell }) {
+  await shell.run('mkdir origin');
+  await shell.run('cd origin');
+  await createRepository(shell);
+  const ids = await shell.run('git2cpp rev-list HEAD');
+  assert.match(ids, /^[0-9a-f]{40}\n$/);
+
+  // The checkout of a clone calls back into git2cpp to show its progress.
+  await shell.run('cd ..');
+  await shell.run('git2cpp clone origin copy');
+  assert.equal(await shell.exitCode(), 0);
+  await shell.run('cd copy');
+  assert.equal(await shell.run('cat README.md'), 'Analytical Engine\n');
+  assert.equal(await shell.run('git2cpp rev-list HEAD'), ids);
+}
+
 export async function commitMessageFromStdin({ shell }) {
   await createRepository(shell);
   await shell.run('echo First draft > draft.txt');
@@ -162,6 +178,38 @@ export async function moveAndRemove({ shell }) {
   assert.match(await shell.run('git2cpp status'), /^Changes to be committed:$/m);
   await shell.run('git2cpp commit -m "Rename one file and remove another"');
   assert.match(await shell.run('git2cpp status'), /^Nothing to commit, working tree clean$/m);
+}
+
+export async function rebase({ shell }) {
+  await createRepository(shell);
+  await shell.run('git2cpp checkout -b feature');
+  await shell.run('echo Work in progress > feature.txt');
+  await shell.run('git2cpp add feature.txt');
+  await shell.run('git2cpp commit -m "Add feature"');
+  await shell.run('git2cpp checkout main');
+  await shell.run('echo Buy punched cards > todo.txt');
+  await shell.run('git2cpp add todo.txt');
+  await shell.run('git2cpp commit -m "Add todo"');
+
+  await shell.run('git2cpp checkout feature');
+  assert.match(await shell.run('git2cpp rebase main'), /Successfully rebased/);
+  assert.equal(await shell.exitCode(), 0);
+  assert.equal(await shell.run('ls -1'), 'README.md\nfeature.txt\ntodo.txt\n');
+  assert.equal((await shell.run('git2cpp log --oneline')).trimEnd().split('\n').length, 3);
+}
+
+export async function stash({ shell }) {
+  await createRepository(shell);
+  // Not text of the same length: see "Known issues" in notes/libgit2.md.
+  await shell.run('echo Difference Engine No. 2 > README.md');
+
+  await shell.run('git2cpp stash');
+  assert.equal(await shell.exitCode(), 0);
+  assert.equal(await shell.run('cat README.md'), 'Analytical Engine\n');
+  assert.match(await shell.run('git2cpp stash list'), /^stash@\{0\}: /);
+
+  assert.match(await shell.run('git2cpp stash pop'), /^Dropped refs\/stash@\{0\} \([0-9a-f]{40}\)$/m);
+  assert.equal(await shell.run('cat README.md'), 'Difference Engine No. 2\n');
 }
 
 export async function statusWorkflow({ shell }) {

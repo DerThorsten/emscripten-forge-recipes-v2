@@ -1,9 +1,15 @@
 context:
   name: cross-python
   version: 3.14.3
+  # major.minor of our wasm numpy: activate.sh copies its Python files over
+  # those of the build numpy, so both must be the same. Change it (and raise
+  # the build number) in the pull request that updates numpy to a new minor.
+  numpy_version: "2.5"
 
 build:
-  number: 0
+  number: 1
+  # only scripts: one build for linux and macOS
+  noarch: generic
 
 outputs:
   - package:
@@ -25,6 +31,9 @@ outputs:
         - python
         - setuptools
         - pip
+      run_constraints:
+        - numpy ${{ numpy_version }}.*
+
     tests:
     - package_contents:
         files:
@@ -50,6 +59,8 @@ outputs:
         - python
         - setuptools
         - pip
+      run_constraints:
+        - numpy ${{ numpy_version }}.*
 
     tests:
     - package_contents:
@@ -63,8 +74,8 @@ about:
   license_file: LICENSE
 
 extra:
-  # a small C extension built through pip with it
-  test-with: [ruamel.yaml.clib]
+  # small C extensions built through pip with it, the second one with numpy
+  test-with: [ruamel.yaml.clib, bottleneck]
   recipe-maintainers:
     - DerThorsten
     - IsabelParedes

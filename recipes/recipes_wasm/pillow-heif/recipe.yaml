@@ -13,7 +13,7 @@ source:
   - patches/0001-Do-not-include-system-dirs.patch
 
 build:
-  number: 2
+  number: 3
   script: ${{ PYTHON }} -m pip install . ${{ PIP_ARGS }}
 
   files:
@@ -59,7 +59,8 @@ tests:
     - generic-testing
 about:
   homepage: https://github.com/bigcat88/pillow_heif
-  license: BSD-3-Clause
+  # LGPL: libheif-static is linked in
+  license: BSD-3-Clause AND LGPL-3.0-or-later
   license_file:
   - LICENSE.txt
   - ${{ PREFIX }}/share/licenses/*/*

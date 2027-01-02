@@ -206,8 +206,7 @@ State of 2027-01-01.
 - **Version bump bot:** runs daily (`bump-recipes.yaml`; GitHub starts
   scheduled runs hours late or not at all). A pull request check builds only
   the changed recipe and what it lists in `extra: test-with`, not everything
-  that depends on it. An R package that uses the native conda-forge
-  package at build time must stay at that version.
+  that depends on it.
 - **`emforge prune-channel` was never run for real;** old builds pile up on
   the channel.
 - **`emforge status` on a Mac** does not see the linux-64 compilers.

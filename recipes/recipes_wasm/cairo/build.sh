@@ -4,7 +4,9 @@ set -ex
 
 export CFLAGS="${CFLAGS} -DCAIRO_NO_MUTEX=1"
 
+# lzo is GPL, and only the script interpreter would use it (not libcairo)
 meson_config_args=(
+    -Dlzo=disabled
     -Dfontconfig=enabled
     -Dfreetype=enabled
     -Dglib=disabled

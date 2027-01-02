@@ -11,7 +11,7 @@ source:
   sha256: 6cb01e7459e7a99d0e446ef323ec4e2c50549407d606756d1ed5f3e0dc82b8c6
 
 build:
-  number: 2
+  number: 3
   script: ${PYTHON} -m pip install . ${PIP_ARGS}
 
   files:
@@ -37,13 +37,11 @@ requirements:
   host:
   - python
   - python-dev
-  - libiconv-static
   - libxml2-static
   - libxslt-static
   - zlib-static
   run:
   - python
-  - ${{ pin_compatible("libiconv-static", lower_bound='x.x', upper_bound='x') }}
   - ${{ pin_compatible("libxml2-static", lower_bound='x.x', upper_bound='x.x') }}
   - ${{ pin_compatible("libxslt-static", lower_bound='x.x', upper_bound='x') }}
   - ${{ pin_compatible("zlib-static", lower_bound='x.x', upper_bound='x') }}

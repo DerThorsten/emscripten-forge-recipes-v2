@@ -56,8 +56,9 @@ pixi run emforge dependents <name>
   (`extra: version-updates: group`), so the bot updates them together.
 - A native recipe and a wasm recipe of the same project (`recipes_native` and
   `recipes_wasm`) go to the same version in one pull request.
-- R packages: do not go past the version conda-forge has natively; packages
-  cross-built against it would not match.
+- R packages may go to any version: nothing native is used to build them. Are
+  their R dependencies there, for both R versions: ours, or a noarch one of
+  conda-forge?
 
 ## 4. Are the tests worth the green check
 

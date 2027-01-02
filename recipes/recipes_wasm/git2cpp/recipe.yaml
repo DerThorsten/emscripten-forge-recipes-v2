@@ -9,9 +9,12 @@ package:
 source:
   url: https://github.com/QuantStack/${{ name }}/archive/refs/tags/${{ version }}.tar.gz
   sha256: 0ddff666ff2b58c55a4fb5767b6a26a55833b04040a49f06b83979f63ab0653d
+  patches:
+  # works with libgit2 1.9 and 2.0
+  - patches/0001-Support-libgit2-2.0.patch
 
 build:
-  number: 5
+  number: 6
 
 requirements:
   build:
