@@ -21,12 +21,6 @@ requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-cli >=3.6.4
-  - r-cpp11 >=0.5.2
-  - r-lifecycle >=1.0.4
-  - r-rlang >=1.1.5
-  - r-tzdb >=0.5.0
-  - r-vctrs >=0.6.5
   host:
   - r-base ==${{ r_base }}
   - r-cli >=3.6.4
