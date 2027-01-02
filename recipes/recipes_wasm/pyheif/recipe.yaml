@@ -13,7 +13,7 @@ source:
   - patches/0001-Use-prefix-dirs.patch
 
 build:
-  number: 2
+  number: 3
   script: ${PYTHON} -m pip install . ${PIP_ARGS}
 
   files:
@@ -59,7 +59,8 @@ tests:
 
 about:
   homepage: https://github.com/carsales/pyheif
-  license: Apache-2.0
+  # LGPL: libheif-static is linked in
+  license: Apache-2.0 AND LGPL-3.0-or-later
   license_file:
   - LICENSE
   - ${{ PREFIX }}/share/licenses/*/*
