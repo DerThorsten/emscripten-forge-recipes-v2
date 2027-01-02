@@ -40,7 +40,8 @@ test_3 <- function() {
     git_merge("feature", repo = repo)
     log <- git_log(repo = repo)
     print(log)
-    stopifnot(nrow(log) == 4, log$merge[1], file.exists(file.path(repo, "b.txt")))
+    # git_log follows the first parent only: the merge and the two commits on main
+    stopifnot(nrow(log) == 3, identical(log$merge, c(TRUE, FALSE, FALSE)), file.exists(file.path(repo, "b.txt")))
 
     writeLines("four", file.path(repo, "a.txt"))
     stopifnot(git_status(repo = repo)$status == "modified")
