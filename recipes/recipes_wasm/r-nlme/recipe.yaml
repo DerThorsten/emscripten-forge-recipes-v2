@@ -22,7 +22,6 @@ requirements:
   - ${{ compiler('c') }}
   - ${{ compiler('fortran') }}
   - cross-r-base ==${{ r_base }}
-  - r-lattice
   host:
   - r-base ==${{ r_base }}
   - r-lattice
