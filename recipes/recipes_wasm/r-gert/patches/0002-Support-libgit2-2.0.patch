@@ -1,0 +1,29 @@
+diff --git a/src/clone.c b/src/clone.c
+index b0cd713..8192865 100644
+--- a/src/clone.c
++++ b/src/clone.c
+@@ -163,7 +163,15 @@ static int remote_message(const char *refname, const char *status, void *data){
+   return 0;
+ }
+ 
+-static void checkout_progress(const char *path, size_t cur, size_t tot, void *payload){
++#if AT_LEAST_LIBGIT2(2, 0)
++#define CHECKOUT_PROGRESS_RETURN int
++#define CHECKOUT_PROGRESS_OK 0
++#else
++#define CHECKOUT_PROGRESS_RETURN void
++#define CHECKOUT_PROGRESS_OK
++#endif
++
++static CHECKOUT_PROGRESS_RETURN checkout_progress(const char *path, size_t cur, size_t tot, void *payload){
+   R_CheckUserInterrupt();
+   static size_t prev = 0;
+   if(prev != cur){
+@@ -174,6 +182,7 @@ static void checkout_progress(const char *path, size_t cur, size_t tot, void *pa
+       print_throttled(0, "\rChecked out %zu of %zu commits...", cur, tot);
+     }
+   }
++  return CHECKOUT_PROGRESS_OK;
+ }
+ 
+ /* Examples: https://github.com/libgit2/libgit2/blob/master/tests/online/clone.c */
