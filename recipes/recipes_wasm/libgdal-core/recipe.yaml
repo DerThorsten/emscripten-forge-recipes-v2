@@ -10,7 +10,7 @@ source:
   - patches/0002-Add-CPL_CPUID-guard-AVX2.patch
 
 build:
-  number: 2
+  number: 3
 
 outputs:
 - package:
@@ -44,6 +44,8 @@ outputs:
       build:
       - generic-testing
   about:
+    # LGPL: libiconv-static is linked in (geos is a shared library)
+    license: MIT AND LGPL-2.1-or-later
     # (not for the tests: nothing in their host installs a license)
     license_file:
     - LICENSE.TXT
