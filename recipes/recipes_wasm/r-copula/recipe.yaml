@@ -22,17 +22,6 @@ requirements:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
   - ${{ compiler('fortran') }}
-  - r-matrix >= 1.5_0
-  - r-lattice
-  - r-cluster
-  - r-colorspace
-  - r-gsl
-  - r-adgoftest
-  - r-stabledist >= 0.6_4
-  - r-mvtnorm
-  - r-pcapp
-  - r-pspline
-  - r-numderiv
   host:
   - r-base ==${{ r_base }}
   - libflang-rt-static
