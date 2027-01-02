@@ -2,63 +2,105 @@ context:
   name: pari
   version: 2.19.1
 
-package:
-  name: ${{ name }}-static
-  version: ${{ version }}
-
 source:
   url: https://pari.math.u-bordeaux.fr/pub/pari/unix/pari-${{ version }}.tar.gz
   sha256: 419553b11ff8c3ecb8e9031b7d91d7cee003a5d721e685fcb499565c96fe2943
 
 build:
-  number: 2
+  number: 3
 
-requirements:
+outputs:
+# The shared library. Not named `pari`: recipes take the native `pari` of
+# conda-forge as a build tool (gphelp), and the pin of a package `pari` here
+# would apply to that one too.
+- package:
+    name: libpari
+    version: ${{ version }}
   build:
-  - autoconf
-  - automake
-  - libtool
-  - make
-  - pkg-config
-  - autoconf-archive
-  - ${{ compiler('c') }}
-  - ${{ compiler('cxx') }}
-  host:
-  - gmp-static
-  - readline-static
-  - ncurses-static
-  run:
-  - ${{ pin_compatible('gmp-static', lower_bound='x', upper_bound='x') }}
-  - ${{ pin_compatible('readline-static', lower_bound='x', upper_bound='x') }}
-  - ${{ pin_compatible('ncurses-static', lower_bound='x', upper_bound='x') }}
+    script: build.sh
+  requirements:
+    build:
+    - autoconf
+    - automake
+    - libtool
+    - make
+    - pkg-config
+    - autoconf-archive
+    - ${{ compiler('c') }}
+    - ${{ compiler('cxx') }}
+    host:
+    - gmp-static
+    - readline-static
+    - ncurses-static
+    run_exports:
+    - ${{ pin_subpackage('libpari', upper_bound='x.x') }}
+  tests:
+  - package_contents:
+      files:
+      - lib/libpari.so
+      - include/pari/pari.h
+      - share/pari/pari.desc
+  - script: generic-testing
+    requirements:
+      build:
+      - generic-testing
+  about:
+    license_file:
+    - COPYING
+    - ${{ PREFIX }}/share/licenses/*/*
 
-tests:
-- package_contents:
-    lib:
-    - libpari.a
-    include:
-    - pari/pari.h
-    files:
-    - bin/gp-sta.js
-    - bin/gp-sta.wasm
-    - share/licenses/pari-static/COPYING
-- script:
-  - echo "print(factor(2^64+1))" | node ${PREFIX}/bin/gp-sta.js -q
+- package:
+    name: ${{ name }}-static
+    version: ${{ version }}
+  build:
+    script: build.sh
   requirements:
     build:
-    - nodejs
-- script: generic-testing
-  requirements:
-    build:
-    - generic-testing
+    - autoconf
+    - automake
+    - libtool
+    - make
+    - pkg-config
+    - autoconf-archive
+    - ${{ compiler('c') }}
+    - ${{ compiler('cxx') }}
+    host:
+    - gmp-static
+    - readline-static
+    - ncurses-static
+    run:
+    - ${{ pin_compatible('gmp-static', lower_bound='x', upper_bound='x') }}
+    - ${{ pin_compatible('readline-static', lower_bound='x', upper_bound='x') }}
+    - ${{ pin_compatible('ncurses-static', lower_bound='x', upper_bound='x') }}
+  tests:
+  - package_contents:
+      lib:
+      - libpari.a
+      include:
+      - pari/pari.h
+      files:
+      - bin/gp-sta.js
+      - bin/gp-sta.wasm
+      - share/licenses/pari-static/COPYING
+  - script:
+    - echo "print(factor(2^64+1))" | node ${PREFIX}/bin/gp-sta.js -q
+    requirements:
+      build:
+      - nodejs
+  - script: generic-testing
+    requirements:
+      build:
+      - generic-testing
 
 about:
   homepage: https://pari.math.u-bordeaux.fr/
   license: GPL-2.0-only
   license_file: COPYING
-  summary: PARI/GP is a cross platform and open-source computer algebra system designed for fast computations in number 
+  summary: PARI/GP is a cross platform and open-source computer algebra system designed for fast computations in number
     theory
 
 extra:
+  # libpari has no test of its own: passagemath-pari computes with it
+  test-with: [passagemath-pari]
   recipe-maintainers:
   - wangyenshu
