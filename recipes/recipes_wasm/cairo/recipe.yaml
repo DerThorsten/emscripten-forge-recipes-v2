@@ -7,7 +7,7 @@ source:
   sha256: 1c767308174337a74694da0f3ec069c271452163a1ef4540964c50c301f157d4
 
 build:
-  number: 3
+  number: 4
 
 outputs:
 - staging:
@@ -24,7 +24,6 @@ outputs:
     - libfontconfig-static
     - libpng-static
     - libpixman-static
-    - liblzo-static
     - libexpat-static
     - libzlib-static
     - libffi-static
@@ -43,7 +42,6 @@ outputs:
     - libfontconfig-static
     - libpng-static
     - libpixman-static
-    - liblzo-static
     - libexpat-static
     - libzlib-static
     - libffi-static
@@ -52,7 +50,6 @@ outputs:
     - ${{ pin_compatible('libfontconfig-static', lower_bound='x.x', upper_bound='x') }}
     - ${{ pin_compatible('libpng-static', lower_bound='x.x', upper_bound='x.x') }}
     - ${{ pin_compatible('libpixman-static', lower_bound='x.x', upper_bound='x') }}
-    - ${{ pin_compatible('liblzo-static', lower_bound='x', upper_bound='x') }}
     - ${{ pin_compatible('libexpat-static', lower_bound='x', upper_bound='x') }}
     - ${{ pin_compatible('libzlib-static', lower_bound='x.x', upper_bound='x') }}
     - ${{ pin_compatible('libffi-static', lower_bound='x.x', upper_bound='x') }}
