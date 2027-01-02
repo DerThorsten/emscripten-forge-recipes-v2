@@ -80,3 +80,7 @@
   (cross-python: "Version mismatch: host=3.14, build=3.15").
 - **opencv**: the output `libopencv` is named `libopencv-static` (it has only
   static libraries). `py-opencv` and `opencv` keep their names.
+- License of `py-opencv`: also GPL-3.0-or-later (`ffmpeg-static`, built with
+  `--enable-gpl --enable-version3`), GPL-2.0-or-later (`x264-static`),
+  LGPL-2.1-only (`geos-static`) and LGPL-2.1-or-later (`libiconv-static`),
+  which are linked in. So the package as a whole is under the GPL.
