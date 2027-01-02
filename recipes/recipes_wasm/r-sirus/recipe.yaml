@@ -14,6 +14,7 @@ source:
   sha256: 641021f9de510c08e91f4906839a38080e1d024265c82c448db00dcf31d41272
   patches:
   - patches/0001-Disable-multi-threading.patch
+  - patches/0002-Use-std-make_unique-from-C-14-on.patch
 
 build:
   number: 1
