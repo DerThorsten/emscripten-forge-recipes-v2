@@ -22,8 +22,6 @@ requirements:
   build:
   - cross-r-base ==${{ r_base }}
   - ${{ compiler('c') }}
-  - r-boot
-  - r-quantreg
   host:
   - r-base ==${{ r_base }}
   - r-boot
