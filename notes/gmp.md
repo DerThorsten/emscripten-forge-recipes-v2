@@ -14,3 +14,5 @@
   is rebuilt; no other was looked for).
 - **gmp** (`gmp-static`): installs its license into
   `share/licenses/gmp-static`, so that packages linked with it can ship it.
+- License: LGPL-3.0-or-later OR GPL-2.0-or-later ("under the terms of either",
+  README and every source file); the old repo said AND.
