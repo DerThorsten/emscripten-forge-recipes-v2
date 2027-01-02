@@ -44,6 +44,19 @@ if [[ ! -d "$BUILD_PREFIX/venv" ]]; then
   rm $BUILD_PREFIX/venv/build/bin/python
   cp $BUILD_PREFIX/bin/python $BUILD_PREFIX/venv/build/bin/python
 
+  # The next step puts the Python files of our numpy next to the compiled ones
+  # of the build numpy: that only works if both have the same major.minor
+  NUMPY_VERSION_FILE=lib/python$PY_VER/site-packages/numpy/version.py
+  if [[ -f "$PREFIX/$NUMPY_VERSION_FILE" && -f "$BUILD_PREFIX/$NUMPY_VERSION_FILE" ]]; then
+    NUMPY_HOST=$(sed -nE 's/^version = "([0-9]+\.[0-9]+).*/\1/p' "$PREFIX/$NUMPY_VERSION_FILE")
+    NUMPY_BUILD=$(sed -nE 's/^version = "([0-9]+\.[0-9]+).*/\1/p' "$BUILD_PREFIX/$NUMPY_VERSION_FILE")
+    if [[ "$NUMPY_HOST" != "$NUMPY_BUILD" ]]; then
+      echo "error: numpy is $NUMPY_BUILD in the build environment, but $NUMPY_HOST in host;"
+      echo "set numpy_version in the recipe of cross-python to $NUMPY_HOST and raise its build number"
+      exit 1
+    fi
+  fi
+
   # Sync wasm packages from prefix into build_prefix
   if [[ -d "$PREFIX/lib/python$PY_VER/site-packages/" ]]; then
     rsync -a -I --exclude="*.so" --exclude="*.dylib" \

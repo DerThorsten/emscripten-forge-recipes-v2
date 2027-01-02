@@ -11,7 +11,7 @@ source:
   sha256: 826cbb24610bd193f36fde172233fb8c009f3f5c2ad99f644d0dea2e16a20e42
 
 build:
-  number: 2
+  number: 3
 
 requirements:
   build:
@@ -39,7 +39,7 @@ tests:
     - generic-testing
 
 about:
-  license: LGPL-3.0-only
+  license: LGPL-3.0-or-later
   license_file: COPYING.LESSER
   summary: |
     The MPFR library is a C library for multiple-precision floating-point

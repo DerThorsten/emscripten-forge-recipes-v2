@@ -9,7 +9,7 @@ source:
   sha256: 963130f248a8282fc5caa3cb65b1dada8cd6092229b08976839a24c9ee5a5f74
 
 build:
-  number: 2
+  number: 3
   files:
     exclude:
     - share/man/man1/**
@@ -48,7 +48,7 @@ tests:
 
 about:
   homepage: http://www.imagemagick.org/
-  license: AGPL-3.0-only
+  license: ImageMagick
   license_file: LICENSE
   summary: Software suite to create, edit, compose, or convert bitmap images.
 

@@ -11,7 +11,7 @@ source:
   sha256: 7471ef5991f690268a8f2be019acec2e0564b7b233ca40035f339fe9a07f830b
 
 build:
-  number: 2
+  number: 3
 
 requirements:
   build:
@@ -34,7 +34,11 @@ tests:
     - generic-testing
 about:
   homepage: http://tukaani.org/xz/
-  license: 0BSD AND LGPL-2.1-or-later AND GPL-2.0-or-later
+  # The license of liblzma, the only thing in this package. The LGPL and GPL
+  # parts of XZ Utils (getopt_long, the scripts, the build system) are not
+  # built (see build.sh). In 5.4 liblzma is in the public domain (COPYING);
+  # from 5.6 on it is 0BSD.
+  license: LicenseRef-Public-Domain
   license_file: COPYING
   summary: Data compression software with high compression ratio
   description: |

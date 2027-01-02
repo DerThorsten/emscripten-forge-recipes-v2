@@ -13,7 +13,7 @@ source:
   - patches/0002-port-to-xeus-6.patch
 
 build:
-  number: 5
+  number: 6
 
 requirements:
   build:
@@ -47,8 +47,8 @@ tests:
     - generic-testing
 
 about:
-  license: BSD-3-Clause
-  license_family: BSD-3
+  # LGPL: nelson-static is linked in
+  license: BSD-3-Clause AND LGPL-3.0-or-later
   license_file:
   - LICENSE
   - ${{ PREFIX }}/share/licenses/*/*

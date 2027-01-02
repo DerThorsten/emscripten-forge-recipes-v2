@@ -14,9 +14,11 @@ source:
   sha256: b818f3fcfe5c2676b6587eeacbf69268376d6342cbb8a6ab2ff6ef6969732caf
   patches:
   - patches/0001-Disable-network-operations.patch
+  # works with libgit2 1.9 and 2.0
+  - patches/0002-Support-libgit2-2.0.patch
 
 build:
-  number: 3
+  number: 4
   script: $R CMD INSTALL $R_ARGS .
 
 requirements:
